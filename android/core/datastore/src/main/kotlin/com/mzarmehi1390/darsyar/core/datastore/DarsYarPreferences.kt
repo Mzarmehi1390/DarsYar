@@ -4,13 +4,13 @@ import android.content.Context
 import androidx.datastore.core.DataMigration
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.preferencesDataStore
-import androidx.datastore.preferences.core.toMutablePreferences
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
@@ -48,7 +48,7 @@ internal fun migrateLegacyAppearancePreferences(
     legacyThemeMode: String?,
     legacyAnimationsEnabled: Boolean?,
     current: Preferences,
-): Preferences {
+): MutablePreferences {
     val migrated = mutablePreferencesOf()
     current[themeModeKey]?.let { migrated[themeModeKey] = it }
     current[animationsEnabledKey]?.let { migrated[animationsEnabledKey] = it }
@@ -89,7 +89,7 @@ private val Context.darsYarPreferencesDataStore: DataStore<Preferences> by prefe
                         legacyThemeMode = appearance.themeMode,
                         legacyAnimationsEnabled = appearance.animationsEnabled,
                         current = currentData,
-                    ).toMutablePreferences().apply {
+                    ).apply {
                         this[legacyAppearanceMigratedKey] = true
                     }
                 }
