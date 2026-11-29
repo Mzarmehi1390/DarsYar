@@ -78,6 +78,7 @@ class DarsYarPreferencesRepositoryTest {
         assertEquals("dark", legacy.all["flutter.darsyar.themeMode"])
         assertEquals(false, legacy.all["flutter.darsyar.animationsEnabled"])
         legacy.edit().clear().commit()
+        Unit // JUnit 4 test methods must return void.
     }
 
     @Test
