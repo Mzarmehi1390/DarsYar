@@ -32,6 +32,7 @@ class ExamProcessRecoveryTest {
                 startActivityAndWait()
 
                 openExams()
+                waitForText("برگه‌های ذخیره‌شده")
                 clickDescription("darsyar_exam_create")
                 waitForText("برگهٔ آزمون جدید")
 
