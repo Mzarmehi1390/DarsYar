@@ -66,38 +66,39 @@ internal fun migrateLegacyAppearancePreferences(
     return migrated
 }
 
+internal fun legacyAppearanceDataMigration(context: Context): DataMigration<Preferences> =
+    object : DataMigration<Preferences> {
+        private fun legacyValues(): Map<String, *> =
+            context.getSharedPreferences(
+                LEGACY_PREFERENCES_FILE,
+                Context.MODE_PRIVATE,
+            ).all
+
+        override suspend fun shouldMigrate(currentData: Preferences): Boolean =
+            currentData[legacyAppearanceMigratedKey] != true &&
+                legacyValues().keys.any {
+                    it == LEGACY_THEME_KEY || it == LEGACY_ANIMATIONS_KEY
+                }
+
+        override suspend fun migrate(currentData: Preferences): Preferences {
+            val appearance = readLegacyAppearancePreferences(legacyValues())
+            return migrateLegacyAppearancePreferences(
+                legacyThemeMode = appearance.themeMode,
+                legacyAnimationsEnabled = appearance.animationsEnabled,
+                current = currentData,
+            ).apply {
+                this[legacyAppearanceMigratedKey] = true
+            }
+        }
+
+        // Keep the Flutter source file intact for rollback and diagnostics.
+        override suspend fun cleanUp() = Unit
+    }
+
 private val Context.darsYarPreferencesDataStore: DataStore<Preferences> by preferencesDataStore(
     name = "darsyar_preferences",
     produceMigrations = { migrationContext ->
-        listOf(
-            object : DataMigration<Preferences> {
-                private fun legacyValues(): Map<String, *> =
-                    migrationContext.getSharedPreferences(
-                        LEGACY_PREFERENCES_FILE,
-                        Context.MODE_PRIVATE,
-                    ).all
-
-                override suspend fun shouldMigrate(currentData: Preferences): Boolean =
-                    currentData[legacyAppearanceMigratedKey] != true &&
-                        legacyValues().keys.any {
-                            it == LEGACY_THEME_KEY || it == LEGACY_ANIMATIONS_KEY
-                        }
-
-                override suspend fun migrate(currentData: Preferences): Preferences {
-                    val appearance = readLegacyAppearancePreferences(legacyValues())
-                    return migrateLegacyAppearancePreferences(
-                        legacyThemeMode = appearance.themeMode,
-                        legacyAnimationsEnabled = appearance.animationsEnabled,
-                        current = currentData,
-                    ).apply {
-                        this[legacyAppearanceMigratedKey] = true
-                    }
-                }
-
-                // Keep the Flutter source file intact for rollback and diagnostics.
-                override suspend fun cleanUp() = Unit
-            },
-        )
+        listOf(legacyAppearanceDataMigration(migrationContext))
     },
 )
 
