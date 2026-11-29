@@ -25,6 +25,40 @@ class PlannerOperationsTest {
     )
 
     @Test
+    fun plannerWeekIncludesOnlyDatedOccurrencesInSelectedWeekAndLegacyRecurringSessions() {
+        val weekStart = PlannerCalendar.startOfWeek(LocalDate.of(2026, 11, 24))
+        val selectedWeek = session("selected", weekday = 3, date = "2026-11-24")
+        val previousWeek = session("previous", weekday = 3, date = "2026-11-17")
+        val nextWeek = session("next", weekday = 3, date = "2026-12-01")
+        val legacyRecurring = session("legacy", weekday = 2)
+        val malformedDated = session("malformed", weekday = 2, date = "24/11/2026")
+
+        val result = PlannerOperations.sessionsForPlannerWeek(
+            listOf(selectedWeek, previousWeek, nextWeek, legacyRecurring, malformedDated),
+            weekStart,
+        )
+
+        assertEquals(listOf("selected", "legacy"), result.map(StudySession::id))
+    }
+
+    @Test
+    fun plannerWeekNormalizesAnyDateToSaturdayBasedWeekStart() {
+        val weekStart = LocalDate.of(2026, 11, 21)
+        val sessions = listOf(
+            session("saturday", weekday = 0, date = "2026-11-21"),
+            session("friday", weekday = 6, date = "2026-11-27"),
+            session("following-saturday", weekday = 0, date = "2026-11-28"),
+        )
+
+        val result = PlannerOperations.sessionsForPlannerWeek(
+            sessions,
+            LocalDate.of(2026, 11, 25),
+        )
+
+        assertEquals(listOf("saturday", "friday"), result.map(StudySession::id))
+    }
+
+    @Test
     fun overlapUsesConcreteDateEvenWhenStoredWeekdayIsStale() {
         val existing = session("existing", weekday = 1, date = "2026-11-24")
         val candidate = session("candidate", weekday = 2, start = 9 * 60 + 30, date = "2026-11-24")

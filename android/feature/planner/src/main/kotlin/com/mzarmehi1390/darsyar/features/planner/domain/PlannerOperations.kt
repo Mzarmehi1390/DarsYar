@@ -100,6 +100,26 @@ object PlannerOperations {
         )
     }
 
+    /**
+     * Returns dated sessions belonging to [weekStart] plus legacy weekday-only
+     * recurring sessions. Malformed dated records are excluded rather than
+     * being reinterpreted using their redundant weekday field.
+     */
+    fun sessionsForPlannerWeek(
+        sessions: Iterable<StudySession>,
+        weekStart: LocalDate,
+    ): List<StudySession> {
+        val normalizedWeekStart = PlannerCalendar.startOfWeek(weekStart)
+        return sessions.filter { session ->
+            if (session.scheduledDate == null) {
+                session.weekday in 0..6
+            } else {
+                PlannerCalendar.parseDateKey(session.scheduledDate)
+                    ?.let { PlannerCalendar.isInWeek(it, normalizedWeekStart) } == true
+            }
+        }
+    }
+
     fun sessionsForDate(
         sessions: Iterable<StudySession>,
         date: LocalDate,

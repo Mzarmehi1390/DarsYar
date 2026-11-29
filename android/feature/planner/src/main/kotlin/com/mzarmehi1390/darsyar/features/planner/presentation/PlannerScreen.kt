@@ -77,16 +77,9 @@ fun PlannerScreen(viewModel: PlannerViewModel) {
     // Match the Flutter planner summary: aggregate the complete schedule once,
     // while keeping week-scoped records separate for copy-week eligibility.
     val sessionsInWeek = remember(state.sessions, weekStart) {
-        state.sessions.filter { session ->
-            when {
-                session.scheduledDate != null ->
-                    PlannerCalendar.parseDateKey(session.scheduledDate)
-                        ?.let { PlannerCalendar.isInWeek(it, weekStart) } == true
-                else -> session.weekday in 0..6
-            }
-        }
+        PlannerOperations.sessionsForPlannerWeek(state.sessions, weekStart)
     }
-    val weeklySummary = remember(state.sessions) { PlannerSummary.fromSessions(state.sessions) }
+    val weeklySummary = remember(sessionsInWeek) { PlannerSummary.fromSessions(sessionsInWeek) }
     // Cache derived collections so typing in the task search does not re-filter
     // or re-sort the selected day's schedule.
     val selectedDaySessions = remember(state.sessions, selectedDate) {
