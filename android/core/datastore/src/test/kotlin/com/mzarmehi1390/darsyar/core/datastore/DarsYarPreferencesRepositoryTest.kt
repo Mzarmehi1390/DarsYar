@@ -2,6 +2,7 @@ package com.mzarmehi1390.darsyar.core.datastore
 
 import android.content.Context
 import android.content.ContextWrapper
+import android.content.SharedPreferences
 import androidx.datastore.preferences.core.emptyPreferences
 import java.io.File
 import androidx.test.core.app.ApplicationProvider
@@ -79,6 +80,12 @@ class DarsYarPreferencesRepositoryTest {
         val isolatedContext = object : ContextWrapper(baseContext) {
             override fun getApplicationContext(): Context = this
             override fun getFilesDir(): File = File(isolatedRoot, "files").apply { mkdirs() }
+
+            // Bind the migration context explicitly to the exact legacy file
+            // seeded above; this avoids relying on ContextWrapper delegation.
+            override fun getSharedPreferences(name: String, mode: Int): SharedPreferences =
+                if (name == "FlutterSharedPreferences") legacy
+                else super.getSharedPreferences(name, mode)
         }
 
         try {
