@@ -1,80 +1,77 @@
 # DarsYar Native Module Boundaries
 
-> Proposed Phase 2 module plan. No module in this document is claimed to have been implemented yet.
+> This document distinguishes the **current Gradle layout** from the **required target boundaries**. The project is in structural cleanup; the current dependency graph is not yet compliant.
 
-## Initial Gradle modules
+## Current Gradle modules
 
-| Gradle path | Package namespace suggestion | Purpose |
-|---|---|---|
-| `:app` | `com.mzarmehi1390.darsyar` | Android app entry, DI composition, root navigation |
-| `:core:common` | `com.mzarmehi1390.darsyar.core.common` | Minimal shared Kotlin primitives |
-| `:core:designsystem` | `com.mzarmehi1390.darsyar.core.designsystem` | Compose theme and reusable controls |
-| `:core:graphics` | `com.mzarmehi1390.darsyar.core.graphics` | AGSL, glass material and fallback renderer |
-| `:core:database` | `com.mzarmehi1390.darsyar.core.database` | Room entities, DAOs, database and SQL migrations |
-| `:core:datastore` | `com.mzarmehi1390.darsyar.core.datastore` | DataStore preferences and legacy preference access |
-| `:core:testing` | `com.mzarmehi1390.darsyar.core.testing` | Shared fixtures/fakes for tests |
-| `:feature:dashboard` | `com.mzarmehi1390.darsyar.feature.dashboard` | Dashboard state and presentation |
-| `:feature:planner` | `com.mzarmehi1390.darsyar.feature.planner` | Tasks, sessions, calendar and weekly planning |
-| `:feature:exams` | `com.mzarmehi1390.darsyar.feature.exams` | Answer sheets, exam timer, scoring, history |
-| `:feature:settings` | `com.mzarmehi1390.darsyar.feature.settings` | Preferences UI and backup/restore |
+The Android build currently includes 12 production modules and one test-only macrobenchmark module:
 
-## Package structure inside a feature
+| Gradle path | Responsibility |
+|---|---|
+| `:app` | Activity, startup coordination, root navigation and dependency composition |
+| `:core:common` | Platform-neutral utilities, Persian digits and Jalali date helpers |
+| `:core:database` | Room database, entities, DAOs and migrations |
+| `:core:datastore` | Preferences and legacy appearance migration |
+| `:core:designsystem` | Compose theme, tokens and reusable visual components |
+| `:core:graphics` | Graphics/material rendering boundary; Liquid Glass renderer is not complete |
+| `:core:testing` | Shared test utilities |
+| `:feature:dashboard` | Dashboard summary and presentation |
+| `:feature:planner` | Tasks, study sessions, calendar and weekly planning |
+| `:feature:exams` | Answer sheets, exam-taking, scoring, timer and result history |
+| `:feature:settings` | Preferences UI and backup/restore |
+| `:feature:statistics` | Study statistics and visualization |
+| `:macrobenchmark` | Instrumentation/benchmark test target; not a production feature |
 
-Example for planner:
+## Required dependency direction
 
 ```
-feature/planner/
-  domain/
-    model/
-    repository/
-    usecase/       # only meaningful multi-step operations
-  data/
-    local/
-    mapper/
-    repository/
-  presentation/
-    navigation/
-    screen/
-    component/
-    state/
-    viewmodel/
+:app
+  ├── :feature:dashboard
+  ├── :feature:planner
+  ├── :feature:exams
+  ├── :feature:settings
+  ├── :feature:statistics
+  └── :core:*
+
+:feature:* -> :core:*
+:macrobenchmark -> :app (test target only)
 ```
 
-Do not create a separate Gradle module for each package. Use package boundaries first.
+**No feature module may depend on another feature module.** The app is the only composition boundary allowed to coordinate multiple features.
 
-## Public API rules
+## Known violations to remove
 
-- Export only feature entry composables and navigation route definitions that app must know.
-- Keep internal DAO/entity and implementation classes internal to their owning modules where Kotlin visibility permits.
-- Do not leak Room entities through public repository APIs.
-- Do not leak Compose types into domain contracts.
-- Avoid cross-feature imports. Shared dashboard aggregates should use a small read-only contract or app-level aggregator, not import planner implementation classes.
-- Do not add a shared "god domain" module containing every model.
+These are observed implementation problems, not hypothetical risks:
 
-## Build and dependency conventions
+1. `:feature:dashboard` depends on `:feature:planner`. Dashboard currently consumes planner-owned UI state/action types and reuses planner presentation components.
+2. `:feature:statistics` depends on `:feature:planner` for task/session models and planner calendar behavior.
+3. Shared task/session value objects are owned by planner even though they are consumed outside planner.
+4. The architecture proposal and older module plan predate the addition of the statistics module; this file is the current module inventory.
 
-- Root plugin and dependency versions are centralized in `gradle/libs.versions.toml`.
-- Prefer convention plugins in `:build-logic` only after the initial module conventions are clear; do not introduce custom Gradle build logic for one or two trivial aliases.
-- Use Kotlin DSL.
-- Use Java/Kotlin toolchain alignment and a single documented JDK baseline.
-- Use Android Lint and Detekt at the appropriate module scope.
-- Keep Android-only dependencies out of pure domain source sets where possible.
+Do not solve these by adding more feature dependencies or by moving all domain objects into a catch-all module.
 
-## Dependency ownership
+## Cleanup sequence
 
-- Compose UI, Material 3 and Navigation Compose belong to app/feature presentation.
-- Hilt runtime/compiler are applied to app and modules that declare injection points.
-- Room runtime/compiler belong to database module.
-- DataStore belongs to datastore module.
-- AGSL resources and shader compilation belong to graphics module.
-- Coroutines/Flow are used in repository and ViewModel contracts.
-- Kotlin Serialization is used for typed navigation and backup DTOs only where useful; Room entities must not become backup schema by accident.
-- Coil belongs only where remote/local image loading is actually required; do not add it preemptively if the app has no dynamic image content.
+1. Establish neutral ownership for genuinely shared task/session value objects and calendar contracts, preserving IDs, date semantics, database schema and backup compatibility.
+2. Make dashboard consume a dashboard-owned immutable read model and callbacks, not planner presentation types. Shared task editing/navigation orchestration belongs at the app boundary.
+3. Make statistics depend only on neutral contracts/core utilities; move or extract calendar primitives only after confirming they are feature-neutral.
+4. Add a CI dependency-boundary check that rejects every `:feature:*` -> `:feature:*` project dependency.
+5. Run the full native CI and inspect the resulting diff before proceeding to broader feature work.
 
-## Deliberately deferred modules
+## Package and API rules
 
-- `:core:network`: no network or cloud feature exists in the source-of-truth app.
-- `:feature:onboarding`: no onboarding flow exists in the audited baseline.
-- `:feature:statistics`: current statistics are tightly coupled to exam history and can remain inside exams until they grow independently.
-- `:feature:backup`: backup currently belongs to settings and does not yet justify a separate module.
-- `:core:performance`: profiling utilities and Baseline Profile source set can be added when the app module is ready; a permanent empty module is not justified.
+- Keep feature implementation packages private where practical; expose only the entry composables, immutable state/contracts and navigation APIs needed by the app.
+- Do not leak Room entities/DAOs or Compose types into domain contracts.
+- Do not leak mutable domain objects through navigation; pass stable IDs.
+- Shared visual primitives belong in `:core:designsystem`; product-specific workflows remain in their feature.
+- Avoid creating Gradle modules for every package. Prefer clear package boundaries inside the existing modules.
+- Root plugin and dependency versions remain centralized in `android/gradle/libs.versions.toml`.
+- Use Kotlin DSL, aligned Java/Kotlin toolchains, Android Lint and Detekt at appropriate scopes.
+- Coil, WorkManager, networking and other dependencies are added only when a verified product requirement needs them.
+
+## Deliberately out of scope
+
+- No iOS target, Flutter runtime, Dart, WebView or hybrid UI in the native Android app.
+- No network/cloud module: the audited product is local-first.
+- No onboarding feature module unless the source-of-truth feature inventory demonstrates an actual onboarding flow.
+- No separate backup module while backup/restore remains part of settings.
