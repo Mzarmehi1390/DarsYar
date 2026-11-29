@@ -1,7 +1,9 @@
 package com.mzarmehi1390.darsyar.core.datastore
 
 import android.content.Context
+import android.content.ContextWrapper
 import androidx.datastore.preferences.core.emptyPreferences
+import java.io.File
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -57,6 +59,39 @@ class DarsYarPreferencesRepositoryTest {
 
         assertEquals("light", migrated.asMap().entries.first { it.key.name == "theme_mode" }.value)
         assertEquals(false, migrated.asMap().entries.first { it.key.name == "animations_enabled" }.value)
+    }
+
+    @Test
+    fun repositoryMigratesTheRealFlutterSharedPreferencesFileAndKeepsItsSource() = runBlocking {
+        val baseContext = context
+        val legacy = legacyPreferences()
+        legacy.edit()
+            .putString("flutter.darsyar.themeMode", "dark")
+            .putBoolean("flutter.darsyar.animationsEnabled", false)
+            .commit()
+
+        // Isolate this DataStore instance from other repository tests while
+        // keeping SharedPreferences backed by the same application package.
+        val isolatedRoot = File(baseContext.cacheDir, "appearance-migration-test").apply {
+            deleteRecursively()
+            mkdirs()
+        }
+        val isolatedContext = object : ContextWrapper(baseContext) {
+            override fun getApplicationContext(): Context = this
+            override fun getFilesDir(): File = File(isolatedRoot, "files").apply { mkdirs() }
+        }
+
+        try {
+            val migrated = DarsYarPreferencesRepository(isolatedContext).preferences.first()
+
+            assertEquals("dark", migrated.themeMode)
+            assertFalse(migrated.animationsEnabled)
+            assertEquals("dark", legacy.all["flutter.darsyar.themeMode"])
+            assertEquals(false, legacy.all["flutter.darsyar.animationsEnabled"])
+        } finally {
+            isolatedRoot.deleteRecursively()
+            legacy.edit().clear().commit()
+        }
     }
 
     @Test
