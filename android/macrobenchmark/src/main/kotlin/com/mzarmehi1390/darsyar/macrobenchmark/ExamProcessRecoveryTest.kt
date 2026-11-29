@@ -32,7 +32,7 @@ class ExamProcessRecoveryTest {
                 startActivityAndWait()
 
                 openExams()
-                clickText("برگهٔ جدید")
+                clickDescription("darsyar_exam_create")
                 waitForText("برگهٔ آزمون جدید")
 
                 val nameField = device.findObjects(By.clazz("android.widget.EditText")).firstOrNull()
@@ -62,7 +62,16 @@ class ExamProcessRecoveryTest {
     }
 
     private fun MacrobenchmarkScope.openExams() {
-        clickText("آزمون‌ها")
+        clickDescription("darsyar_nav_exams")
+    }
+
+    private fun MacrobenchmarkScope.clickDescription(value: String) {
+        check(device.wait(Until.hasObject(By.desc(value)), UI_TIMEOUT_MILLIS)) {
+            "Timed out waiting for accessibility control: $value"
+        }
+        checkNotNull(device.findObject(By.desc(value))) {
+            "Accessibility control disappeared before click: $value"
+        }.click()
     }
 
     private fun MacrobenchmarkScope.clickText(value: String) {
