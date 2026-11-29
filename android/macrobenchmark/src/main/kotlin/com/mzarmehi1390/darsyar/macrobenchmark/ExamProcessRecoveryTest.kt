@@ -32,7 +32,7 @@ class ExamProcessRecoveryTest {
                 startActivityAndWait()
 
                 openExams()
-                waitForText("برگه‌های ذخیره‌شده")
+                waitForDescription("darsyar_exam_create")
                 clickDescription("darsyar_exam_create")
                 waitForText("برگهٔ آزمون جدید")
 
@@ -64,6 +64,15 @@ class ExamProcessRecoveryTest {
 
     private fun MacrobenchmarkScope.openExams() {
         clickDescription("darsyar_nav_exams")
+    }
+
+    private fun MacrobenchmarkScope.waitForDescription(value: String) {
+        check(device.wait(Until.hasObject(By.desc(value)), UI_TIMEOUT_MILLIS)) {
+            val visibleTexts = device.findObjects(By.clazz("android.widget.TextView"))
+                .mapNotNull { it.text }
+                .distinct()
+            "Timed out waiting for accessibility control: $value. Visible text: $visibleTexts"
+        }
     }
 
     private fun MacrobenchmarkScope.clickDescription(value: String) {
