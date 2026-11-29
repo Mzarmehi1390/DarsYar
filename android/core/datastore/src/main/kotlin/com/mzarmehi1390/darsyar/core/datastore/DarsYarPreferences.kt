@@ -1,6 +1,7 @@
 package com.mzarmehi1390.darsyar.core.datastore
 
 import android.content.Context
+import androidx.datastore.core.DataMigration
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -9,7 +10,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.preferencesDataStore
-import androidx.datastore.migrations.SharedPreferencesMigration
+import androidx.datastore.preferences.core.toMutablePreferences
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
@@ -21,6 +22,7 @@ private const val LEGACY_ANIMATIONS_KEY = "flutter.darsyar.animationsEnabled"
 
 private val themeModeKey = stringPreferencesKey("theme_mode")
 private val animationsEnabledKey = booleanPreferencesKey("animations_enabled")
+private val legacyAppearanceMigratedKey = booleanPreferencesKey("legacy_appearance_migrated")
 
 internal data class LegacyAppearancePreferences(
     val themeMode: String?,
@@ -66,21 +68,35 @@ internal fun migrateLegacyAppearancePreferences(
 
 private val Context.darsYarPreferencesDataStore: DataStore<Preferences> by preferencesDataStore(
     name = "darsyar_preferences",
-    produceMigrations = { context ->
+    produceMigrations = { migrationContext ->
         listOf(
-            SharedPreferencesMigration(
-                context = context,
-                sharedPreferencesName = LEGACY_PREFERENCES_FILE,
-                keysToMigrate = setOf(LEGACY_THEME_KEY, LEGACY_ANIMATIONS_KEY),
-                migrate = { legacy, current ->
-                    val appearance = readLegacyAppearancePreferences(legacy.getAll())
-                    migrateLegacyAppearancePreferences(
+            object : DataMigration<Preferences> {
+                private fun legacyValues(): Map<String, *> =
+                    migrationContext.getSharedPreferences(
+                        LEGACY_PREFERENCES_FILE,
+                        Context.MODE_PRIVATE,
+                    ).all
+
+                override suspend fun shouldMigrate(currentData: Preferences): Boolean =
+                    !currentData[legacyAppearanceMigratedKey].orFalse() &&
+                        legacyValues().keys.any {
+                            it == LEGACY_THEME_KEY || it == LEGACY_ANIMATIONS_KEY
+                        }
+
+                override suspend fun migrate(currentData: Preferences): Preferences {
+                    val appearance = readLegacyAppearancePreferences(legacyValues())
+                    return migrateLegacyAppearancePreferences(
                         legacyThemeMode = appearance.themeMode,
                         legacyAnimationsEnabled = appearance.animationsEnabled,
-                        current = current,
-                    )
-                },
-            ),
+                        current = currentData,
+                    ).toMutablePreferences().apply {
+                        this[legacyAppearanceMigratedKey] = true
+                    }
+                }
+
+                // Keep the Flutter source file intact for rollback and diagnostics.
+                override suspend fun cleanUp() = Unit
+            },
         )
     },
 )
