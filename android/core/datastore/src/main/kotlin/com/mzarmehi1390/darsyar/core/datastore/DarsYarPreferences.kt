@@ -78,7 +78,7 @@ private val Context.darsYarPreferencesDataStore: DataStore<Preferences> by prefe
                     ).all
 
                 override suspend fun shouldMigrate(currentData: Preferences): Boolean =
-                    !currentData[legacyAppearanceMigratedKey].orFalse() &&
+                    currentData[legacyAppearanceMigratedKey] != true &&
                         legacyValues().keys.any {
                             it == LEGACY_THEME_KEY || it == LEGACY_ANIMATIONS_KEY
                         }
