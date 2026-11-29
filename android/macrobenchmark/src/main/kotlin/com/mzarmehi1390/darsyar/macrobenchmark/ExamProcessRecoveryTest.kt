@@ -32,6 +32,11 @@ class ExamProcessRecoveryTest {
                 startActivityAndWait()
 
                 openExams()
+                // A previously active exam is intentionally auto-resumed by ExamsScreen.
+                // Dismiss that restored dialog before creating this test's isolated exam.
+                if (device.wait(Until.hasObject(By.text("ذخیره و خروج")), 2_000L)) {
+                    clickText("ذخیره و خروج")
+                }
                 waitForDescription("darsyar_exam_create")
                 clickDescription("darsyar_exam_create")
                 waitForText("برگهٔ آزمون جدید")
