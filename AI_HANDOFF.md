@@ -60,7 +60,7 @@ The first two documents describe the native migration baseline. The existing red
 
 - Phase 1 — Repository audit: initial audit and inventory documented in `docs/NATIVE_REBUILD_AUDIT.md` and `docs/FEATURE_INVENTORY.md`.
 - Phase 2 — Architecture and technical design: proposal documented in `docs/ARCHITECTURE.md`, `docs/MODULES.md`, `docs/DATA_MIGRATION.md` and `docs/LIQUID_GLASS_ENGINE.md`.
-- Phase 3 — Native project foundation: 10 modules, Compose entry point, Hilt application, CI, Room entities/DAOs, DataStore preference migration, typed domain models, entity mappers, transactional repository and initial scoring/planner/task/session rules are present. Exam domain also has immutable answer-sheet operations, deterministic exam-taking/timer transitions, and immutable result creation/recalculation/key/name synchronization, with unit tests. The app module has Core Library Desugaring enabled. CI has exposed and helped correct AGP 9 Kotlin plugin conflicts, dependency/API mismatches, DataStore migration API usage, Room imports, scoring-test expectations and compileSdk requirements. Android modules compile against API 37; app targetSdk remains 36. CI installs Android SDK Platform 37.0 and Build Tools 37.0.0.
+- Phase 3 — Native project foundation: 12 production modules (app + 6 core + 5 feature modules) and a separate macrobenchmark test module, Compose entry point, Hilt application, CI, Room entities/DAOs, DataStore preference migration, typed domain models, entity mappers, transactional repository and initial scoring/planner/task/session rules are present. Exam domain also has immutable answer-sheet operations, deterministic exam-taking/timer transitions, and immutable result creation/recalculation/key/name synchronization, with unit tests. The app module has Core Library Desugaring enabled. CI has exposed and helped correct AGP 9 Kotlin plugin conflicts, dependency/API mismatches, DataStore migration API usage, Room imports, scoring-test expectations and compileSdk requirements. Android modules compile against API 37; app targetSdk remains 36. CI installs Android SDK Platform 37.0 and Build Tools 37.0.0.
 - Phase 4 — Liquid Glass: not started; rendering approach remains documented only.
 - Phase 5 — Core data/business logic: Room/DataStore foundations, exam scoring, answer-sheet mutation, exam-taking lifecycle, result synchronization, planner/task rules, transactional one-time Flutter SharedPreferences importer, v1 JSON backup codec, SAF backup UI and transactional restore are implemented with automated tests. Remaining work includes device verification of the exact legacy Flutter preference file/key format, end-to-end restore/export validation and complete feature wiring.
 - Phase 6 — Feature screens: planner and dashboard UI foundations are present; full feature parity and screen-level tests remain outstanding.
@@ -116,3 +116,18 @@ Do not guess these. Investigate and document decisions before implementation.
 
 
 - Jalali (Shamsi) presentation dates: added `JalaliDate` in `:core:common` with Gregorian→Jalali conversion for the practical civil range, unit tests for known anchors (Nowruz 1405, mid-year samples), and presentation-only formatting helpers. Planner week range, day cards, selected-day labels, session/task due dates, copy dialogs, and exam history timestamps now display Jalali YYYY/MM/DD with Persian digits while storage, Room keys, backup schema and domain models remain ISO Gregorian. This advances the product contract for تاریخ شمسی without a data-migration or schema change.
+
+
+## Verified repository baseline — 2026-11-30
+
+This section supersedes stale module-count and CI references above.
+
+- Branch head at audit: `989f3b8c69a6018398a9335a4c3fc57aa0b5a876`.
+- Build/Unit tests/Lint/Emulator process-recovery/Room schema checks and debug APK artifact upload: CI run [#365](https://github.com/Mzarmehi1390/DarsYar/actions/runs/46297900977) completed successfully.
+- The Gradle build contains **12 production modules**: `:app`, six `:core:*` modules and five `:feature:*` modules. `:macrobenchmark` is a separate Android test module (13 Gradle modules total).
+- The current native source tree contains 99 Kotlin files and 84 test source files (unit and instrumentation test paths combined) at the audited tree.
+- The current module graph is not yet cleanly feature-isolated: `:feature:dashboard` depends on `:feature:planner` and imports planner presentation/state APIs; `:feature:statistics` depends on planner domain models. This is a real architectural cleanup item, not merely a documentation concern.
+- `:app` is the composition root and currently owns startup coordination, navigation and cross-feature wiring. Keep cross-feature orchestration here; do not make feature modules depend on each other's presentation layer.
+- `:core:graphics` is a reserved graphics boundary; the Liquid Glass renderer remains unimplemented. Do not treat the presence of the module as completion of Phase 4.
+
+For the full audited module map, dependency-boundary violations, and ordered cleanup plan, see `docs/PROJECT_BASELINE.md`.
