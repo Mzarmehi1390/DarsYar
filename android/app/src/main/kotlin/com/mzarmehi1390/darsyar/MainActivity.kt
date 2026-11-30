@@ -41,7 +41,9 @@ import com.mzarmehi1390.darsyar.core.datastore.DarsYarPreferencesRepository
 import com.mzarmehi1390.darsyar.data.AppBackupSettingsGateway
 import com.mzarmehi1390.darsyar.data.AppStartupCoordinator
 import com.mzarmehi1390.darsyar.data.AppStartupState
+import com.mzarmehi1390.darsyar.features.dashboard.presentation.DashboardActionResult
 import com.mzarmehi1390.darsyar.features.dashboard.presentation.DashboardScreen
+import com.mzarmehi1390.darsyar.features.dashboard.presentation.DashboardUiState
 import com.mzarmehi1390.darsyar.features.exams.presentation.ExamViewModel
 import com.mzarmehi1390.darsyar.features.exams.presentation.ExamsScreen
 import com.mzarmehi1390.darsyar.features.planner.presentation.PlannerScreen
@@ -171,12 +173,19 @@ private fun NativeAppNavigation(
                 val plannerViewModel: PlannerViewModel = hiltViewModel()
                 val plannerState by plannerViewModel.uiState.collectAsStateWithLifecycle()
                 DashboardScreen(
-                    state = plannerState,
+                    state = DashboardUiState(
+                        tasks = plannerState.tasks,
+                        isLoading = plannerState.isLoading,
+                        errorMessage = plannerState.errorMessage,
+                    ),
                     onPlanner = ::navigatePlanner,
                     onExams = ::navigateExams,
                     onToggleTask = plannerViewModel::toggleTask,
-                    onSaveTask = plannerViewModel::saveTask,
-                    onDeleteTask = plannerViewModel::deleteTask,
+                    onSaveTask = { task, callback ->
+                        plannerViewModel.saveTask(task) { callback(it.toDashboardActionResult()) }
+                    },
+                    onDeleteTask = { id, callback ->
+                        plannerViewModel.deleteTask(id) { callback(it.toDashboardActionResult()) },
                 )
             }
             composable<PlannerRoute> {
@@ -196,6 +205,13 @@ private fun NativeAppNavigation(
         }
     }
 }
+
+private fun com.mzarmehi1390.darsyar.features.planner.presentation.PlannerActionResult.toDashboardActionResult(): DashboardActionResult =
+    when (this) {
+        com.mzarmehi1390.darsyar.features.planner.presentation.PlannerActionResult.Success -> DashboardActionResult.Success
+        is com.mzarmehi1390.darsyar.features.planner.presentation.PlannerActionResult.Invalid -> DashboardActionResult.Invalid(reason)
+        is com.mzarmehi1390.darsyar.features.planner.presentation.PlannerActionResult.Failure -> DashboardActionResult.Failure(cause)
+    }
 
 private data class AppDestination(
     val label: String,

@@ -1,4 +1,4 @@
-package com.mzarmehi1390.darsyar.features.planner.presentation
+package com.mzarmehi1390.darsyar.core.designsystem
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

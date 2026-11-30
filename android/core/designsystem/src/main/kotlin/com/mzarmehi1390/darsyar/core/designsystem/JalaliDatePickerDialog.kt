@@ -1,4 +1,4 @@
-package com.mzarmehi1390.darsyar.features.planner.presentation
+package com.mzarmehi1390.darsyar.core.designsystem
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -40,7 +40,7 @@ private val jalaliWeekdayNames = listOf("ش", "ی", "د", "س", "چ", "پ", "ج"
  * ISO date key so existing Room/domain/backup contracts remain unchanged.
  */
 @Composable
-internal fun JalaliDatePickerDialog(
+fun JalaliDatePickerDialog(
     initialIsoDate: String?,
     onDismiss: () -> Unit,
     onDateSelected: (String) -> Unit,

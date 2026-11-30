@@ -34,23 +34,39 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
 import com.mzarmehi1390.darsyar.features.dashboard.domain.DashboardTaskSummary
-import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTask
-import com.mzarmehi1390.darsyar.features.planner.presentation.PlannerActionResult
-import com.mzarmehi1390.darsyar.features.planner.presentation.PlannerTaskCard
-import com.mzarmehi1390.darsyar.features.planner.presentation.PlannerUiState
-import com.mzarmehi1390.darsyar.features.planner.presentation.TaskEditorDialog
-import com.mzarmehi1390.darsyar.features.planner.presentation.toUserMessage
+import com.mzarmehi1390.darsyar.core.common.models.StudyTask
+import com.mzarmehi1390.darsyar.core.designsystem.PlannerTaskCard
+import com.mzarmehi1390.darsyar.core.designsystem.TaskEditorDialog
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 @Composable
+data class DashboardUiState(
+    val tasks: List<StudyTask> = emptyList(),
+    val isLoading: Boolean = true,
+    val errorMessage: String? = null,
+)
+
+sealed interface DashboardActionResult {
+    data object Success : DashboardActionResult
+    data class Invalid(val reason: String) : DashboardActionResult
+    data class Failure(val cause: Throwable) : DashboardActionResult
+}
+
+private fun DashboardActionResult.toUserMessage(): String = when (this) {
+    DashboardActionResult.Success -> "عملیات با موفقیت انجام شد"
+    is DashboardActionResult.Invalid -> reason
+    is DashboardActionResult.Failure -> cause.message ?: "عملیات ناموفق بود"
+}
+
+@Composable
 fun DashboardScreen(
-    state: PlannerUiState,
+    state: DashboardUiState,
     onPlanner: () -> Unit,
     onExams: () -> Unit,
     onToggleTask: (StudyTask) -> Unit,
-    onSaveTask: (StudyTask, (PlannerActionResult) -> Unit) -> Unit,
-    onDeleteTask: (String, (PlannerActionResult) -> Unit) -> Unit,
+    onSaveTask: (StudyTask, (DashboardActionResult) -> Unit) -> Unit,
+    onDeleteTask: (String, (DashboardActionResult) -> Unit) -> Unit,
 ) {
     val tasks = state.tasks
     val errorMessage = state.errorMessage
@@ -154,7 +170,7 @@ fun DashboardScreen(
             onSave = { task ->
                 onSaveTask(task) { result ->
                     scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
-                    if (result is PlannerActionResult.Success) showTaskEditor = false
+                    if (result is DashboardActionResult.Success) showTaskEditor = false
                 }
             },
         )
