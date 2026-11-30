@@ -16,7 +16,7 @@ data class ExamHistorySummary(
 object ExamHistoryAnalytics {
     fun summarize(results: List<ExamResult>): ExamHistorySummary {
         val percentages = results.asSequence()
-            .filter { it.percentage != null }
+            .filter { it.percentage?.let { score -> score.isFinite() && score in 0.0..100.0 } == true }
             .sortedWith(
                 compareBy<ExamResult> { timestamp(it.completedAt) }
                     .thenBy { it.id },

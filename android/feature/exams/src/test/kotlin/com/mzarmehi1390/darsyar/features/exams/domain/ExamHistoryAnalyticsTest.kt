@@ -60,4 +60,27 @@ class ExamHistoryAnalyticsTest {
         val summary = ExamHistoryAnalytics.summarize(results)
         assertEquals((30..90 step 10).map(Int::toDouble), summary.recentTrend)
     }
+
+    @Test
+    fun summarizeExcludesNonFiniteAndOutOfRangePercentages() {
+        val results = listOf(
+            result("nan", "2026-11-01T00:00:00Z", Double.NaN),
+            result("positive-infinity", "2026-11-02T00:00:00Z", Double.POSITIVE_INFINITY),
+            result("negative-infinity", "2026-11-03T00:00:00Z", Double.NEGATIVE_INFINITY),
+            result("below-range", "2026-11-04T00:00:00Z", -0.01),
+            result("above-range", "2026-11-05T00:00:00Z", 100.01),
+            result("zero", "2026-11-06T00:00:00Z", 0.0),
+            result("hundred", "2026-11-07T00:00:00Z", 100.0),
+            result("middle", "2026-11-08T00:00:00Z", 50.0),
+            result("unscored", "2026-11-09T00:00:00Z", null),
+        )
+
+        val summary = ExamHistoryAnalytics.summarize(results)
+
+        assertEquals(9, summary.attemptCount)
+        assertEquals(3, summary.scoredAttemptCount)
+        assertEquals(50.0, summary.averagePercentage!!, 0.000001)
+        assertEquals(100.0, summary.bestPercentage!!, 0.000001)
+        assertEquals(listOf(0.0, 100.0, 50.0), summary.recentTrend)
+    }
 }
