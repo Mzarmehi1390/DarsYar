@@ -16,6 +16,7 @@ while IFS= read -r -d '' file; do
   module="${file#"$ANDROID_ROOT/"}"
   module="${module%%/build.gradle.kts}"
   [[ "$module" == feature/* ]] || continue
+  module="${module//\//:}"
   source=":$module"
 
   while IFS= read -r target; do
