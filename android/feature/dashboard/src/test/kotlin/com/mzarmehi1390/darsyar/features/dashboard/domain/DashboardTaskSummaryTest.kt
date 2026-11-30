@@ -1,6 +1,6 @@
 package com.mzarmehi1390.darsyar.features.dashboard.domain
 
-import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTask
+import com.mzarmehi1390.darsyar.core.common.models.StudyTask
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertThrows
@@ -20,17 +20,8 @@ class DashboardTaskSummaryTest {
 
     @Test
     fun aggregatesCountsAndKeepsOnlyFirstThreeIncompleteTasksInSourceOrder() {
-        val tasks = listOf(
-            task("done-1", done = true),
-            task("pending-1"),
-            task("pending-2"),
-            task("done-2", done = true),
-            task("pending-3"),
-            task("pending-4"),
-        )
-
+        val tasks = listOf(task("done-1", true), task("pending-1"), task("pending-2"), task("done-2", true), task("pending-3"), task("pending-4"))
         val summary = DashboardTaskSummary.from(tasks)
-
         assertEquals(6, summary.totalCount)
         assertEquals(2, summary.completedCount)
         assertEquals(4, summary.remainingCount)
@@ -42,10 +33,7 @@ class DashboardTaskSummaryTest {
 
     @Test
     fun progressPercentageRoundsLikeFlutterInsteadOfTruncating() {
-        val summary = DashboardTaskSummary.from(
-            listOf(task("done-1", true), task("done-2", true), task("pending")),
-        )
-
+        val summary = DashboardTaskSummary.from(listOf(task("done-1", true), task("done-2", true), task("pending")))
         assertEquals(2f / 3f, summary.progress)
         assertEquals(67, summary.progressPercent)
     }
@@ -60,16 +48,9 @@ class DashboardTaskSummaryTest {
 
     @Test
     fun negativePendingLimitIsRejected() {
-        assertThrows(IllegalArgumentException::class.java) {
-            DashboardTaskSummary.from(emptyList(), pendingLimit = -1)
-        }
+        assertThrows(IllegalArgumentException::class.java) { DashboardTaskSummary.from(emptyList(), pendingLimit = -1) }
     }
 
-    private fun task(id: String, done: Boolean = false) = StudyTask(
-        id = id,
-        title = id,
-        subject = "عمومی",
-        done = done,
-        dueDate = null,
-    )
+    private fun task(id: String, done: Boolean = false) =
+        StudyTask(id = id, title = id, subject = "عمومی", done = done, dueDate = null)
 }

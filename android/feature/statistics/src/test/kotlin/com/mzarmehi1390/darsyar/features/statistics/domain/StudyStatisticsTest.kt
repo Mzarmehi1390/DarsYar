@@ -1,7 +1,7 @@
 package com.mzarmehi1390.darsyar.features.statistics.domain
 
-import com.mzarmehi1390.darsyar.features.planner.domain.models.StudySession
-import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTask
+import com.mzarmehi1390.darsyar.core.common.models.StudySession
+import com.mzarmehi1390.darsyar.core.common.models.StudyTask
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.LocalDate
