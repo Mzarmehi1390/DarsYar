@@ -30,7 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.mzarmehi1390.darsyar.core.common.JalaliDate
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
 import com.mzarmehi1390.darsyar.core.designsystem.darsYarAnimateContentSize
-import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTask
+import com.mzarmehi1390.darsyar.core.common.models.StudyTask
 import java.time.LocalDate
 import java.util.UUID
 
