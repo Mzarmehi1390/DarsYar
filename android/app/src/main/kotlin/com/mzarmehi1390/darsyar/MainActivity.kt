@@ -49,6 +49,7 @@ import com.mzarmehi1390.darsyar.features.exams.presentation.ExamsScreen
 import com.mzarmehi1390.darsyar.features.planner.presentation.PlannerScreen
 import com.mzarmehi1390.darsyar.features.planner.presentation.PlannerViewModel
 import com.mzarmehi1390.darsyar.features.settings.presentation.BackupSettingsScreen
+import com.mzarmehi1390.darsyar.features.statistics.domain.ExamPerformanceRecord
 import com.mzarmehi1390.darsyar.features.statistics.presentation.StatisticsScreen
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -200,7 +201,16 @@ private fun NativeAppNavigation(
             composable<StatisticsRoute> {
                 val plannerViewModel: PlannerViewModel = hiltViewModel()
                 val plannerState by plannerViewModel.uiState.collectAsStateWithLifecycle()
-                StatisticsScreen(sessions = plannerState.sessions, tasks = plannerState.tasks)
+                val examViewModel: ExamViewModel = hiltViewModel()
+                val examState by examViewModel.uiState.collectAsStateWithLifecycle()
+                val examPerformance = remember(examState.results) {
+                    examState.results.map { ExamPerformanceRecord(it.percentage) }
+                }
+                StatisticsScreen(
+                    sessions = plannerState.sessions,
+                    tasks = plannerState.tasks,
+                    examResults = examPerformance,
+                )
             }
             composable<SettingsRoute> { BackupSettingsScreen(backupSettingsGateway, preferencesRepository) }
         }

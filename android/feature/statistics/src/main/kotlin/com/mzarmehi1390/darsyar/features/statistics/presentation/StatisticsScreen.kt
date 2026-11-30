@@ -30,17 +30,24 @@ import com.mzarmehi1390.darsyar.core.common.PersianDigits
 import com.mzarmehi1390.darsyar.core.common.models.StudySession
 import com.mzarmehi1390.darsyar.core.common.models.StudyTask
 import com.mzarmehi1390.darsyar.features.statistics.domain.DailyStudyTotal
+import com.mzarmehi1390.darsyar.features.statistics.domain.ExamPerformanceAnalytics
+import com.mzarmehi1390.darsyar.features.statistics.domain.ExamPerformanceRecord
 import com.mzarmehi1390.darsyar.features.statistics.domain.StudyStatistics
 import java.time.LocalDate
+import kotlin.math.roundToInt
 
 @Composable
 fun StatisticsScreen(
     sessions: List<StudySession>,
     tasks: List<StudyTask>,
+    examResults: List<ExamPerformanceRecord> = emptyList(),
     today: LocalDate = LocalDate.now(),
 ) {
     val statistics = remember(sessions, tasks, today) {
         StudyStatistics.calculate(sessions, tasks, today)
+    }
+    val examSummary = remember(examResults) {
+        ExamPerformanceAnalytics.summarize(examResults)
     }
     val colors = MaterialTheme.colorScheme
     Column(
@@ -87,7 +94,61 @@ fun StatisticsScreen(
                 ProgressLine("انجام وظایف", statistics.taskCompletion, "${PersianDigits.format(statistics.completedTaskCount)} از ${PersianDigits.format(statistics.totalTaskCount)} وظیفه")
             }
         }
-        Text("آمار بر اساس جلسات ذخیره‌شده و وضعیت فعلی وظایف محاسبه می‌شود.", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+        ExamPerformanceCard(examSummary)
+        Text(
+            "آمار مطالعه از جلسات و وظایف ذخیره‌شده و آمار آزمون از نتایج دارای درصد معتبر محاسبه می‌شود.",
+            style = MaterialTheme.typography.bodySmall,
+            color = colors.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun ExamPerformanceCard(summary: com.mzarmehi1390.darsyar.features.statistics.domain.ExamPerformanceSummary) {
+    val colors = MaterialTheme.colorScheme
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = colors.surfaceContainerHigh),
+        shape = RoundedCornerShape(24.dp),
+    ) {
+        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("عملکرد آزمون‌ها", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            if (summary.scoredAttemptCount == 0) {
+                Text("هنوز نتیجهٔ دارای درصد برای نمایش آمار ثبت نشده است.", color = colors.onSurfaceVariant)
+            } else {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ExamMetric("میانگین", summary.averagePercentage, Modifier.weight(1f))
+                    ExamMetric("بهترین", summary.bestPercentage, Modifier.weight(1f))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text("تعداد نتایج", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+                        Text(
+                            PersianDigits.format(summary.attemptCount),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.primary,
+                        )
+                    }
+                }
+                Text(
+                    "${PersianDigits.format(summary.scoredAttemptCount)} نتیجه از ${PersianDigits.format(summary.attemptCount)} آزمون دارای درصد معتبر است.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ExamMetric(label: String, percentage: Double?, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            percentage?.let { "${PersianDigits.format(it.roundToInt())}٪" } ?: "—",
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary,
+        )
     }
 }
 
