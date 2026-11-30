@@ -7,7 +7,6 @@ import android.os.Build
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.matchParentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -112,7 +111,9 @@ fun AmbientGlassSurface(
 ) {
     val scene = LocalGlassScene.current
     var surfaceSize by remember { mutableStateOf(IntSize.Zero) }
-    var surfaceOrigin by remember { mutableStateOf(Offset.Zero) }
+    var surfaceRootPosition by remember { mutableStateOf(Offset.Zero) }
+    val sceneRootOrigin = scene?.rootOrigin ?: Offset.Zero
+    val surfaceOrigin = surfaceRootPosition - sceneRootOrigin
     val supportsAgsl = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
     val shader = remember(scene?.backdrop, surfaceSize, spec, tintColor, supportsAgsl) {
         val backdrop = scene?.backdrop
@@ -148,9 +149,7 @@ fun AmbientGlassSurface(
             .clip(shape)
             .onSizeChanged { surfaceSize = it }
             .onGloballyPositioned { coordinates ->
-                val rootPosition = coordinates.positionInRoot()
-                val sceneOrigin = scene?.rootOrigin ?: Offset.Zero
-                surfaceOrigin = rootPosition - sceneOrigin
+                surfaceRootPosition = coordinates.positionInRoot()
             },
     ) {
         Canvas(Modifier.matchParentSize()) {
