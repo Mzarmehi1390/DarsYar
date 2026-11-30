@@ -6,9 +6,7 @@ ANDROID_ROOT="$ROOT/android"
 
 # Temporary, explicit debt register. Remove each entry as its feature boundary
 # is repaired. Any new feature-to-feature edge fails CI immediately.
-declare -A ALLOWED_BASELINE=(
-  [":feature:dashboard->:feature:planner"]=1
-)
+declare -A ALLOWED_BASELINE=()
 
 declare -A FOUND=()
 while IFS= read -r -d '' file; do
@@ -29,12 +27,14 @@ while IFS= read -r -d '' file; do
   done < <(grep -Eo 'project\(":feature:[^"]+"\)' "$file" | sed -E 's/project\("([^"]+)"\)/\1/' | sort -u || true)
 done < <(find "$ANDROID_ROOT/feature" -name build.gradle.kts -print0)
 
-for edge in "${!ALLOWED_BASELINE[@]}"; do
-  if [[ -z "${FOUND[$edge]+x}" ]]; then
-    echo "::error::Architecture debt entry is stale; remove it from ALLOWED_BASELINE: $edge"
-    exit 1
-  fi
-done
+if ((${#ALLOWED_BASELINE[@]} > 0)); then
+  for edge in "${!ALLOWED_BASELINE[@]}"; do
+    if [[ -z "${FOUND[$edge]+x}" ]]; then
+      echo "::error::Architecture debt entry is stale; remove it from ALLOWED_BASELINE: $edge"
+      exit 1
+    fi
+  done
+fi
 
 echo "Feature dependency boundary check passed."
 echo "Temporary baseline debt: ${#ALLOWED_BASELINE[@]} known edge(s); no new feature coupling."

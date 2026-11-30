@@ -185,7 +185,8 @@ private fun NativeAppNavigation(
                         plannerViewModel.saveTask(task) { callback(it.toDashboardActionResult()) }
                     },
                     onDeleteTask = { id, callback ->
-                        plannerViewModel.deleteTask(id) { callback(it.toDashboardActionResult()) },
+                        plannerViewModel.deleteTask(id) { callback(it.toDashboardActionResult()) }
+                    },
                 )
             }
             composable<PlannerRoute> {

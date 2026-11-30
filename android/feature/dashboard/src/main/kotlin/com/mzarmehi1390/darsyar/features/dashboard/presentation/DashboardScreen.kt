@@ -40,7 +40,6 @@ import com.mzarmehi1390.darsyar.core.designsystem.TaskEditorDialog
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
-@Composable
 data class DashboardUiState(
     val tasks: List<StudyTask> = emptyList(),
     val isLoading: Boolean = true,
