@@ -8,7 +8,6 @@ ANDROID_ROOT="$ROOT/android"
 # is repaired. Any new feature-to-feature edge fails CI immediately.
 declare -A ALLOWED_BASELINE=(
   [":feature:dashboard->:feature:planner"]=1
-  [":feature:statistics->:feature:planner"]=1
 )
 
 declare -A FOUND=()
