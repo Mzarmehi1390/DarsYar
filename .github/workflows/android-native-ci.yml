@@ -10,6 +10,7 @@ on:
       - feat/native-android-rebuild
     paths:
       - 'android/**'
+      - 'scripts/**'
       - '.github/workflows/android-native-ci.yml'
   pull_request:
     branches:
