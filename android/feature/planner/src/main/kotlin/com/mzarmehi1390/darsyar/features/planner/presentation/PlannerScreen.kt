@@ -570,11 +570,16 @@ private fun PlannerQuickStat(
     value: Int,
     modifier: Modifier = Modifier,
 ) {
-    Card(
+    AmbientGlassSurface(
         modifier = modifier,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+        spec = GlassMaterialSpec(
+            tintAlpha = 0.11f,
+            refractionStrength = 0.13f,
+            specularIntensity = 0.09f,
+            cornerRadiusDp = 18f,
         ),
+        tintColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.32f),
+        fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 12.dp),
@@ -599,9 +604,16 @@ private fun PlannerQuickStat(
 @Composable
 private fun WeeklyPlannerReport(summary: PlannerSummary) {
     val progress = summary.completion.toFloat().coerceIn(0f, 1f)
-    Card(
+    AmbientGlassSurface(
         modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+        spec = GlassMaterialSpec(
+            tintAlpha = 0.14f,
+            refractionStrength = 0.16f,
+            specularIntensity = 0.12f,
+            cornerRadiusDp = 22f,
+        ),
+        tintColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.38f),
+        fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Column(
             Modifier.fillMaxWidth().padding(16.dp),
@@ -626,7 +638,7 @@ private fun WeeklyPlannerReport(summary: PlannerSummary) {
                 if (summary.totalSessionCount == 0) "با افزودن جلسه‌ها، گزارش اینجا نمایش داده می‌شود."
                 else "${summary.completedSessionCount} از ${summary.totalSessionCount} جلسه تکمیل شده است.",
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
