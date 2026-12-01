@@ -54,6 +54,8 @@ data class GlassMaterialSpec(
         require(specularIntensity in 0f..1f) {
             "Specular intensity must be between 0 and 1."
         }
-        require(cornerRadiusDp >= 0f) { "Corner radius cannot be negative." }
+        require(cornerRadiusDp.isFinite() && cornerRadiusDp >= 0f) {
+            "Corner radius must be finite and cannot be negative."
+        }
     }
 }
