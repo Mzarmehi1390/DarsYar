@@ -48,10 +48,14 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import com.mzarmehi1390.darsyar.core.common.JalaliDate
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
 import com.mzarmehi1390.darsyar.core.designsystem.darsYarAnimateContentSize
+import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassScene
+import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassSurface
+import com.mzarmehi1390.darsyar.core.graphics.GlassMaterialSpec
 import com.mzarmehi1390.darsyar.features.exams.domain.ExamPercentageCalculator
 import com.mzarmehi1390.darsyar.features.exams.domain.ExamDurationOperations
 import com.mzarmehi1390.darsyar.features.exams.domain.ExamSheetOperations
@@ -113,7 +117,9 @@ fun ExamsScreen(viewModel: ExamViewModel) {
         }
     }
 
+    AmbientGlassScene(modifier = Modifier.fillMaxSize()) {
     Scaffold(
+        containerColor = Color.Transparent,
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
             Button(
@@ -126,9 +132,24 @@ fun ExamsScreen(viewModel: ExamViewModel) {
             modifier = Modifier.fillMaxSize().padding(contentPadding).padding(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("آزمون‌ها", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                Text("برگه‌ها را مدیریت کن و نتیجهٔ آزمون‌هایت را نگه دار.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            AmbientGlassSurface(
+                modifier = Modifier.fillMaxWidth(),
+                spec = GlassMaterialSpec(
+                    tintAlpha = 0.13f,
+                    refractionStrength = 0.15f,
+                    specularIntensity = 0.11f,
+                    cornerRadiusDp = 22f,
+                ),
+                tintColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.56f),
+                fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            ) {
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text("آزمون‌ها", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                    Text("برگه‌ها را مدیریت کن و نتیجهٔ آزمون‌هایت را نگه دار.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
             state.errorMessage?.let { message ->
                 Card(modifier = Modifier.darsYarAnimateContentSize(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
@@ -392,6 +413,7 @@ fun ExamsScreen(viewModel: ExamViewModel) {
                 showAddSheet = false
             },
         )
+    }
     }
 }
 
