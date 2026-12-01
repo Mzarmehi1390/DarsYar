@@ -30,7 +30,10 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 
 @SuppressLint("NewApi")
-private class GlassSceneState(val backdrop: android.graphics.RuntimeShader?) {
+private class GlassSceneState(
+    val backdrop: android.graphics.RuntimeShader?,
+    val size: IntSize,
+) {
     var rootOrigin by mutableStateOf(Offset.Zero)
 }
 
@@ -62,7 +65,7 @@ fun AmbientGlassScene(
             null
         }
     }
-    val scene = remember(backdrop) { GlassSceneState(backdrop) }
+    val scene = remember(backdrop, sceneSize) { GlassSceneState(backdrop, sceneSize) }
     val backgroundPaint = remember { Paint(Paint.ANTI_ALIAS_FLAG) }
 
     Box(
@@ -115,13 +118,22 @@ fun AmbientGlassSurface(
     val sceneRootOrigin = scene?.rootOrigin ?: Offset.Zero
     val surfaceOrigin = surfaceRootPosition - sceneRootOrigin
     val supportsAgsl = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-    val shader = remember(scene?.backdrop, surfaceSize, spec, tintColor, supportsAgsl) {
+    val shader = remember(scene?.backdrop, scene?.size, surfaceSize, spec, tintColor, supportsAgsl) {
         val backdrop = scene?.backdrop
-        if (supportsAgsl && backdrop != null && surfaceSize.width > 0 && surfaceSize.height > 0) {
+        val sceneSize = scene?.size
+        if (
+            supportsAgsl &&
+            backdrop != null &&
+            sceneSize != null &&
+            surfaceSize.width > 0 &&
+            surfaceSize.height > 0
+        ) {
             GlassRuntimeShaderFactory.createRefractiveSurface(
                 backdrop = backdrop,
                 widthPx = surfaceSize.width.toFloat(),
                 heightPx = surfaceSize.height.toFloat(),
+                backdropWidthPx = sceneSize.width.toFloat(),
+                backdropHeightPx = sceneSize.height.toFloat(),
                 spec = spec,
                 tintRed = tintColor.red,
                 tintGreen = tintColor.green,

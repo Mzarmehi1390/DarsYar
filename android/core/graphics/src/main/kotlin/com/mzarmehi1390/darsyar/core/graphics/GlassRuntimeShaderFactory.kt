@@ -27,6 +27,8 @@ object GlassRuntimeShaderFactory {
         backdrop: Shader,
         widthPx: Float,
         heightPx: Float,
+        backdropWidthPx: Float = widthPx,
+        backdropHeightPx: Float = heightPx,
         spec: GlassMaterialSpec = GlassMaterialSpec(),
         tintRed: Float = 0.72f,
         tintGreen: Float = 0.84f,
@@ -34,6 +36,12 @@ object GlassRuntimeShaderFactory {
     ): RuntimeShader {
         require(widthPx.isFinite() && widthPx > 0f && heightPx.isFinite() && heightPx > 0f) {
             "Surface dimensions must be finite and positive."
+        }
+        require(
+            backdropWidthPx.isFinite() && backdropWidthPx > 0f &&
+                backdropHeightPx.isFinite() && backdropHeightPx > 0f
+        ) {
+            "Backdrop dimensions must be finite and positive."
         }
         require(
             tintRed.isFinite() && tintRed in 0f..1f &&
@@ -45,6 +53,7 @@ object GlassRuntimeShaderFactory {
         return RuntimeShader(GlassShaderSources.REFRACTIVE_SURFACE).apply {
             setInputShader("backdrop", backdrop)
             setFloatUniform("resolution", widthPx, heightPx)
+            setFloatUniform("backdropResolution", backdropWidthPx, backdropHeightPx)
             setFloatUniform("origin", 0f, 0f)
             setFloatUniform("refractionStrength", spec.refractionStrength)
             setFloatUniform("tintAlpha", spec.tintAlpha)

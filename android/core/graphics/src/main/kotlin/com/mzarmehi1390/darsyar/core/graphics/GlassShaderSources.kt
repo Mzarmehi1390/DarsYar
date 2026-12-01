@@ -28,6 +28,7 @@ internal object GlassShaderSources {
     const val REFRACTIVE_SURFACE = """
         uniform shader backdrop;
         uniform float2 resolution;
+        uniform float2 backdropResolution;
         uniform float2 origin;
         uniform float refractionStrength;
         uniform float tintAlpha;
@@ -36,12 +37,18 @@ internal object GlassShaderSources {
 
         half4 main(float2 p) {
             float2 safeResolution = max(resolution, float2(1.0, 1.0));
+            float2 safeBackdropResolution = max(backdropResolution, float2(1.0, 1.0));
             float2 uv = p / safeResolution;
             float2 centered = uv - float2(0.5, 0.5);
             float2 normal = normalize(centered + float2(0.0001, 0.0001));
             float verticalCurve = sin(clamp(uv.y, 0.0, 1.0) * 3.14159265);
             float2 displacement = normal * verticalCurve * refractionStrength * 12.0;
-            half4 transmitted = backdrop.eval(origin + p + displacement);
+            float2 samplePosition = clamp(
+                origin + p + displacement,
+                float2(0.0, 0.0),
+                safeBackdropResolution
+            );
+            half4 transmitted = backdrop.eval(samplePosition);
 
             float edgeDistance = min(
                 min(p.x, safeResolution.x - p.x),

@@ -28,13 +28,15 @@ class GlassRuntimeShaderSmokeTest {
         )
 
         val ambientBackdrop =
-            GlassRuntimeShaderFactory.createAmbientBackdrop(widthPx = 96f, heightPx = 96f)
+            GlassRuntimeShaderFactory.createAmbientBackdrop(widthPx = 240f, heightPx = 320f)
         assertNotNull("Ambient AGSL shader should be created.", ambientBackdrop)
 
         val refractiveSurface = GlassRuntimeShaderFactory.createRefractiveSurface(
             backdrop = ambientBackdrop,
             widthPx = 96f,
             heightPx = 96f,
+            backdropWidthPx = 240f,
+            backdropHeightPx = 320f,
             spec = GlassMaterialSpec(),
         )
         GlassRuntimeShaderFactory.setSurfaceOrigin(
@@ -68,6 +70,21 @@ class GlassRuntimeShaderSmokeTest {
         assertThrows(IllegalArgumentException::class.java) {
             GlassRuntimeShaderFactory.setSurfaceOrigin(surface, 0f, Float.NEGATIVE_INFINITY)
         }
+        assertThrows(IllegalArgumentException::class.java) {
+            GlassRuntimeShaderFactory.createRefractiveSurface(
+                backdrop = backdrop,
+                widthPx = 96f,
+                heightPx = 0f,
+            )
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            GlassRuntimeShaderFactory.createRefractiveSurface(
+                backdrop = backdrop,
+                widthPx = 96f,
+                heightPx = 96f,
+                backdropWidthPx = Float.POSITIVE_INFINITY,
+            )
+        }
     }
 
     @Test
@@ -81,6 +98,14 @@ class GlassRuntimeShaderSmokeTest {
                 widthPx = 96f,
                 heightPx = 96f,
                 tintRed = Float.NaN,
+            )
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            GlassRuntimeShaderFactory.createRefractiveSurface(
+                backdrop = backdrop,
+                widthPx = 96f,
+                heightPx = 96f,
+                tintGreen = 1.01f,
             )
         }
     }

@@ -8,7 +8,9 @@ class GlassShaderSourcesTest {
     @Test
     fun refractiveShaderRequiresAnExplicitBackdropInput() {
         assertTrue(GlassShaderSources.REFRACTIVE_SURFACE.contains("uniform shader backdrop;"))
-        assertTrue(GlassShaderSources.REFRACTIVE_SURFACE.contains("backdrop.eval(origin + p + displacement)"))
+        assertTrue(GlassShaderSources.REFRACTIVE_SURFACE.contains("backdrop.eval(samplePosition)"))
+        assertTrue(GlassShaderSources.REFRACTIVE_SURFACE.contains("uniform float2 backdropResolution;"))
+        assertTrue(GlassShaderSources.REFRACTIVE_SURFACE.contains("safeBackdropResolution"))
     }
 
     @Test
@@ -17,6 +19,7 @@ class GlassShaderSourcesTest {
 
         val expectedUniforms = listOf(
             "uniform float2 resolution;",
+            "uniform float2 backdropResolution;",
             "uniform float2 origin;",
             "uniform float refractionStrength;",
             "uniform float tintAlpha;",
