@@ -43,10 +43,16 @@ internal object GlassShaderSources {
             float2 normal = normalize(centered + float2(0.0001, 0.0001));
             float verticalCurve = sin(clamp(uv.y, 0.0, 1.0) * 3.14159265);
             float2 displacement = normal * verticalCurve * refractionStrength * 12.0;
+            // Pixel coordinates end at dimension - 1; clamping to the
+            // dimension itself can request a sample just beyond the final pixel.
+            float2 maxSamplePosition = max(
+                safeBackdropResolution - float2(1.0, 1.0),
+                float2(0.0, 0.0)
+            );
             float2 samplePosition = clamp(
                 origin + p + displacement,
                 float2(0.0, 0.0),
-                safeBackdropResolution
+                maxSamplePosition
             );
             half4 transmitted = backdrop.eval(samplePosition);
 
