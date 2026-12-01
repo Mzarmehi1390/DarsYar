@@ -111,7 +111,7 @@ fun DashboardScreen(
                             verticalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             Text("درس‌یار", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
-                            Text("برنامه‌ریزی هوشمند برای یادگیری بهتر", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("برنامه‌ریزی و پیگیری مسیر یادگیری", color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
