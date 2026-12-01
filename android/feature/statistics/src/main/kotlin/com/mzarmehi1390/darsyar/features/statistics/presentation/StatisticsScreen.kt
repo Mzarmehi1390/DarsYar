@@ -26,6 +26,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassScene
+import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassSurface
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
 import com.mzarmehi1390.darsyar.core.common.models.StudySession
 import com.mzarmehi1390.darsyar.core.common.models.StudyTask
@@ -50,13 +52,16 @@ fun StatisticsScreen(
         ExamPerformanceAnalytics.summarize(examResults)
     }
     val colors = MaterialTheme.colorScheme
+    AmbientGlassScene(modifier = Modifier.fillMaxSize()) {
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("آمار مطالعه", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-            Text("گزارش عملکرد هفتهٔ جاری", color = colors.onSurfaceVariant)
+        AmbientGlassSurface(modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("آمار مطالعه", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                Text("گزارش عملکرد هفتهٔ جاری", color = colors.onSurfaceVariant)
+            }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
             MetricCard("زمان برنامه‌ریزی", statistics.totalPlannedMinutes.toHourMinuteLabel(), Modifier.weight(1f))
@@ -100,6 +105,7 @@ fun StatisticsScreen(
             style = MaterialTheme.typography.bodySmall,
             color = colors.onSurfaceVariant,
         )
+    }
     }
 }
 
