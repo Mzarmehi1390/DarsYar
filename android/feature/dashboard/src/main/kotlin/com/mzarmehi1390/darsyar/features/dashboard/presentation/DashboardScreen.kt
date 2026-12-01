@@ -95,9 +95,24 @@ fun DashboardScreen(
                 verticalArrangement = Arrangement.spacedBy(18.dp),
             ) {
                 item {
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("درس‌یار", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
-                        Text("برنامه‌ریزی هوشمند برای یادگیری بهتر", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    AmbientGlassSurface(
+                        modifier = Modifier.fillMaxWidth(),
+                        spec = GlassMaterialSpec(
+                            tintAlpha = 0.12f,
+                            refractionStrength = 0.14f,
+                            specularIntensity = 0.10f,
+                            cornerRadiusDp = 22f,
+                        ),
+                        tintColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.58f),
+                        fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    ) {
+                        Column(
+                            Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Text("درس‌یار", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+                            Text("برنامه‌ریزی هوشمند برای یادگیری بهتر", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                     }
                 }
                 item {
@@ -159,14 +174,29 @@ fun DashboardScreen(
                     }
                 }
                 item {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text("دسترسی سریع", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    AmbientGlassSurface(
+                        modifier = Modifier.fillMaxWidth(),
+                        spec = GlassMaterialSpec(
+                            tintAlpha = 0.10f,
+                            refractionStrength = 0.12f,
+                            specularIntensity = 0.09f,
+                            cornerRadiusDp = 22f,
+                        ),
+                        tintColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.54f),
+                        fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    ) {
+                        Column(
+                            Modifier.fillMaxWidth().padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            Button(onClick = onPlanner, modifier = Modifier.weight(1f)) { Text("برنامه‌ریزی درسی") }
-                            OutlinedButton(onClick = onExams, modifier = Modifier.weight(1f)) { Text("پاسخ‌برگ آزمون") }
+                            Text("دسترسی سریع", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Button(onClick = onPlanner, modifier = Modifier.weight(1f)) { Text("برنامه‌ریزی درسی") }
+                                OutlinedButton(onClick = onExams, modifier = Modifier.weight(1f)) { Text("پاسخ‌برگ آزمون") }
+                            }
                         }
                     }
                 }
