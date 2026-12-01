@@ -145,7 +145,7 @@ fun PlannerScreen(viewModel: PlannerViewModel) {
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Text("برنامه‌ریز", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                    Text("کارها و جلسات مطالعه‌ات را در یک نگاه مدیریت کن.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("برنامهٔ هفتگی، کارها و جلسات مطالعه‌ات را یکجا مدیریت کن.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             state.errorMessage?.let { message ->
