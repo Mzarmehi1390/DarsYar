@@ -17,6 +17,12 @@ android {
             "DEBUGGABLE,EMULATOR"
     }
 
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+        isCoreLibraryDesugaringEnabled = true
+    }
+
     targetProjectPath = ":app"
     // A macrobenchmark test APK must instrument itself, not the target app.
     // This keeps the test runner in a separate process so Macrobenchmark can
@@ -25,6 +31,7 @@ android {
 }
 
 dependencies {
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation(project(":core:graphics"))
     implementation(libs.androidx.benchmark.macro.junit4)
     implementation(libs.androidx.test.ext.junit)
