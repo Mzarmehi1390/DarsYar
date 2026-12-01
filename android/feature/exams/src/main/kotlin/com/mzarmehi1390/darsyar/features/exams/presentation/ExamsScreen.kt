@@ -168,7 +168,12 @@ fun ExamsScreen(viewModel: ExamViewModel) {
                     item {
                         state.activeExamId?.let { activeId ->
                             activeSheet?.let { activeSheet ->
-                                Card(modifier = Modifier.darsYarAnimateContentSize(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+                                AmbientGlassSurface(
+                                    modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
+                                    spec = GlassMaterialSpec(tintAlpha = 0.15f, refractionStrength = 0.17f, specularIntensity = 0.12f, cornerRadiusDp = 20f),
+                                    tintColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.42f),
+                                    fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                                ) {
                                     Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                         Text("آزمون فعال", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
                                         Text(activeSheet.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer, fontWeight = FontWeight.Bold)
@@ -478,7 +483,12 @@ private fun ExamHistoryResultCard(
     onEditAnswerKey: () -> Unit,
 ) {
     val hasScore = result.percentage != null
-    Card(modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize()) {
+    AmbientGlassSurface(
+        modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
+        spec = GlassMaterialSpec(tintAlpha = 0.10f, refractionStrength = 0.13f, specularIntensity = 0.09f, cornerRadiusDp = 20f),
+        tintColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
+        fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(9.dp),
@@ -533,7 +543,12 @@ private fun ExamHistoryResultCard(
 
 @Composable
 private fun ExamHistorySummaryCard(summary: ExamHistorySummary) {
-    Card(modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize()) {
+    AmbientGlassSurface(
+        modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
+        spec = GlassMaterialSpec(tintAlpha = 0.12f, refractionStrength = 0.15f, specularIntensity = 0.10f, cornerRadiusDp = 20f),
+        tintColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.30f),
+        fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -1089,7 +1104,12 @@ private fun ExamPercentageCalculatorCard() {
     val result = ExamPercentageCalculator.calculate(correctCount, wrongCount, unansweredCount)
     val valid = result.withoutPenalty != null
 
-    Card(modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize()) {
+    AmbientGlassSurface(
+        modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
+        spec = GlassMaterialSpec(tintAlpha = 0.10f, refractionStrength = 0.12f, specularIntensity = 0.08f, cornerRadiusDp = 20f),
+        tintColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.28f),
+        fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
