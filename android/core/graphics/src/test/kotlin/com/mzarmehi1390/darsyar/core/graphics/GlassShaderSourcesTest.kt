@@ -11,6 +11,9 @@ class GlassShaderSourcesTest {
         assertTrue(GlassShaderSources.REFRACTIVE_SURFACE.contains("backdrop.eval(samplePosition)"))
         assertTrue(GlassShaderSources.REFRACTIVE_SURFACE.contains("uniform float2 backdropResolution;"))
         assertTrue(GlassShaderSources.REFRACTIVE_SURFACE.contains("safeBackdropResolution"))
+        assertTrue(GlassShaderSources.REFRACTIVE_SURFACE.contains("safeBackdropResolution - float2(1.0, 1.0)"))
+        assertTrue(GlassShaderSources.REFRACTIVE_SURFACE.contains("maxSamplePosition"))
+        assertTrue(GlassShaderSources.REFRACTIVE_SURFACE.contains("float2(0.0, 0.0),\n                maxSamplePosition"))
     }
 
     @Test
