@@ -3,6 +3,9 @@ package com.mzarmehi1390.darsyar.features.planner.presentation
 import com.mzarmehi1390.darsyar.core.designsystem.JalaliDatePickerDialog
 import com.mzarmehi1390.darsyar.core.designsystem.PlannerTaskCard
 import com.mzarmehi1390.darsyar.core.designsystem.TaskEditorDialog
+import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassScene
+import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassSurface
+import com.mzarmehi1390.darsyar.core.graphics.GlassMaterialSpec
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -41,6 +44,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.mzarmehi1390.darsyar.core.designsystem.darsYarAnimateContentSize
@@ -110,7 +114,9 @@ fun PlannerScreen(viewModel: PlannerViewModel) {
         PlannerOperations.sessionSummariesByDate(state.sessions, weekDates)
     }
 
+    AmbientGlassScene(modifier = Modifier.fillMaxSize()) {
     Scaffold(
+        containerColor = Color.Transparent,
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
             Button(onClick = {
@@ -123,9 +129,24 @@ fun PlannerScreen(viewModel: PlannerViewModel) {
             modifier = Modifier.fillMaxSize().padding(contentPadding).padding(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("برنامه‌ریز", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                Text("کارها و جلسات مطالعه‌ات را در یک نگاه مدیریت کن.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            AmbientGlassSurface(
+                modifier = Modifier.fillMaxWidth(),
+                spec = GlassMaterialSpec(
+                    tintAlpha = 0.13f,
+                    refractionStrength = 0.15f,
+                    specularIntensity = 0.11f,
+                    cornerRadiusDp = 22f,
+                ),
+                tintColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.56f),
+                fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            ) {
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text("برنامه‌ریز", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                    Text("کارها و جلسات مطالعه‌ات را در یک نگاه مدیریت کن.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
             state.errorMessage?.let { message ->
                 Card(modifier = Modifier.darsYarAnimateContentSize(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
@@ -511,6 +532,7 @@ fun PlannerScreen(viewModel: PlannerViewModel) {
                 }
             },
         )
+    }
     }
 }
 
