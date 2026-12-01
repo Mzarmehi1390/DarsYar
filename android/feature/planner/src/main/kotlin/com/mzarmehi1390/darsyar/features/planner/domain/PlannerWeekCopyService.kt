@@ -14,18 +14,13 @@ class PlannerWeekCopyService {
     ): PlannerWeekCopyPlan {
         val sourceStart = PlannerCalendar.startOfWeek(sourceWeekStart)
         val targetStart = sourceStart.plusDays(7)
-        // Resolve legacy weekday-only sessions against this concrete source week.
-        // A non-null malformed date is deliberately excluded instead of falling back
-        // to the redundant weekday field.
+        // Match Flutter's week-copy contract: only sessions with an explicit
+        // scheduled date in the source week are copied. Legacy weekday-only
+        // recurring sessions remain untouched.
         val sourceOccurrences = sessions.mapNotNull { session ->
-            val occurrenceDate = when {
-                session.scheduledDate != null -> {
-                    PlannerCalendar.parseDateKey(session.scheduledDate)
-                        ?.takeIf { PlannerCalendar.isInWeek(it, sourceStart) }
-                }
-                session.weekday in 0..6 -> PlannerCalendar.dateForWeekday(sourceStart, session.weekday)
-                else -> null
-            }
+            val occurrenceDate = session.scheduledDate
+                ?.let(PlannerCalendar::parseDateKey)
+                ?.takeIf { PlannerCalendar.isInWeek(it, sourceStart) }
             occurrenceDate?.let { session to it }
         }
         val sourceSessions = sourceOccurrences.map { (session, _) -> session }
