@@ -26,6 +26,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassScene
+import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassSurface
 import com.mzarmehi1390.darsyar.core.datastore.DarsYarPreferences
 import com.mzarmehi1390.darsyar.core.datastore.DarsYarPreferencesRepository
 import androidx.compose.ui.Alignment
@@ -126,11 +128,16 @@ fun BackupSettingsScreen(
         )
     }
 
+    AmbientGlassScene(modifier = Modifier.fillMaxSize()) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text("تنظیمات", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+        AmbientGlassSurface(modifier = Modifier.fillMaxWidth()) {
+            Text("تنظیمات", modifier = Modifier.padding(18.dp), style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+        }
+        AmbientGlassSurface(modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("ظاهر برنامه", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         Text("پوستهٔ برنامه", style = MaterialTheme.typography.titleMedium)
         Row(
@@ -177,6 +184,10 @@ fun BackupSettingsScreen(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+            }
+        }
+        AmbientGlassSurface(modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("پشتیبان‌گیری و بازیابی", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         Text(
             "از کارها، جلسات مطالعه، آزمون‌ها و نتایج خود یک فایل JSON بسازید. " +
@@ -212,5 +223,8 @@ fun BackupSettingsScreen(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+            }
+        }
+    }
     }
 }
