@@ -15,7 +15,9 @@ import android.os.Build
 @TargetApi(Build.VERSION_CODES.TIRAMISU)
 object GlassRuntimeShaderFactory {
     fun createAmbientBackdrop(widthPx: Float, heightPx: Float): RuntimeShader {
-        require(widthPx > 0f && heightPx > 0f)
+        require(widthPx.isFinite() && widthPx > 0f && heightPx.isFinite() && heightPx > 0f) {
+            "Backdrop dimensions must be finite and positive."
+        }
         return RuntimeShader(GlassShaderSources.AMBIENT_BACKDROP).apply {
             setFloatUniform("resolution", widthPx, heightPx)
         }
@@ -30,8 +32,16 @@ object GlassRuntimeShaderFactory {
         tintGreen: Float = 0.84f,
         tintBlue: Float = 0.94f,
     ): RuntimeShader {
-        require(widthPx > 0f && heightPx > 0f)
-        require(tintRed in 0f..1f && tintGreen in 0f..1f && tintBlue in 0f..1f)
+        require(widthPx.isFinite() && widthPx > 0f && heightPx.isFinite() && heightPx > 0f) {
+            "Surface dimensions must be finite and positive."
+        }
+        require(
+            tintRed.isFinite() && tintRed in 0f..1f &&
+                tintGreen.isFinite() && tintGreen in 0f..1f &&
+                tintBlue.isFinite() && tintBlue in 0f..1f
+        ) {
+            "Tint channels must be finite values between 0 and 1."
+        }
         return RuntimeShader(GlassShaderSources.REFRACTIVE_SURFACE).apply {
             setInputShader("backdrop", backdrop)
             setFloatUniform("resolution", widthPx, heightPx)
@@ -44,6 +54,9 @@ object GlassRuntimeShaderFactory {
     }
 
     fun setSurfaceOrigin(shader: RuntimeShader, xPx: Float, yPx: Float) {
+        require(xPx.isFinite() && yPx.isFinite()) {
+            "Surface origin coordinates must be finite."
+        }
         shader.setFloatUniform("origin", xPx, yPx)
     }
 }
