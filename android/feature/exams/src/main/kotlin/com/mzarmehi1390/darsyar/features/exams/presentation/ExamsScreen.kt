@@ -167,7 +167,8 @@ fun ExamsScreen(viewModel: ExamViewModel) {
                         state.activeExamId?.let { activeId ->
                             activeSheet?.let { activeSheet ->
                                 AmbientGlassSurface(
-                                    modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
+                                    modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize()
+                                        .semantics { contentDescription = "darsyar_active_exam_card" },
                                     spec = GlassMaterialSpec(tintAlpha = 0.15f, refractionStrength = 0.17f, specularIntensity = 0.12f, cornerRadiusDp = 20f),
                                     tintColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.42f),
                                     fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow,

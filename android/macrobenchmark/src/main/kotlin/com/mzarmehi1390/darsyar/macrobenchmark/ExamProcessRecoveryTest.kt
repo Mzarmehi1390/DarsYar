@@ -113,7 +113,10 @@ class ExamProcessRecoveryTest {
             UI_TIMEOUT_MILLIS,
         )
         check(exactMatch || fallbackMatch) {
-            "Timed out waiting for UI text: $value"
+            val visibleTexts = device.findObjects(By.clazz("android.widget.TextView"))
+                .mapNotNull { it.text }
+                .distinct()
+            "Timed out waiting for UI text: $value. Visible text: $visibleTexts"
         }
     }
 
