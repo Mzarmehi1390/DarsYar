@@ -36,7 +36,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
-import androidx.compose.material3.TimePickerDialog
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -788,8 +787,11 @@ private fun SessionEditorDialog(
     var showDatePicker by remember { mutableStateOf(false) }
     val parsedTime = parseTime(startTime)
     val parsedDuration = PersianDigits.toLatinDigits(duration).toIntOrNull()
-    val validTime = parsedTime != null && parsedDuration != null && parsedDuration > 0 &&
-        parsedTime in 0 until 1440 && parsedDuration <= 1440 - parsedTime
+    val validStartTime = parsedTime != null && parsedTime in 0 until 1440
+    val validDuration = parsedDuration != null && parsedDuration in 1..1440
+    val staysWithinDay = validStartTime && validDuration &&
+        parsedDuration!! <= 1440 - parsedTime!!
+    val validTime = validStartTime && validDuration && staysWithinDay
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -821,85 +823,25 @@ private fun SessionEditorDialog(
                         }
                     }
                 }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text("ساعت شروع", style = MaterialTheme.typography.labelLarge)
-                        Text(
-                            startTime,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("ساعت شروع", style = MaterialTheme.typography.labelLarge)
+                            Text(
+                                startTime,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        TextButton(onClick = { showTimePicker = !showTimePicker }) {
+                            Text(if (showTimePicker) "بستن انتخابگر" else "انتخاب ساعت")
+                        }
                     }
-                    TextButton(onClick = { showTimePicker = true }) {
-                        Text("انتخاب ساعت")
-                    }
-                }
-                OutlinedTextField(
-                    value = duration,
-                    onValueChange = { duration = it.filter(PersianDigits::isSupportedDigit).take(4) },
-                    label = { Text("مدت (دقیقه)") },
-                    singleLine = true,
-                )
-                Text(
-                    scheduledDate?.let { "تاریخ مشخص: ${formatDueDate(it)}" } ?: "جلسهٔ هفتگی بر اساس روز انتخاب‌شده",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { showDatePicker = true }) { Text("تعیین تاریخ") }
-                    if (scheduledDate != null) TextButton(onClick = { scheduledDate = null }) { Text("حذف تاریخ") }
-                }
-                if (startTime.isNotBlank() && !validTime) {
-                    Text("زمان یا مدت جلسه معتبر نیست.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                }
-            }
-        },
-        confirmButton = {
-            Button(
-                enabled = title.isNotBlank() && validTime,
-                onClick = {
-                    onSave(
-                        StudySession(
-                            id = session?.id ?: UUID.randomUUID().toString(),
-                            title = title.trim(),
-                            subject = subject.trim(),
-                            weekday = weekday,
-                            startMinutes = parsedTime!!,
-                            durationMinutes = parsedDuration!!,
-                            completed = session?.completed ?: false,
-                            scheduledDate = scheduledDate,
-                        ),
-                    )
-                },
-            ) { Text("ذخیره") }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("انصراف") } },
-    )
-
-    if (showTimePicker) {
-        TimePickerDialog(
-            onDismissRequest = { showTimePicker = false },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        startTime = formatTime(timePickerState.hour * 60 + timePickerState.minute)
-                        showTimePicker = false
-                    },
-                ) { Text("تأیید") }
-            },
-            dismissButton = {
-                TextButton(onClick = { showTimePicker = false }) { Text("انصراف") }
-            },
-        ) {
-            TimePicker(state = timePickerState)
-        }
-    }
-
-    if (showDatePicker) {
+                    if (showDatePicker) {
         JalaliDatePickerDialog(
             initialIsoDate = scheduledDate,
             onDismiss = { showDatePicker = false },
