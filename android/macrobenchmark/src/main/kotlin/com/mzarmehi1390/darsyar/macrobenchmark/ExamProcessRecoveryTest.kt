@@ -63,13 +63,13 @@ class ExamProcessRecoveryTest {
                     "Save remained disabled after entering the exam name and dismissing the IME. " +
                         "The creation form is still invalid."
                 }
-                // The save control exposes an explicit merged accessibility click action.
-                // Activate that semantic action instead of tapping a potentially unrelated
-                // coordinate from a wrapper node.
-                check(saveButton.isClickable) {
-                    "Save accessibility node is not actionable: ${saveButton.visibleBounds}"
+                // Compose exposes the Button's content description to UIAutomator, but
+                // some Android/Compose combinations do not report the node's clickable flag.
+                // Tap the center of the verified, enabled button and assert the dialog closes.
+                val saveBounds = saveButton.visibleBounds
+                check(device.click(saveBounds.centerX(), saveBounds.centerY())) {
+                    "Unable to tap the enabled save button at $saveBounds"
                 }
-                saveButton.click()
 
                 // The input itself exposes the exam name to accessibility services.
                 // Wait for the creation dialog to close, then target the saved-row label.
