@@ -47,10 +47,11 @@ class ExamProcessRecoveryTest {
                 }
                 nameField.click()
                 nameField.setText(examName)
-
-                clickText("ذخیره")
-                waitForText("انصراف")
-                clickText("انصراف")
+                // Hide the IME so the dialog action row is fully available to UIAutomator.
+                device.pressBack()
+                waitForDescription("darsyar_exam_configure_answer_key")
+                clickDescription("darsyar_exam_configure_answer_key")
+                clickDescription("darsyar_exam_save")
 
                 clickDescription("darsyar_exam_start")
                 waitForDescription("darsyar_exam_timer")

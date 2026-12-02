@@ -726,6 +726,9 @@ private fun AddExamSheetDialog(
                     Checkbox(
                         checked = configureAnswerKey,
                         onCheckedChange = { configureAnswerKey = it },
+                        modifier = Modifier.semantics {
+                            contentDescription = "darsyar_exam_configure_answer_key"
+                        },
                     )
                     Text("ورود کلید پاسخ پس از ساخت")
                 }
@@ -736,6 +739,7 @@ private fun AddExamSheetDialog(
                 onClick = {
                     onSave(name, parsedCount ?: 0, parsedDuration ?: 0, negativeMarking, configureAnswerKey)
                 },
+                modifier = Modifier.semantics { contentDescription = "darsyar_exam_save" },
                 enabled = name.isNotBlank() &&
                     parsedCount != null && parsedCount in 1..200 &&
                     parsedDuration != null,
