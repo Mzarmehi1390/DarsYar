@@ -671,24 +671,80 @@ private fun SessionCard(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    var actionsExpanded by remember(session.id) { mutableStateOf(false) }
-    Card(modifier = Modifier.darsYarAnimateContentSize()) {
-        Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(session.title, fontWeight = FontWeight.SemiBold)
+    val completed = session.completed
+    AmbientGlassSurface(
+        modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
+        spec = GlassMaterialSpec(
+            tintAlpha = if (completed) 0.15f else 0.11f,
+            refractionStrength = 0.16f,
+            specularIntensity = 0.10f,
+            cornerRadiusDp = 21f,
+        ),
+        tintColor = if (completed) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+            else MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
+        fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(9.dp),
+            ) {
+                TextButton(onClick = onToggle) {
+                    Text(
+                        if (completed) "✓ انجام‌شده" else "○ انجام‌نشده",
+                        color = if (completed) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 Text(
-                    "${session.subject} · ${session.scheduledDate?.let(::formatDueDate) ?: weekdayName(session.weekday)}",
-                    style = MaterialTheme.typography.bodySmall,
+                    "┃",
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.headlineSmall,
+                )
+                Text(
+                    session.title,
+                    modifier = Modifier.weight(1f),
+                    fontWeight = FontWeight.SemiBold,
+                    textDecoration = if (completed) androidx.compose.ui.text.style.TextDecoration.LineThrough else null,
+                    color = if (completed) MaterialTheme.colorScheme.onSurfaceVariant
+                        else MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(start = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    session.subject.ifBlank { "بدون درس مشخص" },
+                    style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Text("${formatTime(session.startMinutes)} · ${PersianDigits.format(session.durationMinutes)} دقیقه", style = MaterialTheme.typography.bodySmall)
+                Text("·", color = MaterialTheme.colorScheme.outline)
+                Text(
+                    formatTime(session.startMinutes),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text("·", color = MaterialTheme.colorScheme.outline)
+                Text(
+                    "${PersianDigits.format(session.durationMinutes)} دقیقه",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
-            Column(horizontalAlignment = Alignment.End) {
-                TextButton(onClick = onToggle) { Text(if (session.completed) "انجام شد" else "انجام نشده") }
-                TextButton(onClick = { actionsExpanded = true }) { Text("عملیات") }
-                DropdownMenu(expanded = actionsExpanded, onDismissRequest = { actionsExpanded = false }) {
-                    DropdownMenuItem(text = { Text("ویرایش") }, onClick = { actionsExpanded = false; onEdit() })
-                    DropdownMenuItem(text = { Text("حذف", color = MaterialTheme.colorScheme.error) }, onClick = { actionsExpanded = false; onDelete() })
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                TextButton(onClick = onEdit) { Text("ویرایش") }
+                TextButton(onClick = onDelete) {
+                    Text("حذف", color = MaterialTheme.colorScheme.error)
                 }
             }
         }
