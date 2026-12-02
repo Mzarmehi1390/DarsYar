@@ -35,6 +35,9 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimePickerDialog
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
@@ -716,6 +719,13 @@ private fun SessionEditorDialog(
     }
     var weekdayMenuExpanded by remember { mutableStateOf(false) }
     var startTime by remember(session?.id) { mutableStateOf(session?.startMinutes?.let(::formatTime) ?: "16:00") }
+    var showTimePicker by remember(session?.id) { mutableStateOf(false) }
+    val initialTime = parseTime(startTime) ?: 16 * 60
+    val timePickerState = rememberTimePickerState(
+        initialHour = initialTime / 60,
+        initialMinute = initialTime % 60,
+        is24Hour = true,
+    )
     var duration by remember(session?.id) { mutableStateOf(session?.durationMinutes?.let(PersianDigits::format) ?: PersianDigits.format(55)) }
     var scheduledDate by remember(session?.id, initialDate) {
         mutableStateOf<String?>(session?.scheduledDate ?: initialDate.toString())
@@ -761,12 +771,23 @@ private fun SessionEditorDialog(
                         }
                     }
                 }
-                OutlinedTextField(
-                    value = startTime,
-                    onValueChange = { startTime = it.filter { char -> PersianDigits.isSupportedDigit(char) || char == ':' }.take(5) },
-                    label = { Text("زمان شروع (HH:mm)") },
-                    singleLine = true,
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("ساعت شروع", style = MaterialTheme.typography.labelLarge)
+                        Text(
+                            startTime,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    TextButton(onClick = { showTimePicker = true }) {
+                        Text("انتخاب ساعت")
+                    }
+                }
                 OutlinedTextField(
                     value = duration,
                     onValueChange = { duration = it.filter(PersianDigits::isSupportedDigit).take(4) },
@@ -808,6 +829,25 @@ private fun SessionEditorDialog(
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("انصراف") } },
     )
+
+    if (showTimePicker) {
+        TimePickerDialog(
+            onDismissRequest = { showTimePicker = false },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        startTime = formatTime(timePickerState.hour * 60 + timePickerState.minute)
+                        showTimePicker = false
+                    },
+                ) { Text("تأیید") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showTimePicker = false }) { Text("انصراف") }
+            },
+        ) {
+            TimePicker(state = timePickerState)
+        }
+    }
 
     if (showDatePicker) {
         JalaliDatePickerDialog(
