@@ -106,14 +106,12 @@ fun ExamsScreen(viewModel: ExamViewModel) {
         }
     }
 
-    LaunchedEffect(state.activeExamId, state.isLoading) {
-        val activeId = state.activeExamId
-        if (!state.isLoading && activeId != null && takingSheet == null) {
-            if (activeSheet == null) {
-                viewModel.clearActiveExam(activeId)
-            } else {
-                takingSheet = activeSheet
-            }
+    LaunchedEffect(state.activeExamId, activeSheet?.id, state.isLoading) {
+        // Room can emit its initial empty snapshot before the persisted sheet list
+        // is delivered. Never clear an active ID merely because that first snapshot
+        // does not contain its sheet; wait for the matching sheet to become available.
+        if (!state.isLoading && state.activeExamId != null && activeSheet != null && takingSheet == null) {
+            takingSheet = activeSheet
         }
     }
 
