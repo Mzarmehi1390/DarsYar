@@ -29,7 +29,10 @@ class ExamProcessRecoveryTest {
             setupBlock = {
                 // Isolate this scenario from previous emulator runs.
                 device.executeShellCommand("pm clear $TARGET_PACKAGE")
-                startActivityAndWait()
+                // Launch the app's exported activity explicitly during setup. Going through
+                // the Pixel Launcher here made the test depend on launcher responsiveness.
+                device.executeShellCommand("am start -W -n $TARGET_PACKAGE/.MainActivity")
+                waitForDescription("darsyar_nav_exams")
 
                 openExams()
                 // A previously active exam is intentionally auto-resumed by ExamsScreen.
