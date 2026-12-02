@@ -197,7 +197,9 @@ fun ExamsScreen(viewModel: ExamViewModel) {
                                     ) {
                                         Text(
                                             sheet.name,
-                                            modifier = Modifier.weight(1f),
+                                            modifier = Modifier.weight(1f).semantics {
+                                                contentDescription = "darsyar_exam_saved_sheet_${sheet.name}"
+                                            },
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.SemiBold,
                                         )

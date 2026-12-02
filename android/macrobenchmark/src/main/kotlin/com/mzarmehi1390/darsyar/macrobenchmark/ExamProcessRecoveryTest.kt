@@ -53,9 +53,12 @@ class ExamProcessRecoveryTest {
                 clickDescription("darsyar_exam_configure_answer_key")
                 clickDescription("darsyar_exam_save")
 
-                // Saving writes through the ViewModel/Room pipeline. Wait until the
-                // persisted sheet is rendered before looking for its row actions.
-                waitForText(examName)
+                // The input itself exposes the exam name to accessibility services.
+                // Wait for the creation dialog to close, then target the saved-row label.
+                check(device.wait(Until.gone(By.text("برگهٔ آزمون جدید")), UI_TIMEOUT_MILLIS)) {
+                    "Exam creation dialog did not close after save."
+                }
+                waitForDescription("darsyar_exam_saved_sheet_$examName")
                 clickDescription("darsyar_exam_start")
                 waitForDescription("darsyar_exam_timer")
                 waitForTextStartsWith("زمان باقی‌مانده:")
