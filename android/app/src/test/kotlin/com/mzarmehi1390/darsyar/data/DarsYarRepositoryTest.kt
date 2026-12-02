@@ -441,7 +441,7 @@ class DarsYarRepositoryTest {
 
 
     @Test
-    fun copyWeekPlan_migratesLegacyWeekdaySessionsIntoConcreteTargetDatesAtomically() = runBlocking {
+    fun copyWeekPlan_ignoresLegacyWeekdayOnlySessionsAndMalformedDates() = runBlocking {
         val sourceStart = LocalDate.parse("2026-11-21")
         val legacy = StudySession(
             id = "legacy-weekly",
@@ -464,8 +464,7 @@ class DarsYarRepositoryTest {
         repository.upsertStudySession(legacy)
         repository.upsertStudySession(malformed)
 
-        val service = PlannerWeekCopyService()
-        val plan = service.createNextWeekPlan(
+        val plan = PlannerWeekCopyService().createNextWeekPlan(
             repository.observeStudySessions().first(),
             repository.observeTasks().first(),
             sourceStart,
@@ -473,16 +472,11 @@ class DarsYarRepositoryTest {
             { "copy-${it.id}" },
         )
 
-        assertEquals(listOf(legacy), plan.sourceSessions)
-        assertEquals(PlannerWeekCopyResult.Copied(1, 0), repository.copyWeekPlan(plan))
-        val persisted = repository.observeStudySessions().first().associateBy(StudySession::id)
-        assertEquals(legacy, persisted[legacy.id])
-        assertEquals(malformed, persisted[malformed.id])
-        val copied = persisted.getValue("copy-legacy-weekly")
-        assertEquals("2026-12-01", copied.scheduledDate)
-        assertEquals(2, copied.weekday)
-        assertFalse(copied.completed)
-        assertEquals(3, persisted.size)
+        assertTrue(plan.sourceSessions.isEmpty())
+        assertTrue(plan.copiedSessions.isEmpty())
+        assertEquals(PlannerWeekCopyResult.Copied(0, 0), repository.copyWeekPlan(plan))
+        val persisted = repository.observeStudySessions().first()
+        assertEquals(listOf(legacy, malformed), persisted)
     }
 
     @Test
