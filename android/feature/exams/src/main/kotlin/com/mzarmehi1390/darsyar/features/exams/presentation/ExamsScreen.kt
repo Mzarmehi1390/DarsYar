@@ -815,18 +815,14 @@ private fun AddExamSheetDialog(
             }
             Button(
                 onClick = submitExam,
+                modifier = Modifier.semantics {
+                    contentDescription = "darsyar_exam_save"
+                },
                 enabled = name.isNotBlank() &&
                     parsedCount != null && parsedCount in 1..200 &&
                     parsedDuration != null,
             ) {
-                // Button merges descendant semantics into its native clickable
-                // node, so UIAutomator resolves the actual action, not a wrapper.
-                Text(
-                    "ذخیره",
-                    modifier = Modifier.semantics {
-                        contentDescription = "darsyar_exam_save"
-                    },
-                )
+                Text("ذخیره")
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("انصراف") } },
