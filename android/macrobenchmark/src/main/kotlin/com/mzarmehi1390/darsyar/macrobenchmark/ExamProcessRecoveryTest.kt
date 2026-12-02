@@ -63,7 +63,10 @@ class ExamProcessRecoveryTest {
                     "Save remained disabled after entering the exam name and dismissing the IME. " +
                         "The creation form is still invalid."
                 }
-                saveButton.click()
+                // The description node can be an accessibility wrapper rather than the
+                // actionable Material button on some Compose/UIAutomator combinations.
+                // Click the visible button label so the actual click action is dispatched.
+                clickText("ذخیره")
 
                 // The input itself exposes the exam name to accessibility services.
                 // Wait for the creation dialog to close, then target the saved-row label.
