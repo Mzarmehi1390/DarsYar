@@ -221,9 +221,9 @@ fun PlannerScreen(viewModel: PlannerViewModel) {
                                         .clickable(role = Role.Button) { selectedDate = date }
                                         .semantics {
                                             contentDescription = if (date == today) {
-                                                "امروز، ${weekdayName(day)}، ${PersianDigits.format(jalaliDate.day)}/${PersianDigits.format(jalaliDate.month)}"
+                                                "امروز، ${weekdayName(day)}، ${PersianDigits.toPersianDigits(jalaliDate.toDisplayString())}"
                                             } else {
-                                                "انتخاب ${weekdayName(day)}، ${PersianDigits.format(jalaliDate.day)}/${PersianDigits.format(jalaliDate.month)}"
+                                                "انتخاب ${weekdayName(day)}، ${PersianDigits.toPersianDigits(jalaliDate.toDisplayString())}"
                                             }
                                             selected = isSelected
                                         },
