@@ -11,9 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +24,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassScene
+import com.mzarmehi1390.darsyar.core.graphics.GlassMaterialSpec
 import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassSurface
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
 import com.mzarmehi1390.darsyar.core.common.models.StudySession
@@ -67,11 +65,12 @@ fun StatisticsScreen(
             MetricCard("زمان برنامه‌ریزی", statistics.totalPlannedMinutes.toHourMinuteLabel(), Modifier.weight(1f))
             MetricCard("زمان مطالعه‌شده", statistics.totalCompletedMinutes.toHourMinuteLabel(), Modifier.weight(1f))
         }
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = colors.surfaceContainerHigh),
-            shape = RoundedCornerShape(24.dp),
-        ) {
+        AmbientGlassSurface(
+        modifier = Modifier.fillMaxWidth(),
+        spec = GlassMaterialSpec(tintAlpha = 0.11f, refractionStrength = 0.15f, specularIntensity = 0.10f, cornerRadiusDp = 24f),
+        tintColor = colors.primary.copy(alpha = 0.24f),
+        fallbackColor = colors.surfaceContainerHigh,
+    ) {
             Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Text("روند هفتگی مطالعه", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -88,11 +87,12 @@ fun StatisticsScreen(
                 }
             }
         }
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = colors.surfaceContainerHigh),
-            shape = RoundedCornerShape(24.dp),
-        ) {
+        AmbientGlassSurface(
+        modifier = Modifier.fillMaxWidth(),
+        spec = GlassMaterialSpec(tintAlpha = 0.11f, refractionStrength = 0.15f, specularIntensity = 0.10f, cornerRadiusDp = 24f),
+        tintColor = colors.tertiary.copy(alpha = 0.24f),
+        fallbackColor = colors.surfaceContainerHigh,
+    ) {
             Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("پیشرفت", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                 ProgressLine("تکمیل جلسات", statistics.completion, "${PersianDigits.format(statistics.totalCompletedMinutes)} از ${PersianDigits.format(statistics.totalPlannedMinutes)} دقیقه")
@@ -112,10 +112,11 @@ fun StatisticsScreen(
 @Composable
 private fun ExamPerformanceCard(summary: com.mzarmehi1390.darsyar.features.statistics.domain.ExamPerformanceSummary) {
     val colors = MaterialTheme.colorScheme
-    Card(
+    AmbientGlassSurface(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = colors.surfaceContainerHigh),
-        shape = RoundedCornerShape(24.dp),
+        spec = GlassMaterialSpec(tintAlpha = 0.11f, refractionStrength = 0.15f, specularIntensity = 0.10f, cornerRadiusDp = 24f),
+        tintColor = colors.primary.copy(alpha = 0.24f),
+        fallbackColor = colors.surfaceContainerHigh,
     ) {
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("عملکرد آزمون‌ها", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
@@ -160,7 +161,12 @@ private fun ExamMetric(label: String, percentage: Double?, modifier: Modifier = 
 
 @Composable
 private fun MetricCard(title: String, value: String, modifier: Modifier = Modifier) {
-    Card(modifier, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh), shape = RoundedCornerShape(20.dp)) {
+    AmbientGlassSurface(
+        modifier = modifier,
+        spec = GlassMaterialSpec(tintAlpha = 0.10f, refractionStrength = 0.13f, specularIntensity = 0.09f, cornerRadiusDp = 20f),
+        tintColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.20f),
+        fallbackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
