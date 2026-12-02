@@ -44,10 +44,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -747,16 +744,11 @@ private fun AddExamSheetDialog(
             }
             Button(
                 onClick = submitExam,
-                modifier = Modifier.semantics(mergeDescendants = true) {
+                // Keep the description on the button without merging the entire
+                // AlertDialog action row into its accessibility bounds. Material3's
+                // Button supplies its own native clickable semantics.
+                modifier = Modifier.semantics {
                     contentDescription = "darsyar_exam_save"
-                    role = Role.Button
-                    // Expose an explicit accessibility action on the same merged node.
-                    // This keeps TalkBack and UIAutomator activation aligned with the
-                    // actual Material button callback instead of a non-clickable wrapper.
-                    onClick(label = "ذخیره") {
-                        submitExam()
-                        true
-                    }
                 },
                 enabled = name.isNotBlank() &&
                     parsedCount != null && parsedCount in 1..200 &&
