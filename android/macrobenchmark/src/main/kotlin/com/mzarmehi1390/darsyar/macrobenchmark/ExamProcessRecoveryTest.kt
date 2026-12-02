@@ -63,16 +63,18 @@ class ExamProcessRecoveryTest {
                     "Save remained disabled after entering the exam name and dismissing the IME. " +
                         "The creation form is still invalid."
                 }
-                // Compose exposes the Button's content description to UIAutomator, but
-                // some Android/Compose combinations do not report the node's clickable flag.
-                // Tap the center of the verified, enabled button and assert the dialog closes.
+                // Prefer the accessibility action first. On some Compose/Android versions,
+                // the merged button node reports enabled but does not dispatch ACTION_CLICK;
+                // fall back to a physical tap only if the dialog remains visible.
                 val saveBounds = saveButton.visibleBounds
-                check(device.click(saveBounds.centerX(), saveBounds.centerY())) {
-                    "Unable to tap the enabled save button at $saveBounds"
+                saveButton.click()
+                if (!device.wait(Until.gone(By.desc("darsyar_exam_creation_dialog")), 2_000L)) {
+                    check(device.click(saveBounds.centerX(), saveBounds.centerY())) {
+                        "Unable to tap the enabled save button at $saveBounds"
+                    }
                 }
 
-                // The input itself exposes the exam name to accessibility services.
-                // Wait for the creation dialog to close, then target the saved-row label.
+                // Confirm the form actually closed before continuing with the saved exam.
                 waitForDescriptionGone("darsyar_exam_creation_dialog")
                 waitForDescription("darsyar_exam_saved_sheet_$examName")
                 clickDescription("darsyar_exam_start")
