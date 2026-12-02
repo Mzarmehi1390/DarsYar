@@ -773,7 +773,6 @@ private fun SessionEditorDialog(
             PlannerCalendar.weekdayForDateOrFallback(session?.scheduledDate, initialDate),
         )
     }
-    var weekdayMenuExpanded by remember { mutableStateOf(false) }
     var startTime by remember(session?.id) { mutableStateOf(session?.startMinutes?.let(::formatTime) ?: "16:00") }
     var showTimePicker by remember(session?.id) { mutableStateOf(false) }
     val initialTime = parseTime(startTime) ?: 16 * 60
@@ -802,27 +801,22 @@ private fun SessionEditorDialog(
             ) {
                 OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("عنوان جلسه") }, singleLine = true)
                 OutlinedTextField(value = subject, onValueChange = { subject = it }, label = { Text("درس (اختیاری)") }, singleLine = true)
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("روز هفته", style = MaterialTheme.typography.labelLarge)
-                        Text(weekdayName(weekday), style = MaterialTheme.typography.bodySmall)
-                    }
-                    TextButton(onClick = { weekdayMenuExpanded = true }) { Text("انتخاب روز") }
-                    DropdownMenu(expanded = weekdayMenuExpanded, onDismissRequest = { weekdayMenuExpanded = false }) {
-                        weekdayNames.forEachIndexed { index, name ->
-                            DropdownMenuItem(
-                                text = { Text(name) },
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("روز هفته", style = MaterialTheme.typography.labelLarge)
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(listOf(6, 0, 1, 2, 3, 4, 5), key = { it }) { day ->
+                            FilterChip(
+                                selected = weekday == day,
                                 onClick = {
-                                    weekday = index
-                                    scheduledDate = scheduledDate
-                                        ?.let(PlannerCalendar::parseDateKey)
-                                        ?.let { currentDate ->
-                                            PlannerCalendar.dateKey(
-                                                PlannerCalendar.dateForWeekday(currentDate, index),
-                                            )
-                                        }
-                                    weekdayMenuExpanded = false
+                                    weekday = day
+                                    scheduledDate = PlannerCalendar.dateKey(
+                                        PlannerCalendar.dateForWeekday(
+                                            PlannerCalendar.startOfWeek(initialDate),
+                                            day,
+                                        ),
+                                    )
                                 },
+                                label = { Text(weekdayName(day)) },
                             )
                         }
                     }
