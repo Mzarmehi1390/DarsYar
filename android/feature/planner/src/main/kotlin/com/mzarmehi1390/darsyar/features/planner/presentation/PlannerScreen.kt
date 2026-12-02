@@ -250,9 +250,10 @@ fun PlannerScreen(viewModel: PlannerViewModel) {
                                             verticalAlignment = Alignment.CenterVertically,
                                         ) {
                                             Text(
-                                                weekdayName(day),
+                                                if (date == today) "${weekdayName(day)} · امروز" else weekdayName(day),
                                                 fontWeight = FontWeight.SemiBold,
                                                 color = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer
+                                                    else if (date == today) MaterialTheme.colorScheme.primary
                                                     else MaterialTheme.colorScheme.onSurface,
                                             )
                                             Text(
