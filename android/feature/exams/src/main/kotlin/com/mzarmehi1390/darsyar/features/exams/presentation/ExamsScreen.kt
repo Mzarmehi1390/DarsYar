@@ -744,17 +744,18 @@ private fun AddExamSheetDialog(
             }
             Button(
                 onClick = submitExam,
-                // Keep the description on the button without merging the entire
-                // AlertDialog action row into its accessibility bounds. Material3's
-                // Button supplies its own native clickable semantics.
-                modifier = Modifier.semantics {
-                    contentDescription = "darsyar_exam_save"
-                },
                 enabled = name.isNotBlank() &&
                     parsedCount != null && parsedCount in 1..200 &&
                     parsedDuration != null,
             ) {
-                Text("ذخیره")
+                // Button merges descendant semantics into its native clickable
+                // node, so UIAutomator resolves the actual action, not a wrapper.
+                Text(
+                    "ذخیره",
+                    modifier = Modifier.semantics {
+                        contentDescription = "darsyar_exam_save"
+                    },
+                )
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("انصراف") } },
