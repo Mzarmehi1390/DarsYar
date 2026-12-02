@@ -52,7 +52,8 @@ class ExamProcessRecoveryTest {
                 waitForText("انصراف")
                 clickText("انصراف")
 
-                clickText("شروع آزمون")
+                clickDescription("darsyar_exam_start")
+                waitForDescription("darsyar_exam_timer")
                 waitForTextStartsWith("زمان باقی‌مانده:")
 
                 // Force a durable paused snapshot before the benchmark kills the process.

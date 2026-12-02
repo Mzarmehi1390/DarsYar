@@ -220,15 +220,18 @@ fun ExamsScreen(viewModel: ExamViewModel) {
                                                 fontWeight = FontWeight.SemiBold,
                                             )
                                         } else {
-                                            Button(onClick = {
-                                                viewModel.startExam(sheet.id) { result ->
-                                                    if (result == ExamActionResult.Success) {
-                                                        takingSheet = state.sheets.firstOrNull { it.id == sheet.id } ?: sheet
-                                                    } else {
-                                                        scope.launch { snackbar.showSnackbar(result.toMessage()) }
+                                            Button(
+                                                onClick = {
+                                                    viewModel.startExam(sheet.id) { result ->
+                                                        if (result == ExamActionResult.Success) {
+                                                            takingSheet = state.sheets.firstOrNull { it.id == sheet.id } ?: sheet
+                                                        } else {
+                                                            scope.launch { snackbar.showSnackbar(result.toMessage()) }
+                                                        }
                                                     }
-                                                }
-                                            }) { Text(if (sheet.answers.isEmpty()) "شروع آزمون" else "ادامه آزمون") }
+                                                },
+                                                modifier = Modifier.semantics { contentDescription = "darsyar_exam_start" },
+                                            ) { Text(if (sheet.answers.isEmpty()) "شروع آزمون" else "ادامه آزمون") }
                                             Button(onClick = {
                                                 viewModel.completeExam(sheet.id) { result ->
                                                     scope.launch { snackbar.showSnackbar(result.toMessage()) }
@@ -810,6 +813,7 @@ private fun ExamTakingDialog(
                     val seconds = totalSeconds % 60
                     Text(
                         "زمان باقی‌مانده: %02d:%02d".format(minutes, seconds),
+                        modifier = Modifier.semantics { contentDescription = "darsyar_exam_timer" },
                         color = if (totalSeconds <= 60) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold,
                     )
