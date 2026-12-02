@@ -655,6 +655,7 @@ private fun AddExamSheetDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.semantics { contentDescription = "darsyar_exam_creation_dialog" },
         title = { Text("برگهٔ آزمون جدید") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

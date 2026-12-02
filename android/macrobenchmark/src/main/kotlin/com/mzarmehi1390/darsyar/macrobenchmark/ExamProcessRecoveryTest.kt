@@ -55,9 +55,7 @@ class ExamProcessRecoveryTest {
 
                 // The input itself exposes the exam name to accessibility services.
                 // Wait for the creation dialog to close, then target the saved-row label.
-                check(device.wait(Until.gone(By.text("برگهٔ آزمون جدید")), UI_TIMEOUT_MILLIS)) {
-                    "Exam creation dialog did not close after save."
-                }
+                waitForDescriptionGone("darsyar_exam_creation_dialog")
                 waitForDescription("darsyar_exam_saved_sheet_$examName")
                 clickDescription("darsyar_exam_start")
                 waitForDescription("darsyar_exam_timer")
@@ -95,6 +93,19 @@ class ExamProcessRecoveryTest {
                 .mapNotNull { it.text }
                 .distinct()
             "Timed out waiting for accessibility control: $value. Visible text: $visibleTexts"
+        }
+    }
+
+    private fun MacrobenchmarkScope.waitForDescriptionGone(value: String) {
+        check(device.wait(Until.gone(By.desc(value)), UI_TIMEOUT_MILLIS)) {
+            val visibleTexts = device.findObjects(By.clazz("android.widget.TextView"))
+                .mapNotNull { it.text }
+                .distinct()
+            val visibleDescriptions = device.findObjects(By.clazz("android.view.View"))
+                .mapNotNull { it.contentDescription?.toString() }
+                .distinct()
+            "Accessibility control did not disappear: $value. " +
+                "Visible text: $visibleTexts. Visible descriptions: $visibleDescriptions"
         }
     }
 
