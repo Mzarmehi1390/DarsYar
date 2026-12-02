@@ -766,13 +766,12 @@ private fun SessionEditorDialog(
 ) {
     var title by remember(session?.id) { mutableStateOf(session?.title.orEmpty()) }
     var subject by remember(session?.id) { mutableStateOf(session?.subject.orEmpty()) }
-    // Legacy sessions inherit the editor's effective initial date.
     var weekday by remember(session?.id, initialDate) {
-        mutableStateOf(
-            PlannerCalendar.weekdayForDateOrFallback(session?.scheduledDate, initialDate),
-        )
+        mutableStateOf(PlannerCalendar.weekdayForDateOrFallback(session?.scheduledDate, initialDate))
     }
-    var startTime by remember(session?.id) { mutableStateOf(session?.startMinutes?.let(::formatTime) ?: "16:00") }
+    var startTime by remember(session?.id) {
+        mutableStateOf(session?.startMinutes?.let(::formatTime) ?: "16:00")
+    }
     var showTimePicker by remember(session?.id) { mutableStateOf(false) }
     val initialTime = parseTime(startTime) ?: 16 * 60
     val timePickerState = rememberTimePickerState(
@@ -780,7 +779,9 @@ private fun SessionEditorDialog(
         initialMinute = initialTime % 60,
         is24Hour = true,
     )
-    var duration by remember(session?.id) { mutableStateOf(session?.durationMinutes?.let(PersianDigits::format) ?: PersianDigits.format(55)) }
+    var duration by remember(session?.id) {
+        mutableStateOf(session?.durationMinutes?.let(PersianDigits::format) ?: PersianDigits.format(55))
+    }
     var scheduledDate by remember(session?.id, initialDate) {
         mutableStateOf<String?>(session?.scheduledDate ?: initialDate.toString())
     }
@@ -801,8 +802,18 @@ private fun SessionEditorDialog(
                 modifier = Modifier.fillMaxWidth().heightIn(max = 480.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("عنوان جلسه") }, singleLine = true)
-                OutlinedTextField(value = subject, onValueChange = { subject = it }, label = { Text("درس (اختیاری)") }, singleLine = true)
+                OutlinedTextField(
+                    value = title,
+                    onValueChange = { title = it },
+                    label = { Text("عنوان جلسه") },
+                    singleLine = true,
+                )
+                OutlinedTextField(
+                    value = subject,
+                    onValueChange = { subject = it },
+                    label = { Text("درس (اختیاری)") },
+                    singleLine = true,
+                )
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("روز هفته", style = MaterialTheme.typography.labelLarge)
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -841,7 +852,102 @@ private fun SessionEditorDialog(
                             Text(if (showTimePicker) "بستن انتخابگر" else "انتخاب ساعت")
                         }
                     }
-                    if (showDatePicker) {
+                    if (showTimePicker) {
+                        AmbientGlassSurface(
+                            modifier = Modifier.fillMaxWidth(),
+                            spec = GlassMaterialSpec(
+                                tintAlpha = 0.10f,
+                                refractionStrength = 0.12f,
+                                specularIntensity = 0.08f,
+                                cornerRadiusDp = 20f,
+                            ),
+                            tintColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
+                            fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                        ) {
+                            Column(
+                                modifier = Modifier.fillMaxWidth().padding(12.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                TimePicker(state = timePickerState)
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.End,
+                                ) {
+                                    TextButton(onClick = { showTimePicker = false }) { Text("انصراف") }
+                                    Button(
+                                        onClick = {
+                                            startTime = formatTime(
+                                                timePickerState.hour * 60 + timePickerState.minute,
+                                            )
+                                            showTimePicker = false
+                                        },
+                                    ) { Text("اعمال ساعت") }
+                                }
+                            }
+                        }
+                    }
+                }
+                OutlinedTextField(
+                    value = duration,
+                    onValueChange = { duration = it.filter(PersianDigits::isSupportedDigit).take(4) },
+                    label = { Text("مدت (دقیقه)") },
+                    singleLine = true,
+                )
+                Text(
+                    scheduledDate?.let { "تاریخ مشخص: ${formatDueDate(it)}" }
+                        ?: "جلسهٔ هفتگی بر اساس روز انتخاب‌شده",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(onClick = { showDatePicker = true }) { Text("تعیین تاریخ") }
+                    if (scheduledDate != null) {
+                        TextButton(onClick = { scheduledDate = null }) { Text("حذف تاریخ") }
+                    }
+                }
+                when {
+                    !validStartTime -> Text(
+                        "ساعت شروع معتبر نیست.",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    !validDuration -> Text(
+                        "مدت جلسه باید بین ۱ تا ۱۴۴۰ دقیقه باشد.",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    !staysWithinDay -> Text(
+                        "جلسه نباید از نیمه‌شب عبور کند؛ ساعت شروع یا مدت را تغییر بده.",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                enabled = title.isNotBlank() && validTime,
+                onClick = {
+                    onSave(
+                        StudySession(
+                            id = session?.id ?: UUID.randomUUID().toString(),
+                            title = title.trim(),
+                            subject = subject.trim(),
+                            weekday = weekday,
+                            startMinutes = parsedTime!!,
+                            durationMinutes = parsedDuration!!,
+                            completed = session?.completed ?: false,
+                            scheduledDate = scheduledDate,
+                        ),
+                    )
+                },
+            ) { Text("ذخیره") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("انصراف") } },
+    )
+
+    if (showDatePicker) {
         JalaliDatePickerDialog(
             initialIsoDate = scheduledDate,
             onDismiss = { showDatePicker = false },
