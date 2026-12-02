@@ -670,6 +670,7 @@ private fun AddExamSheetDialog(
                     value = count,
                     onValueChange = { count = PersianDigits.toPersianDigits(PersianDigits.toLatinDigits(it).filter(Char::isDigit).take(3)) },
                     label = { Text("تعداد سؤال") },
+                    modifier = Modifier.semantics { contentDescription = "darsyar_exam_question_count" },
                     singleLine = true,
                 )
                 Text("مدت آزمون", style = MaterialTheme.typography.labelLarge)
@@ -677,21 +678,21 @@ private fun AddExamSheetDialog(
                     OutlinedTextField(
                         value = hours,
                         onValueChange = { hours = PersianDigits.toPersianDigits(PersianDigits.toLatinDigits(it).filter(Char::isDigit).take(2)) },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).semantics { contentDescription = "darsyar_exam_duration_hours" },
                         label = { Text("ساعت") },
                         singleLine = true,
                     )
                     OutlinedTextField(
                         value = minutes,
                         onValueChange = { minutes = PersianDigits.toPersianDigits(PersianDigits.toLatinDigits(it).filter(Char::isDigit).take(2)) },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).semantics { contentDescription = "darsyar_exam_duration_minutes" },
                         label = { Text("دقیقه") },
                         singleLine = true,
                     )
                     OutlinedTextField(
                         value = seconds,
                         onValueChange = { seconds = PersianDigits.toPersianDigits(PersianDigits.toLatinDigits(it).filter(Char::isDigit).take(2)) },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).semantics { contentDescription = "darsyar_exam_duration_seconds" },
                         label = { Text("ثانیه") },
                         singleLine = true,
                     )

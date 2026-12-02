@@ -51,7 +51,24 @@ class ExamProcessRecoveryTest {
                 device.pressBack()
                 waitForDescription("darsyar_exam_configure_answer_key")
                 clickDescription("darsyar_exam_configure_answer_key")
-                clickDescription("darsyar_exam_save")
+
+                // Verify Compose retained the default duration after text entry and IME dismissal.
+                assertFieldValue("darsyar_exam_name", examName)
+                assertFieldValue("darsyar_exam_question_count", "۲۰")
+                assertFieldValue("darsyar_exam_duration_hours", "۰")
+                assertFieldValue("darsyar_exam_duration_minutes", "۳۰")
+                assertFieldValue("darsyar_exam_duration_seconds", "۰")
+                val saveButton = checkNotNull(device.findObject(By.desc("darsyar_exam_save")))
+                check(saveButton.isEnabled) {
+                    "Save remained disabled. Fields: " + listOf(
+                        "darsyar_exam_name",
+                        "darsyar_exam_question_count",
+                        "darsyar_exam_duration_hours",
+                        "darsyar_exam_duration_minutes",
+                        "darsyar_exam_duration_seconds",
+                    ).associateWith { device.findObject(By.desc(it))?.text }
+                }
+                saveButton.click()
 
                 // The input itself exposes the exam name to accessibility services.
                 // Wait for the creation dialog to close, then target the saved-row label.
@@ -85,6 +102,15 @@ class ExamProcessRecoveryTest {
 
     private fun MacrobenchmarkScope.openExams() {
         clickDescription("darsyar_nav_exams")
+    }
+
+    private fun MacrobenchmarkScope.assertFieldValue(description: String, expected: String) {
+        val field = checkNotNull(device.findObject(By.desc(description))) {
+            "Missing form field: $description"
+        }
+        check(field.text == expected) {
+            "Unexpected value in " + description + ": expected <" + expected + ">, actual <" + field.text + ">"
+        }
     }
 
     private fun MacrobenchmarkScope.waitForDescription(value: String) {
