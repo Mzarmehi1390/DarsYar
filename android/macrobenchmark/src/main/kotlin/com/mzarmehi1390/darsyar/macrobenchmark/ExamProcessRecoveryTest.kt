@@ -54,12 +54,19 @@ class ExamProcessRecoveryTest {
 
                 clickText("شروع آزمون")
                 waitForTextStartsWith("زمان باقی‌مانده:")
+
+                // Force a durable paused snapshot before the benchmark kills the process.
+                clickText("توقف موقت")
+                waitForText("ادامهٔ زمان")
+                clickText("ذخیره و خروج")
+                waitForText(examName)
             },
             measureBlock = {
                 // StartupMode.COLD terminates the target process after setupBlock.
                 // A fresh MainActivity/ExamViewModel must load the durable Room state.
                 startActivityAndWait()
                 openExams()
+                waitForText("آزمون‌ها")
                 waitForText(examName)
                 waitForTextStartsWith("زمان باقی‌مانده:")
                 assertTrue(
