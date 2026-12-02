@@ -9,9 +9,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -37,11 +36,10 @@ import java.util.UUID
 
 @Composable
 fun PlannerTaskCard(task: StudyTask, onToggle: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
-    var actionsExpanded by remember(task.id) { mutableStateOf(false) }
     AmbientGlassSurface(
         modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
         spec = GlassMaterialSpec(
-            tintAlpha = 0.11f,
+            tintAlpha = if (task.done) 0.15f else 0.11f,
             refractionStrength = 0.16f,
             specularIntensity = 0.10f,
             cornerRadiusDp = 18f,
@@ -50,17 +48,28 @@ fun PlannerTaskCard(task: StudyTask, onToggle: () -> Unit, onEdit: () -> Unit, o
         fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Checkbox(
+                checked = task.done,
+                onCheckedChange = { onToggle() },
+            )
+            Column(
+                Modifier.weight(1f).padding(start = 6.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
                 Text(
                     task.title,
                     fontWeight = FontWeight.SemiBold,
                     textDecoration = if (task.done) TextDecoration.LineThrough else null,
                     color = if (task.done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                 )
-                Text(task.subject, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    task.subject.ifBlank { "بدون درس مشخص" },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 Text(
                     task.dueDate?.let { "سررسید: ${formatTaskDueDate(it)}" } ?: "بدون تاریخ سررسید",
                     style = MaterialTheme.typography.labelSmall,
@@ -68,11 +77,9 @@ fun PlannerTaskCard(task: StudyTask, onToggle: () -> Unit, onEdit: () -> Unit, o
                 )
             }
             Column(horizontalAlignment = Alignment.End) {
-                TextButton(onClick = { actionsExpanded = true }) { Text("عملیات") }
-                DropdownMenu(expanded = actionsExpanded, onDismissRequest = { actionsExpanded = false }) {
-                    DropdownMenuItem(text = { Text("ویرایش") }, onClick = { actionsExpanded = false; onEdit() })
-                    DropdownMenuItem(text = { Text(if (task.done) "بازگردانی" else "انجام شد") }, onClick = { actionsExpanded = false; onToggle() })
-                    DropdownMenuItem(text = { Text("حذف", color = MaterialTheme.colorScheme.error) }, onClick = { actionsExpanded = false; onDelete() })
+                TextButton(onClick = onEdit) { Text("ویرایش") }
+                TextButton(onClick = onDelete) {
+                    Text("حذف", color = MaterialTheme.colorScheme.error)
                 }
             }
         }
