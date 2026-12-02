@@ -1,6 +1,8 @@
 package com.mzarmehi1390.darsyar.features.dashboard.presentation
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,10 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -32,6 +32,7 @@ import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassScene
 import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassSurface
 import com.mzarmehi1390.darsyar.core.graphics.GlassMaterialSpec
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
@@ -158,29 +159,54 @@ fun DashboardScreen(
                         )
                     }
                 }
+                // Quick actions are independent of task availability. Keep them
+                // visible for first launch and when every task is already complete.
                 item {
-                    AmbientGlassSurface(
-                        modifier = Modifier.fillMaxWidth(),
-                        spec = GlassMaterialSpec(
-                            tintAlpha = 0.12f,
-                            refractionStrength = 0.16f,
-                            specularIntensity = 0.12f,
-                            cornerRadiusDp = 22f,
-                        ),
-                        tintColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.64f),
-                        fallbackColor = MaterialTheme.colorScheme.surfaceContainer,
-                    ) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth().padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            Text("دسترسی سریع", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            ) {
-                                Button(onClick = onPlanner, modifier = Modifier.weight(1f)) { Text("برنامه‌ریزی درسی") }
-                                OutlinedButton(onClick = onExams, modifier = Modifier.weight(1f)) { Text("پاسخ‌برگ آزمون") }
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(
+                            "دسترسی سریع",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        BoxWithConstraints(Modifier.fillMaxWidth()) {
+                            if (maxWidth < 360.dp) {
+                                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    DashboardQuickAction(
+                                        title = "برنامه‌ریزی درسی",
+                                        subtitle = "مدیریت وظایف و جلسات مطالعه",
+                                        actionLabel = "رفتن به برنامه‌ریز ←",
+                                        tintColor = MaterialTheme.colorScheme.secondary,
+                                        onClick = onPlanner,
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                    DashboardQuickAction(
+                                        title = "پاسخ‌برگ آزمون",
+                                        subtitle = "ساخت آزمون و ثبت پاسخ‌ها",
+                                        actionLabel = "رفتن به آزمون‌ها ←",
+                                        tintColor = MaterialTheme.colorScheme.tertiary,
+                                        onClick = onExams,
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                }
+                            } else {
+                                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    DashboardQuickAction(
+                                        title = "برنامه‌ریزی درسی",
+                                        subtitle = "مدیریت وظایف و جلسات مطالعه",
+                                        actionLabel = "رفتن به برنامه‌ریز ←",
+                                        tintColor = MaterialTheme.colorScheme.secondary,
+                                        onClick = onPlanner,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    DashboardQuickAction(
+                                        title = "پاسخ‌برگ آزمون",
+                                        subtitle = "ساخت آزمون و ثبت پاسخ‌ها",
+                                        actionLabel = "رفتن به آزمون‌ها ←",
+                                        tintColor = MaterialTheme.colorScheme.tertiary,
+                                        onClick = onExams,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                }
                             }
                         }
                     }
@@ -221,5 +247,37 @@ fun DashboardScreen(
             },
             dismissButton = { TextButton(onClick = { deletingTask = null }) { Text("انصراف") } },
         )
+    }
+}
+
+
+@Composable
+private fun DashboardQuickAction(
+    title: String,
+    subtitle: String,
+    actionLabel: String,
+    tintColor: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    AmbientGlassSurface(
+        modifier = modifier.clickable(role = Role.Button, onClick = onClick),
+        spec = GlassMaterialSpec(
+            tintAlpha = 0.13f,
+            refractionStrength = 0.17f,
+            specularIntensity = 0.12f,
+            cornerRadiusDp = 22f,
+        ),
+        tintColor = tintColor.copy(alpha = 0.48f),
+        fallbackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
+            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(actionLabel, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+        }
     }
 }
