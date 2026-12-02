@@ -1,5 +1,6 @@
 package com.mzarmehi1390.darsyar.navigation
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -10,6 +11,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -19,6 +22,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassScene
+import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassSurface
 import com.mzarmehi1390.darsyar.data.AppBackupSettingsGateway
 import com.mzarmehi1390.darsyar.core.datastore.DarsYarPreferencesRepository
 import com.mzarmehi1390.darsyar.features.dashboard.presentation.DashboardActionResult
@@ -101,17 +106,31 @@ fun NativeAppNavigation(
         AppDestination("تنظیمات", "⚙", currentDestination?.route == SettingsRoute::class.qualifiedName, ::navigateSettings),
     )
     Scaffold(bottomBar = {
-        NavigationBar {
-            destinations.forEach { destination ->
-                NavigationBarItem(
-                    modifier = Modifier.semantics {
-                        if (destination.label == "آزمون‌ها") contentDescription = "darsyar_nav_exams"
-                    },
-                    selected = destination.selected,
-                    onClick = destination.onClick,
-                    icon = { Text(destination.symbol, style = MaterialTheme.typography.titleLarge) },
-                    label = { Text(destination.label) },
-                )
+        AmbientGlassScene(
+            modifier = Modifier.fillMaxWidth(),
+            fallbackColor = MaterialTheme.colorScheme.surface,
+        ) {
+            AmbientGlassSurface(
+                modifier = Modifier.fillMaxWidth(),
+                tintColor = MaterialTheme.colorScheme.primary,
+                fallbackColor = MaterialTheme.colorScheme.surface,
+            ) {
+                NavigationBar(
+                    containerColor = Color.Transparent,
+                    tonalElevation = 0.dp,
+                ) {
+                    destinations.forEach { destination ->
+                        NavigationBarItem(
+                            modifier = Modifier.semantics {
+                                if (destination.label == "آزمون‌ها") contentDescription = "darsyar_nav_exams"
+                            },
+                            selected = destination.selected,
+                            onClick = destination.onClick,
+                            icon = { Text(destination.symbol, style = MaterialTheme.typography.titleLarge) },
+                            label = { Text(destination.label) },
+                        )
+                    }
+                }
             }
         }
     }) { padding ->
