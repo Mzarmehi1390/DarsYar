@@ -41,8 +41,11 @@ class ExamProcessRecoveryTest {
                 clickDescription("darsyar_exam_create")
                 waitForText("برگهٔ آزمون جدید")
 
-                val nameField = device.findObjects(By.clazz("android.widget.EditText")).firstOrNull()
-                checkNotNull(nameField) { "Exam name field was not exposed to UI Automator." }
+                waitForDescription("darsyar_exam_name")
+                val nameField = checkNotNull(device.findObject(By.desc("darsyar_exam_name"))) {
+                    "Exam name field disappeared before text entry."
+                }
+                nameField.click()
                 nameField.setText(examName)
 
                 clickText("ذخیره")

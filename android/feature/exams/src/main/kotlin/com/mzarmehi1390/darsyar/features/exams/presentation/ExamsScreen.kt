@@ -658,6 +658,7 @@ private fun AddExamSheetDialog(
                     value = name,
                     onValueChange = { name = it },
                     label = { Text("نام آزمون") },
+                    modifier = Modifier.semantics { contentDescription = "darsyar_exam_name" },
                     singleLine = true,
                 )
                 OutlinedTextField(
