@@ -53,6 +53,9 @@ class ExamProcessRecoveryTest {
                 clickDescription("darsyar_exam_configure_answer_key")
                 clickDescription("darsyar_exam_save")
 
+                // Saving writes through the ViewModel/Room pipeline. Wait until the
+                // persisted sheet is rendered before looking for its row actions.
+                waitForText(examName)
                 clickDescription("darsyar_exam_start")
                 waitForDescription("darsyar_exam_timer")
                 waitForTextStartsWith("زمان باقی‌مانده:")
@@ -94,7 +97,14 @@ class ExamProcessRecoveryTest {
 
     private fun MacrobenchmarkScope.clickDescription(value: String) {
         check(device.wait(Until.hasObject(By.desc(value)), UI_TIMEOUT_MILLIS)) {
-            "Timed out waiting for accessibility control: $value"
+            val visibleTexts = device.findObjects(By.clazz("android.widget.TextView"))
+                .mapNotNull { it.text }
+                .distinct()
+            val visibleDescriptions = device.findObjects(By.clazz("android.view.View"))
+                .mapNotNull { it.contentDescription?.toString() }
+                .distinct()
+            "Timed out waiting for accessibility control: $value. " +
+                "Visible text: $visibleTexts. Visible descriptions: $visibleDescriptions"
         }
         checkNotNull(device.findObject(By.desc(value))) {
             "Accessibility control disappeared before click: $value"
