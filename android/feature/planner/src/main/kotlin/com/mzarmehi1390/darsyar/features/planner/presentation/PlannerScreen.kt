@@ -7,6 +7,11 @@ import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassScene
 import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassSurface
 import com.mzarmehi1390.darsyar.core.graphics.GlassMaterialSpec
 
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -206,17 +211,34 @@ fun PlannerScreen(viewModel: PlannerViewModel) {
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             items(weekDates, key = { it.toString() }) { date ->
                                 val day = PlannerCalendar.weekdayForDate(date)
+                                val jalaliDate = JalaliDate.fromGregorian(date)
                                 val summary = sessionSummariesByDate.getValue(date)
-                                Card(
-                                    onClick = { selectedDate = date },
-                                    modifier = Modifier.width(168.dp).heightIn(min = 126.dp),
-                                    colors = CardDefaults.cardColors(
-                                        containerColor = if (selectedDate == date) {
-                                            MaterialTheme.colorScheme.secondaryContainer
-                                        } else {
-                                            MaterialTheme.colorScheme.surfaceVariant
+                                val isSelected = selectedDate == date
+                                AmbientGlassSurface(
+                                    modifier = Modifier
+                                        .width(168.dp)
+                                        .heightIn(min = 126.dp)
+                                        .clickable(role = Role.Button) { selectedDate = date }
+                                        .semantics {
+                                            contentDescription = "انتخاب ${weekdayName(day)}، ${PersianDigits.format(jalaliDate.day)}/${PersianDigits.format(jalaliDate.month)}"
+                                            selected = isSelected
                                         },
+                                    spec = GlassMaterialSpec(
+                                        tintAlpha = if (isSelected) 0.19f else 0.10f,
+                                        refractionStrength = 0.14f,
+                                        specularIntensity = if (isSelected) 0.15f else 0.08f,
+                                        cornerRadiusDp = 18f,
                                     ),
+                                    tintColor = if (isSelected) {
+                                        MaterialTheme.colorScheme.secondary.copy(alpha = 0.52f)
+                                    } else {
+                                        MaterialTheme.colorScheme.surface.copy(alpha = 0.62f)
+                                    },
+                                    fallbackColor = if (isSelected) {
+                                        MaterialTheme.colorScheme.secondaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.surfaceContainerLow
+                                    },
                                 ) {
                                     Column(
                                         modifier = Modifier.fillMaxWidth().padding(12.dp),
@@ -227,9 +249,14 @@ fun PlannerScreen(viewModel: PlannerViewModel) {
                                             horizontalArrangement = Arrangement.SpaceBetween,
                                             verticalAlignment = Alignment.CenterVertically,
                                         ) {
-                                            Text(weekdayName(day), fontWeight = FontWeight.SemiBold)
                                             Text(
-                                                PersianDigits.format(date.dayOfMonth),
+                                                weekdayName(day),
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer
+                                                    else MaterialTheme.colorScheme.onSurface,
+                                            )
+                                            Text(
+                                                "${PersianDigits.format(jalaliDate.day)}/${PersianDigits.format(jalaliDate.month)}",
                                                 style = MaterialTheme.typography.labelMedium,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
@@ -239,10 +266,10 @@ fun PlannerScreen(viewModel: PlannerViewModel) {
                                             style = MaterialTheme.typography.labelSmall,
                                         )
                                         androidx.compose.material3.LinearProgressIndicator(
-                                            progress = summary.completion,
+                                            progress = summary.completion.toFloat().coerceIn(0f, 1f),
                                             modifier = Modifier.fillMaxWidth(),
                                             color = MaterialTheme.colorScheme.primary,
-                                            trackColor = MaterialTheme.colorScheme.surface,
+                                            trackColor = MaterialTheme.colorScheme.surfaceVariant,
                                         )
                                         Text(
                                             if (summary.sessionCount == 0) "بدون برنامه"
