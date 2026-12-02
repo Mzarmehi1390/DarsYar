@@ -251,14 +251,25 @@ fun ExamsScreen(viewModel: ExamViewModel) {
                                 item { EmptyExamCard("هنوز برگه‌ای ثبت نشده است.") }
                             } else {
                                 items(savedSheets, key = { it.id }) { sheet ->
-                                    Card(modifier = Modifier.darsYarAnimateContentSize()) {
+                                    AmbientGlassSurface(
+                                        modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize()
+                                            .semantics { contentDescription = "darsyar_exam_saved_card_${sheet.id}" },
+                                        spec = GlassMaterialSpec(
+                                            tintAlpha = 0.12f,
+                                            refractionStrength = 0.15f,
+                                            specularIntensity = 0.10f,
+                                            cornerRadiusDp = 20f,
+                                        ),
+                                        tintColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.30f),
+                                        fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                                    ) {
                                         Column(
                                             Modifier.fillMaxWidth().padding(14.dp),
-                                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                                            verticalArrangement = Arrangement.spacedBy(10.dp),
                                         ) {
                                             Row(
                                                 modifier = Modifier.fillMaxWidth(),
-                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp),
                                                 verticalAlignment = Alignment.CenterVertically,
                                             ) {
                                                 Text(
@@ -278,16 +289,18 @@ fun ExamsScreen(viewModel: ExamViewModel) {
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
-                                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                                if (sheet.isCompleted) {
-                                                    Text(
-                                                        "آزمون پایان یافته",
-                                                        modifier = Modifier.align(Alignment.CenterVertically),
-                                                        style = MaterialTheme.typography.labelLarge,
-                                                        color = MaterialTheme.colorScheme.primary,
-                                                        fontWeight = FontWeight.SemiBold,
-                                                    )
-                                                } else {
+                                            if (sheet.isCompleted) {
+                                                Text(
+                                                    "آزمون پایان یافته",
+                                                    style = MaterialTheme.typography.labelLarge,
+                                                    color = MaterialTheme.colorScheme.primary,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                )
+                                            } else {
+                                                Row(
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                                ) {
                                                     Button(
                                                         onClick = {
                                                             viewModel.startExam(sheet.id) { result ->
@@ -298,18 +311,32 @@ fun ExamsScreen(viewModel: ExamViewModel) {
                                                                 }
                                                             }
                                                         },
-                                                        modifier = Modifier.semantics { contentDescription = "darsyar_exam_start" },
+                                                        modifier = Modifier.weight(1f).semantics {
+                                                            contentDescription = "darsyar_exam_start"
+                                                        },
                                                     ) { Text(if (sheet.answers.isEmpty()) "شروع آزمون" else "ادامه آزمون") }
-                                                    Button(onClick = {
-                                                        viewModel.completeExam(sheet.id) { result ->
-                                                            scope.launch { snackbar.showSnackbar(result.toMessage()) }
-                                                        }
-                                                    }) { Text("ثبت نتیجه") }
+                                                    androidx.compose.material3.OutlinedButton(
+                                                        onClick = {
+                                                            viewModel.completeExam(sheet.id) { result ->
+                                                                scope.launch { snackbar.showSnackbar(result.toMessage()) }
+                                                            }
+                                                        },
+                                                        modifier = Modifier.weight(1f),
+                                                    ) { Text("ثبت نتیجه") }
                                                 }
-                                                TextButton(onClick = { answerKeySheet = sheet }) { Text("کلید پاسخ") }
+                                            }
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            ) {
+                                                androidx.compose.material3.OutlinedButton(
+                                                    onClick = { answerKeySheet = sheet },
+                                                    modifier = Modifier.weight(1f),
+                                                ) { Text("کلید پاسخ") }
                                                 TextButton(
                                                     onClick = { deleteSheet = sheet },
                                                     enabled = state.sheets.size > 1,
+                                                    modifier = Modifier.weight(1f),
                                                 ) { Text("حذف", color = MaterialTheme.colorScheme.error) }
                                             }
                                         }
