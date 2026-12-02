@@ -220,7 +220,11 @@ fun PlannerScreen(viewModel: PlannerViewModel) {
                                         .heightIn(min = 126.dp)
                                         .clickable(role = Role.Button) { selectedDate = date }
                                         .semantics {
-                                            contentDescription = "انتخاب ${weekdayName(day)}، ${PersianDigits.format(jalaliDate.day)}/${PersianDigits.format(jalaliDate.month)}"
+                                            contentDescription = if (date == today) {
+                                                "امروز، ${weekdayName(day)}، ${PersianDigits.format(jalaliDate.day)}/${PersianDigits.format(jalaliDate.month)}"
+                                            } else {
+                                                "انتخاب ${weekdayName(day)}، ${PersianDigits.format(jalaliDate.day)}/${PersianDigits.format(jalaliDate.month)}"
+                                            }
                                             selected = isSelected
                                         },
                                     spec = GlassMaterialSpec(
