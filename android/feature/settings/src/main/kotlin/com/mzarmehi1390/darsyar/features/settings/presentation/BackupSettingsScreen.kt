@@ -3,6 +3,7 @@ package com.mzarmehi1390.darsyar.features.settings.presentation
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -134,7 +135,14 @@ fun BackupSettingsScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         AmbientGlassSurface(modifier = Modifier.fillMaxWidth()) {
-            Text("تنظیمات", modifier = Modifier.padding(18.dp), style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("تنظیمات", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+                Text(
+                    "ظاهر و نگهداری اطلاعات برنامه را مدیریت کن.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
         AmbientGlassSurface(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -159,15 +167,17 @@ fun BackupSettingsScreen(
             }
         }
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().clickable {
+                scope.launch { preferencesRepository.setAnimationsEnabled(!preferences.animationsEnabled) }
+            }.padding(vertical = 2.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text("انیمیشن‌های برنامه", style = MaterialTheme.typography.titleMedium)
                 Text(
-                    if (preferences.animationsEnabled) "تنظیم انیمیشن‌ها روشن است."
-                    else "تنظیم انیمیشن‌ها خاموش است.",
+                    if (preferences.animationsEnabled) "حرکت‌ها و جابه‌جایی‌های نرم فعال هستند."
+                    else "حالت سبک: حرکت‌های کوتاه و کم‌جلوه اجرا می‌شوند.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -184,6 +194,23 @@ fun BackupSettingsScreen(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+            }
+        }
+        AmbientGlassSurface(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                Modifier.fillMaxWidth().padding(14.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("▣", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.headlineMedium)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("ذخیره‌سازی محلی", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "وظایف و پاسخ‌ها روی همین دستگاه ذخیره می‌شوند.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
         AmbientGlassSurface(modifier = Modifier.fillMaxWidth()) {

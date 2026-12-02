@@ -50,6 +50,18 @@ class ExamProcessRecoveryTest {
                 }
                 nameField.click()
                 nameField.setText(examName)
+
+                // Set the duration explicitly instead of relying on the dialog's initial
+                // state. This keeps the recovery scenario independent of defaults and
+                // verifies that a valid timer value is persisted with the exam.
+                val durationMinutesField = checkNotNull(
+                    device.findObject(By.desc("darsyar_exam_duration_minutes")),
+                ) {
+                    "Exam duration field disappeared before timer configuration."
+                }
+                durationMinutesField.click()
+                durationMinutesField.setText("30")
+
                 // Hide the IME so the dialog action row is fully available to UIAutomator.
                 device.pressBack()
                 waitForDescription("darsyar_exam_configure_answer_key")
