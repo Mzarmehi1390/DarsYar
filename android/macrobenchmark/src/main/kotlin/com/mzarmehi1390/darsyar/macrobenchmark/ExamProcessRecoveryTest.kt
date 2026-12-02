@@ -63,10 +63,16 @@ class ExamProcessRecoveryTest {
                     "Save remained disabled after entering the exam name and dismissing the IME. " +
                         "The creation form is still invalid."
                 }
-                // The description node can be an accessibility wrapper rather than the
-                // actionable Material button on some Compose/UIAutomator combinations.
-                // Click the visible button label so the actual click action is dispatched.
-                clickText("ذخیره")
+                // Compose may expose the button's semantics wrapper without a reliable
+                // accessibility click action. Tap the center of the enabled button's actual
+                // visible bounds so the pointer event reaches the Material button.
+                val saveBounds = saveButton.visibleBounds
+                check(saveBounds.width() > 0 && saveBounds.height() > 0) {
+                    "Save button has no visible hit target: $saveBounds"
+                }
+                check(device.click(saveBounds.centerX(), saveBounds.centerY())) {
+                    "Could not dispatch a pointer tap to the visible save button: $saveBounds"
+                }
 
                 // The input itself exposes the exam name to accessibility services.
                 // Wait for the creation dialog to close, then target the saved-row label.
