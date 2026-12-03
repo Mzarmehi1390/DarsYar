@@ -24,7 +24,7 @@ data class AppStateEntity(
     val studyTimerDeadlineEpochMillis: Long? = null,
     @ColumnInfo(defaultValue = "NULL")
     val studyTimerStartedAtEpochMillis: Long? = null,
-    @ColumnInfo(defaultValue = "")
+    @ColumnInfo(defaultValue = "''")
     val studyTimerSubject: String = "",
     @ColumnInfo(defaultValue = "1")
     val studyTimerIsPaused: Boolean = true,

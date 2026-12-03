@@ -94,7 +94,7 @@ class DatabaseMigrationsTest {
             context,
             DarsYarDatabase::class.java,
             name,
-        ).addMigrations(MIGRATION_1_2).build()
+        ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
 
         try {
             // Opening through Room runs its real migration path and validates every entity.
@@ -125,6 +125,41 @@ class DatabaseMigrationsTest {
         } finally {
             roomDatabase.close()
             context.deleteDatabase(name)
+        }
+    }
+
+
+    @Test
+    fun migration2To3_addsFocusTimerDefaultsWithoutChangingExamState() {
+        val database = openVersionOneDatabase()
+        database.execSQL(
+            """
+            INSERT INTO app_state (
+                id, activeExamId, legacyImportCompleted, updatedAtEpochMillis
+            ) VALUES (0, 'active-exam', 1, 123456789)
+            """.trimIndent(),
+        )
+
+        MIGRATION_1_2.migrate(database)
+        MIGRATION_2_3.migrate(database)
+
+        database.query(
+            """
+            SELECT activeExamId, studyTimerDurationSeconds, studyTimerRemainingSeconds,
+                   studyTimerDeadlineEpochMillis, studyTimerStartedAtEpochMillis,
+                   studyTimerSubject, studyTimerIsPaused, legacyImportCompleted
+            FROM app_state WHERE id = 0
+            """.trimIndent(),
+        ).use { cursor ->
+            assertTrue(cursor.moveToFirst())
+            assertEquals("active-exam", cursor.getString(0))
+            assertEquals(1_500, cursor.getInt(1))
+            assertEquals(1_500, cursor.getInt(2))
+            assertTrue(cursor.isNull(3))
+            assertTrue(cursor.isNull(4))
+            assertEquals("", cursor.getString(5))
+            assertEquals(1, cursor.getInt(6))
+            assertEquals(1, cursor.getInt(7))
         }
     }
 
