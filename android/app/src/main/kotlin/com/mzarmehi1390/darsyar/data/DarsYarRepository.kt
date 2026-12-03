@@ -17,6 +17,7 @@ import com.mzarmehi1390.darsyar.features.planner.domain.PlannerCalendar
 import com.mzarmehi1390.darsyar.features.planner.domain.PlannerOperations
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudySession
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTask
+import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTimerSnapshot
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.first
@@ -49,6 +50,46 @@ class DarsYarRepository @Inject constructor(
 
     override fun observeActiveExamId(): Flow<String?> =
         database.appStateDao().observe().map { it?.activeExamId }
+
+    override fun observeStudyTimer(): Flow<StudyTimerSnapshot> =
+        database.appStateDao().observe().map { state ->
+            if (state == null) StudyTimerSnapshot()
+            else StudyTimerSnapshot(
+                durationSeconds = state.studyTimerDurationSeconds,
+                remainingSeconds = state.studyTimerRemainingSeconds,
+                deadlineEpochMillis = state.studyTimerDeadlineEpochMillis,
+                startedAtEpochMillis = state.studyTimerStartedAtEpochMillis,
+                subject = state.studyTimerSubject,
+                isPaused = state.studyTimerIsPaused,
+            )
+        }
+
+    override suspend fun saveStudyTimer(snapshot: StudyTimerSnapshot) {
+        require(snapshot.durationSeconds in 60..28_800)
+        require(snapshot.remainingSeconds in 0..snapshot.durationSeconds)
+        require(snapshot.subject.length <= 120)
+        database.withTransaction {
+            val current = database.appStateDao().get()
+            database.appStateDao().upsert(
+                (current ?: AppStateEntity(
+                    activeExamId = null,
+                    updatedAtEpochMillis = System.currentTimeMillis(),
+                )).copy(
+                    studyTimerDurationSeconds = snapshot.durationSeconds,
+                    studyTimerRemainingSeconds = snapshot.remainingSeconds,
+                    studyTimerDeadlineEpochMillis = snapshot.deadlineEpochMillis,
+                    studyTimerStartedAtEpochMillis = snapshot.startedAtEpochMillis,
+                    studyTimerSubject = snapshot.subject.trim(),
+                    studyTimerIsPaused = snapshot.isPaused,
+                    updatedAtEpochMillis = System.currentTimeMillis(),
+                ),
+            )
+        }
+    }
+
+    override suspend fun clearStudyTimer() {
+        saveStudyTimer(StudyTimerSnapshot())
+    }
 
     /**
      * Read every portable record under one Room transaction so an exported

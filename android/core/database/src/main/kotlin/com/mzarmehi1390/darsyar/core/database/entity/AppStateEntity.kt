@@ -16,6 +16,18 @@ data class AppStateEntity(
     val activeExamRemainingSeconds: Int = 0,
     @ColumnInfo(defaultValue = "0")
     val activeExamIsPaused: Boolean = false,
+    @ColumnInfo(defaultValue = "1500")
+    val studyTimerDurationSeconds: Int = 1500,
+    @ColumnInfo(defaultValue = "1500")
+    val studyTimerRemainingSeconds: Int = 1500,
+    @ColumnInfo(defaultValue = "NULL")
+    val studyTimerDeadlineEpochMillis: Long? = null,
+    @ColumnInfo(defaultValue = "NULL")
+    val studyTimerStartedAtEpochMillis: Long? = null,
+    @ColumnInfo(defaultValue = "")
+    val studyTimerSubject: String = "",
+    @ColumnInfo(defaultValue = "1")
+    val studyTimerIsPaused: Boolean = true,
     val legacyImportCompleted: Boolean = false,
     val updatedAtEpochMillis: Long,
 ) {

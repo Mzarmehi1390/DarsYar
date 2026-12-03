@@ -31,3 +31,15 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
         )
     }
 }
+
+/** Adds a durable focus-timer snapshot without changing existing exam state. */
+val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE app_state ADD COLUMN studyTimerDurationSeconds INTEGER NOT NULL DEFAULT 1500")
+        db.execSQL("ALTER TABLE app_state ADD COLUMN studyTimerRemainingSeconds INTEGER NOT NULL DEFAULT 1500")
+        db.execSQL("ALTER TABLE app_state ADD COLUMN studyTimerDeadlineEpochMillis INTEGER DEFAULT NULL")
+        db.execSQL("ALTER TABLE app_state ADD COLUMN studyTimerStartedAtEpochMillis INTEGER DEFAULT NULL")
+        db.execSQL("ALTER TABLE app_state ADD COLUMN studyTimerSubject TEXT NOT NULL DEFAULT ''")
+        db.execSQL("ALTER TABLE app_state ADD COLUMN studyTimerIsPaused INTEGER NOT NULL DEFAULT 1")
+    }
+}
