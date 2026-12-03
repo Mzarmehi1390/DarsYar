@@ -71,7 +71,12 @@ fun GlassActionButton(
         val pressScale by glassPressScale(interactionSource)
         AmbientGlassSurface(
             modifier = modifier
-                .graphicsLayer { scaleX = pressScale; scaleY = pressScale }
+                .graphicsLayer {
+                    val enabledAlpha = if (enabled) 1f else 0.48f
+                    alpha = enabledAlpha
+                    scaleX = pressScale
+                    scaleY = pressScale
+                }
                 .defaultMinSize(minHeight = 48.dp)
                 .clickable(
                     enabled = enabled,
@@ -113,7 +118,11 @@ fun GlassIconControl(
     val pressScale by glassPressScale(interactionSource)
     AmbientGlassSurface(
         modifier = modifier
-            .graphicsLayer { scaleX = pressScale; scaleY = pressScale }
+            .graphicsLayer {
+                alpha = if (enabled) 1f else 0.48f
+                scaleX = pressScale
+                scaleY = pressScale
+            }
             .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
             .semantics { contentDescription = description }
             .clickable(
