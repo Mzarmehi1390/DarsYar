@@ -12,7 +12,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Captures frame timing while navigating to and scrolling the planner.
+ * Captures startup and frame timing while navigating to and scrolling the planner.
  * Results are frame timing percentiles/jank, not direct GPU power readings.
  */
 @RunWith(AndroidJUnit4::class)
@@ -29,15 +29,14 @@ class PlannerFrameTimingBenchmark {
             startupMode = StartupMode.WARM,
             setupBlock = {
                 pressHome()
+            },
+            measureBlock = {
+                // Keep launch inside measureBlock so StartupTimingMetric observes it.
                 startActivityAndWait()
                 check(device.wait(Until.hasObject(By.text("برنامه‌ریز")), UI_TIMEOUT_MILLIS)) {
                     "Planner navigation item was not visible."
                 }
-            },
-            measureBlock = {
-                checkNotNull(device.findObject(By.text("برنامه‌ریز"))) {
-                    "Planner navigation item disappeared."
-                }.click()
+                checkNotNull(device.findObject(By.text("برنامه‌ریز"))).click()
                 device.waitForIdle()
                 repeat(4) {
                     device.swipe(

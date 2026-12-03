@@ -43,8 +43,6 @@ fun PlannerTaskCard(task: StudyTask, onToggle: () -> Unit, onEdit: () -> Unit, o
             specularIntensity = 0.10f,
             cornerRadiusDp = 18f,
         ),
-        tintColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
-        fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),

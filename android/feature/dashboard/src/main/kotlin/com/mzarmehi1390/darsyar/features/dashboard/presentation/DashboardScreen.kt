@@ -28,7 +28,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
-import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassScene
 import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassSurface
 import com.mzarmehi1390.darsyar.core.graphics.GlassMaterialSpec
 import androidx.compose.ui.Modifier
@@ -84,137 +83,136 @@ fun DashboardScreen(
     var showTaskEditor by remember { mutableStateOf(false) }
     var deletingTask by remember { mutableStateOf<StudyTask?>(null) }
 
-    AmbientGlassScene(modifier = Modifier.fillMaxSize()) {
-        Scaffold(
-            containerColor = Color.Transparent,
-            snackbarHost = { SnackbarHost(snackbar) },
-        ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding)) {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(24.dp),
-                verticalArrangement = Arrangement.spacedBy(18.dp),
-            ) {
-                item {
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("درس‌یار", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
-                        Text("برنامه‌ریزی هوشمند برای یادگیری بهتر", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+    Scaffold(
+        containerColor = Color.Transparent,
+        snackbarHost = { SnackbarHost(snackbar) },
+    ) { padding ->
+    Box(Modifier.fillMaxSize().padding(padding)) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(24.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+        ) {
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("درس‌یار", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+                    Text("برنامه‌ریزی هوشمند برای یادگیری بهتر", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                item {
-                    AmbientGlassSurface(
-                        modifier = Modifier.fillMaxWidth(),
-                        spec = GlassMaterialSpec(
-                            tintAlpha = 0.16f,
-                            refractionStrength = 0.20f,
-                            specularIntensity = 0.14f,
-                            cornerRadiusDp = 24f,
-                        ),
-                        tintColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.72f),
-                        fallbackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    ) {
-                        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Text("تمرکز امروز · پیشرفت کارها", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                Text("${PersianDigits.format(completedCount)} از ${PersianDigits.format(summary.totalCount)} کار انجام‌شده")
-                                Text(if (tasks.isEmpty()) "—" else "${PersianDigits.format(summary.progressPercent)}٪", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-                            }
-                            LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
-                            when {
-                                state.isLoading -> Text("در حال دریافت اطلاعات…", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                errorMessage != null -> Text(errorMessage, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                                tasks.isEmpty() -> Text("هنوز کاری ثبت نکرده‌ای. از برنامه‌ریز اولین کار خودت را اضافه کن.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                else -> Text("${PersianDigits.format(summary.remainingCount)} کار باقی مانده است.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
+            }
+            item {
+                AmbientGlassSurface(
+                    modifier = Modifier.fillMaxWidth(),
+                    spec = GlassMaterialSpec(
+                        tintAlpha = 0.16f,
+                        refractionStrength = 0.20f,
+                        specularIntensity = 0.14f,
+                        cornerRadiusDp = 24f,
+                    ),
+                    tintColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.72f),
+                    fallbackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text("تمرکز امروز · پیشرفت کارها", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text("${PersianDigits.format(completedCount)} از ${PersianDigits.format(summary.totalCount)} کار انجام‌شده")
+                            Text(if (tasks.isEmpty()) "—" else "${PersianDigits.format(summary.progressPercent)}٪", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                        }
+                        LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+                        when {
+                            state.isLoading -> Text("در حال دریافت اطلاعات…", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            errorMessage != null -> Text(errorMessage, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                            tasks.isEmpty() -> Text("هنوز کاری ثبت نکرده‌ای. از برنامه‌ریز اولین کار خودت را اضافه کن.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            else -> Text("${PersianDigits.format(summary.remainingCount)} کار باقی مانده است.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
-                item {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text("کارهای پیشِ رو", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                        Spacer(Modifier.weight(1f))
-                        TextButton(onClick = onPlanner) { Text("مشاهده همه") }
-                    }
+            }
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("کارهای پیشِ رو", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.weight(1f))
+                    TextButton(onClick = onPlanner) { Text("مشاهده همه") }
                 }
-                if (state.isLoading) {
-                    item { Text("در حال بارگذاری کارها…", color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                } else if (pendingTasks.isEmpty()) {
-                    item {
-                        Text(
-                            if (tasks.isEmpty()) "با افزودن کار در برنامه‌ریز، آن‌ها را اینجا دنبال کن."
-                            else "عالی است؛ فعلاً کار ناتمامی نداری.",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                } else {
-                    items(pendingTasks, key = StudyTask::id) { task ->
-                        PlannerTaskCard(
-                            task = task,
-                            onToggle = { onToggleTask(task) },
-                            onEdit = { editingTask = task; showTaskEditor = true },
-                            onDelete = { deletingTask = task },
-                        )
-                    }
-                }
-                // Quick actions are independent of task availability. Keep them
-                // visible for first launch and when every task is already complete.
+            }
+            if (state.isLoading) {
+                item { Text("در حال بارگذاری کارها…", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            } else if (pendingTasks.isEmpty()) {
                 item {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text(
-                            "دسترسی سریع",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        BoxWithConstraints(Modifier.fillMaxWidth()) {
-                            if (maxWidth < 360.dp) {
-                                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                    DashboardQuickAction(
-                                        title = "برنامه‌ریزی درسی",
-                                        subtitle = "مدیریت وظایف و جلسات مطالعه",
-                                        actionLabel = "رفتن به برنامه‌ریز ←",
-                                        tintColor = MaterialTheme.colorScheme.secondary,
-                                        onClick = onPlanner,
-                                        modifier = Modifier.fillMaxWidth(),
-                                    )
-                                    DashboardQuickAction(
-                                        title = "پاسخ‌برگ آزمون",
-                                        subtitle = "ساخت آزمون و ثبت پاسخ‌ها",
-                                        actionLabel = "رفتن به آزمون‌ها ←",
-                                        tintColor = MaterialTheme.colorScheme.tertiary,
-                                        onClick = onExams,
-                                        modifier = Modifier.fillMaxWidth(),
-                                    )
-                                }
-                            } else {
-                                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    DashboardQuickAction(
-                                        title = "برنامه‌ریزی درسی",
-                                        subtitle = "مدیریت وظایف و جلسات مطالعه",
-                                        actionLabel = "رفتن به برنامه‌ریز ←",
-                                        tintColor = MaterialTheme.colorScheme.secondary,
-                                        onClick = onPlanner,
-                                        modifier = Modifier.weight(1f),
-                                    )
-                                    DashboardQuickAction(
-                                        title = "پاسخ‌برگ آزمون",
-                                        subtitle = "ساخت آزمون و ثبت پاسخ‌ها",
-                                        actionLabel = "رفتن به آزمون‌ها ←",
-                                        tintColor = MaterialTheme.colorScheme.tertiary,
-                                        onClick = onExams,
-                                        modifier = Modifier.weight(1f),
-                                    )
-                                }
+                    Text(
+                        if (tasks.isEmpty()) "با افزودن کار در برنامه‌ریز، آن‌ها را اینجا دنبال کن."
+                        else "عالی است؛ فعلاً کار ناتمامی نداری.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            } else {
+                items(pendingTasks, key = StudyTask::id) { task ->
+                    PlannerTaskCard(
+                        task = task,
+                        onToggle = { onToggleTask(task) },
+                        onEdit = { editingTask = task; showTaskEditor = true },
+                        onDelete = { deletingTask = task },
+                    )
+                }
+            }
+            // Quick actions are independent of task availability. Keep them
+            // visible for first launch and when every task is already complete.
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                        "دسترسی سریع",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        if (maxWidth < 360.dp) {
+                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                DashboardQuickAction(
+                                    title = "برنامه‌ریزی درسی",
+                                    subtitle = "مدیریت وظایف و جلسات مطالعه",
+                                    actionLabel = "رفتن به برنامه‌ریز ←",
+                                    tintColor = MaterialTheme.colorScheme.secondary,
+                                    onClick = onPlanner,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                                DashboardQuickAction(
+                                    title = "پاسخ‌برگ آزمون",
+                                    subtitle = "ساخت آزمون و ثبت پاسخ‌ها",
+                                    actionLabel = "رفتن به آزمون‌ها ←",
+                                    tintColor = MaterialTheme.colorScheme.tertiary,
+                                    onClick = onExams,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                            }
+                        } else {
+                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                DashboardQuickAction(
+                                    title = "برنامه‌ریزی درسی",
+                                    subtitle = "مدیریت وظایف و جلسات مطالعه",
+                                    actionLabel = "رفتن به برنامه‌ریز ←",
+                                    tintColor = MaterialTheme.colorScheme.secondary,
+                                    onClick = onPlanner,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                DashboardQuickAction(
+                                    title = "پاسخ‌برگ آزمون",
+                                    subtitle = "ساخت آزمون و ثبت پاسخ‌ها",
+                                    actionLabel = "رفتن به آزمون‌ها ←",
+                                    tintColor = MaterialTheme.colorScheme.tertiary,
+                                    onClick = onExams,
+                                    modifier = Modifier.weight(1f),
+                                )
                             }
                         }
                     }
                 }
             }
         }
-        }
     }
+    }
+
 
     if (showTaskEditor) {
         TaskEditorDialog(

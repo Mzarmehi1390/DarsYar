@@ -55,7 +55,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import com.mzarmehi1390.darsyar.core.common.JalaliDate
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
 import com.mzarmehi1390.darsyar.core.designsystem.darsYarAnimateContentSize
-import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassScene
 import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassSurface
 import com.mzarmehi1390.darsyar.core.graphics.GlassMaterialSpec
 import com.mzarmehi1390.darsyar.features.exams.domain.ExamPercentageCalculator
@@ -127,410 +126,409 @@ fun ExamsScreen(viewModel: ExamViewModel) {
         }
     }
 
-    AmbientGlassScene(modifier = Modifier.fillMaxSize()) {
-    Scaffold(
-        containerColor = Color.Transparent,
-        snackbarHost = { SnackbarHost(snackbar) },
-        floatingActionButton = {
-            Button(
-                onClick = { showAddSheet = true },
-                modifier = Modifier.semantics { contentDescription = "darsyar_exam_create" },
-            ) { Text("برگهٔ جدید") }
-        },
-    ) { contentPadding ->
-        Column(
-            modifier = Modifier.fillMaxSize().padding(contentPadding).padding(horizontal = 20.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+Scaffold(
+    containerColor = Color.Transparent,
+    snackbarHost = { SnackbarHost(snackbar) },
+    floatingActionButton = {
+        Button(
+            onClick = { showAddSheet = true },
+            modifier = Modifier.semantics { contentDescription = "darsyar_exam_create" },
+        ) { Text("برگهٔ جدید") }
+    },
+) { contentPadding ->
+    Column(
+        modifier = Modifier.fillMaxSize().padding(contentPadding).padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        AmbientGlassSurface(
+            modifier = Modifier.fillMaxWidth(),
+            spec = GlassMaterialSpec(
+                tintAlpha = 0.13f,
+                refractionStrength = 0.15f,
+                specularIntensity = 0.11f,
+                cornerRadiusDp = 22f,
+            ),
+            tintColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.56f),
+            fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ) {
-            AmbientGlassSurface(
-                modifier = Modifier.fillMaxWidth(),
-                spec = GlassMaterialSpec(
-                    tintAlpha = 0.13f,
-                    refractionStrength = 0.15f,
-                    specularIntensity = 0.11f,
-                    cornerRadiusDp = 22f,
-                ),
-                tintColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.56f),
-                fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Column(
-                    Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Text("آزمون‌ها", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                    Text("برگه‌ها را مدیریت کن و نتیجهٔ آزمون‌هایت را نگه دار.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("آزمون‌ها", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                Text("برگه‌ها را مدیریت کن و نتیجهٔ آزمون‌هایت را نگه دار.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        state.errorMessage?.let { message ->
+            Card(modifier = Modifier.darsYarAnimateContentSize(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
+                Text(message, modifier = Modifier.padding(12.dp), color = MaterialTheme.colorScheme.onErrorContainer)
+            }
+        }
+        if (state.isLoading) {
+            Column(Modifier.fillMaxWidth().weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                CircularProgressIndicator()
+            }
+        } else {
+            LazyRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                items(
+                    listOf(
+                        0 to "ساخت آزمون",
+                        1 to "آزمون‌های من",
+                        2 to "تاریخچه",
+                        3 to "محاسبه درصد",
+                    ),
+                    key = { it.first },
+                ) { (index, label) ->
+                    FilterChip(
+                        selected = selectedExamSection == index,
+                        onClick = { selectedExamSection = index },
+                        label = { Text(label) },
+                        modifier = Modifier.semantics {
+                            contentDescription = "darsyar_exam_section_$index"
+                        },
+                    )
                 }
             }
-            state.errorMessage?.let { message ->
-                Card(modifier = Modifier.darsYarAnimateContentSize(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
-                    Text(message, modifier = Modifier.padding(12.dp), color = MaterialTheme.colorScheme.onErrorContainer)
-                }
-            }
-            if (state.isLoading) {
-                Column(Modifier.fillMaxWidth().weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    CircularProgressIndicator()
-                }
-            } else {
-                LazyRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    items(
-                        listOf(
-                            0 to "ساخت آزمون",
-                            1 to "آزمون‌های من",
-                            2 to "تاریخچه",
-                            3 to "محاسبه درصد",
-                        ),
-                        key = { it.first },
-                    ) { (index, label) ->
-                        FilterChip(
-                            selected = selectedExamSection == index,
-                            onClick = { selectedExamSection = index },
-                            label = { Text(label) },
-                            modifier = Modifier.semantics {
-                                contentDescription = "darsyar_exam_section_$index"
-                            },
-                        )
-                    }
-                }
-                LazyColumn(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    item {
-                        state.activeExamId?.let { activeId ->
-                            activeSheet?.let { activeSheet ->
-                                AmbientGlassSurface(
-                                    modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize()
-                                        .semantics { contentDescription = "darsyar_active_exam_card" },
-                                    spec = GlassMaterialSpec(tintAlpha = 0.15f, refractionStrength = 0.17f, specularIntensity = 0.12f, cornerRadiusDp = 20f),
-                                    tintColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.42f),
-                                    fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                                ) {
-                                    Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                        Text("آزمون فعال", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                                        Text(activeSheet.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer, fontWeight = FontWeight.Bold)
-                                        Text("پاسخ‌های ثبت‌شده محفوظ‌اند؛ می‌توانی ادامه بدهی.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                                        Button(onClick = { takingSheet = activeSheet }) { Text("بازگشت به آزمون") }
-                                    }
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                item {
+                    state.activeExamId?.let { activeId ->
+                        activeSheet?.let { activeSheet ->
+                            AmbientGlassSurface(
+                                modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize()
+                                    .semantics { contentDescription = "darsyar_active_exam_card" },
+                                spec = GlassMaterialSpec(tintAlpha = 0.15f, refractionStrength = 0.17f, specularIntensity = 0.12f, cornerRadiusDp = 20f),
+                                tintColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.42f),
+                                fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                            ) {
+                                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Text("آزمون فعال", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                                    Text(activeSheet.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer, fontWeight = FontWeight.Bold)
+                                    Text("پاسخ‌های ثبت‌شده محفوظ‌اند؛ می‌توانی ادامه بدهی.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                                    Button(onClick = { takingSheet = activeSheet }) { Text("بازگشت به آزمون") }
                                 }
                             }
                         }
                     }
-                    when (selectedExamSection) {
-                        0 -> {
-                            item {
+                }
+                when (selectedExamSection) {
+                    0 -> {
+                        item {
+                            AmbientGlassSurface(
+                                modifier = Modifier.fillMaxWidth(),
+                                spec = GlassMaterialSpec(
+                                    tintAlpha = 0.13f,
+                                    refractionStrength = 0.16f,
+                                    specularIntensity = 0.12f,
+                                    cornerRadiusDp = 22f,
+                                ),
+                                tintColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.34f),
+                                fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                            ) {
+                                Column(
+                                    Modifier.fillMaxWidth().padding(18.dp),
+                                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                                ) {
+                                    Text("ساخت آزمون جدید", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                                    Text(
+                                        "تعداد سؤال، زمان و نمرهٔ منفی را تعیین کن؛ سپس پاسخ‌برگ و کلید را آماده کن.",
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                    )
+                                    Text(
+                                        "${PersianDigits.format(state.sheets.size)} پاسخ‌برگ ذخیره‌شده در حساب تو وجود دارد.",
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        style = MaterialTheme.typography.bodySmall,
+                                    )
+                                    Button(onClick = { showAddSheet = true }) { Text("ایجاد پاسخ‌برگ") }
+                                }
+                            }
+                        }
+                    }
+                    1 -> {
+                        item {
+                            Text("برگه‌های ذخیره‌شده", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                        }
+                        if (state.sheets.isEmpty()) {
+                            item { EmptyExamCard("هنوز برگه‌ای ثبت نشده است.") }
+                        } else {
+                            items(savedSheets, key = { it.id }) { sheet ->
                                 AmbientGlassSurface(
-                                    modifier = Modifier.fillMaxWidth(),
+                                    modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize()
+                                        .semantics { contentDescription = "darsyar_exam_saved_card_${sheet.id}" },
                                     spec = GlassMaterialSpec(
-                                        tintAlpha = 0.13f,
-                                        refractionStrength = 0.16f,
-                                        specularIntensity = 0.12f,
-                                        cornerRadiusDp = 22f,
+                                        tintAlpha = 0.12f,
+                                        refractionStrength = 0.15f,
+                                        specularIntensity = 0.10f,
+                                        cornerRadiusDp = 20f,
                                     ),
-                                    tintColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.34f),
+                                    tintColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.30f),
                                     fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow,
                                 ) {
                                     Column(
-                                        Modifier.fillMaxWidth().padding(18.dp),
+                                        Modifier.fillMaxWidth().padding(14.dp),
                                         verticalArrangement = Arrangement.spacedBy(10.dp),
                                     ) {
-                                        Text("ساخت آزمون جدید", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                                        Text(
-                                            "تعداد سؤال، زمان و نمرهٔ منفی را تعیین کن؛ سپس پاسخ‌برگ و کلید را آماده کن.",
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            style = MaterialTheme.typography.bodyMedium,
-                                        )
-                                        Text(
-                                            "${PersianDigits.format(state.sheets.size)} پاسخ‌برگ ذخیره‌شده در حساب تو وجود دارد.",
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            style = MaterialTheme.typography.bodySmall,
-                                        )
-                                        Button(onClick = { showAddSheet = true }) { Text("ایجاد پاسخ‌برگ") }
-                                    }
-                                }
-                            }
-                        }
-                        1 -> {
-                            item {
-                                Text("برگه‌های ذخیره‌شده", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                            }
-                            if (state.sheets.isEmpty()) {
-                                item { EmptyExamCard("هنوز برگه‌ای ثبت نشده است.") }
-                            } else {
-                                items(savedSheets, key = { it.id }) { sheet ->
-                                    AmbientGlassSurface(
-                                        modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize()
-                                            .semantics { contentDescription = "darsyar_exam_saved_card_${sheet.id}" },
-                                        spec = GlassMaterialSpec(
-                                            tintAlpha = 0.12f,
-                                            refractionStrength = 0.15f,
-                                            specularIntensity = 0.10f,
-                                            cornerRadiusDp = 20f,
-                                        ),
-                                        tintColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.30f),
-                                        fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                                    ) {
-                                        Column(
-                                            Modifier.fillMaxWidth().padding(14.dp),
-                                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
                                         ) {
+                                            Text(
+                                                sheet.name,
+                                                modifier = Modifier.weight(1f).semantics {
+                                                    contentDescription = "darsyar_exam_saved_sheet_${sheet.name}"
+                                                },
+                                                style = MaterialTheme.typography.titleMedium,
+                                                fontWeight = FontWeight.SemiBold,
+                                            )
+                                            TextButton(onClick = { renameSheet = sheet }) {
+                                                Text("تغییر نام")
+                                            }
+                                        }
+                                        Text(
+                                            "${PersianDigits.format(sheet.questionCount)} سؤال · ${formatExamDuration(sheet.durationSeconds)} · ${PersianDigits.format(sheet.answers.size)} پاسخ ثبت‌شده · ${PersianDigits.format(sheet.marked.size)} سؤال علامت‌دار",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                        if (sheet.isCompleted) {
+                                            Text(
+                                                "آزمون پایان یافته",
+                                                style = MaterialTheme.typography.labelLarge,
+                                                color = MaterialTheme.colorScheme.primary,
+                                                fontWeight = FontWeight.SemiBold,
+                                            )
+                                        } else {
                                             Row(
                                                 modifier = Modifier.fillMaxWidth(),
                                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                                verticalAlignment = Alignment.CenterVertically,
                                             ) {
-                                                Text(
-                                                    sheet.name,
-                                                    modifier = Modifier.weight(1f).semantics {
-                                                        contentDescription = "darsyar_exam_saved_sheet_${sheet.name}"
-                                                    },
-                                                    style = MaterialTheme.typography.titleMedium,
-                                                    fontWeight = FontWeight.SemiBold,
-                                                )
-                                                TextButton(onClick = { renameSheet = sheet }) {
-                                                    Text("تغییر نام")
-                                                }
-                                            }
-                                            Text(
-                                                "${PersianDigits.format(sheet.questionCount)} سؤال · ${formatExamDuration(sheet.durationSeconds)} · ${PersianDigits.format(sheet.answers.size)} پاسخ ثبت‌شده · ${PersianDigits.format(sheet.marked.size)} سؤال علامت‌دار",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            )
-                                            if (sheet.isCompleted) {
-                                                Text(
-                                                    "آزمون پایان یافته",
-                                                    style = MaterialTheme.typography.labelLarge,
-                                                    color = MaterialTheme.colorScheme.primary,
-                                                    fontWeight = FontWeight.SemiBold,
-                                                )
-                                            } else {
-                                                Row(
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                                ) {
-                                                    Button(
-                                                        onClick = {
-                                                            viewModel.startExam(sheet.id) { result ->
-                                                                if (result == ExamActionResult.Success) {
-                                                                    takingSheet = state.sheets.firstOrNull { it.id == sheet.id } ?: sheet
-                                                                } else {
-                                                                    scope.launch { snackbar.showSnackbar(result.toMessage()) }
-                                                                }
-                                                            }
-                                                        },
-                                                        modifier = Modifier.weight(1f).semantics {
-                                                            contentDescription = "darsyar_exam_start"
-                                                        },
-                                                    ) { Text(if (sheet.answers.isEmpty()) "شروع آزمون" else "ادامه آزمون") }
-                                                    androidx.compose.material3.OutlinedButton(
-                                                        onClick = {
-                                                            viewModel.completeExam(sheet.id) { result ->
+                                                Button(
+                                                    onClick = {
+                                                        viewModel.startExam(sheet.id) { result ->
+                                                            if (result == ExamActionResult.Success) {
+                                                                takingSheet = state.sheets.firstOrNull { it.id == sheet.id } ?: sheet
+                                                            } else {
                                                                 scope.launch { snackbar.showSnackbar(result.toMessage()) }
                                                             }
-                                                        },
-                                                        modifier = Modifier.weight(1f),
-                                                    ) { Text("ثبت نتیجه") }
-                                                }
-                                            }
-                                            Row(
-                                                modifier = Modifier.fillMaxWidth(),
-                                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                            ) {
+                                                        }
+                                                    },
+                                                    modifier = Modifier.weight(1f).semantics {
+                                                        contentDescription = "darsyar_exam_start"
+                                                    },
+                                                ) { Text(if (sheet.answers.isEmpty()) "شروع آزمون" else "ادامه آزمون") }
                                                 androidx.compose.material3.OutlinedButton(
-                                                    onClick = { answerKeySheet = sheet },
+                                                    onClick = {
+                                                        viewModel.completeExam(sheet.id) { result ->
+                                                            scope.launch { snackbar.showSnackbar(result.toMessage()) }
+                                                        }
+                                                    },
                                                     modifier = Modifier.weight(1f),
-                                                ) { Text("کلید پاسخ") }
-                                                TextButton(
-                                                    onClick = { deleteSheet = sheet },
-                                                    enabled = state.sheets.size > 1,
-                                                    modifier = Modifier.weight(1f),
-                                                ) { Text("حذف", color = MaterialTheme.colorScheme.error) }
+                                                ) { Text("ثبت نتیجه") }
                                             }
+                                        }
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        ) {
+                                            androidx.compose.material3.OutlinedButton(
+                                                onClick = { answerKeySheet = sheet },
+                                                modifier = Modifier.weight(1f),
+                                            ) { Text("کلید پاسخ") }
+                                            TextButton(
+                                                onClick = { deleteSheet = sheet },
+                                                enabled = state.sheets.size > 1,
+                                                modifier = Modifier.weight(1f),
+                                            ) { Text("حذف", color = MaterialTheme.colorScheme.error) }
                                         }
                                     }
                                 }
                             }
                         }
-                        2 -> {
-                            item {
-                                Text(
-                                    "تاریخچهٔ نتایج",
-                                    style = MaterialTheme.typography.titleLarge,
-                                    fontWeight = FontWeight.Bold,
+                    }
+                    2 -> {
+                        item {
+                            Text(
+                                "تاریخچهٔ نتایج",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                        if (state.results.isNotEmpty()) {
+                            item(key = "exam-history-summary") { ExamHistorySummaryCard(historySummary) }
+                        }
+                        if (state.results.isEmpty()) {
+                            item { EmptyExamCard("پس از ثبت نتیجه، کارنامه‌ها در این بخش نمایش داده می‌شوند.") }
+                        } else {
+                            items(orderedResults, key = { it.id }) { result ->
+                                ExamHistoryResultCard(
+                                    result = result,
+                                    onEditAnswerKey = { historicalResult = result },
                                 )
                             }
-                            if (state.results.isNotEmpty()) {
-                                item(key = "exam-history-summary") { ExamHistorySummaryCard(historySummary) }
-                            }
-                            if (state.results.isEmpty()) {
-                                item { EmptyExamCard("پس از ثبت نتیجه، کارنامه‌ها در این بخش نمایش داده می‌شوند.") }
-                            } else {
-                                items(orderedResults, key = { it.id }) { result ->
-                                    ExamHistoryResultCard(
-                                        result = result,
-                                        onEditAnswerKey = { historicalResult = result },
-                                    )
-                                }
-                            }
                         }
-                        else -> item { ExamPercentageCalculatorCard() }
                     }
+                    else -> item { ExamPercentageCalculatorCard() }
                 }
             }
         }
     }
+}
 
-    answerKeySheet?.let { sheet ->
-        AnswerKeyDialog(
-            sheet = sheet,
-            onDismiss = { answerKeySheet = null },
-            onSave = { updated ->
-                viewModel.saveSheet(updated) { result ->
-                    scope.launch { snackbar.showSnackbar(result.toMessage()) }
+answerKeySheet?.let { sheet ->
+    AnswerKeyDialog(
+        sheet = sheet,
+        onDismiss = { answerKeySheet = null },
+        onSave = { updated ->
+            viewModel.saveSheet(updated) { result ->
+                scope.launch { snackbar.showSnackbar(result.toMessage()) }
+            }
+            answerKeySheet = null
+        },
+    )
+}
+
+deleteSheet?.let { sheet ->
+    val matchingNameCount = state.sheets.count { it.name == sheet.name }
+    val linkedHistoryCount = state.results.count { result ->
+        result.examId == sheet.id ||
+            (matchingNameCount == 1 && result.examId == null && result.examName == sheet.name)
+    }
+    DeleteExamSheetDialog(
+        sheet = sheet,
+        linkedHistoryCount = linkedHistoryCount,
+        onDismiss = { deleteSheet = null },
+        onConfirm = {
+            viewModel.deleteSheet(sheet.id) { result ->
+                scope.launch {
+                    snackbar.showSnackbar(
+                        if (result == ExamActionResult.Success) {
+                            "برگهٔ آزمون و تاریخچهٔ مرتبط حذف شدند"
+                        } else result.toMessage(),
+                    )
                 }
-                answerKeySheet = null
-            },
+            }
+            deleteSheet = null
+        },
+    )
+}
+
+historicalResult?.let { result ->
+    val historySheet = remember(result.id, result.answerKey, result.negativeMarking) {
+        ExamSheet(
+            id = "history-${result.id}",
+            name = result.examName,
+            questionCount = result.questionCount,
+            negativeMarking = result.negativeMarking,
+            answers = result.answers,
+            answerKey = result.answerKey,
         )
     }
-
-    deleteSheet?.let { sheet ->
-        val matchingNameCount = state.sheets.count { it.name == sheet.name }
-        val linkedHistoryCount = state.results.count { result ->
-            result.examId == sheet.id ||
-                (matchingNameCount == 1 && result.examId == null && result.examName == sheet.name)
-        }
-        DeleteExamSheetDialog(
-            sheet = sheet,
-            linkedHistoryCount = linkedHistoryCount,
-            onDismiss = { deleteSheet = null },
-            onConfirm = {
-                viewModel.deleteSheet(sheet.id) { result ->
-                    scope.launch {
-                        snackbar.showSnackbar(
-                            if (result == ExamActionResult.Success) {
-                                "برگهٔ آزمون و تاریخچهٔ مرتبط حذف شدند"
-                            } else result.toMessage(),
-                        )
-                    }
+    AnswerKeyDialog(
+        sheet = historySheet,
+        onDismiss = { historicalResult = null },
+        onSave = { updated ->
+            viewModel.updateHistoricalAnswerKey(
+                resultId = result.id,
+                answerKey = updated.answerKey,
+                negativeMarking = updated.negativeMarking,
+            ) { action ->
+                scope.launch {
+                    snackbar.showSnackbar(
+                        if (action == ExamActionResult.Success) {
+                            "کلید ذخیره شد و درصد نتیجه دوباره محاسبه شد"
+                        } else action.toMessage(),
+                    )
                 }
-                deleteSheet = null
-            },
-        )
-    }
+            }
+            historicalResult = null
+        },
+    )
+}
 
-    historicalResult?.let { result ->
-        val historySheet = remember(result.id, result.answerKey, result.negativeMarking) {
-            ExamSheet(
-                id = "history-${result.id}",
-                name = result.examName,
-                questionCount = result.questionCount,
-                negativeMarking = result.negativeMarking,
-                answers = result.answers,
-                answerKey = result.answerKey,
-            )
-        }
-        AnswerKeyDialog(
-            sheet = historySheet,
-            onDismiss = { historicalResult = null },
-            onSave = { updated ->
-                viewModel.updateHistoricalAnswerKey(
-                    resultId = result.id,
-                    answerKey = updated.answerKey,
-                    negativeMarking = updated.negativeMarking,
-                ) { action ->
-                    scope.launch {
-                        snackbar.showSnackbar(
-                            if (action == ExamActionResult.Success) {
-                                "کلید ذخیره شد و درصد نتیجه دوباره محاسبه شد"
-                            } else action.toMessage(),
-                        )
-                    }
-                }
-                historicalResult = null
-            },
-        )
-    }
-
-    takingSheet?.let { sheet ->
-        ExamTakingDialog(
-            sheet = sheet,
-            takingState = state.takingState,
-            onPause = viewModel::pauseExam,
-            onResume = viewModel::resumeExam,
-            onBeginFinish = { viewModel.beginFinish() },
-            onCancelFinish = viewModel::cancelFinish,
-            onQuestionSelected = viewModel::selectQuestion,
-            onDismiss = {
-                viewModel.cancelFinish()
-                takingSheet = null
-            },
-            onDraftChanged = { updated -> viewModel.saveSheet(updated) },
-            onFinish = { updated ->
-                viewModel.saveSheet(updated) { saveResult ->
-                    if (saveResult == ExamActionResult.Success) {
-                        viewModel.completeExam(updated.id) { result ->
-                            scope.launch { snackbar.showSnackbar(result.toMessage()) }
-                            if (result is ExamActionResult.Completed) {
-                                takingSheet = null
-                            }
+takingSheet?.let { sheet ->
+    ExamTakingDialog(
+        sheet = sheet,
+        takingState = state.takingState,
+        onPause = viewModel::pauseExam,
+        onResume = viewModel::resumeExam,
+        onBeginFinish = { viewModel.beginFinish() },
+        onCancelFinish = viewModel::cancelFinish,
+        onQuestionSelected = viewModel::selectQuestion,
+        onDismiss = {
+            viewModel.cancelFinish()
+            takingSheet = null
+        },
+        onDraftChanged = { updated -> viewModel.saveSheet(updated) },
+        onFinish = { updated ->
+            viewModel.saveSheet(updated) { saveResult ->
+                if (saveResult == ExamActionResult.Success) {
+                    viewModel.completeExam(updated.id) { result ->
+                        scope.launch { snackbar.showSnackbar(result.toMessage()) }
+                        if (result is ExamActionResult.Completed) {
+                            takingSheet = null
                         }
-                    } else {
-                        scope.launch { snackbar.showSnackbar(saveResult.toMessage()) }
                     }
-                }
-            },
-        )
-    }
-
-    renameSheet?.let { sheet ->
-        RenameExamDialog(
-            sheet = sheet,
-            onDismiss = { renameSheet = null },
-            onSave = { name ->
-                val updated = runCatching { ExamSheetOperations.rename(sheet, name) }.getOrNull()
-                if (updated == null) {
-                    scope.launch { snackbar.showSnackbar("نام آزمون نمی‌تواند خالی باشد") }
                 } else {
-                    viewModel.saveSheet(updated) { result ->
-                        scope.launch {
-                            snackbar.showSnackbar(
-                                if (result == ExamActionResult.Success) "نام آزمون و نتایج مرتبط به‌روزرسانی شدند"
-                                else result.toMessage(),
-                            )
-                            if (result == ExamActionResult.Success) renameSheet = null
-                        }
-                    }
+                    scope.launch { snackbar.showSnackbar(saveResult.toMessage()) }
                 }
-            },
-        )
-    }
+            }
+        },
+    )
+}
 
-    if (showAddSheet) {
-        AddExamSheetDialog(
-            onDismiss = { showAddSheet = false },
-            onSave = { name, count, durationSeconds, negativeMarking, configureAnswerKey ->
-                val createdSheet = ExamSheet(
-                    id = UUID.randomUUID().toString(),
-                    name = name.trim(),
-                    questionCount = count,
-                    durationSeconds = durationSeconds,
-                    negativeMarking = negativeMarking,
-                )
-                viewModel.saveSheet(createdSheet) { result ->
+renameSheet?.let { sheet ->
+    RenameExamDialog(
+        sheet = sheet,
+        onDismiss = { renameSheet = null },
+        onSave = { name ->
+            val updated = runCatching { ExamSheetOperations.rename(sheet, name) }.getOrNull()
+            if (updated == null) {
+                scope.launch { snackbar.showSnackbar("نام آزمون نمی‌تواند خالی باشد") }
+            } else {
+                viewModel.saveSheet(updated) { result ->
                     scope.launch {
-                        snackbar.showSnackbar(result.toMessage())
-                        if (result == ExamActionResult.Success && configureAnswerKey) {
-                            answerKeySheet = createdSheet
-                        }
+                        snackbar.showSnackbar(
+                            if (result == ExamActionResult.Success) "نام آزمون و نتایج مرتبط به‌روزرسانی شدند"
+                            else result.toMessage(),
+                        )
+                        if (result == ExamActionResult.Success) renameSheet = null
                     }
                 }
-                showAddSheet = false
-            },
-        )
-    }
-    }
+            }
+        },
+    )
+}
+
+if (showAddSheet) {
+    AddExamSheetDialog(
+        onDismiss = { showAddSheet = false },
+        onSave = { name, count, durationSeconds, negativeMarking, configureAnswerKey ->
+            val createdSheet = ExamSheet(
+                id = UUID.randomUUID().toString(),
+                name = name.trim(),
+                questionCount = count,
+                durationSeconds = durationSeconds,
+                negativeMarking = negativeMarking,
+            )
+            viewModel.saveSheet(createdSheet) { result ->
+                scope.launch {
+                    snackbar.showSnackbar(result.toMessage())
+                    if (result == ExamActionResult.Success && configureAnswerKey) {
+                        answerKeySheet = createdSheet
+                    }
+                }
+            }
+            showAddSheet = false
+        },
+    )
+}
+
 }
 
 

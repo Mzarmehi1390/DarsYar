@@ -23,7 +23,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassScene
 import com.mzarmehi1390.darsyar.core.graphics.GlassMaterialSpec
 import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassSurface
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
@@ -50,63 +49,62 @@ fun StatisticsScreen(
         ExamPerformanceAnalytics.summarize(examResults)
     }
     val colors = MaterialTheme.colorScheme
-    AmbientGlassScene(modifier = Modifier.fillMaxSize()) {
-    Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        AmbientGlassSurface(modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("آمار مطالعه", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                Text("گزارش عملکرد هفتهٔ جاری", color = colors.onSurfaceVariant)
-            }
+Column(
+    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
+    verticalArrangement = Arrangement.spacedBy(16.dp),
+) {
+    AmbientGlassSurface(modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text("آمار مطالعه", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Text("گزارش عملکرد هفتهٔ جاری", color = colors.onSurfaceVariant)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-            MetricCard("زمان برنامه‌ریزی", statistics.totalPlannedMinutes.toHourMinuteLabel(), Modifier.weight(1f))
-            MetricCard("زمان مطالعه‌شده", statistics.totalCompletedMinutes.toHourMinuteLabel(), Modifier.weight(1f))
-        }
-        AmbientGlassSurface(
-        modifier = Modifier.fillMaxWidth(),
-        spec = GlassMaterialSpec(tintAlpha = 0.11f, refractionStrength = 0.15f, specularIntensity = 0.10f, cornerRadiusDp = 24f),
-        tintColor = colors.primary.copy(alpha = 0.24f),
-        fallbackColor = colors.surfaceContainerHigh,
-    ) {
-            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text("روند هفتگی مطالعه", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    LegendDot(colors.primary.copy(alpha = 0.35f), "برنامه‌ریزی‌شده")
-                    LegendDot(colors.tertiary, "تکمیل‌شده")
-                }
-                Canvas(Modifier.fillMaxWidth().height(184.dp)) {
-                    drawWeeklyBars(statistics.dailyTotals, colors.primary.copy(alpha = 0.22f), colors.tertiary, colors.outlineVariant)
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    statistics.dailyTotals.forEach { day ->
-                        Text(day.date.dayOfWeek.persianShortName(), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
-                    }
-                }
-            }
-        }
-        AmbientGlassSurface(
-        modifier = Modifier.fillMaxWidth(),
-        spec = GlassMaterialSpec(tintAlpha = 0.11f, refractionStrength = 0.15f, specularIntensity = 0.10f, cornerRadiusDp = 24f),
-        tintColor = colors.tertiary.copy(alpha = 0.24f),
-        fallbackColor = colors.surfaceContainerHigh,
-    ) {
-            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("پیشرفت", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                ProgressLine("تکمیل جلسات", statistics.completion, "${PersianDigits.format(statistics.totalCompletedMinutes)} از ${PersianDigits.format(statistics.totalPlannedMinutes)} دقیقه")
-                ProgressLine("انجام وظایف", statistics.taskCompletion, "${PersianDigits.format(statistics.completedTaskCount)} از ${PersianDigits.format(statistics.totalTaskCount)} وظیفه")
-            }
-        }
-        ExamPerformanceCard(examSummary)
-        Text(
-            "آمار مطالعه از جلسات و وظایف ذخیره‌شده و آمار آزمون از نتایج دارای درصد معتبر محاسبه می‌شود.",
-            style = MaterialTheme.typography.bodySmall,
-            color = colors.onSurfaceVariant,
-        )
     }
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+        MetricCard("زمان برنامه‌ریزی", statistics.totalPlannedMinutes.toHourMinuteLabel(), Modifier.weight(1f))
+        MetricCard("زمان مطالعه‌شده", statistics.totalCompletedMinutes.toHourMinuteLabel(), Modifier.weight(1f))
     }
+    AmbientGlassSurface(
+    modifier = Modifier.fillMaxWidth(),
+    spec = GlassMaterialSpec(tintAlpha = 0.11f, refractionStrength = 0.15f, specularIntensity = 0.10f, cornerRadiusDp = 24f),
+    tintColor = colors.primary.copy(alpha = 0.24f),
+    fallbackColor = colors.surfaceContainerHigh,
+) {
+        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Text("روند هفتگی مطالعه", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                LegendDot(colors.primary.copy(alpha = 0.35f), "برنامه‌ریزی‌شده")
+                LegendDot(colors.tertiary, "تکمیل‌شده")
+            }
+            Canvas(Modifier.fillMaxWidth().height(184.dp)) {
+                drawWeeklyBars(statistics.dailyTotals, colors.primary.copy(alpha = 0.22f), colors.tertiary, colors.outlineVariant)
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                statistics.dailyTotals.forEach { day ->
+                    Text(day.date.dayOfWeek.persianShortName(), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                }
+            }
+        }
+    }
+    AmbientGlassSurface(
+    modifier = Modifier.fillMaxWidth(),
+    spec = GlassMaterialSpec(tintAlpha = 0.11f, refractionStrength = 0.15f, specularIntensity = 0.10f, cornerRadiusDp = 24f),
+    tintColor = colors.tertiary.copy(alpha = 0.24f),
+    fallbackColor = colors.surfaceContainerHigh,
+) {
+        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("پیشرفت", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            ProgressLine("تکمیل جلسات", statistics.completion, "${PersianDigits.format(statistics.totalCompletedMinutes)} از ${PersianDigits.format(statistics.totalPlannedMinutes)} دقیقه")
+            ProgressLine("انجام وظایف", statistics.taskCompletion, "${PersianDigits.format(statistics.completedTaskCount)} از ${PersianDigits.format(statistics.totalTaskCount)} وظیفه")
+        }
+    }
+    ExamPerformanceCard(examSummary)
+    Text(
+        "آمار مطالعه از جلسات و وظایف ذخیره‌شده و آمار آزمون از نتایج دارای درصد معتبر محاسبه می‌شود.",
+        style = MaterialTheme.typography.bodySmall,
+        color = colors.onSurfaceVariant,
+    )
+}
+
 }
 
 @Composable

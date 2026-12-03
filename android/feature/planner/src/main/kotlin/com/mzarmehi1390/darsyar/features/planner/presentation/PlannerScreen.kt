@@ -3,7 +3,6 @@ package com.mzarmehi1390.darsyar.features.planner.presentation
 import com.mzarmehi1390.darsyar.core.designsystem.JalaliDatePickerDialog
 import com.mzarmehi1390.darsyar.core.designsystem.PlannerTaskCard
 import com.mzarmehi1390.darsyar.core.designsystem.TaskEditorDialog
-import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassScene
 import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassSurface
 import com.mzarmehi1390.darsyar.core.graphics.GlassMaterialSpec
 
@@ -122,453 +121,452 @@ fun PlannerScreen(viewModel: PlannerViewModel) {
         PlannerOperations.sessionSummariesByDate(state.sessions, weekDates)
     }
 
-    AmbientGlassScene(modifier = Modifier.fillMaxSize()) {
-    Scaffold(
-        containerColor = Color.Transparent,
-        snackbarHost = { SnackbarHost(snackbar) },
-        floatingActionButton = {
-            Button(onClick = {
-                editingTask = null
-                showTaskEditor = true
-            }) { Text("افزودن کار") }
-        },
-    ) { contentPadding ->
-        Column(
-            modifier = Modifier.fillMaxSize().padding(contentPadding).padding(horizontal = 20.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+Scaffold(
+    containerColor = Color.Transparent,
+    snackbarHost = { SnackbarHost(snackbar) },
+    floatingActionButton = {
+        Button(onClick = {
+            editingTask = null
+            showTaskEditor = true
+        }) { Text("افزودن کار") }
+    },
+) { contentPadding ->
+    Column(
+        modifier = Modifier.fillMaxSize().padding(contentPadding).padding(horizontal = 20.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        AmbientGlassSurface(
+            modifier = Modifier.fillMaxWidth(),
+            spec = GlassMaterialSpec(
+                tintAlpha = 0.13f,
+                refractionStrength = 0.15f,
+                specularIntensity = 0.11f,
+                cornerRadiusDp = 22f,
+            ),
+            tintColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.56f),
+            fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ) {
-            AmbientGlassSurface(
-                modifier = Modifier.fillMaxWidth(),
-                spec = GlassMaterialSpec(
-                    tintAlpha = 0.13f,
-                    refractionStrength = 0.15f,
-                    specularIntensity = 0.11f,
-                    cornerRadiusDp = 22f,
-                ),
-                tintColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.56f),
-                fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Column(
-                    Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Text("برنامه‌ریز", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                    Text("برنامهٔ هفتگی، کارها و جلسات مطالعه‌ات را یکجا مدیریت کن.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+                Text("برنامه‌ریز", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                Text("برنامهٔ هفتگی، کارها و جلسات مطالعه‌ات را یکجا مدیریت کن.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            state.errorMessage?.let { message ->
-                Card(modifier = Modifier.darsYarAnimateContentSize(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
-                    Text(message, modifier = Modifier.padding(12.dp), color = MaterialTheme.colorScheme.onErrorContainer)
-                }
+        }
+        state.errorMessage?.let { message ->
+            Card(modifier = Modifier.darsYarAnimateContentSize(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
+                Text(message, modifier = Modifier.padding(12.dp), color = MaterialTheme.colorScheme.onErrorContainer)
             }
-            if (state.isLoading) {
-                Column(Modifier.fillMaxWidth().weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    CircularProgressIndicator()
-                }
-            } else {
-                LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    item {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            TextButton(onClick = {
-                                val previousWeekStart = PlannerCalendar.shiftWeek(weekStart, -1)
-                                weekStart = previousWeekStart
-                                selectedDate = previousWeekStart
-                            }) { Text("هفتهٔ قبل") }
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("نمای هفتگی", fontWeight = FontWeight.Bold)
-                                Text(
-                                    "${formatDueDate(weekStart.toString())} تا ${formatDueDate(weekStart.plusDays(6).toString())}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            TextButton(onClick = {
-                                val nextWeekStart = PlannerCalendar.shiftWeek(weekStart, 1)
-                                weekStart = nextWeekStart
-                                selectedDate = nextWeekStart
-                            }) { Text("هفتهٔ بعد") }
+        }
+        if (state.isLoading) {
+            Column(Modifier.fillMaxWidth().weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                CircularProgressIndicator()
+            }
+        } else {
+            LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        TextButton(onClick = {
+                            val previousWeekStart = PlannerCalendar.shiftWeek(weekStart, -1)
+                            weekStart = previousWeekStart
+                            selectedDate = previousWeekStart
+                        }) { Text("هفتهٔ قبل") }
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("نمای هفتگی", fontWeight = FontWeight.Bold)
+                            Text(
+                                "${formatDueDate(weekStart.toString())} تا ${formatDueDate(weekStart.plusDays(6).toString())}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
+                        TextButton(onClick = {
+                            val nextWeekStart = PlannerCalendar.shiftWeek(weekStart, 1)
+                            weekStart = nextWeekStart
+                            selectedDate = nextWeekStart
+                        }) { Text("هفتهٔ بعد") }
                     }
-                    item {
-                        PlannerQuickStats(
-                            totalSessions = weeklySummary.totalSessionCount,
-                            completedSessions = weeklySummary.completedSessionCount,
-                            selectedDayMinutes = selectedDaySessions.sumOf(StudySession::durationMinutes),
-                        )
-                    }
-                    item {
-                        val copyableSessionCount = sessionsInWeek.size
-                        TextButton(
-                            enabled = !isCopyingWeek && copyableSessionCount + datedTaskCount > 0,
-                            onClick = { showWeekCopyConfirmation = true },
-                        ) { Text(if (isCopyingWeek) "در حال کپی…" else "کپی برنامه به هفتهٔ بعد") }
-                    }
-                    item {
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            items(weekDates, key = { it.toString() }) { date ->
-                                val day = PlannerCalendar.weekdayForDate(date)
-                                val jalaliDate = JalaliDate.fromGregorian(date)
-                                val summary = sessionSummariesByDate.getValue(date)
-                                val isSelected = selectedDate == date
-                                AmbientGlassSurface(
-                                    modifier = Modifier
-                                        .width(168.dp)
-                                        .heightIn(min = 126.dp)
-                                        .clickable(role = Role.Button) { selectedDate = date }
-                                        .semantics {
-                                            contentDescription = if (date == today) {
-                                                "امروز، ${weekdayName(day)}، ${PersianDigits.toPersianDigits(jalaliDate.toDisplayString())}"
-                                            } else {
-                                                "انتخاب ${weekdayName(day)}، ${PersianDigits.toPersianDigits(jalaliDate.toDisplayString())}"
-                                            }
-                                            selected = isSelected
-                                        },
-                                    spec = GlassMaterialSpec(
-                                        tintAlpha = if (isSelected) 0.19f else 0.10f,
-                                        refractionStrength = 0.14f,
-                                        specularIntensity = if (isSelected) 0.15f else 0.08f,
-                                        cornerRadiusDp = 18f,
-                                    ),
-                                    tintColor = if (isSelected) {
-                                        MaterialTheme.colorScheme.secondary.copy(alpha = 0.52f)
-                                    } else {
-                                        MaterialTheme.colorScheme.surface.copy(alpha = 0.62f)
-                                    },
-                                    fallbackColor = if (isSelected) {
-                                        MaterialTheme.colorScheme.secondaryContainer
-                                    } else {
-                                        MaterialTheme.colorScheme.surfaceContainerLow
-                                    },
-                                ) {
-                                    Column(
-                                        modifier = Modifier.fillMaxWidth().padding(12.dp),
-                                        verticalArrangement = Arrangement.spacedBy(7.dp),
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically,
-                                        ) {
-                                            Text(
-                                                if (date == today) "${weekdayName(day)} · امروز" else weekdayName(day),
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer
-                                                    else if (date == today) MaterialTheme.colorScheme.primary
-                                                    else MaterialTheme.colorScheme.onSurface,
-                                            )
-                                            Text(
-                                                "${PersianDigits.format(jalaliDate.day)}/${PersianDigits.format(jalaliDate.month)}",
-                                                style = MaterialTheme.typography.labelMedium,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            )
+                }
+                item {
+                    PlannerQuickStats(
+                        totalSessions = weeklySummary.totalSessionCount,
+                        completedSessions = weeklySummary.completedSessionCount,
+                        selectedDayMinutes = selectedDaySessions.sumOf(StudySession::durationMinutes),
+                    )
+                }
+                item {
+                    val copyableSessionCount = sessionsInWeek.size
+                    TextButton(
+                        enabled = !isCopyingWeek && copyableSessionCount + datedTaskCount > 0,
+                        onClick = { showWeekCopyConfirmation = true },
+                    ) { Text(if (isCopyingWeek) "در حال کپی…" else "کپی برنامه به هفتهٔ بعد") }
+                }
+                item {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        items(weekDates, key = { it.toString() }) { date ->
+                            val day = PlannerCalendar.weekdayForDate(date)
+                            val jalaliDate = JalaliDate.fromGregorian(date)
+                            val summary = sessionSummariesByDate.getValue(date)
+                            val isSelected = selectedDate == date
+                            AmbientGlassSurface(
+                                modifier = Modifier
+                                    .width(168.dp)
+                                    .heightIn(min = 126.dp)
+                                    .clickable(role = Role.Button) { selectedDate = date }
+                                    .semantics {
+                                        contentDescription = if (date == today) {
+                                            "امروز، ${weekdayName(day)}، ${PersianDigits.toPersianDigits(jalaliDate.toDisplayString())}"
+                                        } else {
+                                            "انتخاب ${weekdayName(day)}، ${PersianDigits.toPersianDigits(jalaliDate.toDisplayString())}"
                                         }
+                                        selected = isSelected
+                                    },
+                                spec = GlassMaterialSpec(
+                                    tintAlpha = if (isSelected) 0.19f else 0.10f,
+                                    refractionStrength = 0.14f,
+                                    specularIntensity = if (isSelected) 0.15f else 0.08f,
+                                    cornerRadiusDp = 18f,
+                                ),
+                                tintColor = if (isSelected) {
+                                    MaterialTheme.colorScheme.secondary.copy(alpha = 0.52f)
+                                } else {
+                                    MaterialTheme.colorScheme.surface.copy(alpha = 0.62f)
+                                },
+                                fallbackColor = if (isSelected) {
+                                    MaterialTheme.colorScheme.secondaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.surfaceContainerLow
+                                },
+                            ) {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth().padding(12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(7.dp),
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
                                         Text(
-                                            "${PersianDigits.format(summary.sessionCount)} جلسه · ${PersianDigits.format(summary.plannedMinutes)} دقیقه",
-                                            style = MaterialTheme.typography.labelSmall,
-                                        )
-                                        androidx.compose.material3.LinearProgressIndicator(
-                                            progress = summary.completion.toFloat().coerceIn(0f, 1f),
-                                            modifier = Modifier.fillMaxWidth(),
-                                            color = MaterialTheme.colorScheme.primary,
-                                            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                                            if (date == today) "${weekdayName(day)} · امروز" else weekdayName(day),
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer
+                                                else if (date == today) MaterialTheme.colorScheme.primary
+                                                else MaterialTheme.colorScheme.onSurface,
                                         )
                                         Text(
-                                            if (summary.sessionCount == 0) "بدون برنامه"
-                                            else "${PersianDigits.format(summary.completedSessionCount)} از ${PersianDigits.format(summary.sessionCount)} انجام‌شده",
-                                            style = MaterialTheme.typography.labelSmall,
+                                            "${PersianDigits.format(jalaliDate.day)}/${PersianDigits.format(jalaliDate.month)}",
+                                            style = MaterialTheme.typography.labelMedium,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }
+                                    Text(
+                                        "${PersianDigits.format(summary.sessionCount)} جلسه · ${PersianDigits.format(summary.plannedMinutes)} دقیقه",
+                                        style = MaterialTheme.typography.labelSmall,
+                                    )
+                                    androidx.compose.material3.LinearProgressIndicator(
+                                        progress = summary.completion.toFloat().coerceIn(0f, 1f),
+                                        modifier = Modifier.fillMaxWidth(),
+                                        color = MaterialTheme.colorScheme.primary,
+                                        trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                                    )
+                                    Text(
+                                        if (summary.sessionCount == 0) "بدون برنامه"
+                                        else "${PersianDigits.format(summary.completedSessionCount)} از ${PersianDigits.format(summary.sessionCount)} انجام‌شده",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
                                 }
                             }
                         }
                     }
-                    item { WeeklyPlannerReport(summary = weeklySummary) }
-                    item {
-                        SectionHeading(
-                            title = "کارهای من",
-                            detail = "${remainingTaskCount} کار باقی‌مانده · ${visibleTasks.size} نمایش",
-                        )
-                    }
-                    item {
-                        OutlinedTextField(
-                            value = taskSearchQuery,
-                            onValueChange = { taskSearchQuery = it },
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true,
-                            label = { Text("جست‌وجوی کار یا درس") },
-                            placeholder = { Text("مثلاً ریاضی یا تمرین فصل اول") },
-                        )
-                    }
-                    item {
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            item {
-                                FilterChip(
-                                    selected = taskStatusFilter == TaskStatusFilter.ALL,
-                                    onClick = { taskStatusFilter = TaskStatusFilter.ALL },
-                                    label = { Text("همه") },
-                                )
-                            }
-                            item {
-                                FilterChip(
-                                    selected = taskStatusFilter == TaskStatusFilter.ACTIVE,
-                                    onClick = { taskStatusFilter = TaskStatusFilter.ACTIVE },
-                                    label = { Text("باقی‌مانده") },
-                                )
-                            }
-                            item {
-                                FilterChip(
-                                    selected = taskStatusFilter == TaskStatusFilter.COMPLETED,
-                                    onClick = { taskStatusFilter = TaskStatusFilter.COMPLETED },
-                                    label = { Text("انجام‌شده") },
-                                )
-                            }
-                            item {
-                                FilterChip(
-                                    selected = taskStatusFilter == TaskStatusFilter.OVERDUE,
-                                    onClick = { taskStatusFilter = TaskStatusFilter.OVERDUE },
-                                    label = { Text("عقب‌افتاده") },
-                                )
-                            }
-                        }
-                    }
-                    if (state.tasks.isEmpty()) {
-                        item { EmptyPlannerCard("هنوز کاری ثبت نکرده‌ای. با دکمهٔ افزودن کار شروع کن.") }
-                    } else if (visibleTasks.isEmpty()) {
+                }
+                item { WeeklyPlannerReport(summary = weeklySummary) }
+                item {
+                    SectionHeading(
+                        title = "کارهای من",
+                        detail = "${remainingTaskCount} کار باقی‌مانده · ${visibleTasks.size} نمایش",
+                    )
+                }
+                item {
+                    OutlinedTextField(
+                        value = taskSearchQuery,
+                        onValueChange = { taskSearchQuery = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        label = { Text("جست‌وجوی کار یا درس") },
+                        placeholder = { Text("مثلاً ریاضی یا تمرین فصل اول") },
+                    )
+                }
+                item {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         item {
-                            EmptyPlannerCard(
-                                if (taskSearchQuery.isNotBlank()) "موردی با این جست‌وجو و فیلتر پیدا نشد."
-                                else "کاری با این وضعیت پیدا نشد."
+                            FilterChip(
+                                selected = taskStatusFilter == TaskStatusFilter.ALL,
+                                onClick = { taskStatusFilter = TaskStatusFilter.ALL },
+                                label = { Text("همه") },
                             )
                         }
-                    } else {
-                        items(visibleTasks, key = { it.id }) { task ->
-                            PlannerTaskCard(
-                                task = task,
-                                onToggle = {
-                                    viewModel.toggleTask(task) { result ->
-                                        if (result !is PlannerActionResult.Success) scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
-                                    }
-                                },
-                                onEdit = {
-                                    editingTask = task
-                                    showTaskEditor = true
-                                },
-                                onDelete = { pendingTaskDeletion = task },
+                        item {
+                            FilterChip(
+                                selected = taskStatusFilter == TaskStatusFilter.ACTIVE,
+                                onClick = { taskStatusFilter = TaskStatusFilter.ACTIVE },
+                                label = { Text("باقی‌مانده") },
+                            )
+                        }
+                        item {
+                            FilterChip(
+                                selected = taskStatusFilter == TaskStatusFilter.COMPLETED,
+                                onClick = { taskStatusFilter = TaskStatusFilter.COMPLETED },
+                                label = { Text("انجام‌شده") },
+                            )
+                        }
+                        item {
+                            FilterChip(
+                                selected = taskStatusFilter == TaskStatusFilter.OVERDUE,
+                                onClick = { taskStatusFilter = TaskStatusFilter.OVERDUE },
+                                label = { Text("عقب‌افتاده") },
                             )
                         }
                     }
+                }
+                if (state.tasks.isEmpty()) {
+                    item { EmptyPlannerCard("هنوز کاری ثبت نکرده‌ای. با دکمهٔ افزودن کار شروع کن.") }
+                } else if (visibleTasks.isEmpty()) {
                     item {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(
-                                    weekdayName(PlannerCalendar.weekdayForDate(selectedDate)),
-                                    style = MaterialTheme.typography.titleLarge,
-                                    fontWeight = FontWeight.Bold,
-                                )
-                                Text(
-                                    formatDueDate(selectedDate.toString()),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                TextButton(
-                                    enabled = !isCopyingDay && selectedDaySessions.isNotEmpty(),
-                                    onClick = { showDayCopyMenu = true },
-                                ) { Text("کپی روز") }
-                                DropdownMenu(
-                                    expanded = showDayCopyMenu,
-                                    onDismissRequest = { showDayCopyMenu = false },
-                                ) {
-                                    weekDates.filter { it != selectedDate }.forEach { target ->
-                                        DropdownMenuItem(
-                                            text = { Text("کپی به ${weekdayName(PlannerCalendar.weekdayForDate(target))}") },
-                                            onClick = {
-                                                dayCopyTarget = target
-                                                showDayCopyMenu = false
-                                            },
-                                        )
-                                    }
-                                }
-                                TextButton(onClick = {
-                                    editingSession = null
-                                    showSessionEditor = true
-                                }) { Text("افزودن جلسه") }
-                            }
-                        }
+                        EmptyPlannerCard(
+                            if (taskSearchQuery.isNotBlank()) "موردی با این جست‌وجو و فیلتر پیدا نشد."
+                            else "کاری با این وضعیت پیدا نشد."
+                        )
                     }
-                    if (selectedDaySessions.isEmpty()) {
-                        item { EmptyPlannerCard("برای این روز جلسه‌ای ثبت نشده است. از «افزودن جلسه» برنامه‌ریزی کن.") }
-                    } else {
-                        items(selectedDaySessions, key = { it.id }) { session ->
-                            SessionCard(
-                                session = session,
-                                onToggle = {
-                                    viewModel.toggleSession(session) { result ->
-                                        if (result !is PlannerActionResult.Success) scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
-                                    }
-                                },
-                                onEdit = {
-                                    editingSession = session
-                                    showSessionEditor = true
-                                },
-                                onDelete = { pendingSessionDeletion = session },
+                } else {
+                    items(visibleTasks, key = { it.id }) { task ->
+                        PlannerTaskCard(
+                            task = task,
+                            onToggle = {
+                                viewModel.toggleTask(task) { result ->
+                                    if (result !is PlannerActionResult.Success) scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
+                                }
+                            },
+                            onEdit = {
+                                editingTask = task
+                                showTaskEditor = true
+                            },
+                            onDelete = { pendingTaskDeletion = task },
+                        )
+                    }
+                }
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                weekdayName(PlannerCalendar.weekdayForDate(selectedDate)),
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                formatDueDate(selectedDate.toString()),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            TextButton(
+                                enabled = !isCopyingDay && selectedDaySessions.isNotEmpty(),
+                                onClick = { showDayCopyMenu = true },
+                            ) { Text("کپی روز") }
+                            DropdownMenu(
+                                expanded = showDayCopyMenu,
+                                onDismissRequest = { showDayCopyMenu = false },
+                            ) {
+                                weekDates.filter { it != selectedDate }.forEach { target ->
+                                    DropdownMenuItem(
+                                        text = { Text("کپی به ${weekdayName(PlannerCalendar.weekdayForDate(target))}") },
+                                        onClick = {
+                                            dayCopyTarget = target
+                                            showDayCopyMenu = false
+                                        },
+                                    )
+                                }
+                            }
+                            TextButton(onClick = {
+                                editingSession = null
+                                showSessionEditor = true
+                            }) { Text("افزودن جلسه") }
+                        }
+                    }
+                }
+                if (selectedDaySessions.isEmpty()) {
+                    item { EmptyPlannerCard("برای این روز جلسه‌ای ثبت نشده است. از «افزودن جلسه» برنامه‌ریزی کن.") }
+                } else {
+                    items(selectedDaySessions, key = { it.id }) { session ->
+                        SessionCard(
+                            session = session,
+                            onToggle = {
+                                viewModel.toggleSession(session) { result ->
+                                    if (result !is PlannerActionResult.Success) scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
+                                }
+                            },
+                            onEdit = {
+                                editingSession = session
+                                showSessionEditor = true
+                            },
+                            onDelete = { pendingSessionDeletion = session },
+                        )
                     }
                 }
             }
         }
     }
+}
 
-    dayCopyTarget?.let { target ->
-        AlertDialog(
-            onDismissRequest = { if (!isCopyingDay) dayCopyTarget = null },
-            title = { Text("کپی برنامهٔ روز") },
-            text = {
-                Text(
-                    "${selectedDaySessions.size} جلسه از ${formatDueDate(selectedDate.toString())} به " +
-                        "${formatDueDate(target.toString())} کپی می‌شود. وضعیت انجام‌شدن نسخه‌های جدید بازنشانی می‌شود. " +
-                        "اگر روز مقصد برنامه داشته باشد، هیچ تغییری انجام نخواهد شد."
-                )
-            },
-            confirmButton = {
-                Button(
-                    enabled = !isCopyingDay,
-                    onClick = {
-                        isCopyingDay = true
-                        viewModel.copySelectedDayTo(selectedDate, target) { result ->
-                            isCopyingDay = false
-                            dayCopyTarget = null
-                            scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
+dayCopyTarget?.let { target ->
+    AlertDialog(
+        onDismissRequest = { if (!isCopyingDay) dayCopyTarget = null },
+        title = { Text("کپی برنامهٔ روز") },
+        text = {
+            Text(
+                "${selectedDaySessions.size} جلسه از ${formatDueDate(selectedDate.toString())} به " +
+                    "${formatDueDate(target.toString())} کپی می‌شود. وضعیت انجام‌شدن نسخه‌های جدید بازنشانی می‌شود. " +
+                    "اگر روز مقصد برنامه داشته باشد، هیچ تغییری انجام نخواهد شد."
+            )
+        },
+        confirmButton = {
+            Button(
+                enabled = !isCopyingDay,
+                onClick = {
+                    isCopyingDay = true
+                    viewModel.copySelectedDayTo(selectedDate, target) { result ->
+                        isCopyingDay = false
+                        dayCopyTarget = null
+                        scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
+                    }
+                },
+            ) { Text(if (isCopyingDay) "در حال کپی…" else "تأیید کپی") }
+        },
+        dismissButton = {
+            TextButton(enabled = !isCopyingDay, onClick = { dayCopyTarget = null }) {
+                Text("انصراف")
+            }
+        },
+    )
+}
+
+if (showWeekCopyConfirmation) {
+    val datedSessionCount = sessionsInWeek.size
+    AlertDialog(
+        onDismissRequest = { if (!isCopyingWeek) showWeekCopyConfirmation = false },
+        title = { Text("کپی برنامهٔ هفتگی") },
+        text = {
+            Text(
+                "$datedSessionCount جلسه و $datedTaskCount کار به هفتهٔ " +
+                    "${formatDueDate(weekStart.plusDays(7).toString())} کپی می‌شود. " +
+                    "وضعیت انجام‌شدن در نسخهٔ جدید بازنشانی می‌شود و برنامهٔ موجود هفتهٔ مقصد جایگزین نخواهد شد."
+            )
+        },
+        confirmButton = {
+            Button(
+                enabled = !isCopyingWeek,
+                onClick = {
+                    isCopyingWeek = true
+                    showWeekCopyConfirmation = false
+                    viewModel.copyWeekToNext(weekStart) { result ->
+                        isCopyingWeek = false
+                        scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
+                        if (result == PlannerActionResult.Success) {
+                            weekStart = weekStart.plusDays(7)
+                            selectedDate = weekStart
                         }
-                    },
-                ) { Text(if (isCopyingDay) "در حال کپی…" else "تأیید کپی") }
-            },
-            dismissButton = {
-                TextButton(enabled = !isCopyingDay, onClick = { dayCopyTarget = null }) {
-                    Text("انصراف")
-                }
-            },
-        )
-    }
+                    }
+                },
+            ) { Text("تأیید کپی") }
+        },
+        dismissButton = {
+            TextButton(enabled = !isCopyingWeek, onClick = { showWeekCopyConfirmation = false }) {
+                Text("انصراف")
+            }
+        },
+    )
+}
 
-    if (showWeekCopyConfirmation) {
-        val datedSessionCount = sessionsInWeek.size
-        AlertDialog(
-            onDismissRequest = { if (!isCopyingWeek) showWeekCopyConfirmation = false },
-            title = { Text("کپی برنامهٔ هفتگی") },
-            text = {
-                Text(
-                    "$datedSessionCount جلسه و $datedTaskCount کار به هفتهٔ " +
-                        "${formatDueDate(weekStart.plusDays(7).toString())} کپی می‌شود. " +
-                        "وضعیت انجام‌شدن در نسخهٔ جدید بازنشانی می‌شود و برنامهٔ موجود هفتهٔ مقصد جایگزین نخواهد شد."
-                )
-            },
-            confirmButton = {
-                Button(
-                    enabled = !isCopyingWeek,
-                    onClick = {
-                        isCopyingWeek = true
-                        showWeekCopyConfirmation = false
-                        viewModel.copyWeekToNext(weekStart) { result ->
-                            isCopyingWeek = false
-                            scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
-                            if (result == PlannerActionResult.Success) {
-                                weekStart = weekStart.plusDays(7)
-                                selectedDate = weekStart
-                            }
-                        }
-                    },
-                ) { Text("تأیید کپی") }
-            },
-            dismissButton = {
-                TextButton(enabled = !isCopyingWeek, onClick = { showWeekCopyConfirmation = false }) {
-                    Text("انصراف")
-                }
-            },
-        )
-    }
+pendingTaskDeletion?.let { task ->
+    AlertDialog(
+        onDismissRequest = { pendingTaskDeletion = null },
+        title = { Text("حذف وظیفه") },
+        text = { Text("وظیفه «${task.title}» حذف شود؟") },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    pendingTaskDeletion = null
+                    viewModel.deleteTask(task.id) { result ->
+                        scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
+                    }
+                },
+            ) { Text("حذف", color = MaterialTheme.colorScheme.error) }
+        },
+        dismissButton = {
+            TextButton(onClick = { pendingTaskDeletion = null }) { Text("انصراف") }
+        },
+    )
+}
 
-    pendingTaskDeletion?.let { task ->
-        AlertDialog(
-            onDismissRequest = { pendingTaskDeletion = null },
-            title = { Text("حذف وظیفه") },
-            text = { Text("وظیفه «${task.title}» حذف شود؟") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        pendingTaskDeletion = null
-                        viewModel.deleteTask(task.id) { result ->
-                            scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
-                        }
-                    },
-                ) { Text("حذف", color = MaterialTheme.colorScheme.error) }
-            },
-            dismissButton = {
-                TextButton(onClick = { pendingTaskDeletion = null }) { Text("انصراف") }
-            },
-        )
-    }
+pendingSessionDeletion?.let { session ->
+    AlertDialog(
+        onDismissRequest = { pendingSessionDeletion = null },
+        title = { Text("حذف جلسه مطالعه") },
+        text = { Text("جلسه «${session.title}» حذف شود؟") },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    pendingSessionDeletion = null
+                    viewModel.deleteSession(session.id) { result ->
+                        scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
+                    }
+                },
+            ) { Text("حذف", color = MaterialTheme.colorScheme.error) }
+        },
+        dismissButton = {
+            TextButton(onClick = { pendingSessionDeletion = null }) { Text("انصراف") }
+        },
+    )
+}
 
-    pendingSessionDeletion?.let { session ->
-        AlertDialog(
-            onDismissRequest = { pendingSessionDeletion = null },
-            title = { Text("حذف جلسه مطالعه") },
-            text = { Text("جلسه «${session.title}» حذف شود؟") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        pendingSessionDeletion = null
-                        viewModel.deleteSession(session.id) { result ->
-                            scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
-                        }
-                    },
-                ) { Text("حذف", color = MaterialTheme.colorScheme.error) }
-            },
-            dismissButton = {
-                TextButton(onClick = { pendingSessionDeletion = null }) { Text("انصراف") }
-            },
-        )
-    }
+if (showTaskEditor) {
+    TaskEditorDialog(
+        task = editingTask,
+        initialDueDate = selectedDate,
+        onDismiss = { showTaskEditor = false },
+        onSave = { task ->
+            viewModel.saveTask(task) { result ->
+                scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
+                if (result is PlannerActionResult.Success) showTaskEditor = false
+            }
+        },
+    )
+}
 
-    if (showTaskEditor) {
-        TaskEditorDialog(
-            task = editingTask,
-            initialDueDate = selectedDate,
-            onDismiss = { showTaskEditor = false },
-            onSave = { task ->
-                viewModel.saveTask(task) { result ->
-                    scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
-                    if (result is PlannerActionResult.Success) showTaskEditor = false
-                }
-            },
-        )
-    }
+if (showSessionEditor) {
+    SessionEditorDialog(
+        session = editingSession,
+        initialDate = selectedDate,
+        onDismiss = { showSessionEditor = false },
+        onSave = { session ->
+            viewModel.saveSession(session) { result ->
+                scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
+                if (result is PlannerActionResult.Success) showSessionEditor = false
+            }
+        },
+    )
+}
 
-    if (showSessionEditor) {
-        SessionEditorDialog(
-            session = editingSession,
-            initialDate = selectedDate,
-            onDismiss = { showSessionEditor = false },
-            onSave = { session ->
-                viewModel.saveSession(session) { result ->
-                    scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
-                    if (result is PlannerActionResult.Success) showSessionEditor = false
-                }
-            },
-        )
-    }
-    }
 }
 
 @Composable
