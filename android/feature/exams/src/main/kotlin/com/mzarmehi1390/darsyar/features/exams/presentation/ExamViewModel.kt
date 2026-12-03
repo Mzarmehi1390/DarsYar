@@ -192,7 +192,7 @@ class ExamViewModel @Inject constructor(
             // The lifecycle callback can arrive after the deadline but before a
             // visible timer tick. Submit that expired attempt instead of saving it
             // as an ordinary paused session.
-            if (paused.isFinishing) paused.examId?.let(::completeExam)
+            if (paused.isFinishing) paused.examId?.let { examId -> completeExam(examId) }
         }
     }
 
