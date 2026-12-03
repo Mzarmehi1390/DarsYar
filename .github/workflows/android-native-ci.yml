@@ -1,20 +1,12 @@
-name: Native Android CI
+name: Native Android Full CI
 
 concurrency:
-  group: native-android-${{ github.ref }}
+  group: native-android-full-${{ github.ref }}
   cancel-in-progress: true
 
+# Run this workflow manually at the end of a development milestone or before release.
+# Fast CI runs automatically on each relevant push and pull request.
 on:
-  push:
-    branches:
-      - feat/native-android-rebuild
-    paths:
-      - 'android/**'
-      - 'scripts/**'
-      - '.github/workflows/android-native-ci.yml'
-  pull_request:
-    branches:
-      - main
   workflow_dispatch:
 
 permissions:
@@ -22,9 +14,8 @@ permissions:
 
 jobs:
   build-and-test:
-    # Linux hosted runners provide KVM-backed x86_64 emulation; this avoids
-    # the extremely slow/offline emulator boot observed on the macOS runner.
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -45,8 +36,6 @@ jobs:
         run: |
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
           test -x "$SDKMANAGER"
-          # sdkmanager exits after accepting all licenses; with pipefail, the
-          # expected SIGPIPE from `yes` would otherwise fail this step.
           set +o pipefail
           yes | "$SDKMANAGER" --licenses
           set -o pipefail
@@ -62,8 +51,6 @@ jobs:
       - name: Enable KVM for Android emulator
         shell: bash
         run: |
-          # GitHub-hosted Ubuntu images may ship with KVM modules available
-          # but not loaded. Load the host and CPU-specific modules explicitly.
           sudo modprobe kvm || true
           if grep -q GenuineIntel /proc/cpuinfo; then
             sudo modprobe kvm_intel || true
@@ -92,7 +79,6 @@ jobs:
           profile: pixel_2
           emulator-boot-timeout: 600
           disable-linux-hw-accel: false
-          # The action executes from the repository root; the Gradle build lives in android/.
           script: gradle --no-daemon --stacktrace -p android :macrobenchmark:connectedCheck
 
       - name: Upload emulator test diagnostics
