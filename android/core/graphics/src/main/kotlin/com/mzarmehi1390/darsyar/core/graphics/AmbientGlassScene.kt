@@ -27,6 +27,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
@@ -44,6 +47,7 @@ private class GlassSceneState(
     val environment: GlassRenderEnvironment,
 ) {
     var rootOrigin by mutableStateOf(Offset.Zero)
+    var scrolling by mutableStateOf(false)
 }
 
 private val LocalGlassScene = compositionLocalOf<GlassSceneState?> { null }
@@ -126,10 +130,27 @@ fun AmbientGlassScene(
     val scene = remember(backdrop, sceneSize, environment) {
         GlassSceneState(backdrop, sceneSize, environment)
     }
+    // Observe nested scroll events once at the shared scene boundary. This
+    // automatically downgrades every descendant glass surface while content
+    // is moving, without wiring individual LazyLists or capturing bitmaps.
+    val scrollConnection = remember(scene) {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): Offset {
+                scene.scrolling = true
+                return Offset.Zero
+            }
+
+            override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+                scene.scrolling = false
+                return Velocity.Zero
+            }
+        }
+    }
     val backgroundPaint = remember { Paint(Paint.ANTI_ALIAS_FLAG) }
 
     Box(
         modifier = modifier
+            .nestedScroll(scrollConnection)
             .onSizeChanged { sceneSize = it }
             .onGloballyPositioned { scene.rootOrigin = it.positionInRoot() },
     ) {
@@ -172,7 +193,7 @@ fun AmbientGlassSurface(
     val surfaceOrigin = surfaceRootPosition - sceneRootOrigin
     val environment = scene?.environment?.copy(
         backdropAvailable = scene.backdrop != null,
-        scrolling = isScrolling,
+        scrolling = isScrolling || scene.scrolling,
     ) ?: GlassRenderEnvironment(
         apiLevel = Build.VERSION.SDK_INT,
         backdropAvailable = false,
