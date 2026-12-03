@@ -510,6 +510,7 @@ class PlannerViewModelTest {
     ) : PlannerRepository {
         val tasks = MutableStateFlow<List<StudyTask>>(emptyList())
         private val sessionFlow = MutableStateFlow(initialSessions)
+        private val timerFlow = MutableStateFlow(com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTimerSnapshot())
         val savedTasks = mutableListOf<StudyTask>()
         val savedSessions = mutableListOf<StudySession>()
         val deletedSessionIds = mutableListOf<String>()
@@ -518,6 +519,18 @@ class PlannerViewModelTest {
 
         override fun observeTasks(): Flow<List<StudyTask>> = tasks.asStateFlow()
         override fun observeStudySessions(): Flow<List<StudySession>> = sessionFlow.asStateFlow()
+        override fun observeStudyTimer(): Flow<com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTimerSnapshot> =
+            timerFlow.asStateFlow()
+
+        override suspend fun saveStudyTimer(
+            snapshot: com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTimerSnapshot,
+        ) {
+            timerFlow.value = snapshot
+        }
+
+        override suspend fun clearStudyTimer() {
+            timerFlow.value = com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTimerSnapshot()
+        }
 
         override suspend fun upsertTask(task: StudyTask) {
             savedTasks += task
