@@ -118,6 +118,15 @@ fun ExamsScreen(viewModel: ExamViewModel) {
         }
     }
 
+    LaunchedEffect(state.activeExamId, state.takingState.examId, takingSheet?.id) {
+        // Timer expiry completes the attempt in the ViewModel without going through
+        // the dialog's manual-finish callback. Close the taking dialog once the
+        // repository has cleared the active exam and the ViewModel has reset its session.
+        if (takingSheet != null && state.activeExamId == null && state.takingState.examId == null) {
+            takingSheet = null
+        }
+    }
+
     AmbientGlassScene(modifier = Modifier.fillMaxSize()) {
     Scaffold(
         containerColor = Color.Transparent,
