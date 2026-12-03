@@ -54,10 +54,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import com.mzarmehi1390.darsyar.core.common.JalaliDate
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
 import com.mzarmehi1390.darsyar.core.designsystem.darsYarAnimateContentSize
-import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassSurface
-import com.mzarmehi1390.darsyar.core.graphics.GlassMaterialSpec
-import com.mzarmehi1390.darsyar.core.graphics.GlassSurfaceRole
 import com.mzarmehi1390.darsyar.features.exams.domain.ExamPercentageCalculator
 import com.mzarmehi1390.darsyar.features.exams.domain.ExamDurationOperations
 import com.mzarmehi1390.darsyar.features.exams.domain.ExamSheetOperations
@@ -141,17 +139,9 @@ Scaffold(
         modifier = Modifier.fillMaxSize().padding(contentPadding).padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        AmbientGlassSurface(
+        DarsYarSurface(
             modifier = Modifier.fillMaxWidth(),
-            role = GlassSurfaceRole.FOCAL,
-            spec = GlassMaterialSpec(
-                tintAlpha = 0.13f,
-                refractionStrength = 0.15f,
-                specularIntensity = 0.11f,
-                cornerRadiusDp = 22f,
-            ),
-            tintColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.56f),
-            fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ) {
             Column(
                 Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
@@ -201,13 +191,11 @@ Scaffold(
                 item {
                     state.activeExamId?.let { activeId ->
                         activeSheet?.let { activeSheet ->
-                            AmbientGlassSurface(
-                                modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize()
+                            DarsYarSurface(
+            modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize()
                                     .semantics { contentDescription = "darsyar_active_exam_card" },
-                                spec = GlassMaterialSpec(tintAlpha = 0.15f, refractionStrength = 0.17f, specularIntensity = 0.12f, cornerRadiusDp = 20f),
-                                tintColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.42f),
-                                fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                            ) {
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        ) {
                                 Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Text("آزمون فعال", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
                                     Text(activeSheet.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer, fontWeight = FontWeight.Bold)
@@ -221,17 +209,10 @@ Scaffold(
                 when (selectedExamSection) {
                     0 -> {
                         item {
-                            AmbientGlassSurface(
-                                modifier = Modifier.fillMaxWidth(),
-                                spec = GlassMaterialSpec(
-                                    tintAlpha = 0.13f,
-                                    refractionStrength = 0.16f,
-                                    specularIntensity = 0.12f,
-                                    cornerRadiusDp = 22f,
-                                ),
-                                tintColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.34f),
-                                fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                            ) {
+                            DarsYarSurface(
+            modifier = Modifier.fillMaxWidth(),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        ) {
                                 Column(
                                     Modifier.fillMaxWidth().padding(18.dp),
                                     verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -260,18 +241,11 @@ Scaffold(
                             item { EmptyExamCard("هنوز برگه‌ای ثبت نشده است.") }
                         } else {
                             items(savedSheets, key = { it.id }) { sheet ->
-                                AmbientGlassSurface(
-                                    modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize()
+                                DarsYarSurface(
+            modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize()
                                         .semantics { contentDescription = "darsyar_exam_saved_card_${sheet.id}" },
-                                    spec = GlassMaterialSpec(
-                                        tintAlpha = 0.12f,
-                                        refractionStrength = 0.15f,
-                                        specularIntensity = 0.10f,
-                                        cornerRadiusDp = 20f,
-                                    ),
-                                    tintColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.30f),
-                                    fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                                ) {
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        ) {
                                     Column(
                                         Modifier.fillMaxWidth().padding(14.dp),
                                         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -594,12 +568,10 @@ private fun ExamHistoryResultCard(
     onEditAnswerKey: () -> Unit,
 ) {
     val hasScore = result.percentage != null
-    AmbientGlassSurface(
-        modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
-        spec = GlassMaterialSpec(tintAlpha = 0.10f, refractionStrength = 0.13f, specularIntensity = 0.09f, cornerRadiusDp = 20f),
-        tintColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
-        fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow,
-    ) {
+    DarsYarSurface(
+            modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(9.dp),
@@ -654,12 +626,10 @@ private fun ExamHistoryResultCard(
 
 @Composable
 private fun ExamHistorySummaryCard(summary: ExamHistorySummary) {
-    AmbientGlassSurface(
-        modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
-        spec = GlassMaterialSpec(tintAlpha = 0.12f, refractionStrength = 0.15f, specularIntensity = 0.10f, cornerRadiusDp = 20f),
-        tintColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.30f),
-        fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow,
-    ) {
+    DarsYarSurface(
+            modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -1226,12 +1196,10 @@ private fun ExamPercentageCalculatorCard() {
     val result = ExamPercentageCalculator.calculate(correctCount, wrongCount, unansweredCount)
     val valid = result.withoutPenalty != null
 
-    AmbientGlassSurface(
-        modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
-        spec = GlassMaterialSpec(tintAlpha = 0.10f, refractionStrength = 0.12f, specularIntensity = 0.08f, cornerRadiusDp = 20f),
-        tintColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.28f),
-        fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow,
-    ) {
+    DarsYarSurface(
+            modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),

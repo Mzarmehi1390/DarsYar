@@ -1,5 +1,7 @@
 package com.mzarmehi1390.darsyar.navigation
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -21,9 +23,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassScene
-import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassSurface
-import com.mzarmehi1390.darsyar.core.graphics.GlassSurfaceRole
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
 import com.mzarmehi1390.darsyar.data.AppBackupSettingsGateway
 import com.mzarmehi1390.darsyar.core.datastore.DarsYarPreferencesRepository
 import com.mzarmehi1390.darsyar.features.dashboard.presentation.DashboardActionResult
@@ -87,20 +87,13 @@ fun NativeAppNavigation(
         AppDestination("تنظیمات", "⚙", currentDestination?.route == SettingsRoute::class.qualifiedName, ::navigateSettings),
     )
 
-    // One bounded backdrop is shared across all destinations. Avoid nested
-    // scenes and per-card bitmap captures.
-    AmbientGlassScene(
-        modifier = Modifier.fillMaxSize(),
-        fallbackColor = MaterialTheme.colorScheme.background,
-    ) {
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Scaffold(
             containerColor = Color.Transparent,
             bottomBar = {
-                AmbientGlassSurface(
+                DarsYarSurface(
                     modifier = Modifier.fillMaxWidth(),
-                    role = GlassSurfaceRole.NAVIGATION,
-                    tintColor = MaterialTheme.colorScheme.primary,
-                    fallbackColor = MaterialTheme.colorScheme.surface,
+                    containerColor = MaterialTheme.colorScheme.surface,
                 ) {
                     NavigationBar(containerColor = Color.Transparent, tonalElevation = 0.dp) {
                         destinations.forEach { destination ->

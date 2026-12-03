@@ -44,7 +44,7 @@ fun DarsYarSurface(
 }
 
 @Composable
-fun GlassActionButton(
+fun DarsYarActionButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -71,7 +71,7 @@ fun GlassActionButton(
 
 /** Icon-only controls retain a 48dp target and a meaningful accessibility label. */
 @Composable
-fun GlassIconControl(
+fun DarsYarIconButton(
     description: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,

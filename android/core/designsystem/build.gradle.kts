@@ -17,9 +17,7 @@ android {
 
 dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)
-    implementation(project(":core:common"))
-    implementation(project(":core:graphics"))
-    implementation(platform(libs.androidx.compose.bom))
+    implementation(project(":core:common"))    implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.animation)
     implementation(libs.androidx.compose.foundation)

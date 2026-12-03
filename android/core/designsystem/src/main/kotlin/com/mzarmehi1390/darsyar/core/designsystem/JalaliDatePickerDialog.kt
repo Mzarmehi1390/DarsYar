@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import com.mzarmehi1390.darsyar.core.designsystem.GlassAlertDialog
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -68,7 +67,7 @@ fun JalaliDatePickerDialog(
     }
     val paddedCells = cells + List((7 - cells.size % 7) % 7) { null }
 
-    GlassAlertDialog(
+    DarsYarAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("انتخاب تاریخ شمسی") },
         text = {
