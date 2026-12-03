@@ -36,9 +36,8 @@ class GlassRenderPolicyTest {
     }
 
     @Test
-    fun accessibilityAndConstrainedPowerProfilesUseFallback() {
+    fun constrainedPowerProfilesUseFallback() {
         val constrainedProfiles = listOf(
-            GlassRenderEnvironment(37, true, reduceTransparency = true),
             GlassRenderEnvironment(37, true, lowRamDevice = true),
             GlassRenderEnvironment(37, true, powerSaveMode = true),
         )

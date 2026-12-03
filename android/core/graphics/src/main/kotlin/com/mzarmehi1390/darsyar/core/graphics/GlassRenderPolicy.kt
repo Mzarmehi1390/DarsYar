@@ -29,7 +29,6 @@ data class GlassRenderEnvironment(
     val backdropAvailable: Boolean,
     val lowRamDevice: Boolean = false,
     val powerSaveMode: Boolean = false,
-    val reduceTransparency: Boolean = false,
     val scrolling: Boolean = false,
 ) {
     init {
@@ -58,7 +57,6 @@ object GlassRenderPolicy {
         val canRenderAgsl =
             environment.apiLevel >= 33 &&
                 environment.backdropAvailable &&
-                !environment.reduceTransparency &&
                 !environment.lowRamDevice &&
                 !environment.powerSaveMode
 

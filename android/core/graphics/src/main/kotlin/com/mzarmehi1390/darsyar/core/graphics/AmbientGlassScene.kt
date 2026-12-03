@@ -85,7 +85,6 @@ private class GlassScrollSettleController {
 fun AmbientGlassScene(
     modifier: Modifier = Modifier,
     fallbackColor: Color = Color(0xFF101E2D),
-    reduceTransparency: Boolean = false,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val context = LocalContext.current.applicationContext
@@ -124,22 +123,19 @@ fun AmbientGlassScene(
         supportsAgsl,
         lowRamDevice,
         powerSaveMode,
-        reduceTransparency,
     ) {
         GlassRenderEnvironment(
             apiLevel = Build.VERSION.SDK_INT,
             backdropAvailable = false,
             lowRamDevice = lowRamDevice,
             powerSaveMode = powerSaveMode,
-            reduceTransparency = reduceTransparency,
         )
     }
-    val backdrop = remember(sceneSize, supportsAgsl, lowRamDevice, powerSaveMode, reduceTransparency) {
+    val backdrop = remember(sceneSize, supportsAgsl, lowRamDevice, powerSaveMode) {
         if (
             supportsAgsl &&
             !lowRamDevice &&
             !powerSaveMode &&
-            !reduceTransparency &&
             sceneSize.width > 0 &&
             sceneSize.height > 0
         ) {

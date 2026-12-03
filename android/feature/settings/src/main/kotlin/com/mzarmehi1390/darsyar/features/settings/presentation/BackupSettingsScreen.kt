@@ -168,28 +168,6 @@ fun BackupSettingsScreen(
         }
         Row(
             modifier = Modifier.fillMaxWidth().clickable {
-                scope.launch { preferencesRepository.setReduceTransparency(!preferences.reduceTransparency) }
-            }.padding(vertical = 2.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text("کاهش شفافیت و جلوه‌های شیشه‌ای", style = MaterialTheme.typography.titleMedium)
-                Text(
-                    "برای خوانایی بیشتر یا مصرف منابع کمتر، سطوح شیشه‌ای ساده‌تر نمایش داده می‌شوند.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Switch(
-                checked = preferences.reduceTransparency,
-                onCheckedChange = { enabled ->
-                    scope.launch { preferencesRepository.setReduceTransparency(enabled) }
-                },
-            )
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth().clickable {
                 scope.launch { preferencesRepository.setAnimationsEnabled(!preferences.animationsEnabled) }
             }.padding(vertical = 2.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
