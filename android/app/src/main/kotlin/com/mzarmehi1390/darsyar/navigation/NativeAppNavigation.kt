@@ -1,5 +1,6 @@
 package com.mzarmehi1390.darsyar.navigation
 
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +25,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassScene
 import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassSurface
+import com.mzarmehi1390.darsyar.core.graphics.GlassSurfaceRole
 import com.mzarmehi1390.darsyar.data.AppBackupSettingsGateway
 import com.mzarmehi1390.darsyar.core.datastore.DarsYarPreferencesRepository
 import com.mzarmehi1390.darsyar.features.dashboard.presentation.DashboardActionResult
@@ -38,20 +40,11 @@ import com.mzarmehi1390.darsyar.features.statistics.domain.ExamPerformanceRecord
 import com.mzarmehi1390.darsyar.features.statistics.presentation.StatisticsScreen
 import kotlinx.serialization.Serializable
 
-@Serializable
-private data object HomeRoute
-
-@Serializable
-private data object PlannerRoute
-
-@Serializable
-private data object ExamsRoute
-
-@Serializable
-private data object StatisticsRoute
-
-@Serializable
-private data object SettingsRoute
+@Serializable private data object HomeRoute
+@Serializable private data object PlannerRoute
+@Serializable private data object ExamsRoute
+@Serializable private data object StatisticsRoute
+@Serializable private data object SettingsRoute
 
 @Composable
 fun NativeAppNavigation(
@@ -62,40 +55,30 @@ fun NativeAppNavigation(
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
 
-    fun navigateHome() {
-        navController.navigate(HomeRoute) {
-            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-            launchSingleTop = true
-            restoreState = true
-        }
+    fun navigateHome() = navController.navigate(HomeRoute) {
+        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
     }
-    fun navigatePlanner() {
-        navController.navigate(PlannerRoute) {
-            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-            launchSingleTop = true
-            restoreState = true
-        }
+    fun navigatePlanner() = navController.navigate(PlannerRoute) {
+        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
     }
-    fun navigateExams() {
-        navController.navigate(ExamsRoute) {
-            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-            launchSingleTop = true
-            restoreState = true
-        }
+    fun navigateExams() = navController.navigate(ExamsRoute) {
+        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
     }
-    fun navigateStatistics() {
-        navController.navigate(StatisticsRoute) {
-            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-            launchSingleTop = true
-            restoreState = true
-        }
+    fun navigateStatistics() = navController.navigate(StatisticsRoute) {
+        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
     }
-    fun navigateSettings() {
-        navController.navigate(SettingsRoute) {
-            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-            launchSingleTop = true
-            restoreState = true
-        }
+    fun navigateSettings() = navController.navigate(SettingsRoute) {
+        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
     }
 
     val destinations = listOf(
@@ -105,79 +88,85 @@ fun NativeAppNavigation(
         AppDestination("آمار", "▤", currentDestination?.route == StatisticsRoute::class.qualifiedName, ::navigateStatistics),
         AppDestination("تنظیمات", "⚙", currentDestination?.route == SettingsRoute::class.qualifiedName, ::navigateSettings),
     )
-    Scaffold(bottomBar = {
-        AmbientGlassScene(
-            modifier = Modifier.fillMaxWidth(),
-            fallbackColor = MaterialTheme.colorScheme.surface,
-        ) {
-            AmbientGlassSurface(
-                modifier = Modifier.fillMaxWidth(),
-                tintColor = MaterialTheme.colorScheme.primary,
-                fallbackColor = MaterialTheme.colorScheme.surface,
-            ) {
-                NavigationBar(
-                    containerColor = Color.Transparent,
-                    tonalElevation = 0.dp,
+
+    // One bounded backdrop is shared across all destinations. Avoid nested
+    // scenes and per-card bitmap captures.
+    AmbientGlassScene(
+        modifier = Modifier.fillMaxSize(),
+        fallbackColor = MaterialTheme.colorScheme.background,
+    ) {
+        Scaffold(
+            containerColor = Color.Transparent,
+            bottomBar = {
+                AmbientGlassSurface(
+                    modifier = Modifier.fillMaxWidth(),
+                    role = GlassSurfaceRole.NAVIGATION,
+                    tintColor = MaterialTheme.colorScheme.primary,
+                    fallbackColor = MaterialTheme.colorScheme.surface,
                 ) {
-                    destinations.forEach { destination ->
-                        NavigationBarItem(
-                            modifier = Modifier.semantics {
-                                if (destination.label == "آزمون‌ها") contentDescription = "darsyar_nav_exams"
-                            },
-                            selected = destination.selected,
-                            onClick = destination.onClick,
-                            icon = { Text(destination.symbol, style = MaterialTheme.typography.titleLarge) },
-                            label = { Text(destination.label) },
-                        )
+                    NavigationBar(containerColor = Color.Transparent, tonalElevation = 0.dp) {
+                        destinations.forEach { destination ->
+                            NavigationBarItem(
+                                modifier = Modifier.semantics {
+                                    if (destination.label == "آزمون‌ها") contentDescription = "darsyar_nav_exams"
+                                },
+                                selected = destination.selected,
+                                onClick = destination.onClick,
+                                icon = { Text(destination.symbol, style = MaterialTheme.typography.titleLarge) },
+                                label = { Text(destination.label) },
+                            )
+                        }
                     }
                 }
-            }
-        }
-    }) { padding ->
-        NavHost(navController, startDestination = HomeRoute, modifier = Modifier.padding(padding)) {
-            composable<HomeRoute> {
-                val plannerViewModel: PlannerViewModel = hiltViewModel()
-                val plannerState by plannerViewModel.uiState.collectAsStateWithLifecycle()
-                DashboardScreen(
-                    state = DashboardUiState(
-                        tasks = plannerState.tasks,
-                        isLoading = plannerState.isLoading,
-                        errorMessage = plannerState.errorMessage,
-                    ),
-                    onPlanner = ::navigatePlanner,
-                    onExams = ::navigateExams,
-                    onToggleTask = plannerViewModel::toggleTask,
-                    onSaveTask = { task, callback ->
-                        plannerViewModel.saveTask(task) { callback(it.toDashboardActionResult()) }
-                    },
-                    onDeleteTask = { id, callback ->
-                        plannerViewModel.deleteTask(id) { callback(it.toDashboardActionResult()) }
-                    },
-                )
-            }
-            composable<PlannerRoute> {
-                val viewModel: PlannerViewModel = hiltViewModel()
-                PlannerScreen(viewModel)
-            }
-            composable<ExamsRoute> {
-                val viewModel: ExamViewModel = hiltViewModel()
-                ExamsScreen(viewModel)
-            }
-            composable<StatisticsRoute> {
-                val plannerViewModel: PlannerViewModel = hiltViewModel()
-                val plannerState by plannerViewModel.uiState.collectAsStateWithLifecycle()
-                val examViewModel: ExamViewModel = hiltViewModel()
-                val examState by examViewModel.uiState.collectAsStateWithLifecycle()
-                val examPerformance = remember(examState.results) {
-                    examState.results.map { ExamPerformanceRecord(it.percentage) }
+            },
+        ) { padding ->
+            NavHost(navController, startDestination = HomeRoute, modifier = Modifier.padding(padding)) {
+                composable<HomeRoute> {
+                    val plannerViewModel: PlannerViewModel = hiltViewModel()
+                    val plannerState by plannerViewModel.uiState.collectAsStateWithLifecycle()
+                    DashboardScreen(
+                        state = DashboardUiState(
+                            tasks = plannerState.tasks,
+                            isLoading = plannerState.isLoading,
+                            errorMessage = plannerState.errorMessage,
+                        ),
+                        onPlanner = ::navigatePlanner,
+                        onExams = ::navigateExams,
+                        onToggleTask = plannerViewModel::toggleTask,
+                        onSaveTask = { task, callback ->
+                            plannerViewModel.saveTask(task) { callback(it.toDashboardActionResult()) }
+                        },
+                        onDeleteTask = { id, callback ->
+                            plannerViewModel.deleteTask(id) { callback(it.toDashboardActionResult()) }
+                        },
+                    )
                 }
-                StatisticsScreen(
-                    sessions = plannerState.sessions,
-                    tasks = plannerState.tasks,
-                    examResults = examPerformance,
-                )
+                composable<PlannerRoute> {
+                    val viewModel: PlannerViewModel = hiltViewModel()
+                    PlannerScreen(viewModel)
+                }
+                composable<ExamsRoute> {
+                    val viewModel: ExamViewModel = hiltViewModel()
+                    ExamsScreen(viewModel)
+                }
+                composable<StatisticsRoute> {
+                    val plannerViewModel: PlannerViewModel = hiltViewModel()
+                    val plannerState by plannerViewModel.uiState.collectAsStateWithLifecycle()
+                    val examViewModel: ExamViewModel = hiltViewModel()
+                    val examState by examViewModel.uiState.collectAsStateWithLifecycle()
+                    val examPerformance = remember(examState.results) {
+                        examState.results.map { ExamPerformanceRecord(it.percentage) }
+                    }
+                    StatisticsScreen(
+                        sessions = plannerState.sessions,
+                        tasks = plannerState.tasks,
+                        examResults = examPerformance,
+                    )
+                }
+                composable<SettingsRoute> {
+                    BackupSettingsScreen(backupSettingsGateway, preferencesRepository)
+                }
             }
-            composable<SettingsRoute> { BackupSettingsScreen(backupSettingsGateway, preferencesRepository) }
         }
     }
 }
@@ -195,4 +184,3 @@ private data class AppDestination(
     val selected: Boolean,
     val onClick: () -> Unit,
 )
-
