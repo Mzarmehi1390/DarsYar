@@ -3,7 +3,7 @@
 Audit date: 2026-12-03  
 Repository: `Mzarmehi1390/DarsYar`  
 Branch: `feat/native-android-rebuild`  
-Audited commit: `7c5ec4bdf00e6872abab887769f1180be64d1e96`
+Audited commit: `d6a3ebd1ea5b689dd6ea1c816950749579f3a537`
 
 This document is the current structural baseline for the native rebuild. It records observed repository facts and the cleanup order. It does not claim that planned cleanup or unfinished product features are already implemented.
 
@@ -41,7 +41,8 @@ There are 12 production Gradle modules (app + 6 core + 5 feature modules) and on
 - Dependency injection: Hilt.
 - Navigation: Navigation Compose with serializable typed routes.
 - CI workflow: `.github/workflows/android-native-ci.yml`.
-- Latest verified CI at this audit: [run #365](https://github.com/Mzarmehi1390/DarsYar/actions/runs/46297900977), successful. The workflow runs debug assembly, unit tests, lint, emulator process-recovery verification, Room schema checks and debug APK artifact upload.
+- Latest verified Fast CI: [run #5](https://github.com/Mzarmehi1390/DarsYar/actions/runs/47087606335), successful on `d6a3ebd`. This validates the Fast CI compile/unit-test/lint and architecture-boundary workflow, not the full emulator/release pipeline.
+- Full CI (`android-native-ci.yml`) remains a manual `workflow_dispatch` gate and has not yet been rerun on this HEAD.
 
 A green CI run proves the workflow passed for that commit; it does not prove complete Flutter feature parity, release signing, legacy-device migration or performance targets.
 
@@ -128,7 +129,7 @@ Validate Flutter-generated migration/backup fixtures, real-device SharedPreferen
 
 ## 7. Current validation note — 2026-12-03
 
-The Fast CI workflow is green on `620c649385251bc20bd1504a4b4092592ae61bb2`. The full build, unit tests and lint also passed on its parent SHA, but the emulator process-recovery test was blocked by the test's `saveButton.isClickable` check: UIAutomator reported the node enabled but not clickable. The test already attempts the accessibility click and falls back to a coordinate tap; the extra metadata assertion contradicted that cross-version fallback and has been removed. This test correction still requires a new Full CI run before process-death recovery can be considered verified.
+The Fast CI workflow is green on `d6a3ebd1ea5b689dd6ea1c816950749579f3a537` ([run #5](https://github.com/Mzarmehi1390/DarsYar/actions/runs/47087606335)). Full CI has not yet been dispatched on this HEAD. The prior emulator test failure was an over-strict UIAutomator `isClickable` metadata assertion; the assertion was removed while retaining enabled-state validation and accessibility/coordinate click fallback. Process-death recovery therefore remains unverified until the full workflow passes.
 
 
 ## 8. Backup export/import size contract — 2026-12-03

@@ -1,8 +1,7 @@
 # DarsYar — Native Rebuild Feature Inventory
 
-> Audit baseline: `main` at `cb0e9affcf2486c42dd146a66044c0f5fd34ca40` (2026-11-22).
-> This document is the functional preservation contract for the Kotlin rebuild.
-> The current repository is still a Flutter application; this is an inventory, not a claim that native features exist.
+> Flutter source baseline: `main` at `cb0e9affcf2486c42dd146a66044c0f5fd34ca40` (2026-11-22). Native implementation audit: `feat/native-android-rebuild` at `d6a3ebd1ea5b689dd6ea1c816950749579f3a537` (2026-12-03).
+> This document is the functional preservation contract for the Kotlin rebuild. Flutter remains the behavior and migration source of truth; native implementation status is summarized below.
 
 ## Product scope
 
@@ -205,6 +204,22 @@ Test suite coverage includes:
 - Task controller and broad widget-level integration coverage.
 
 Test files are under `test/`; the detailed path list is retained in the source tree and should be mapped to Kotlin unit, integration and Compose UI tests rather than discarded.
+
+## Native implementation snapshot — 2026-12-03
+
+The native branch now contains the Android Compose shell and five feature modules. The following is an implementation inventory, not a declaration of full Flutter parity:
+
+| Area | Native implementation observed | Remaining verification |
+|---|---|---|
+| App shell/navigation | Native Activity, Compose navigation, startup coordinator and Hilt composition root | Full destination-by-destination parity, RTL/accessibility and release behavior |
+| Dashboard | Dashboard feature with shared task summaries and repository-backed data | Verify every Flutter empty/upcoming/progress state and navigation path |
+| Planner/tasks | Room-backed tasks and sessions; CRUD, completion, date/weekday handling, overlap validation, daily/weekly summaries and copy services | End-to-end Compose journey parity and legacy recurring-session edge cases |
+| Exams | Answer sheets, answer/scoring domain, timer/session persistence, result history and repository transactions | Complete timer lifecycle, all answer-key editing paths and emulator recovery |
+| Statistics | Native analytics domain and presentation module | Compare every metric and chart against Flutter fixtures |
+| Settings/backup | Preferences, legacy migration and validated JSON backup/restore; 10 MiB UTF-8 import/export ceiling | Real installed legacy APK preference-key verification and restore UI journey |
+| Graphics | Explicit graphics capability boundary and solid fallback | Real backdrop capture/refraction prototype and measured performance; do not claim Liquid Glass complete |
+
+Planner domain operations currently have dedicated Kotlin unit tests (`TaskOperationsTest`, `StudySessionOperationsTest`, `PlannerOperationsTest`, copy-service tests and `PlannerViewModelTest`). Fast CI is green on the audited commit; Full CI and device migration checks remain open release gates.
 
 ## Native rebuild acceptance checklist
 
