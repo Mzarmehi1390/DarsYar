@@ -15,7 +15,7 @@ android {
 }
 dependencies {
     implementation(project(":core:common"))
-    implementation(project(":core:graphics"))
+    implementation(project(":core:designsystem"))
     coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)

@@ -24,7 +24,7 @@ fun GlassAlertDialog(
     dismissButton: @Composable () -> Unit,
 ) {
     BasicAlertDialog(onDismissRequest = onDismissRequest) {
-        GlassModalSurface(
+        DarsYarDialogSurface(
             modifier = Modifier.fillMaxWidth().widthIn(min = 280.dp, max = 560.dp),
         ) {
             Column(

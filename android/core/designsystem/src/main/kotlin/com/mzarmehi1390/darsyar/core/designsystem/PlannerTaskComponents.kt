@@ -29,20 +29,14 @@ import com.mzarmehi1390.darsyar.core.common.JalaliDate
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
 import com.mzarmehi1390.darsyar.core.designsystem.darsYarAnimateContentSize
 import com.mzarmehi1390.darsyar.core.common.models.StudyTask
-import com.mzarmehi1390.darsyar.core.graphics.GlassMaterialSpec
 import java.time.LocalDate
 import java.util.UUID
 
 @Composable
 fun PlannerTaskCard(task: StudyTask, onToggle: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
-    GlassCard(
+    DarsYarSurface(
         modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
-        spec = GlassMaterialSpec(
-            tintAlpha = if (task.done) 0.15f else 0.11f,
-            refractionStrength = 0.16f,
-            specularIntensity = 0.10f,
-            cornerRadiusDp = 18f,
-        ),
+        cornerRadius = 18.dp,
     ) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
