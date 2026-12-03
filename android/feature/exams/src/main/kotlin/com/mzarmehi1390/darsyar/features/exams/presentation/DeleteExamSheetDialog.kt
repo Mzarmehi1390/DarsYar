@@ -1,6 +1,6 @@
 package com.mzarmehi1390.darsyar.features.exams.presentation
 
-import androidx.compose.material3.AlertDialog
+import com.mzarmehi1390.darsyar.core.designsystem.GlassAlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -14,7 +14,7 @@ internal fun DeleteExamSheetDialog(
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
 ) {
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("حذف برگهٔ آزمون؟") },
         text = {

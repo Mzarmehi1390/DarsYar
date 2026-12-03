@@ -25,7 +25,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
+import com.mzarmehi1390.darsyar.core.designsystem.GlassAlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -431,7 +431,7 @@ Scaffold(
 }
 
 dayCopyTarget?.let { target ->
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = { if (!isCopyingDay) dayCopyTarget = null },
         title = { Text("کپی برنامهٔ روز") },
         text = {
@@ -464,7 +464,7 @@ dayCopyTarget?.let { target ->
 
 if (showWeekCopyConfirmation) {
     val datedSessionCount = sessionsInWeek.size
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = { if (!isCopyingWeek) showWeekCopyConfirmation = false },
         title = { Text("کپی برنامهٔ هفتگی") },
         text = {
@@ -500,7 +500,7 @@ if (showWeekCopyConfirmation) {
 }
 
 pendingTaskDeletion?.let { task ->
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = { pendingTaskDeletion = null },
         title = { Text("حذف وظیفه") },
         text = { Text("وظیفه «${task.title}» حذف شود؟") },
@@ -521,7 +521,7 @@ pendingTaskDeletion?.let { task ->
 }
 
 pendingSessionDeletion?.let { session ->
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = { pendingSessionDeletion = null },
         title = { Text("حذف جلسه مطالعه") },
         text = { Text("جلسه «${session.title}» حذف شود؟") },
@@ -828,7 +828,7 @@ private fun SessionEditorDialog(
         parsedDuration!! <= 1440 - parsedTime!!
     val validTime = validStartTime && validDuration && staysWithinDay
 
-    AlertDialog(
+    GlassAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(if (session == null) "جلسهٔ جدید" else "ویرایش جلسه") },
         text = {
