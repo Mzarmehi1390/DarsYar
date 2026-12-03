@@ -243,7 +243,6 @@ private fun DashboardQuickAction(
     title: String,
     subtitle: String,
     actionLabel: String,
-    tintColor: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
