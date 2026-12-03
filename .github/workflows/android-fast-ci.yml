@@ -16,6 +16,7 @@ on:
   pull_request:
     branches:
       - main
+      - feat/native-android-rebuild
     paths:
       - 'android/**'
       - 'scripts/**'
