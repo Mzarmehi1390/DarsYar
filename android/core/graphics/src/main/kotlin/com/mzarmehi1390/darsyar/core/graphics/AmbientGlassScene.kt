@@ -1,9 +1,11 @@
 package com.mzarmehi1390.darsyar.core.graphics
 
 import android.annotation.SuppressLint
+import android.app.ActivityManager
 import android.graphics.Paint
 import android.graphics.RectF
 import android.os.Build
+import android.os.PowerManager
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -26,6 +28,7 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 
@@ -33,6 +36,7 @@ import androidx.compose.ui.unit.dp
 private class GlassSceneState(
     val backdrop: android.graphics.RuntimeShader?,
     val size: IntSize,
+    val environment: GlassRenderEnvironment,
 ) {
     var rootOrigin by mutableStateOf(Offset.Zero)
 }
@@ -40,23 +44,52 @@ private class GlassSceneState(
 private val LocalGlassScene = compositionLocalOf<GlassSceneState?> { null }
 
 /**
- * Provides a bounded, deterministic ambient backdrop for glass surfaces.
- *
- * The backdrop is explicitly drawn by this scene and passed to its child
- * surfaces. It is not a capture of arbitrary composables or window content.
- * Devices below API 33 use the supplied opaque scene fallback.
+ * Provides one bounded ambient backdrop shared by all descendant glass surfaces.
+ * It never captures arbitrary Compose siblings or creates per-card bitmaps.
  */
 @SuppressLint("NewApi")
 @Composable
 fun AmbientGlassScene(
     modifier: Modifier = Modifier,
     fallbackColor: Color = Color(0xFF101E2D),
+    reduceTransparency: Boolean = false,
     content: @Composable BoxScope.() -> Unit,
 ) {
+    val context = LocalContext.current.applicationContext
+    val activityManager = remember(context) {
+        context.getSystemService(ActivityManager::class.java)
+    }
+    val powerManager = remember(context) {
+        context.getSystemService(PowerManager::class.java)
+    }
+    val lowRamDevice = activityManager?.isLowRamDevice == true
+    val powerSaveMode = powerManager?.isPowerSaveMode == true
+
     var sceneSize by remember { mutableStateOf(IntSize.Zero) }
     val supportsAgsl = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-    val backdrop = remember(sceneSize, supportsAgsl) {
-        if (supportsAgsl && sceneSize.width > 0 && sceneSize.height > 0) {
+    val environment = remember(
+        supportsAgsl,
+        lowRamDevice,
+        powerSaveMode,
+        reduceTransparency,
+    ) {
+        GlassRenderEnvironment(
+            apiLevel = Build.VERSION.SDK_INT,
+            backdropAvailable = false,
+            lowRamDevice = lowRamDevice,
+            powerSaveMode = powerSaveMode,
+            reduceTransparency = reduceTransparency,
+        )
+    }
+    val backdrop = remember(sceneSize, supportsAgsl, lowRamDevice, powerSaveMode, reduceTransparency) {
+        if (
+            supportsAgsl &&
+            !lowRamDevice &&
+            !powerSaveMode &&
+            !reduceTransparency &&
+            sceneSize.width > 0 &&
+            sceneSize.height > 0
+        ) {
             GlassRuntimeShaderFactory.createAmbientBackdrop(
                 sceneSize.width.toFloat(),
                 sceneSize.height.toFloat(),
@@ -65,7 +98,9 @@ fun AmbientGlassScene(
             null
         }
     }
-    val scene = remember(backdrop, sceneSize) { GlassSceneState(backdrop, sceneSize) }
+    val scene = remember(backdrop, sceneSize, environment) {
+        GlassSceneState(backdrop, sceneSize, environment)
+    }
     val backgroundPaint = remember { Paint(Paint.ANTI_ALIAS_FLAG) }
 
     Box(
@@ -80,13 +115,7 @@ fun AmbientGlassScene(
             } else {
                 drawIntoCanvas { canvas ->
                     backgroundPaint.shader = shader
-                    canvas.nativeCanvas.drawRect(
-                        0f,
-                        0f,
-                        size.width,
-                        size.height,
-                        backgroundPaint,
-                    )
+                    canvas.nativeCanvas.drawRect(0f, 0f, size.width, size.height, backgroundPaint)
                 }
             }
         }
@@ -97,17 +126,16 @@ fun AmbientGlassScene(
 }
 
 /**
- * Draws a rounded glass material over the scene's explicit backdrop.
- *
- * Child content is laid out and hit-tested normally above the material.
- * API levels below 33, and surfaces outside [AmbientGlassScene], receive a
- * restrained solid fallback rather than a misleading blur-only effect.
+ * Draws a refractive material against the scene's single explicit backdrop.
+ * A policy-selected solid fallback is used when AGSL is unavailable or costly.
  */
 @SuppressLint("NewApi")
 @Composable
 fun AmbientGlassSurface(
     modifier: Modifier = Modifier,
     spec: GlassMaterialSpec = GlassMaterialSpec(),
+    role: GlassSurfaceRole = GlassSurfaceRole.CONTROL,
+    isScrolling: Boolean = false,
     tintColor: Color = Color(0xFFB8D7EE),
     fallbackColor: Color = Color(0xFF34495E),
     content: @Composable BoxScope.() -> Unit,
@@ -117,12 +145,40 @@ fun AmbientGlassSurface(
     var surfaceRootPosition by remember { mutableStateOf(Offset.Zero) }
     val sceneRootOrigin = scene?.rootOrigin ?: Offset.Zero
     val surfaceOrigin = surfaceRootPosition - sceneRootOrigin
-    val supportsAgsl = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-    val shader = remember(scene?.backdrop, scene?.size, surfaceSize, spec, tintColor, supportsAgsl) {
+    val environment = scene?.environment?.copy(
+        backdropAvailable = scene.backdrop != null,
+        scrolling = isScrolling,
+    ) ?: GlassRenderEnvironment(
+        apiLevel = Build.VERSION.SDK_INT,
+        backdropAvailable = false,
+        reduceTransparency = true,
+        scrolling = isScrolling,
+    )
+    val decision = remember(scene?.backdrop, environment, role) {
+        GlassRenderPolicy.resolve(role, environment)
+    }
+    val effectiveSpec = remember(spec, decision.quality) {
+        when (decision.quality) {
+            GlassQualityTier.PREMIUM -> spec
+            GlassQualityTier.STANDARD -> spec.copy(
+                refractionStrength = minOf(spec.refractionStrength, 0.16f),
+                specularIntensity = minOf(spec.specularIntensity, 0.12f),
+            )
+            GlassQualityTier.SOLID_FALLBACK -> spec
+        }
+    }
+    val shader = remember(
+        scene?.backdrop,
+        scene?.size,
+        surfaceSize,
+        effectiveSpec,
+        tintColor,
+        decision,
+    ) {
         val backdrop = scene?.backdrop
         val sceneSize = scene?.size
         if (
-            supportsAgsl &&
+            decision.path == GlassRenderPath.AGSL &&
             backdrop != null &&
             sceneSize != null &&
             surfaceSize.width > 0 &&
@@ -134,7 +190,7 @@ fun AmbientGlassSurface(
                 heightPx = surfaceSize.height.toFloat(),
                 backdropWidthPx = sceneSize.width.toFloat(),
                 backdropHeightPx = sceneSize.height.toFloat(),
-                spec = spec,
+                spec = effectiveSpec,
                 tintRed = tintColor.red,
                 tintGreen = tintColor.green,
                 tintBlue = tintColor.blue,
@@ -147,11 +203,7 @@ fun AmbientGlassSurface(
 
     SideEffect {
         if (shader != null) {
-            GlassRuntimeShaderFactory.setSurfaceOrigin(
-                shader,
-                surfaceOrigin.x,
-                surfaceOrigin.y,
-            )
+            GlassRuntimeShaderFactory.setSurfaceOrigin(shader, surfaceOrigin.x, surfaceOrigin.y)
         }
     }
 
