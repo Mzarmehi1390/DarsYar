@@ -21,7 +21,6 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.mzarmehi1390.darsyar.core.datastore.DarsYarPreferences
 import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassScene
 import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassSurface
 import com.mzarmehi1390.darsyar.core.graphics.GlassSurfaceRole
@@ -50,7 +49,6 @@ fun NativeAppNavigation(
     backupSettingsGateway: AppBackupSettingsGateway,
     preferencesRepository: DarsYarPreferencesRepository,
 ) {
-    val preferences by preferencesRepository.preferences.collectAsStateWithLifecycle(initialValue = DarsYarPreferences())
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
@@ -94,7 +92,6 @@ fun NativeAppNavigation(
     AmbientGlassScene(
         modifier = Modifier.fillMaxSize(),
         fallbackColor = MaterialTheme.colorScheme.background,
-        reduceTransparency = preferences.reduceTransparency,
     ) {
         Scaffold(
             containerColor = Color.Transparent,
