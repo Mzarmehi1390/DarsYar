@@ -22,6 +22,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,6 +39,10 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntSize
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.ui.unit.dp
 
 @SuppressLint("NewApi")
@@ -51,6 +56,25 @@ private class GlassSceneState(
 }
 
 private val LocalGlassScene = compositionLocalOf<GlassSceneState?> { null }
+
+/** Debounces the end of drag-based scrolling when no fling callback follows. */
+private class GlassScrollSettleController {
+    private var settleJob: Job? = null
+
+    fun schedule(scope: CoroutineScope, onSettled: () -> Unit) {
+        settleJob?.cancel()
+        settleJob = scope.launch {
+            delay(180)
+            onSettled()
+            settleJob = null
+        }
+    }
+
+    fun cancel() {
+        settleJob?.cancel()
+        settleJob = null
+    }
+}
 
 /**
  * Provides one bounded ambient backdrop shared by all descendant glass surfaces.
@@ -133,14 +157,24 @@ fun AmbientGlassScene(
     // Observe nested scroll events once at the shared scene boundary. This
     // automatically downgrades every descendant glass surface while content
     // is moving, without wiring individual LazyLists or capturing bitmaps.
-    val scrollConnection = remember(scene) {
+    val scrollScope = rememberCoroutineScope()
+    val scrollSettleController = remember(scene) { GlassScrollSettleController() }
+    DisposableEffect(scrollSettleController) {
+        onDispose { scrollSettleController.cancel() }
+    }
+    val scrollConnection = remember(scene, scrollScope, scrollSettleController) {
         object : NestedScrollConnection {
-            override fun onPreScroll(available: Offset, source: androidx.compose.ui.input.nestedscroll.NestedScrollSource): Offset {
+            override fun onPreScroll(
+                available: Offset,
+                source: androidx.compose.ui.input.nestedscroll.NestedScrollSource,
+            ): Offset {
                 scene.scrolling = true
+                scrollSettleController.schedule(scrollScope) { scene.scrolling = false }
                 return Offset.Zero
             }
 
             override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity {
+                scrollSettleController.cancel()
                 scene.scrolling = false
                 return Velocity.Zero
             }
