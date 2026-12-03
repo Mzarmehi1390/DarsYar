@@ -5,6 +5,7 @@ import com.mzarmehi1390.darsyar.core.designsystem.PlannerTaskCard
 import com.mzarmehi1390.darsyar.core.designsystem.TaskEditorDialog
 import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassSurface
 import com.mzarmehi1390.darsyar.core.graphics.GlassMaterialSpec
+import com.mzarmehi1390.darsyar.core.graphics.GlassSurfaceRole
 
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.Role
@@ -137,6 +138,7 @@ Scaffold(
     ) {
         AmbientGlassSurface(
             modifier = Modifier.fillMaxWidth(),
+            role = GlassSurfaceRole.FOCAL,
             spec = GlassMaterialSpec(
                 tintAlpha = 0.13f,
                 refractionStrength = 0.15f,

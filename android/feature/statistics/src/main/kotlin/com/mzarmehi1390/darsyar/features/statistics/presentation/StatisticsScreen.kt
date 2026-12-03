@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.mzarmehi1390.darsyar.core.graphics.GlassMaterialSpec
+import com.mzarmehi1390.darsyar.core.graphics.GlassSurfaceRole
 import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassSurface
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
 import com.mzarmehi1390.darsyar.core.common.models.StudySession
@@ -53,7 +54,7 @@ Column(
     modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
     verticalArrangement = Arrangement.spacedBy(16.dp),
 ) {
-    AmbientGlassSurface(modifier = Modifier.fillMaxWidth()) {
+    AmbientGlassSurface(modifier = Modifier.fillMaxWidth(), role = GlassSurfaceRole.FOCAL) {
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("آمار مطالعه", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             Text("گزارش عملکرد هفتهٔ جاری", color = colors.onSurfaceVariant)

@@ -57,6 +57,7 @@ import com.mzarmehi1390.darsyar.core.common.PersianDigits
 import com.mzarmehi1390.darsyar.core.designsystem.darsYarAnimateContentSize
 import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassSurface
 import com.mzarmehi1390.darsyar.core.graphics.GlassMaterialSpec
+import com.mzarmehi1390.darsyar.core.graphics.GlassSurfaceRole
 import com.mzarmehi1390.darsyar.features.exams.domain.ExamPercentageCalculator
 import com.mzarmehi1390.darsyar.features.exams.domain.ExamDurationOperations
 import com.mzarmehi1390.darsyar.features.exams.domain.ExamSheetOperations
@@ -142,6 +143,7 @@ Scaffold(
     ) {
         AmbientGlassSurface(
             modifier = Modifier.fillMaxWidth(),
+            role = GlassSurfaceRole.FOCAL,
             spec = GlassMaterialSpec(
                 tintAlpha = 0.13f,
                 refractionStrength = 0.15f,

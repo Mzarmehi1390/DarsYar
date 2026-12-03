@@ -30,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassSurface
 import com.mzarmehi1390.darsyar.core.graphics.GlassMaterialSpec
+import com.mzarmehi1390.darsyar.core.graphics.GlassSurfaceRole
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -102,6 +103,7 @@ fun DashboardScreen(
             item {
                 AmbientGlassSurface(
                     modifier = Modifier.fillMaxWidth(),
+                    role = GlassSurfaceRole.FOCAL,
                     spec = GlassMaterialSpec(
                         tintAlpha = 0.16f,
                         refractionStrength = 0.20f,
