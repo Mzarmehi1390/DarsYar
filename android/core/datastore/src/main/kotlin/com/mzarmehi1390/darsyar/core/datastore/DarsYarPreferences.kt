@@ -22,7 +22,6 @@ private const val LEGACY_ANIMATIONS_KEY = "flutter.darsyar.animationsEnabled"
 
 private val themeModeKey = stringPreferencesKey("theme_mode")
 private val animationsEnabledKey = booleanPreferencesKey("animations_enabled")
-private val reduceTransparencyKey = booleanPreferencesKey("reduce_transparency")
 private val legacyAppearanceMigratedKey = booleanPreferencesKey("legacy_appearance_migrated")
 
 internal data class LegacyAppearancePreferences(
@@ -53,7 +52,6 @@ internal fun migrateLegacyAppearancePreferences(
     val migrated = mutablePreferencesOf()
     current[themeModeKey]?.let { migrated[themeModeKey] = it }
     current[animationsEnabledKey]?.let { migrated[animationsEnabledKey] = it }
-    current[reduceTransparencyKey]?.let { migrated[reduceTransparencyKey] = it }
 
     if (!migrated.contains(themeModeKey)) {
         when (legacyThemeMode) {
@@ -107,7 +105,6 @@ private val Context.darsYarPreferencesDataStore: DataStore<Preferences> by prefe
 data class DarsYarPreferences(
     val themeMode: String = "system",
     val animationsEnabled: Boolean = true,
-    val reduceTransparency: Boolean = false,
 )
 
 class DarsYarPreferencesRepository(context: Context) {
@@ -121,7 +118,6 @@ class DarsYarPreferencesRepository(context: Context) {
             DarsYarPreferences(
                 themeMode = values[themeModeKey]?.takeIf { it in setOf("light", "dark", "system") } ?: "system",
                 animationsEnabled = values[animationsEnabledKey] ?: true,
-                reduceTransparency = values[reduceTransparencyKey] ?: false,
             )
         }
 
@@ -136,7 +132,4 @@ class DarsYarPreferencesRepository(context: Context) {
         store.edit { it[animationsEnabledKey] = enabled }
     }
 
-    suspend fun setReduceTransparency(enabled: Boolean) {
-        store.edit { it[reduceTransparencyKey] = enabled }
-    }
 }

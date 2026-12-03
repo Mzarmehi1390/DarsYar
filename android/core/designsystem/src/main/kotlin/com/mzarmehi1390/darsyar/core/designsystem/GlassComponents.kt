@@ -24,21 +24,19 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.mzarmehi1390.darsyar.core.graphics.GlassMaterialSpec
-import com.mzarmehi1390.darsyar.core.graphics.GlassSurfaceRole
 
-/** Standard grouped content surface; kept as a migration alias for old call sites. */
+/** Lightweight native content surface used across feature screens. */
 @Composable
-fun GlassCard(
+fun DarsYarSurface(
     modifier: Modifier = Modifier,
-    role: GlassSurfaceRole = GlassSurfaceRole.CONTROL,
-    spec: GlassMaterialSpec = GlassMaterialSpec(cornerRadiusDp = 22f),
+    cornerRadius: androidx.compose.ui.unit.Dp = 20.dp,
+    containerColor: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.surfaceContainerLow,
     content: @Composable BoxScope.() -> Unit,
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(spec.cornerRadiusDp.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = RoundedCornerShape(cornerRadius),
+        color = containerColor,
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
         content = { Box(Modifier.fillMaxWidth(), content = content) },
@@ -101,7 +99,7 @@ fun GlassIconControl(
 }
 
 @Composable
-fun GlassModalSurface(
+fun DarsYarDialogSurface(
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
 ) {

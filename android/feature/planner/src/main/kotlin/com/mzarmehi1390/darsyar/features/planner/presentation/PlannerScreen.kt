@@ -1,11 +1,11 @@
 package com.mzarmehi1390.darsyar.features.planner.presentation
 
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface 
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarAlertDialog
+
 import com.mzarmehi1390.darsyar.core.designsystem.JalaliDatePickerDialog
 import com.mzarmehi1390.darsyar.core.designsystem.PlannerTaskCard
 import com.mzarmehi1390.darsyar.core.designsystem.TaskEditorDialog
-import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassSurface
-import com.mzarmehi1390.darsyar.core.graphics.GlassMaterialSpec
-import com.mzarmehi1390.darsyar.core.graphics.GlassSurfaceRole
 
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.Role
@@ -25,7 +25,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import com.mzarmehi1390.darsyar.core.designsystem.GlassAlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -136,17 +135,9 @@ Scaffold(
         modifier = Modifier.fillMaxSize().padding(contentPadding).padding(horizontal = 20.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        AmbientGlassSurface(
+        DarsYarSurface(
             modifier = Modifier.fillMaxWidth(),
-            role = GlassSurfaceRole.FOCAL,
-            spec = GlassMaterialSpec(
-                tintAlpha = 0.13f,
-                refractionStrength = 0.15f,
-                specularIntensity = 0.11f,
-                cornerRadiusDp = 22f,
-            ),
-            tintColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.56f),
-            fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ) {
             Column(
                 Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
@@ -214,7 +205,7 @@ Scaffold(
                             val jalaliDate = JalaliDate.fromGregorian(date)
                             val summary = sessionSummariesByDate.getValue(date)
                             val isSelected = selectedDate == date
-                            AmbientGlassSurface(
+                            DarsYarSurface(
                                 modifier = Modifier
                                     .width(168.dp)
                                     .heightIn(min = 126.dp)
@@ -227,18 +218,7 @@ Scaffold(
                                         }
                                         selected = isSelected
                                     },
-                                spec = GlassMaterialSpec(
-                                    tintAlpha = if (isSelected) 0.19f else 0.10f,
-                                    refractionStrength = 0.14f,
-                                    specularIntensity = if (isSelected) 0.15f else 0.08f,
-                                    cornerRadiusDp = 18f,
-                                ),
-                                tintColor = if (isSelected) {
-                                    MaterialTheme.colorScheme.secondary.copy(alpha = 0.52f)
-                                } else {
-                                    MaterialTheme.colorScheme.surface.copy(alpha = 0.62f)
-                                },
-                                fallbackColor = if (isSelected) {
+                                containerColor = if (isSelected) {
                                     MaterialTheme.colorScheme.secondaryContainer
                                 } else {
                                     MaterialTheme.colorScheme.surfaceContainerLow
@@ -431,7 +411,7 @@ Scaffold(
 }
 
 dayCopyTarget?.let { target ->
-    GlassAlertDialog(
+    DarsYarAlertDialog(
         onDismissRequest = { if (!isCopyingDay) dayCopyTarget = null },
         title = { Text("کپی برنامهٔ روز") },
         text = {
@@ -464,7 +444,7 @@ dayCopyTarget?.let { target ->
 
 if (showWeekCopyConfirmation) {
     val datedSessionCount = sessionsInWeek.size
-    GlassAlertDialog(
+    DarsYarAlertDialog(
         onDismissRequest = { if (!isCopyingWeek) showWeekCopyConfirmation = false },
         title = { Text("کپی برنامهٔ هفتگی") },
         text = {
@@ -500,7 +480,7 @@ if (showWeekCopyConfirmation) {
 }
 
 pendingTaskDeletion?.let { task ->
-    GlassAlertDialog(
+    DarsYarAlertDialog(
         onDismissRequest = { pendingTaskDeletion = null },
         title = { Text("حذف وظیفه") },
         text = { Text("وظیفه «${task.title}» حذف شود؟") },
@@ -521,7 +501,7 @@ pendingTaskDeletion?.let { task ->
 }
 
 pendingSessionDeletion?.let { session ->
-    GlassAlertDialog(
+    DarsYarAlertDialog(
         onDismissRequest = { pendingSessionDeletion = null },
         title = { Text("حذف جلسه مطالعه") },
         text = { Text("جلسه «${session.title}» حذف شود؟") },
@@ -605,16 +585,9 @@ private fun PlannerQuickStat(
     value: Int,
     modifier: Modifier = Modifier,
 ) {
-    AmbientGlassSurface(
+    DarsYarSurface(
         modifier = modifier,
-        spec = GlassMaterialSpec(
-            tintAlpha = 0.11f,
-            refractionStrength = 0.13f,
-            specularIntensity = 0.09f,
-            cornerRadiusDp = 18f,
-        ),
-        tintColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.32f),
-        fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 12.dp),
@@ -639,16 +612,9 @@ private fun PlannerQuickStat(
 @Composable
 private fun WeeklyPlannerReport(summary: PlannerSummary) {
     val progress = summary.completion.toFloat().coerceIn(0f, 1f)
-    AmbientGlassSurface(
+    DarsYarSurface(
         modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
-        spec = GlassMaterialSpec(
-            tintAlpha = 0.14f,
-            refractionStrength = 0.16f,
-            specularIntensity = 0.12f,
-            cornerRadiusDp = 22f,
-        ),
-        tintColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.38f),
-        fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Column(
             Modifier.fillMaxWidth().padding(16.dp),
@@ -704,17 +670,9 @@ private fun SessionCard(
     onDelete: () -> Unit,
 ) {
     val completed = session.completed
-    AmbientGlassSurface(
+    DarsYarSurface(
         modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
-        spec = GlassMaterialSpec(
-            tintAlpha = if (completed) 0.15f else 0.11f,
-            refractionStrength = 0.16f,
-            specularIntensity = 0.10f,
-            cornerRadiusDp = 21f,
-        ),
-        tintColor = if (completed) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-            else MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
-        fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
@@ -828,7 +786,7 @@ private fun SessionEditorDialog(
         parsedDuration!! <= 1440 - parsedTime!!
     val validTime = validStartTime && validDuration && staysWithinDay
 
-    GlassAlertDialog(
+    DarsYarAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(if (session == null) "جلسهٔ جدید" else "ویرایش جلسه") },
         text = {
@@ -887,16 +845,9 @@ private fun SessionEditorDialog(
                         }
                     }
                     if (showTimePicker) {
-                        AmbientGlassSurface(
+                        DarsYarSurface(
                             modifier = Modifier.fillMaxWidth(),
-                            spec = GlassMaterialSpec(
-                                tintAlpha = 0.10f,
-                                refractionStrength = 0.12f,
-                                specularIntensity = 0.08f,
-                                cornerRadiusDp = 20f,
-                            ),
-                            tintColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
-                            fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                         ) {
                             Column(
                                 modifier = Modifier.fillMaxWidth().padding(12.dp),

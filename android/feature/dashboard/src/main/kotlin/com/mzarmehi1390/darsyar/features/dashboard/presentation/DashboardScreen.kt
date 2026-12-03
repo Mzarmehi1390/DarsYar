@@ -1,5 +1,7 @@
 package com.mzarmehi1390.darsyar.features.dashboard.presentation
 
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -28,9 +30,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
-import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassSurface
-import com.mzarmehi1390.darsyar.core.graphics.GlassMaterialSpec
-import com.mzarmehi1390.darsyar.core.graphics.GlassSurfaceRole
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -101,17 +100,9 @@ fun DashboardScreen(
                 }
             }
             item {
-                AmbientGlassSurface(
+                DarsYarSurface(
                     modifier = Modifier.fillMaxWidth(),
-                    role = GlassSurfaceRole.FOCAL,
-                    spec = GlassMaterialSpec(
-                        tintAlpha = 0.16f,
-                        refractionStrength = 0.20f,
-                        specularIntensity = 0.14f,
-                        cornerRadiusDp = 24f,
-                    ),
-                    tintColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.72f),
-                    fallbackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 ) {
                     Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text("تمرکز امروز · پیشرفت کارها", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
@@ -175,7 +166,6 @@ fun DashboardScreen(
                                     title = "برنامه‌ریزی درسی",
                                     subtitle = "مدیریت وظایف و جلسات مطالعه",
                                     actionLabel = "رفتن به برنامه‌ریز ←",
-                                    tintColor = MaterialTheme.colorScheme.secondary,
                                     onClick = onPlanner,
                                     modifier = Modifier.fillMaxWidth(),
                                 )
@@ -183,7 +173,6 @@ fun DashboardScreen(
                                     title = "پاسخ‌برگ آزمون",
                                     subtitle = "ساخت آزمون و ثبت پاسخ‌ها",
                                     actionLabel = "رفتن به آزمون‌ها ←",
-                                    tintColor = MaterialTheme.colorScheme.tertiary,
                                     onClick = onExams,
                                     modifier = Modifier.fillMaxWidth(),
                                 )
@@ -194,7 +183,6 @@ fun DashboardScreen(
                                     title = "برنامه‌ریزی درسی",
                                     subtitle = "مدیریت وظایف و جلسات مطالعه",
                                     actionLabel = "رفتن به برنامه‌ریز ←",
-                                    tintColor = MaterialTheme.colorScheme.secondary,
                                     onClick = onPlanner,
                                     modifier = Modifier.weight(1f),
                                 )
@@ -202,7 +190,6 @@ fun DashboardScreen(
                                     title = "پاسخ‌برگ آزمون",
                                     subtitle = "ساخت آزمون و ثبت پاسخ‌ها",
                                     actionLabel = "رفتن به آزمون‌ها ←",
-                                    tintColor = MaterialTheme.colorScheme.tertiary,
                                     onClick = onExams,
                                     modifier = Modifier.weight(1f),
                                 )
@@ -260,16 +247,9 @@ private fun DashboardQuickAction(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    AmbientGlassSurface(
+    DarsYarSurface(
         modifier = modifier.clickable(role = Role.Button, onClick = onClick),
-        spec = GlassMaterialSpec(
-            tintAlpha = 0.13f,
-            refractionStrength = 0.17f,
-            specularIntensity = 0.12f,
-            cornerRadiusDp = 22f,
-        ),
-        tintColor = tintColor.copy(alpha = 0.48f),
-        fallbackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(16.dp),

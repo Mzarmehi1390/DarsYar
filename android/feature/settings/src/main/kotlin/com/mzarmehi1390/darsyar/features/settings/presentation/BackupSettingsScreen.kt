@@ -1,9 +1,11 @@
 package com.mzarmehi1390.darsyar.features.settings.presentation
 
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
+
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,7 +19,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -27,8 +28,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassScene
-import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassSurface
 import com.mzarmehi1390.darsyar.core.datastore.DarsYarPreferences
 import com.mzarmehi1390.darsyar.core.datastore.DarsYarPreferencesRepository
 import androidx.compose.ui.Alignment
@@ -129,12 +128,12 @@ fun BackupSettingsScreen(
         )
     }
 
-    AmbientGlassScene(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        AmbientGlassSurface(modifier = Modifier.fillMaxWidth()) {
+        DarsYarSurface(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("تنظیمات", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
                 Text(
@@ -144,7 +143,7 @@ fun BackupSettingsScreen(
                 )
             }
         }
-        AmbientGlassSurface(modifier = Modifier.fillMaxWidth()) {
+        DarsYarSurface(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("ظاهر برنامه", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         Text("پوستهٔ برنامه", style = MaterialTheme.typography.titleMedium)
@@ -165,28 +164,6 @@ fun BackupSettingsScreen(
                     ) { Text(label) }
                 }
             }
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth().clickable {
-                scope.launch { preferencesRepository.setReduceTransparency(!preferences.reduceTransparency) }
-            }.padding(vertical = 2.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text("کاهش شفافیت و جلوه‌های شیشه‌ای", style = MaterialTheme.typography.titleMedium)
-                Text(
-                    "برای خوانایی بیشتر یا مصرف منابع کمتر، سطوح شیشه‌ای ساده‌تر نمایش داده می‌شوند.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Switch(
-                checked = preferences.reduceTransparency,
-                onCheckedChange = { enabled ->
-                    scope.launch { preferencesRepository.setReduceTransparency(enabled) }
-                },
-            )
         }
         Row(
             modifier = Modifier.fillMaxWidth().clickable {
@@ -218,7 +195,7 @@ fun BackupSettingsScreen(
         )
             }
         }
-        AmbientGlassSurface(modifier = Modifier.fillMaxWidth()) {
+        DarsYarSurface(modifier = Modifier.fillMaxWidth()) {
             Row(
                 Modifier.fillMaxWidth().padding(14.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -235,7 +212,7 @@ fun BackupSettingsScreen(
                 }
             }
         }
-        AmbientGlassSurface(modifier = Modifier.fillMaxWidth()) {
+        DarsYarSurface(modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("پشتیبان‌گیری و بازیابی", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         Text(

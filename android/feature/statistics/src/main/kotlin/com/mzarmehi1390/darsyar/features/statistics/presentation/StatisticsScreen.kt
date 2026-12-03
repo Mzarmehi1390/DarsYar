@@ -1,5 +1,7 @@
 package com.mzarmehi1390.darsyar.features.statistics.presentation
 
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -23,9 +25,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.mzarmehi1390.darsyar.core.graphics.GlassMaterialSpec
-import com.mzarmehi1390.darsyar.core.graphics.GlassSurfaceRole
-import com.mzarmehi1390.darsyar.core.graphics.AmbientGlassSurface
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
 import com.mzarmehi1390.darsyar.core.common.models.StudySession
 import com.mzarmehi1390.darsyar.core.common.models.StudyTask
@@ -54,7 +53,7 @@ Column(
     modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
     verticalArrangement = Arrangement.spacedBy(16.dp),
 ) {
-    AmbientGlassSurface(modifier = Modifier.fillMaxWidth(), role = GlassSurfaceRole.FOCAL) {
+    DarsYarSurface(modifier = Modifier.fillMaxWidth(), ) {
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("آمار مطالعه", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             Text("گزارش عملکرد هفتهٔ جاری", color = colors.onSurfaceVariant)
@@ -64,11 +63,9 @@ Column(
         MetricCard("زمان برنامه‌ریزی", statistics.totalPlannedMinutes.toHourMinuteLabel(), Modifier.weight(1f))
         MetricCard("زمان مطالعه‌شده", statistics.totalCompletedMinutes.toHourMinuteLabel(), Modifier.weight(1f))
     }
-    AmbientGlassSurface(
+    DarsYarSurface(
     modifier = Modifier.fillMaxWidth(),
-    spec = GlassMaterialSpec(tintAlpha = 0.11f, refractionStrength = 0.15f, specularIntensity = 0.10f, cornerRadiusDp = 24f),
-    tintColor = colors.primary.copy(alpha = 0.24f),
-    fallbackColor = colors.surfaceContainerHigh,
+    containerColor = colors.surfaceContainerHigh,
 ) {
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text("روند هفتگی مطالعه", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
@@ -86,11 +83,9 @@ Column(
             }
         }
     }
-    AmbientGlassSurface(
+    DarsYarSurface(
     modifier = Modifier.fillMaxWidth(),
-    spec = GlassMaterialSpec(tintAlpha = 0.11f, refractionStrength = 0.15f, specularIntensity = 0.10f, cornerRadiusDp = 24f),
-    tintColor = colors.tertiary.copy(alpha = 0.24f),
-    fallbackColor = colors.surfaceContainerHigh,
+    containerColor = colors.surfaceContainerHigh,
 ) {
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("پیشرفت", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
@@ -111,11 +106,9 @@ Column(
 @Composable
 private fun ExamPerformanceCard(summary: com.mzarmehi1390.darsyar.features.statistics.domain.ExamPerformanceSummary) {
     val colors = MaterialTheme.colorScheme
-    AmbientGlassSurface(
+    DarsYarSurface(
         modifier = Modifier.fillMaxWidth(),
-        spec = GlassMaterialSpec(tintAlpha = 0.11f, refractionStrength = 0.15f, specularIntensity = 0.10f, cornerRadiusDp = 24f),
-        tintColor = colors.primary.copy(alpha = 0.24f),
-        fallbackColor = colors.surfaceContainerHigh,
+        containerColor = colors.surfaceContainerHigh,
     ) {
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("عملکرد آزمون‌ها", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
@@ -160,11 +153,9 @@ private fun ExamMetric(label: String, percentage: Double?, modifier: Modifier = 
 
 @Composable
 private fun MetricCard(title: String, value: String, modifier: Modifier = Modifier) {
-    AmbientGlassSurface(
+    DarsYarSurface(
         modifier = modifier,
-        spec = GlassMaterialSpec(tintAlpha = 0.10f, refractionStrength = 0.13f, specularIntensity = 0.09f, cornerRadiusDp = 20f),
-        tintColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.20f),
-        fallbackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
