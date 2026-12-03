@@ -18,10 +18,13 @@ class DarsYarBackupService @Inject constructor(
 ) {
     suspend fun exportBackup(): String {
         val snapshot = repository.createBackupSnapshot()
-        return DarsYarBackupCodec.encode(
+        val backup = DarsYarBackupCodec.encode(
             snapshot = snapshot,
             exportedAt = Instant.now().toString(),
         )
+        // Every exported file must remain importable by this app's bounded reader.
+        DarsYarBackupCodec.validateExportSize(backup)
+        return backup
     }
 
     fun validateBackup(raw: String): DarsYarBackupSummary {
@@ -56,3 +59,7 @@ data class DarsYarBackupSummary(
     val examCount: Int,
     val resultCount: Int,
 )
+
+
+class BackupPayloadTooLargeException(maxBytes: Int) :
+    IllegalArgumentException("Generated backup exceeds the maximum supported size of $maxBytes bytes.")

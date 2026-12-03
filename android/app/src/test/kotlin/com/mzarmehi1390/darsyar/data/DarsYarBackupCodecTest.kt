@@ -58,6 +58,28 @@ class DarsYarBackupCodecTest {
     }
 
     @Test
+    fun validateExportSize_acceptsExactLimitAndRejectsLargerUtf8Payloads() {
+        val atLimit = "a".repeat(DarsYarBackupCodec.MAX_BACKUP_BYTES)
+        DarsYarBackupCodec.validateExportSize(atLimit)
+
+        val oversized = "a".repeat(DarsYarBackupCodec.MAX_BACKUP_BYTES + 1)
+        assertThrows(BackupPayloadTooLargeException::class.java) {
+            DarsYarBackupCodec.validateExportSize(oversized)
+        }
+    }
+
+    @Test
+    fun validateExportSize_measuresEncodedUtf8BytesRatherThanCharacters() {
+        val bytesPerCharacter = "پ"
+        val exactByteLimit = bytesPerCharacter.repeat(DarsYarBackupCodec.MAX_BACKUP_BYTES / 2)
+        DarsYarBackupCodec.validateExportSize(exactByteLimit)
+
+        assertThrows(BackupPayloadTooLargeException::class.java) {
+            DarsYarBackupCodec.validateExportSize(exactByteLimit + bytesPerCharacter)
+        }
+    }
+
+    @Test
     fun decode_rejectsMalformedJsonAndUnsupportedVersions() {
         assertThrows(BackupFormatException::class.java) {
             DarsYarBackupCodec.decode("{broken")

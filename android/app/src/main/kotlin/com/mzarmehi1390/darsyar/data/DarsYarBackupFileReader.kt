@@ -14,7 +14,7 @@ import java.nio.charset.StandardCharsets
  * cannot force an unbounded allocation through a document provider.
  */
 internal object DarsYarBackupFileReader {
-    const val MAX_BACKUP_BYTES: Int = 10 * 1024 * 1024
+    const val MAX_BACKUP_BYTES: Int = DarsYarBackupCodec.MAX_BACKUP_BYTES
     private const val BUFFER_SIZE = 8 * 1024
 
     fun read(input: InputStream): String {

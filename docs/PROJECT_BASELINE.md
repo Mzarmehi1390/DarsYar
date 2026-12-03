@@ -3,7 +3,7 @@
 Audit date: 2026-12-03  
 Repository: `Mzarmehi1390/DarsYar`  
 Branch: `feat/native-android-rebuild`  
-Audited commit: `620c649385251bc20bd1504a4b4092592ae61bb2`
+Audited commit: `7c5ec4bdf00e6872abab887769f1180be64d1e96`
 
 This document is the current structural baseline for the native rebuild. It records observed repository facts and the cleanup order. It does not claim that planned cleanup or unfinished product features are already implemented.
 
@@ -28,7 +28,7 @@ The repository intentionally keeps the existing Flutter application at the root 
 | `android/feature/statistics` | Study statistics and visualization |
 | `android/macrobenchmark` | Instrumentation-based process recovery/benchmark test APK; not a production feature |
 
-There are 12 production Gradle modules (app + 6 core + 5 feature modules) and one separate macrobenchmark test module: 13 Gradle modules total. The audited native tree contains 99 Kotlin source files and 84 files under unit/instrumentation test source paths.
+There are 12 production Gradle modules (app + 6 core + 5 feature modules) and one separate macrobenchmark test module: 13 Gradle modules total. The audited native tree contains 76 production Kotlin source files and 36 unit/instrumentation test Kotlin files (including macrobenchmark).
 
 ## 2. Current build baseline
 
@@ -129,3 +129,8 @@ Validate Flutter-generated migration/backup fixtures, real-device SharedPreferen
 ## 7. Current validation note — 2026-12-03
 
 The Fast CI workflow is green on `620c649385251bc20bd1504a4b4092592ae61bb2`. The full build, unit tests and lint also passed on its parent SHA, but the emulator process-recovery test was blocked by the test's `saveButton.isClickable` check: UIAutomator reported the node enabled but not clickable. The test already attempts the accessibility click and falls back to a coordinate tap; the extra metadata assertion contradicted that cross-version fallback and has been removed. This test correction still requires a new Full CI run before process-death recovery can be considered verified.
+
+
+## 8. Backup export/import size contract — 2026-12-03
+
+The SAF backup reader limits imports to 10 MiB of UTF-8 bytes. Export now applies the same byte limit before returning a generated backup, preventing the app from creating a file that its own import flow would later refuse. The check measures encoded UTF-8 bytes, not Kotlin UTF-16 character count. Exact-boundary and multibyte-Persian boundary tests cover the contract. The 10 MiB limit is an explicit product constraint and should be revisited only together with the reader, export, and tests.

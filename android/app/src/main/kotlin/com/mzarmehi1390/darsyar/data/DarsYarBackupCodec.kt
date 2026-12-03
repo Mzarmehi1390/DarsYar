@@ -31,6 +31,7 @@ import java.time.format.DateTimeParseException
 internal object DarsYarBackupCodec {
     const val APP_NAME = "DarsYar"
     const val SCHEMA_VERSION = 1
+    const val MAX_BACKUP_BYTES = 10 * 1024 * 1024
 
     private val json = Json {
         prettyPrint = true
@@ -110,6 +111,13 @@ internal object DarsYarBackupCodec {
             })
         }
         return json.encodeToString(JsonElement.serializer(), payload)
+    }
+
+    fun validateExportSize(raw: String) {
+        val encodedBytes = raw.toByteArray(Charsets.UTF_8).size
+        if (encodedBytes > MAX_BACKUP_BYTES) {
+            throw BackupPayloadTooLargeException(MAX_BACKUP_BYTES)
+        }
     }
 
     fun decode(raw: String): DarsYarSnapshot {
