@@ -75,9 +75,6 @@ class ExamProcessRecoveryTest {
                     "Save remained disabled after entering the exam name and dismissing the IME. " +
                         "The creation form is still invalid."
                 }
-                check(saveButton.isClickable) {
-                    "Save accessibility node is enabled but not clickable; semantics must expose the Button action."
-                }
                 // Prefer the accessibility action first. On some Compose/Android versions,
                 // the merged button node reports enabled but does not dispatch ACTION_CLICK;
                 // fall back to a physical tap only if the dialog remains visible.

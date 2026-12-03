@@ -842,7 +842,7 @@ private fun AddExamSheetDialog(
             }
             Button(
                 onClick = submitExam,
-                modifier = Modifier.semantics(mergeDescendants = true) {
+                modifier = Modifier.semantics {
                     contentDescription = "darsyar_exam_save"
                 },
                 enabled = name.isNotBlank() &&

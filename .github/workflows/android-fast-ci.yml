@@ -1,0 +1,63 @@
+name: Native Android Fast CI
+
+concurrency:
+  group: native-android-fast-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    branches:
+      - feat/native-android-rebuild
+    paths:
+      - 'android/**'
+      - 'scripts/**'
+      - '.github/workflows/android-fast-ci.yml'
+      - '.github/workflows/android-native-ci.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'android/**'
+      - 'scripts/**'
+      - '.github/workflows/android-fast-ci.yml'
+      - '.github/workflows/android-native-ci.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  fast-checks:
+    name: Architecture, unit tests and lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle 9.6
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.6.0"
+
+      - name: Accept Android SDK licenses and install required packages
+        shell: bash
+        run: |
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          test -x "$SDKMANAGER"
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses
+          set -o pipefail
+          "$SDKMANAGER" --install "platforms;android-37.0" "build-tools;37.0.0" "platform-tools"
+
+      - name: Enforce feature module dependency boundaries
+        run: bash scripts/check-feature-dependencies.sh
+
+      - name: Compile modules, run unit tests and lint (no APK packaging)
+        working-directory: android
+        run: gradle --no-daemon --stacktrace test lint
