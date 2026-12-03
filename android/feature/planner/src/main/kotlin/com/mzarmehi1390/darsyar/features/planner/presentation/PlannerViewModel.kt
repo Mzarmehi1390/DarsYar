@@ -13,9 +13,14 @@ import com.mzarmehi1390.darsyar.features.planner.domain.StudySessionOperations
 import com.mzarmehi1390.darsyar.features.planner.domain.SessionValidation
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudySession
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTask
+import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTimerSnapshot
+import com.mzarmehi1390.darsyar.features.planner.domain.StudyTimerOperations
+import com.mzarmehi1390.darsyar.features.planner.domain.StudyTimerState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.flow.first
@@ -36,6 +41,7 @@ data class PlannerUiState(
     val sessions: List<StudySession> = emptyList(),
     val isLoading: Boolean = true,
     val errorMessage: String? = null,
+    val timer: StudyTimerState = StudyTimerState(),
 )
 
 sealed interface PlannerActionResult {
@@ -50,19 +56,33 @@ class PlannerViewModel @Inject constructor(
 ) : ViewModel() {
     private val actionError = MutableStateFlow<String?>(null)
     private val sessionMutationMutex = Mutex()
+    private val timerMutationMutex = Mutex()
+    private val timerClock = MutableStateFlow(System.currentTimeMillis())
     private val weekCopyService = PlannerWeekCopyService()
     private val dayCopyService = PlannerDayCopyService()
+
+    init {
+        viewModelScope.launch {
+            while (isActive) {
+                delay(1_000)
+                timerClock.value = System.currentTimeMillis()
+            }
+        }
+    }
 
     val uiState: StateFlow<PlannerUiState> = combine(
         repository.observeTasks(),
         repository.observeStudySessions(),
+        repository.observeStudyTimer(),
         actionError,
-    ) { tasks, sessions, error ->
+        timerClock,
+    ) { tasks, sessions, timerSnapshot, error, now ->
         PlannerUiState(
             tasks = tasks,
             sessions = sessions,
             isLoading = false,
             errorMessage = error,
+            timer = StudyTimerOperations.refresh(timerSnapshot.toTimerState(), now),
         )
     }.onStart { emit(PlannerUiState()) }
         .catch { throwable ->
@@ -263,6 +283,61 @@ class PlannerViewModel @Inject constructor(
         }
     }
 
+    fun startFocusTimer(durationSeconds: Int, subject: String) {
+        val normalizedSubject = subject.trim().take(120)
+        viewModelScope.launch {
+            timerMutationMutex.withLock {
+                val now = System.currentTimeMillis()
+                val started = StudyTimerOperations.start(durationSeconds, now)
+                repository.saveStudyTimer(
+                    StudyTimerSnapshot(
+                        durationSeconds = started.durationSeconds,
+                        remainingSeconds = started.remainingSeconds,
+                        deadlineEpochMillis = started.deadlineEpochMillis,
+                        startedAtEpochMillis = now,
+                        subject = normalizedSubject,
+                        isPaused = false,
+                    ),
+                )
+                actionError.update { null }
+            }
+        }
+    }
+
+    fun pauseFocusTimer() {
+        viewModelScope.launch {
+            timerMutationMutex.withLock {
+                val snapshot = repository.observeStudyTimer().first()
+                val paused = StudyTimerOperations.pause(snapshot.toTimerState(), System.currentTimeMillis())
+                repository.saveStudyTimer(snapshot.copy(
+                    remainingSeconds = paused.remainingSeconds,
+                    deadlineEpochMillis = null,
+                    isPaused = true,
+                ))
+            }
+        }
+    }
+
+    fun resumeFocusTimer() {
+        viewModelScope.launch {
+            timerMutationMutex.withLock {
+                val snapshot = repository.observeStudyTimer().first()
+                val resumed = StudyTimerOperations.resume(snapshot.toTimerState(), System.currentTimeMillis())
+                repository.saveStudyTimer(snapshot.copy(
+                    remainingSeconds = resumed.remainingSeconds,
+                    deadlineEpochMillis = resumed.deadlineEpochMillis,
+                    isPaused = !resumed.isRunning,
+                ))
+            }
+        }
+    }
+
+    fun resetFocusTimer() {
+        viewModelScope.launch {
+            timerMutationMutex.withLock { repository.clearStudyTimer() }
+        }
+    }
+
     fun clearError() {
         actionError.update { null }
     }
@@ -300,3 +375,10 @@ class PlannerViewModel @Inject constructor(
         SessionValidation.WeekdayDoesNotMatchDate -> "روز هفته با تاریخ جلسه هم‌خوانی ندارد"
     }
 }
+
+private fun StudyTimerSnapshot.toTimerState() = StudyTimerState(
+    durationSeconds = durationSeconds,
+    remainingSeconds = remainingSeconds,
+    deadlineEpochMillis = deadlineEpochMillis,
+    isRunning = !isPaused && deadlineEpochMillis != null,
+)

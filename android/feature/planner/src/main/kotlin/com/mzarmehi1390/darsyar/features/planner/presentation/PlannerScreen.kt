@@ -77,6 +77,8 @@ fun PlannerScreen(viewModel: PlannerViewModel) {
     var editingTask by remember { mutableStateOf<StudyTask?>(null) }
     var pendingTaskDeletion by remember { mutableStateOf<StudyTask?>(null) }
     var taskSearchQuery by remember { mutableStateOf("") }
+    var focusSubject by remember { mutableStateOf("") }
+    var focusDurationMinutes by remember { mutableStateOf(25) }
     var taskStatusFilter by remember { mutableStateOf(TaskStatusFilter.ALL) }
     var showSessionEditor by remember { mutableStateOf(false) }
     var showWeekCopyConfirmation by remember { mutableStateOf(false) }
@@ -158,6 +160,74 @@ Scaffold(
             }
         } else {
             LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                item {
+                    DarsYarSurface(
+                        modifier = Modifier.fillMaxWidth(),
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    ) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text("تایمر تمرکز", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                                Text(
+                                    PersianDigits.toPersianDigits(
+                                        "%02d:%02d".format(state.timer.remainingSeconds / 60, state.timer.remainingSeconds % 60),
+                                    ),
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
+                            OutlinedTextField(
+                                value = focusSubject,
+                                onValueChange = { focusSubject = it.take(120) },
+                                modifier = Modifier.fillMaxWidth(),
+                                singleLine = true,
+                                label = { Text("درس (اختیاری)") },
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                listOf(25, 50, 90).forEach { minutes ->
+                                    FilterChip(
+                                        selected = focusDurationMinutes == minutes,
+                                        onClick = { focusDurationMinutes = minutes },
+                                        label = { Text("${PersianDigits.format(minutes)} دقیقه") },
+                                    )
+                                }
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                when {
+                                    state.timer.isRunning -> Button(
+                                        onClick = viewModel::pauseFocusTimer,
+                                        modifier = Modifier.weight(1f),
+                                    ) { Text("توقف") }
+                                    state.timer.remainingSeconds < state.timer.durationSeconds &&
+                                        !state.timer.isComplete -> Button(
+                                            onClick = viewModel::resumeFocusTimer,
+                                            modifier = Modifier.weight(1f),
+                                        ) { Text("ادامه") }
+                                    else -> Button(
+                                        onClick = { viewModel.startFocusTimer(focusDurationMinutes * 60, focusSubject) },
+                                        modifier = Modifier.weight(1f),
+                                    ) { Text(if (state.timer.isComplete) "شروع دوباره" else "شروع مطالعه") }
+                                }
+                                TextButton(onClick = viewModel::resetFocusTimer) { Text("بازنشانی") }
+                            }
+                            if (state.timer.isComplete) {
+                                Text("زمان تمرکز به پایان رسید", color = MaterialTheme.colorScheme.primary)
+                            }
+                        }
+                    }
+                }
                 item {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
