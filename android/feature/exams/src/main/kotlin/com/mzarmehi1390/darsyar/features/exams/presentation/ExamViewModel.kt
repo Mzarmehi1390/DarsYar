@@ -186,7 +186,14 @@ class ExamViewModel @Inject constructor(
 
     fun pauseExam() {
         takingState.update { ExamTakingOperations.pause(it, nowEpochMillis()) }
-        viewModelScope.launch { persistTakingStateImmediately() }
+        viewModelScope.launch {
+            val paused = takingState.value
+            persistTakingStateImmediately()
+            // The lifecycle callback can arrive after the deadline but before a
+            // visible timer tick. Submit that expired attempt instead of saving it
+            // as an ordinary paused session.
+            if (paused.isFinishing) paused.examId?.let(::completeExam)
+        }
     }
 
     fun resumeExam() {

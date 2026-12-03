@@ -60,11 +60,24 @@ object ExamTakingOperations {
 
     fun pause(state: ExamTakingState, nowEpochMillis: Long): ExamTakingState {
         if (!state.isTaking) return state
-        return state.copy(
-            remainingSeconds = remainingAt(state, nowEpochMillis),
-            isTaking = false,
-            deadlineEpochMillis = null,
-        )
+        val remaining = remainingAt(state, nowEpochMillis)
+        return if (remaining == 0) {
+            // If the deadline elapsed before the lifecycle pause callback ran,
+            // preserve the expired deadline so process recreation cannot mistake
+            // this attempt for a legacy paused session and restart its duration.
+            state.copy(
+                remainingSeconds = 0,
+                isTaking = false,
+                isFinishing = true,
+                deadlineEpochMillis = state.deadlineEpochMillis,
+            )
+        } else {
+            state.copy(
+                remainingSeconds = remaining,
+                isTaking = false,
+                deadlineEpochMillis = null,
+            )
+        }
     }
 
     fun resume(state: ExamTakingState, nowEpochMillis: Long): ExamTakingState {

@@ -65,6 +65,19 @@ class ExamTakingOperationsTest {
     }
 
     @Test
+    fun pauseAfterDeadlinePreservesExpiredStateForRecovery() {
+        val running = ExamTakingOperations.begin(ExamTakingState(), "exam-1", 2, 5, 1_000L)
+
+        val paused = ExamTakingOperations.pause(running, 3_000L)
+
+        assertEquals(0, paused.remainingSeconds)
+        assertFalse(paused.isTaking)
+        assertTrue(paused.isFinishing)
+        assertEquals(3_000L, paused.deadlineEpochMillis)
+        assertTrue(ExamTakingOperations.tick(paused, 4_000L).state.isFinishing)
+    }
+
+    @Test
     fun finishAndResultSavingAreGuardedAgainstDuplicateCalls() {
         val running = ExamTakingOperations.begin(ExamTakingState(), "exam-1", 30, 5, 0L)
         val finishing = ExamTakingOperations.beginFinish(running)!!

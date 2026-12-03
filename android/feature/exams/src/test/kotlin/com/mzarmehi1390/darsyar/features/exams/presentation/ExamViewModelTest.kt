@@ -207,6 +207,42 @@ class ExamViewModelTest {
     }
 
     @Test
+    fun pauseCallbackAfterDeadlineAutomaticallyCompletesInsteadOfRestartingTimer() = runTest(mainDispatcher) {
+        val expected = ExamResult(
+            id = "result-lifecycle-expiry",
+            examId = "exam-1",
+            examName = "آزمون پایان‌یافته",
+            completedAt = "2026-12-03T10:00:00Z",
+            questionCount = 1,
+            correct = 0,
+            wrong = 0,
+            unanswered = 1,
+            keyedQuestions = 1,
+            percentage = 0.0,
+        )
+        val repository = FakeExamRepository(
+            initialSheets = listOf(
+                ExamSheet(id = "exam-1", name = "آزمون پایان‌یافته", questionCount = 1, durationSeconds = 5),
+            ),
+            completion = expected,
+        )
+        val viewModel = ExamViewModel(repository)
+        var now = 10_000L
+        viewModel.nowEpochMillis = { now }
+        viewModel.startExam("exam-1")
+        advanceUntilIdle()
+
+        now += 5_000L
+        viewModel.pauseExam()
+        advanceUntilIdle()
+
+        assertEquals(1, repository.completionCalls)
+        assertEquals(null, repository.activeExam.value)
+        assertEquals(null, repository.examSession.value)
+        assertEquals(ExamTakingState(), viewModel.uiState.value.takingState)
+    }
+
+    @Test
     fun clearActiveExam_clearsPersistedSelection() = runTest(mainDispatcher) {
         val repository = FakeExamRepository(
             initialSheets = listOf(ExamSheet(id = "exam-1", name = "آزمون ریاضی")),
