@@ -14,8 +14,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -107,9 +105,6 @@ fun NativeAppNavigation(
                     NavigationBar(containerColor = Color.Transparent, tonalElevation = 0.dp) {
                         destinations.forEach { destination ->
                             NavigationBarItem(
-                                modifier = Modifier.semantics {
-                                    if (destination.label == "آزمون‌ها") contentDescription = "darsyar_nav_exams"
-                                },
                                 selected = destination.selected,
                                 onClick = destination.onClick,
                                 icon = { Text(destination.symbol, style = MaterialTheme.typography.titleLarge) },

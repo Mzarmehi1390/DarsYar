@@ -2,6 +2,7 @@ package com.mzarmehi1390.darsyar.core.designsystem
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.defaultMinSize
@@ -12,7 +13,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,8 +67,10 @@ fun GlassActionButton(
         ) { Text(text) }
     } else {
         val interactionSource = remember { MutableInteractionSource() }
+        val pressScale by glassPressScale(interactionSource)
         AmbientGlassSurface(
             modifier = modifier
+                .graphicsLayer { scaleX = pressScale; scaleY = pressScale }
                 .defaultMinSize(minHeight = 48.dp)
                 .clickable(
                     enabled = enabled,
@@ -104,8 +109,10 @@ fun GlassIconControl(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
+    val pressScale by glassPressScale(interactionSource)
     AmbientGlassSurface(
         modifier = modifier
+            .graphicsLayer { scaleX = pressScale; scaleY = pressScale }
             .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
             .semantics { contentDescription = description }
             .clickable(
@@ -128,6 +135,13 @@ fun GlassIconControl(
         Box(Modifier.padding(12.dp), contentAlignment = Alignment.Center, content = content)
     }
 }
+
+@Composable
+private fun glassPressScale(interactionSource: MutableInteractionSource) =
+    animateFloatAsState(
+        targetValue = if (interactionSource.collectIsPressedAsState().value) 0.97f else 1f,
+        label = "glassPressScale",
+    )
 
 /** Modal surface material; the dialog scrim remains a separate layer. */
 @Composable
