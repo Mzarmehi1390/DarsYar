@@ -227,7 +227,6 @@ fun AmbientGlassSurface(
     ) ?: GlassRenderEnvironment(
         apiLevel = Build.VERSION.SDK_INT,
         backdropAvailable = false,
-        reduceTransparency = true,
         scrolling = isScrolling,
     )
     val decision = remember(scene?.backdrop, environment, role) {

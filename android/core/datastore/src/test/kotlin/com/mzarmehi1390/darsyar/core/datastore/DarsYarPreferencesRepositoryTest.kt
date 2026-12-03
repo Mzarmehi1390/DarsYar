@@ -33,11 +33,13 @@ class DarsYarPreferencesRepositoryTest {
         val repository = DarsYarPreferencesRepository(context)
         repository.setThemeMode("dark")
         repository.setAnimationsEnabled(false)
+        repository.setReduceTransparency(true)
 
         val restored = DarsYarPreferencesRepository(context).preferences.first()
 
         assertEquals("dark", restored.themeMode)
         assertEquals(false, restored.animationsEnabled)
+        assertEquals(true, restored.reduceTransparency)
     }
 
     @Test
