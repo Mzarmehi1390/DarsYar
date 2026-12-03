@@ -1,0 +1,75 @@
+package com.mzarmehi1390.darsyar.features.planner.domain
+
+/**
+ * Durable focus-timer snapshot. A running timer is represented by an absolute
+ * deadline, so process death and device sleep do not pause its clock.
+ */
+data class StudyTimerState(
+    val durationSeconds: Int = DEFAULT_DURATION_SECONDS,
+    val remainingSeconds: Int = DEFAULT_DURATION_SECONDS,
+    val deadlineEpochMillis: Long? = null,
+    val isRunning: Boolean = false,
+) {
+    val elapsedSeconds: Int
+        get() = (durationSeconds - remainingSeconds).coerceAtLeast(0)
+
+    val isComplete: Boolean
+        get() = remainingSeconds == 0
+
+    companion object {
+        const val DEFAULT_DURATION_SECONDS = 25 * 60
+        const val MIN_DURATION_SECONDS = 60
+        const val MAX_DURATION_SECONDS = 8 * 60 * 60
+    }
+}
+
+/** Pure timer transitions; callers persist each returned snapshot. */
+object StudyTimerOperations {
+    fun start(durationSeconds: Int, nowEpochMillis: Long): StudyTimerState {
+        require(durationSeconds in StudyTimerState.MIN_DURATION_SECONDS..StudyTimerState.MAX_DURATION_SECONDS) {
+            "مدت تایمر باید بین ۱ دقیقه تا ۸ ساعت باشد"
+        }
+        require(nowEpochMillis >= 0) { "زمان شروع معتبر نیست" }
+        return StudyTimerState(
+            durationSeconds = durationSeconds,
+            remainingSeconds = durationSeconds,
+            deadlineEpochMillis = nowEpochMillis + durationSeconds * 1_000L,
+            isRunning = true,
+        )
+    }
+
+    /** Reconciles a running snapshot against wall-clock time after app resume. */
+    fun refresh(state: StudyTimerState, nowEpochMillis: Long): StudyTimerState {
+        if (!state.isRunning) return state
+        val deadline = requireNotNull(state.deadlineEpochMillis) {
+            "تایمر فعال باید زمان پایان داشته باشد"
+        }
+        val remaining = ((deadline - nowEpochMillis).coerceAtLeast(0L) + 999L)
+            .div(1_000L)
+            .toInt()
+            .coerceAtMost(state.durationSeconds)
+        return state.copy(
+            remainingSeconds = remaining,
+            deadlineEpochMillis = if (remaining == 0) null else deadline,
+            isRunning = remaining > 0,
+        )
+    }
+
+    fun pause(state: StudyTimerState, nowEpochMillis: Long): StudyTimerState {
+        val current = refresh(state, nowEpochMillis)
+        if (!current.isRunning) return current
+        return current.copy(deadlineEpochMillis = null, isRunning = false)
+    }
+
+    fun resume(state: StudyTimerState, nowEpochMillis: Long): StudyTimerState {
+        require(nowEpochMillis >= 0) { "زمان شروع معتبر نیست" }
+        val current = refresh(state, nowEpochMillis)
+        if (current.isRunning || current.isComplete) return current
+        return current.copy(
+            deadlineEpochMillis = nowEpochMillis + current.remainingSeconds * 1_000L,
+            isRunning = true,
+        )
+    }
+
+    fun reset(): StudyTimerState = StudyTimerState()
+}
