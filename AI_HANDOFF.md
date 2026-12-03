@@ -131,3 +131,13 @@ This section supersedes stale module-count and CI references above.
 - `:core:graphics` is a reserved graphics boundary; the Liquid Glass renderer remains unimplemented. Do not treat the presence of the module as completion of Phase 4.
 
 For the full audited module map, dependency-boundary violations, and ordered cleanup plan, see `docs/PROJECT_BASELINE.md`.
+
+
+## Current execution update — 2026-12-03
+
+- Current native branch head before this update: `620c649385251bc20bd1504a4b4092592ae61bb2`.
+- Fast CI run [#47084834936](https://github.com/Mzarmehi1390/DarsYar/actions/runs/47084834936) passed architecture checks, unit tests and lint on that head.
+- Full CI run [#47083954936](https://github.com/Mzarmehi1390/DarsYar/actions/runs/47083954936) ran on parent SHA `728c428...`. Build, unit tests, lint and KVM setup passed; emulator test failed at `ExamProcessRecoveryTest.kt`'s `saveButton.isClickable` assertion. The uploaded report shows this assertion failed before clicking Save, before starting the exam, and before the cold-process recovery assertions. Therefore this run does not demonstrate a process-death recovery failure.
+- Corrective test change: retain the enabled-state check, try the accessibility click, and keep the existing coordinate-tap fallback; remove the unreliable `AccessibilityNodeInfo.isClickable` precondition. A new Full CI run is still required to validate the complete flow.
+- Architecture audit: all five feature Gradle modules currently have no feature-to-feature dependencies. Shared task/session models are in `:core:common`; cross-feature wiring remains in `:app`. The architecture boundary script passed in Fast CI.
+- Liquid Glass remains a later dedicated phase; shader compilation smoke tests alone do not prove a backdrop-capture/refraction implementation. Do not start the visual redesign phase until the user supplies the requested design Skill and method.

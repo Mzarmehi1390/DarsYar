@@ -1,9 +1,9 @@
 # DarsYar Native Rebuild — Project Baseline
 
-Audit date: 2026-11-30  
+Audit date: 2026-12-03  
 Repository: `Mzarmehi1390/DarsYar`  
 Branch: `feat/native-android-rebuild`  
-Audited commit: `989f3b8c69a6018398a9335a4c3fc57aa0b5a876`
+Audited commit: `620c649385251bc20bd1504a4b4092592ae61bb2`
 
 This document is the current structural baseline for the native rebuild. It records observed repository facts and the cleanup order. It does not claim that planned cleanup or unfinished product features are already implemented.
 
@@ -56,12 +56,12 @@ A green CI run proves the workflow passed for that commit; it does not prove com
 - CI exercises compilation, tests, lint, emulator process recovery and Room schema consistency.
 - The app module acts as the composition root for navigation and startup.
 
-### Cleanup required before scaling feature work
+### Structural status — 2026-12-03
 
-1. **Feature-to-feature presentation coupling:** `:feature:dashboard` directly depends on `:feature:planner`, consumes `PlannerUiState` and `PlannerActionResult`, and reuses planner presentation composables. A feature must not import another feature's presentation layer.
-2. **Feature-owned domain models used by sibling features:** `:feature:statistics` depends on planner and imports `StudyTask` and `StudySession` from planner domain packages. Shared contracts/models need a neutral owner.
-3. **Boundary drift:** the current Gradle graph allows the above dependencies, so module separation is currently more physical than architectural.
-4. **Status documentation drift:** older handoff notes contained a stale module count and older CI reference. This baseline and the dated addendum in `AI_HANDOFF.md` are the current structural reference.
+- **Feature-to-feature Gradle dependencies: zero.** The current dashboard and statistics modules depend only on neutral `:core:*` modules; all five feature build files were checked, and `scripts/check-feature-dependencies.sh` passed in Fast CI. The earlier dashboard→planner and statistics→planner coupling recorded below has been removed.
+- Shared task/session value models are now owned by `:core:common`; cross-feature orchestration remains in `:app`.
+- `:app` remains the composition root for navigation, startup and dependency wiring. Do not reintroduce feature-to-feature imports or presentation dependencies.
+- Keep status documentation aligned with the live branch; older dated notes are historical.
 
 Do not fix these issues by simply moving packages or adding more dependencies. First establish neutral domain contracts and decide which reusable UI belongs in the design system versus a feature.
 
@@ -95,15 +95,13 @@ The diagram is a target boundary, not a claim that the current Gradle graph alre
 
 ## 5. Ordered cleanup and delivery plan
 
-### Stage A — Stabilize the base (next)
+### Stage A — Stabilize the base
 
-- Keep `main` untouched and use the native rebuild branch.
-- Record module ownership and enforce the no-feature-to-feature dependency rule.
-- Move shared task/session contracts to a neutral core owner without changing persisted schema or JSON compatibility.
-- Remove dashboard/statistics dependencies on planner implementation and presentation.
-- Keep shared UI either in `:core:designsystem` or behind app-level composition; do not create a generic dumping-ground module.
-- Add a dependency-boundary check to CI so the coupling cannot silently return.
-- Run the full native CI after the refactor.
+- [x] Keep `main` untouched and use the native rebuild branch.
+- [x] Establish neutral shared task/session models in `:core:common`.
+- [x] Remove feature-to-feature Gradle dependencies and keep app-level orchestration in `:app`.
+- [x] Enforce the no-feature-to-feature dependency rule in Fast CI.
+- [ ] Re-run Full CI on the current head after correcting the UIAutomator test precondition.
 
 ### Stage B — Complete product workflows
 
@@ -126,3 +124,8 @@ Validate Flutter-generated migration/backup fixtures, real-device SharedPreferen
 - Run targeted tests during development and full CI before declaring the stage complete.
 - Report only tests and outcomes actually observed.
 - Update this baseline when the module graph or verified CI baseline changes.
+
+
+## 7. Current validation note — 2026-12-03
+
+The Fast CI workflow is green on `620c649385251bc20bd1504a4b4092592ae61bb2`. The full build, unit tests and lint also passed on its parent SHA, but the emulator process-recovery test was blocked by the test's `saveButton.isClickable` check: UIAutomator reported the node enabled but not clickable. The test already attempts the accessibility click and falls back to a coordinate tap; the extra metadata assertion contradicted that cross-version fallback and has been removed. This test correction still requires a new Full CI run before process-death recovery can be considered verified.
