@@ -17,38 +17,34 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.Typography
 
 private val LightColors = lightColorScheme(
-    primary = Color(0xFF087F5B),
+    primary = Color(0xFF1769AA),
     onPrimary = Color.White,
-    secondary = Color(0xFF557DA8),
-    background = Color(0xFFEAF0F6),
-    surface = Color(0xFFF4F7FA),
-    onSurface = Color(0xFF172536),
-    onSurfaceVariant = Color(0xFF536579),
+    secondary = Color(0xFF526B83),
+    background = Color(0xFFF3F4F6),
+    surface = Color(0xFFFAFAFC),
+    surfaceVariant = Color(0xFFE9ECF0),
+    onSurface = Color(0xFF191C20),
+    onSurfaceVariant = Color(0xFF5C626B),
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFF79D7AE),
-    onPrimary = Color(0xFF082C20),
-    secondary = Color(0xFF9BC4E8),
-    background = Color(0xFF0B1422),
-    surface = Color(0xFF192A3D),
-    onSurface = Color(0xFFEAF3FC),
-    onSurfaceVariant = Color(0xFFB2C1D0),
+    primary = Color(0xFF9CCBFA),
+    onPrimary = Color(0xFF003258),
+    secondary = Color(0xFFB6C9DC),
+    background = Color(0xFF111418),
+    surface = Color(0xFF191D22),
+    surfaceVariant = Color(0xFF292F36),
+    onSurface = Color(0xFFE2E2E6),
+    onSurfaceVariant = Color(0xFFC1C7D0),
 )
 
 /** App-wide motion preference consumed by size-changing Compose components. */
 val LocalDarsYarAnimationsEnabled = compositionLocalOf { true }
 
-/**
- * Animates content-size changes when motion is enabled and applies changes immediately
- * when the user has disabled animations.
- */
 @Composable
 fun Modifier.darsYarAnimateContentSize(): Modifier {
     val animationsEnabled = LocalDarsYarAnimationsEnabled.current
-    return animateContentSize(
-        animationSpec = if (animationsEnabled) spring() else snap(),
-    )
+    return animateContentSize(animationSpec = if (animationsEnabled) spring() else snap())
 }
 
 @Composable
