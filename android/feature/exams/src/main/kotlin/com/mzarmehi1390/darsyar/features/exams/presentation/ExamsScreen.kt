@@ -18,8 +18,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Checkbox
@@ -1059,7 +1057,10 @@ private fun ExamTakingDialog(
                     }
                 }
 
-                Card(modifier = Modifier.darsYarAnimateContentSize(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                DarsYarSurface(
+                    modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                ) {
                     Column(
                         modifier = Modifier.fillMaxWidth().padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -1232,7 +1233,10 @@ private fun AnswerKeyDialog(
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     items(sheet.questionCount) { index ->
                         val question = index + 1
-                        Card(modifier = Modifier.darsYarAnimateContentSize(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                        DarsYarSurface(
+                            modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                        ) {
                             Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp)) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
