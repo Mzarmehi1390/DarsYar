@@ -20,7 +20,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.flow.first
@@ -28,6 +27,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -62,9 +62,18 @@ class PlannerViewModel @Inject constructor(
     private val dayCopyService = PlannerDayCopyService()
 
     init {
+        // Only tick while a persisted focus timer is actively counting down.
+        // An unconditional ticker makes coroutine-test's advanceUntilIdle() run
+        // forever and wastes work whenever the planner is idle.
         viewModelScope.launch {
-            while (isActive) {
-                delay(1_000)
+            repository.observeStudyTimer().collectLatest { snapshot ->
+                val deadline = snapshot.deadlineEpochMillis
+                    ?.takeIf { !snapshot.isPaused }
+                    ?: return@collectLatest
+                while (System.currentTimeMillis() < deadline) {
+                    timerClock.value = System.currentTimeMillis()
+                    delay(1_000)
+                }
                 timerClock.value = System.currentTimeMillis()
             }
         }
