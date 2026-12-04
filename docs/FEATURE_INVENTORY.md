@@ -11,6 +11,12 @@
 - Existing version: `1.0.0+1`; native versioning policy must be defined during foundation work.
 - No account system, cloud synchronization, remote API, or multi-device sync was found in the inspected implementation. Current user data is local.
 
+### Locked scope for the native release
+
+The native release is limited to these nine areas: dashboard; weekly planning and study sessions; tasks; exam creation/scheduling/taking; answer sheets, keys, scoring and result analysis; focus timer and study records; statistics/history; backup/restore and legacy migration; settings and preferences.
+
+Do not expand this release with AI tutoring/chat, automatic question generation, social/competitive features, online classes, teacher messaging, cloud sync or course/content marketplaces. Preserve the existing behaviors within the nine areas; do not treat this list as permission to invent adjacent features.
+
 ## Feature inventory and acceptance contracts
 
 ### 1. Application shell and preferences
@@ -159,20 +165,18 @@ Relevant implementation:
 - `lib/backup_codec.dart`, `lib/features/settings/application/backup_service.dart`
 - `lib/features/settings/presentation/{settings_page,backup_import_dialog}.dart`
 
-### 6. Liquid Glass design system (visual behavior to preserve, implementation to replace)
+### 6. Flutter visual reference and native visual direction
 
-- Centralized theme and design tokens.
-- Ambient layered background with light/dark variants.
-- Shader-backed focal dashboard hero and floating navigation capsule.
-- Reusable glass surfaces, buttons, icon buttons, dialogs, menus, modal sheets, selectors, snackbars, and page header.
-- Solid high-contrast content surfaces for dense study data and long Persian text.
-- Shared typography, spacing, corner geometry and component roles.
-- Reduced-motion support and explicit rendering quality tiers.
-- Glass rendering is bounded to selected surfaces; not every list row is refractive.
+- Flutter's existing Liquid Glass visuals remain a historical behavior/reference source only; they are not the target native design. The user's 2026-12-03 decision explicitly replaces that direction.
+- Native UI should follow Samsung One UI 9-style app patterns: clear hierarchy, restrained rounded surfaces, consistent spacing, native navigation, accessible controls and short purposeful transitions.
+- Implement with standard Jetpack Compose and Android APIs, with compatibility fallbacks across supported Android versions.
+- Keep dense study data high-contrast and legible, with correct Persian RTL, typography and numerals.
+- Prioritize low CPU/GPU/RAM/battery use. Do not introduce custom graphics engines, AGSL shaders, refraction, backdrop sampling, heavy blur or glass customization controls.
+- Theme modes and reduced-motion behavior remain product preferences; do not add system-like environment customization.
 
-Existing Flutter package: `liquid_glass_widgets 1.16.1`. This package is not part of the Kotlin implementation and must not be carried into the native app.
+Historical Flutter package: `liquid_glass_widgets 1.16.1`. It must not be carried into the native app. The Flutter design files may be inspected for content and interaction parity, not copied as the native visual specification.
 
-Relevant implementation: all files under `lib/design_system/` plus `docs/LIQUID_GLASS_DESIGN_SYSTEM.md`.
+Relevant historical implementation: `lib/design_system/` and `docs/LIQUID_GLASS_DESIGN_SYSTEM.md`.
 
 ### 7. Branding, assets, localization, and platform behavior
 
@@ -205,19 +209,19 @@ Test suite coverage includes:
 
 Test files are under `test/`; the detailed path list is retained in the source tree and should be mapped to Kotlin unit, integration and Compose UI tests rather than discarded.
 
-## Native implementation snapshot — 2026-12-03
+## Native implementation snapshot — 2026-12-04
 
 The native branch now contains the Android Compose shell and five feature modules. The following is an implementation inventory, not a declaration of full Flutter parity:
 
 | Area | Native implementation observed | Remaining verification |
 |---|---|---|
 | App shell/navigation | Native Activity, Compose navigation, startup coordinator and Hilt composition root | Full destination-by-destination parity, RTL/accessibility and release behavior |
-| Dashboard | Dashboard feature with shared task summaries and repository-backed data | Verify every Flutter empty/upcoming/progress state and navigation path |
+| Dashboard | Repository-backed task progress, up to three pending tasks, nearest unfinished scheduled exam, today's dated tasks and sessions; today's task/session completion can be toggled in place | Full Compose journey parity, accessibility and device verification |
 | Planner/tasks | Room-backed tasks and sessions; CRUD, completion, date/weekday handling, overlap validation, daily/weekly summaries and copy services | End-to-end Compose journey parity and legacy recurring-session edge cases |
-| Exams | Answer sheets, answer/scoring domain, timer/session persistence, result history and repository transactions | Complete timer lifecycle, all answer-key editing paths and emulator recovery |
+| Exams | Answer sheets, answer/scoring domain, timer/session persistence, result history, date scheduling on create/edit/clear, Room v5 migration and backward-compatible backup | Complete timer lifecycle, all answer-key editing paths and emulator recovery |
 | Statistics | Native analytics domain and presentation module | Compare every metric and chart against Flutter fixtures |
 | Settings/backup | Preferences, legacy migration and validated JSON backup/restore; 10 MiB UTF-8 import/export ceiling | Real installed legacy APK preference-key verification and restore UI journey |
-| Graphics | Explicit graphics capability boundary and solid fallback | Real backdrop capture/refraction prototype and measured performance; do not claim Liquid Glass complete |
+| Visual system | Lightweight native Compose surfaces; One UI 9-inspired redesign is the approved direction | Complete screen-by-screen visual pass, RTL/accessibility and device profiling; no glass/shader engine |
 
 Planner domain operations currently have dedicated Kotlin unit tests (`TaskOperationsTest`, `StudySessionOperationsTest`, `PlannerOperationsTest`, copy-service tests and `PlannerViewModelTest`). Fast CI is green on the audited commit; Full CI and device migration checks remain open release gates.
 
