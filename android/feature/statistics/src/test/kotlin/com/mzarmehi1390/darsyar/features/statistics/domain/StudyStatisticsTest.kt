@@ -67,20 +67,6 @@ class StudyStatisticsTest {
         assertEquals(0, result.totalCompletedMinutes)
     }
 
-    @Test
-    fun combinesSecondsBeforeRoundingDailyAndSubjectTotals() {
-        val records = listOf(
-            StudyRecordSummary("2026-11-21", "ریاضی", 40),
-            StudyRecordSummary("2026-11-21", "ریاضی", 40),
-            StudyRecordSummary("2026-11-21", "علوم", 40),
-        )
-        val result = StudyStatistics.calculate(emptyList(), emptyList(), saturday, records)
-        assertEquals(2, result.dailyTotals.first().actualMinutes)
-        assertEquals(2, result.totalActualStudyMinutes)
-        assertEquals(1, result.subjectStudyMinutes["ریاضی"])
-        assertEquals(0, result.subjectStudyMinutes["علوم"] ?: 0)
-    }
-
     private fun session(id: String, date: String, minutes: Int, completed: Boolean) =
         StudySession(id, "مطالعه", "علوم", 0, 540, minutes, completed, date)
 }

@@ -123,7 +123,7 @@ Column(
                         val date = JalaliDate.formatIsoDateKey(record.dateKey)
                         val time = if (record.startedAtEpochMillis > 0L) Instant.ofEpochMilli(record.startedAtEpochMillis)
                             .atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm")) else ""
-                        Text(PersianDigits.format(listOf(date, time).filter(String::isNotBlank).joinToString(" · ")),
+                        Text(PersianDigits.toPersianDigits(listOf(date, time).filter(String::isNotBlank).joinToString(" · ")),
                             style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
                     }
                     Text(record.durationSeconds.toStudyDurationLabel(), color = colors.primary, fontWeight = FontWeight.SemiBold)
@@ -256,8 +256,8 @@ private fun DrawScope.drawWeeklyBars(
 }
 
 private fun Int.toStudyDurationLabel(): String =
-    if (this < 60) "\${PersianDigits.format(this)} ثانیه"
-    else (this / 60).toHourMinuteLabel() + if (this % 60 == 0) "" else " و \${PersianDigits.format(this % 60)} ثانیه"
+    if (this < 60) PersianDigits.format(this) + " ثانیه"
+    else (this / 60).toHourMinuteLabel() + if (this % 60 == 0) "" else " و " + PersianDigits.format(this % 60) + " ثانیه"
 
 private fun Int.toHourMinuteLabel(): String =
     if (this < 60) "${PersianDigits.format(this)} دقیقه" else "${PersianDigits.format(this / 60)} ساعت و ${PersianDigits.format(this % 60)} دقیقه"

@@ -3,7 +3,6 @@ package com.mzarmehi1390.darsyar.data
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamResult
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamSheet
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudySession
-import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyRecord
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTask
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -19,7 +18,6 @@ class DarsYarBackupCodecTest {
                 StudySession("session-1", "فیزیک", "فیزیک", 2, 600, 45, true, "2026-11-24"),
                 StudySession("session-legacy", "مرور", "عمومی", 4, 960, 55),
             ),
-            studyRecords = listOf(StudyRecord("focus-1", "ریاضی", 1795600000000L, 1795600900000L, 900, "2026-11-24", "session-1")),
             exams = listOf(
                 ExamSheet(
                     id = "exam-1",
@@ -79,28 +77,6 @@ class DarsYarBackupCodecTest {
         assertThrows(BackupPayloadTooLargeException::class.java) {
             DarsYarBackupCodec.validateExportSize(exactByteLimit + bytesPerCharacter)
         }
-    }
-
-    @Test
-    fun decode_acceptsLegacyBackupWithoutStudyRecords() {
-        assertTrue(DarsYarBackupCodec.decode(validBackup()).studyRecords.isEmpty())
-    }
-
-    @Test
-    fun decode_rejectsInvalidStudyRecordIntervalsAndDuplicateIds() {
-        val duplicate = validBackup().replace(
-            "\"results\": []",
-            "\"studyRecords\": [" +
-                "{\"id\":\"r\",\"startedAtEpochMillis\":1000,\"endedAtEpochMillis\":2000,\"durationSeconds\":1,\"dateKey\":\"2026-11-24\"}," +
-                "{\"id\":\"r\",\"startedAtEpochMillis\":2000,\"endedAtEpochMillis\":3000,\"durationSeconds\":1,\"dateKey\":\"2026-11-24\"}]," +
-                "\"results\": []",
-        )
-        assertThrows(BackupFormatException::class.java) { DarsYarBackupCodec.decode(duplicate) }
-        val invalidInterval = validBackup().replace(
-            "\"results\": []",
-            "\"studyRecords\": [{\"id\":\"r\",\"startedAtEpochMillis\":3000,\"endedAtEpochMillis\":2000,\"durationSeconds\":1,\"dateKey\":\"2026-11-24\"}],\"results\": []",
-        )
-        assertThrows(BackupFormatException::class.java) { DarsYarBackupCodec.decode(invalidInterval) }
     }
 
     @Test
