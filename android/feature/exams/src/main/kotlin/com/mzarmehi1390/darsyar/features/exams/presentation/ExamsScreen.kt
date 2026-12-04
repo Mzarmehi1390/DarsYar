@@ -623,7 +623,7 @@ private fun RenameExamDialog(
         text = {
             OutlinedTextField(
                 value = name,
-                onValueChange = { name = it },
+                onValueChange = { name = it.take(100) },
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text("نام آزمون") },
                 singleLine = true,
@@ -822,7 +822,7 @@ private fun AddExamSheetDialog(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
                     value = name,
-                    onValueChange = { name = it },
+                    onValueChange = { name = it.take(100) },
                     label = { Text("نام آزمون") },
                     modifier = Modifier.fillMaxWidth().semantics { contentDescription = "darsyar_exam_name" },
                     singleLine = true,
@@ -832,6 +832,7 @@ private fun AddExamSheetDialog(
                     onValueChange = { count = PersianDigits.toPersianDigits(PersianDigits.toLatinDigits(it).filter(Char::isDigit).take(3)) },
                     label = { Text("تعداد سؤال") },
                     modifier = Modifier.fillMaxWidth().semantics { contentDescription = "darsyar_exam_question_count" },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                 )
                 Text("مدت آزمون", style = MaterialTheme.typography.labelLarge)
@@ -840,6 +841,7 @@ private fun AddExamSheetDialog(
                         value = hours,
                         onValueChange = { hours = PersianDigits.toPersianDigits(PersianDigits.toLatinDigits(it).filter(Char::isDigit).take(2)) },
                         modifier = Modifier.weight(1f).semantics { contentDescription = "darsyar_exam_duration_hours" },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         label = { Text("ساعت") },
                         singleLine = true,
                     )
@@ -847,6 +849,7 @@ private fun AddExamSheetDialog(
                         value = minutes,
                         onValueChange = { minutes = PersianDigits.toPersianDigits(PersianDigits.toLatinDigits(it).filter(Char::isDigit).take(2)) },
                         modifier = Modifier.weight(1f).semantics { contentDescription = "darsyar_exam_duration_minutes" },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         label = { Text("دقیقه") },
                         singleLine = true,
                     )
@@ -854,6 +857,7 @@ private fun AddExamSheetDialog(
                         value = seconds,
                         onValueChange = { seconds = PersianDigits.toPersianDigits(PersianDigits.toLatinDigits(it).filter(Char::isDigit).take(2)) },
                         modifier = Modifier.weight(1f).semantics { contentDescription = "darsyar_exam_duration_seconds" },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         label = { Text("ثانیه") },
                         singleLine = true,
                     )
