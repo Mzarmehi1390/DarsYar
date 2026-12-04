@@ -17,7 +17,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.background
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -60,6 +59,7 @@ import com.mzarmehi1390.darsyar.core.common.PersianDigits
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSectionTitle
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarAlertDialog
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
 import com.mzarmehi1390.darsyar.core.designsystem.darsYarAnimateContentSize
 import com.mzarmehi1390.darsyar.features.exams.domain.ExamPercentageCalculator
@@ -548,10 +548,7 @@ private fun EditExamScheduleDialog(
         }
     }
     val dateState = rememberDatePickerState(initialSelectedDateMillis = initialMillis)
-    AlertDialog(
-        shape = RoundedCornerShape(DarsYarTokens.dialogCornerRadius),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        tonalElevation = 0.dp,
+    DarsYarAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("زمان‌بندی آزمون") },
         text = {
@@ -614,10 +611,7 @@ private fun RenameExamDialog(
 ) {
     var name by remember(sheet.id) { mutableStateOf(sheet.name) }
     val normalizedName = name.trim()
-    AlertDialog(
-        shape = RoundedCornerShape(DarsYarTokens.dialogCornerRadius),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        tonalElevation = 0.dp,
+    DarsYarAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("تغییر نام پاسخ‌برگ") },
         text = {
@@ -811,10 +805,7 @@ private fun AddExamSheetDialog(
         PersianDigits.toLatinDigits(seconds).toIntOrNull() ?: -1,
     )
 
-    AlertDialog(
-        shape = RoundedCornerShape(DarsYarTokens.dialogCornerRadius),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        tonalElevation = 0.dp,
+    DarsYarAlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.semantics { contentDescription = "darsyar_exam_creation_dialog" },
         title = { Text("برگهٔ آزمون جدید") },
@@ -990,10 +981,7 @@ private fun ExamTakingDialog(
         }
     }
 
-    AlertDialog(
-        shape = RoundedCornerShape(DarsYarTokens.dialogCornerRadius),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        tonalElevation = 0.dp,
+    DarsYarAlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -1148,10 +1136,7 @@ private fun ExamTakingDialog(
     )
 
     if (showFinishConfirmation) {
-        AlertDialog(
-        shape = RoundedCornerShape(DarsYarTokens.dialogCornerRadius),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        tonalElevation = 0.dp,
+        DarsYarAlertDialog(
             onDismissRequest = {
                 showFinishConfirmation = false
                 onCancelFinish()
@@ -1188,10 +1173,7 @@ private fun AnswerKeyDialog(
     var answerKey by remember(sheet.id) { mutableStateOf(sheet.answerKey) }
     var negativeMarking by remember(sheet.id) { mutableStateOf(sheet.negativeMarking) }
 
-    AlertDialog(
-        shape = RoundedCornerShape(DarsYarTokens.dialogCornerRadius),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        tonalElevation = 0.dp,
+    DarsYarAlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
