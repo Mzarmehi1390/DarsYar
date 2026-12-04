@@ -7,6 +7,7 @@ import com.mzarmehi1390.darsyar.core.database.DarsYarDatabase
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamResult
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamSheet
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudySession
+import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyRecord
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTask
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -45,6 +46,7 @@ class DarsYarBackupServiceTest {
     fun exportValidateAndRestore_roundTripsEveryCollection() = runBlocking {
         val task = StudyTask("task-1", "مرور هندسه", "ریاضی", true, "2026-11-26")
         val session = StudySession("session-1", "تمرین فیزیک", "فیزیک", 3, 720, 50, true, "2026-11-25")
+        repository.insertStudyRecord(StudyRecord("focus-1", "ریاضی", 1795600000000L, 1795600900000L, 900, "2026-11-25", "session-1"))
         val exam = ExamSheet(
             id = "exam-1",
             name = "آزمون جامع",
@@ -65,6 +67,7 @@ class DarsYarBackupServiceTest {
             DarsYarBackupSummary(
                 taskCount = 1,
                 studySessionCount = 1,
+                studyRecordCount = 1,
                 examCount = 1,
                 resultCount = 1,
             ),
