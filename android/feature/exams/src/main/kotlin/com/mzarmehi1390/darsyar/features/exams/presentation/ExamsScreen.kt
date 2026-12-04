@@ -549,6 +549,9 @@ private fun EditExamScheduleDialog(
     }
     val dateState = rememberDatePickerState(initialSelectedDateMillis = initialMillis)
     AlertDialog(
+        shape = RoundedCornerShape(DarsYarTokens.dialogCornerRadius),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        tonalElevation = 0.dp,
         onDismissRequest = onDismiss,
         title = { Text("زمان‌بندی آزمون") },
         text = {
@@ -612,6 +615,9 @@ private fun RenameExamDialog(
     var name by remember(sheet.id) { mutableStateOf(sheet.name) }
     val normalizedName = name.trim()
     AlertDialog(
+        shape = RoundedCornerShape(DarsYarTokens.dialogCornerRadius),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        tonalElevation = 0.dp,
         onDismissRequest = onDismiss,
         title = { Text("تغییر نام پاسخ‌برگ") },
         text = {
@@ -806,6 +812,9 @@ private fun AddExamSheetDialog(
     )
 
     AlertDialog(
+        shape = RoundedCornerShape(DarsYarTokens.dialogCornerRadius),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        tonalElevation = 0.dp,
         onDismissRequest = onDismiss,
         modifier = Modifier.semantics { contentDescription = "darsyar_exam_creation_dialog" },
         title = { Text("برگهٔ آزمون جدید") },
@@ -815,14 +824,14 @@ private fun AddExamSheetDialog(
                     value = name,
                     onValueChange = { name = it },
                     label = { Text("نام آزمون") },
-                    modifier = Modifier.semantics { contentDescription = "darsyar_exam_name" },
+                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = "darsyar_exam_name" },
                     singleLine = true,
                 )
                 OutlinedTextField(
                     value = count,
                     onValueChange = { count = PersianDigits.toPersianDigits(PersianDigits.toLatinDigits(it).filter(Char::isDigit).take(3)) },
                     label = { Text("تعداد سؤال") },
-                    modifier = Modifier.semantics { contentDescription = "darsyar_exam_question_count" },
+                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = "darsyar_exam_question_count" },
                     singleLine = true,
                 )
                 Text("مدت آزمون", style = MaterialTheme.typography.labelLarge)
@@ -978,6 +987,9 @@ private fun ExamTakingDialog(
     }
 
     AlertDialog(
+        shape = RoundedCornerShape(DarsYarTokens.dialogCornerRadius),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        tonalElevation = 0.dp,
         onDismissRequest = onDismiss,
         title = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -1133,6 +1145,9 @@ private fun ExamTakingDialog(
 
     if (showFinishConfirmation) {
         AlertDialog(
+        shape = RoundedCornerShape(DarsYarTokens.dialogCornerRadius),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        tonalElevation = 0.dp,
             onDismissRequest = {
                 showFinishConfirmation = false
                 onCancelFinish()
@@ -1170,6 +1185,9 @@ private fun AnswerKeyDialog(
     var negativeMarking by remember(sheet.id) { mutableStateOf(sheet.negativeMarking) }
 
     AlertDialog(
+        shape = RoundedCornerShape(DarsYarTokens.dialogCornerRadius),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        tonalElevation = 0.dp,
         onDismissRequest = onDismiss,
         title = {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
