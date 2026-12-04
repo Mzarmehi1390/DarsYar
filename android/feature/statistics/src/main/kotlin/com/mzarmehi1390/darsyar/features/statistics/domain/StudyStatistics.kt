@@ -52,7 +52,6 @@ data class StudyStatistics(
                 val date = PlannerCalendar.parseDateKey(record.dateKey) ?: return@forEach
                 if (!PlannerCalendar.isInWeek(date, start) || record.durationSeconds <= 0) return@forEach
                 val index = ChronoUnit.DAYS.between(start, date).toInt()
-                val current = totals[index]
                 dailySeconds[index] += record.durationSeconds
                 val subject = record.subject.trim().ifBlank { "عمومی" }
                 subjectSeconds[subject] = (subjectSeconds[subject] ?: 0) + record.durationSeconds

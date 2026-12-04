@@ -152,7 +152,7 @@ Current implementation serializes feature collections as JSON strings through Fl
 
 #### Portable backup
 - JSON format, `app = DarsYar`, `schemaVersion = 1`.
-- Payload includes export timestamp, active exam ID, tasks, study sessions, exams, and results.
+- Payload includes export timestamp, active exam ID, tasks, study sessions, real study-timer records, exams, and results. Legacy backups without `studyRecords` restore with an empty study history.
 - Strict validation covers collection shapes, IDs, answer ranges, counts, durations, date fields, score ranges and percentages.
 - At least one exam is required; exam IDs must be unique; invalid active ID normalizes to the first exam.
 - Import is decoded into typed snapshot data before mutating live state.
@@ -219,7 +219,7 @@ The native branch now contains the Android Compose shell and five feature module
 | Dashboard | Repository-backed task progress, up to three pending tasks, nearest unfinished scheduled exam, today's dated tasks and sessions; today's task/session completion can be toggled in place | Full Compose journey parity, accessibility and device verification |
 | Planner/tasks | Room-backed tasks and sessions; CRUD, completion, date/weekday handling, overlap validation, daily/weekly summaries and copy services | End-to-end Compose journey parity and legacy recurring-session edge cases |
 | Exams | Answer sheets, answer/scoring domain, timer/session persistence, result history, date scheduling on create/edit/clear, Room v5 migration and backward-compatible backup | Complete timer lifecycle, all answer-key editing paths and emulator recovery |
-| Statistics | Native analytics domain and presentation module | Compare every metric and chart against Flutter fixtures |
+| Statistics | Weekly planned/completed analytics, actual focus-time aggregation, subject breakdown, recent study-record history and exam-result analytics | Compare every metric and chart against Flutter fixtures; verify long-history aggregation and timezone/date boundaries |
 | Settings/backup | Preferences, legacy migration and validated JSON backup/restore; 10 MiB UTF-8 import/export ceiling | Real installed legacy APK preference-key verification and restore UI journey |
 | Visual system | Lightweight native Compose surfaces; One UI 9-inspired redesign is the approved direction | Complete screen-by-screen visual pass, RTL/accessibility and device profiling; no glass/shader engine |
 
