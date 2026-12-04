@@ -26,6 +26,8 @@ import androidx.compose.ui.unit.dp
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
 import com.mzarmehi1390.darsyar.core.common.JalaliDate
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
 import com.mzarmehi1390.darsyar.core.common.models.StudySession
 import com.mzarmehi1390.darsyar.core.common.models.StudyTask
 import com.mzarmehi1390.darsyar.features.statistics.domain.DailyStudyTotal
@@ -55,15 +57,13 @@ fun StatisticsScreen(
     }
     val colors = MaterialTheme.colorScheme
 Column(
-    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
+    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = DarsYarTokens.pageHorizontalPadding, vertical = DarsYarTokens.pageVerticalPadding),
     verticalArrangement = Arrangement.spacedBy(16.dp),
 ) {
-    DarsYarSurface(modifier = Modifier.fillMaxWidth(), ) {
-        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("آمار مطالعه", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-            Text("گزارش عملکرد هفتهٔ جاری", color = colors.onSurfaceVariant)
-        }
-    }
+    DarsYarPageHeader(
+        title = "آمار مطالعه",
+        subtitle = "گزارش عملکرد هفتهٔ جاری",
+    )
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
         MetricCard("زمان برنامه‌ریزی", statistics.totalPlannedMinutes.toHourMinuteLabel(), Modifier.weight(1f))
         MetricCard("زمان مطالعه‌شده", statistics.totalActualStudySeconds.toStudyDurationLabel(), Modifier.weight(1f))

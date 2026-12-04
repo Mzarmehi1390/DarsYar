@@ -45,6 +45,40 @@ fun DarsYarSurface(
     )
 }
 
+
+/** Consistent page title treatment shared by top-level feature destinations. */
+@Composable
+fun DarsYarPageHeader(
+    title: String,
+    subtitle: String,
+    modifier: Modifier = Modifier,
+) {
+    DarsYarSurface(
+        modifier = modifier.fillMaxWidth(),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(
+                horizontal = DarsYarTokens.pageHorizontalPadding,
+                vertical = DarsYarTokens.pageVerticalPadding,
+            ),
+            verticalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
 @Composable
 fun DarsYarActionButton(
     text: String,

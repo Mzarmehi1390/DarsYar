@@ -1,6 +1,8 @@
 package com.mzarmehi1390.darsyar.features.planner.presentation
 
-import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface 
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarAlertDialog
 
 import com.mzarmehi1390.darsyar.core.designsystem.JalaliDatePickerDialog
@@ -134,21 +136,13 @@ Scaffold(
     },
 ) { contentPadding ->
     Column(
-        modifier = Modifier.fillMaxSize().padding(contentPadding).padding(horizontal = 20.dp, vertical = 16.dp),
+        modifier = Modifier.fillMaxSize().padding(contentPadding).padding(horizontal = DarsYarTokens.pageHorizontalPadding, vertical = DarsYarTokens.pageVerticalPadding),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        DarsYarSurface(
-            modifier = Modifier.fillMaxWidth(),
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        ) {
-            Column(
-                Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text("برنامه‌ریز", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                Text("برنامهٔ هفتگی، کارها و جلسات مطالعه‌ات را یکجا مدیریت کن.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
+        DarsYarPageHeader(
+            title = "برنامه‌ریز",
+            subtitle = "برنامهٔ هفتگی، کارها و جلسات مطالعه‌ات را یکجا مدیریت کن.",
+        )
         state.errorMessage?.let { message ->
             Card(modifier = Modifier.darsYarAnimateContentSize(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
                 Text(message, modifier = Modifier.padding(12.dp), color = MaterialTheme.colorScheme.onErrorContainer)
