@@ -1,5 +1,7 @@
 package com.mzarmehi1390.darsyar.features.settings.presentation
 
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
 
 import android.net.Uri
@@ -133,21 +135,15 @@ fun BackupSettingsScreen(
 
     Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = DarsYarTokens.pageHorizontalPadding, vertical = DarsYarTokens.pageVerticalPadding),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        DarsYarPageHeader(
+            title = "تنظیمات",
+            subtitle = "ظاهر و نگهداری اطلاعات برنامه را مدیریت کن.",
+        )
         DarsYarSurface(modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("تنظیمات", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
-                Text(
-                    "ظاهر و نگهداری اطلاعات برنامه را مدیریت کن.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        DarsYarSurface(modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Column(Modifier.fillMaxWidth().padding(DarsYarTokens.pageHorizontalPadding), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("ظاهر برنامه", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         Text("پوستهٔ برنامه", style = MaterialTheme.typography.titleMedium)
         Row(
@@ -200,7 +196,7 @@ fun BackupSettingsScreen(
         }
         DarsYarSurface(modifier = Modifier.fillMaxWidth()) {
             Row(
-                Modifier.fillMaxWidth().padding(14.dp),
+                Modifier.fillMaxWidth().padding(DarsYarTokens.cardSpacing.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

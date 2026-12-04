@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -95,17 +96,39 @@ fun NativeAppNavigation(
         Scaffold(
             containerColor = Color.Transparent,
             bottomBar = {
-                DarsYarSurface(
-                    modifier = Modifier.fillMaxWidth(),
-                    containerColor = MaterialTheme.colorScheme.surface,
-                ) {
-                    NavigationBar(containerColor = Color.Transparent, tonalElevation = 0.dp) {
+                androidx.compose.foundation.layout.Column {
+                    HorizontalDivider(
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
+                        thickness = 1.dp,
+                    )
+                    NavigationBar(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        tonalElevation = 0.dp,
+                    ) {
                         destinations.forEach { destination ->
                             NavigationBarItem(
                                 selected = destination.selected,
                                 onClick = destination.onClick,
-                                icon = { Text(destination.symbol, style = MaterialTheme.typography.titleLarge) },
-                                label = { Text(destination.label) },
+                                icon = {
+                                    Text(
+                                        destination.symbol,
+                                        style = MaterialTheme.typography.titleLarge,
+                                    )
+                                },
+                                label = {
+                                    Text(
+                                        destination.label,
+                                        style = MaterialTheme.typography.labelSmall,
+                                    )
+                                },
+                                alwaysShowLabel = true,
+                                colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    indicatorColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                ),
                             )
                         }
                     }
