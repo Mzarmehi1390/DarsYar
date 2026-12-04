@@ -120,7 +120,7 @@ fun NativeAppNavigation(
                     val today = LocalDate.now().toString()
                     val upcomingExam = remember(examState.sheets, today) {
                         examState.sheets.asSequence()
-                            .filter { !it.isCompleted && it.scheduledDate != null && it.scheduledDate >= today }
+                            .filter { !it.isCompleted && it.scheduledDate?.let { date -> date >= today } == true }
                             .minByOrNull { it.scheduledDate.orEmpty() }
                             ?.let { DashboardUpcomingExam(it.name, it.scheduledDate.orEmpty()) }
                     }
