@@ -61,6 +61,7 @@ internal fun ExamSheet.toEntity() = ExamSheetEntity(
     answersJson = answers.toJsonObject(),
     answerKeyJson = answerKey.toJsonObject(),
     markedJson = marked.toJsonArray(),
+    scheduledDate = scheduledDate,
 )
 
 internal fun ExamSheetEntity.toDomain() = ExamSheet(
@@ -73,6 +74,7 @@ internal fun ExamSheetEntity.toDomain() = ExamSheet(
     answers = answersJson.toIntMap(),
     answerKey = answerKeyJson.toIntMap(),
     marked = markedJson.toIntSet(),
+    scheduledDate = scheduledDate,
 )
 
 internal fun ExamResult.toEntity() = ExamResultEntity(

@@ -16,4 +16,5 @@ data class ExamSheetEntity(
     val answerKeyJson: String,
     /** JSON array of question numbers. */
     val markedJson: String,
+    val scheduledDate: String? = null,
 )

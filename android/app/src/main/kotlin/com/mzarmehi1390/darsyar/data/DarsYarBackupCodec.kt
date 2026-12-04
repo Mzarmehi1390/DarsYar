@@ -102,6 +102,7 @@ internal object DarsYarBackupCodec {
                         put("marked", buildJsonArray {
                             exam.marked.sorted().forEach { add(JsonPrimitive(it)) }
                         })
+                        putNullable("scheduledDate", exam.scheduledDate)
                     })
                 }
             })
@@ -196,6 +197,8 @@ internal object DarsYarBackupCodec {
             val answers = item.optionalQuestionMap("answers", count, "exams[$index]")
             val answerKey = item.optionalQuestionMap("answerKey", count, "exams[$index]")
             val marked = item.optionalQuestionSet("marked", count, "exams[$index]")
+            val scheduledDate = item.optionalString("scheduledDate", "exams[$index]")
+            validateDate(scheduledDate, "exams[$index].scheduledDate")
             ExamSheet(
                 id = item.requiredString("id", "exams[$index]"),
                 name = item.requiredString("name", "exams[$index]"),
@@ -206,6 +209,7 @@ internal object DarsYarBackupCodec {
                 answers = answers,
                 answerKey = answerKey,
                 marked = marked,
+                scheduledDate = scheduledDate,
             )
         }
         if (exams.isEmpty()) throw BackupFormatException("Backup has no exam sheets.")

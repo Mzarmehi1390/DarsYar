@@ -30,6 +30,13 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
     }
 }
 
+/** Adds an optional exam date without changing existing answer sheets. */
+val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE exam_sheets ADD COLUMN scheduledDate TEXT DEFAULT NULL")
+    }
+}
+
 /** Stores real study intervals separately from planned study_sessions. */
 val MIGRATION_3_4 = object : Migration(3, 4) {
     override fun migrate(db: SupportSQLiteDatabase) {

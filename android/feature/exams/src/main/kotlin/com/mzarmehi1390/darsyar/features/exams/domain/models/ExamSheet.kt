@@ -11,4 +11,5 @@ data class ExamSheet(
     val answers: Map<Int, Int> = emptyMap(),
     val answerKey: Map<Int, Int> = emptyMap(),
     val marked: Set<Int> = emptySet(),
+    val scheduledDate: String? = null,
 )

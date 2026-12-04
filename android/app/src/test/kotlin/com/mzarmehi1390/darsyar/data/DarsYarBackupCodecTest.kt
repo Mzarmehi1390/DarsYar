@@ -31,6 +31,7 @@ class DarsYarBackupCodecTest {
                     answers = mapOf(1 to 2, 3 to 0),
                     answerKey = mapOf(1 to 2, 2 to 1),
                     marked = setOf(2, 3),
+                    scheduledDate = "2026-12-10",
                 ),
             ),
             results = listOf(
@@ -79,6 +80,20 @@ class DarsYarBackupCodecTest {
         assertThrows(BackupPayloadTooLargeException::class.java) {
             DarsYarBackupCodec.validateExportSize(exactByteLimit + bytesPerCharacter)
         }
+    }
+
+    @Test
+    fun decode_acceptsLegacyExamWithoutScheduledDate() {
+        assertEquals(null, DarsYarBackupCodec.decode(validBackup()).exams.single().scheduledDate)
+    }
+
+    @Test
+    fun decode_rejectsInvalidScheduledExamDate() {
+        val invalid = validBackup().replace(
+            "\"marked\": []",
+            "\"marked\": [], \"scheduledDate\": \"2026-02-30\"",
+        )
+        assertThrows(BackupFormatException::class.java) { DarsYarBackupCodec.decode(invalid) }
     }
 
     @Test

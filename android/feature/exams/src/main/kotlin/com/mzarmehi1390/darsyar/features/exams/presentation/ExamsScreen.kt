@@ -32,6 +32,9 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.Lifecycle
@@ -69,6 +72,8 @@ import kotlinx.coroutines.delay
 import java.util.UUID
 import java.time.Instant
 import java.time.ZoneId
+import java.time.LocalDate
+import java.time.ZoneOffset
 
 @Composable
 fun ExamsScreen(viewModel: ExamViewModel) {
@@ -269,6 +274,9 @@ Scaffold(
                                         }
                                         Text(
                                             "${PersianDigits.format(sheet.questionCount)} سؤال · ${formatExamDuration(sheet.durationSeconds)} · ${PersianDigits.format(sheet.answers.size)} پاسخ ثبت‌شده · ${PersianDigits.format(sheet.marked.size)} سؤال علامت‌دار",
+                                            sheet.scheduledDate?.let { date ->
+                                                Text("زمان‌بندی: ${formatScheduledExamDate(date)}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                                            }
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
@@ -484,13 +492,14 @@ renameSheet?.let { sheet ->
 if (showAddSheet) {
     AddExamSheetDialog(
         onDismiss = { showAddSheet = false },
-        onSave = { name, count, durationSeconds, negativeMarking, configureAnswerKey ->
+        onSave = { name, count, durationSeconds, negativeMarking, configureAnswerKey, scheduledDate ->
             val createdSheet = ExamSheet(
                 id = UUID.randomUUID().toString(),
                 name = name.trim(),
                 questionCount = count,
                 durationSeconds = durationSeconds,
                 negativeMarking = negativeMarking,
+                scheduledDate = scheduledDate,
             )
             viewModel.saveSheet(createdSheet) { result ->
                 scope.launch {
@@ -508,6 +517,10 @@ if (showAddSheet) {
 }
 
 
+
+private fun formatScheduledExamDate(value: String): String = runCatching {
+    JalaliDate.fromGregorian(LocalDate.parse(value)).toDisplayString()
+}.getOrDefault(value).let(PersianDigits::toPersianDigits)
 
 private fun formatExamDuration(durationSeconds: Int): String {
     val totalMinutes = (durationSeconds.coerceAtLeast(0) + 59) / 60
@@ -714,7 +727,7 @@ private fun EmptyExamCard(message: String) {
 @Composable
 private fun AddExamSheetDialog(
     onDismiss: () -> Unit,
-    onSave: (name: String, questionCount: Int, durationSeconds: Int, negativeMarking: Boolean, configureAnswerKey: Boolean) -> Unit,
+    onSave: (name: String, questionCount: Int, durationSeconds: Int, negativeMarking: Boolean, configureAnswerKey: Boolean, scheduledDate: String?) -> Unit,
 ) {
     var name by remember { mutableStateOf("") }
     var count by remember { mutableStateOf(PersianDigits.format(20)) }
@@ -723,6 +736,8 @@ private fun AddExamSheetDialog(
     var seconds by remember { mutableStateOf(PersianDigits.format(0)) }
     var negativeMarking by remember { mutableStateOf(false) }
     var configureAnswerKey by remember { mutableStateOf(true) }
+    var selectedDateMillis by remember { mutableStateOf<Long?>(null) }
+    var showDatePicker by remember { mutableStateOf(false) }
     val parsedCount = PersianDigits.toLatinDigits(count).toIntOrNull()
     val parsedDuration = ExamDurationOperations.toSeconds(
         PersianDigits.toLatinDigits(hours).toIntOrNull() ?: -1,
@@ -803,6 +818,13 @@ private fun AddExamSheetDialog(
                     )
                     Text("اعمال نمرهٔ منفی")
                 }
+                androidx.compose.material3.OutlinedButton(onClick = { showDatePicker = true }, modifier = Modifier.fillMaxWidth()) {
+                    Text(selectedDateMillis?.let { millis ->
+                        val date = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate().toString()
+                        "تاریخ آزمون: ${formatScheduledExamDate(date)}"
+                    } ?: "افزودن تاریخ آزمون (اختیاری)")
+                }
+                if (selectedDateMillis != null) TextButton(onClick = { selectedDateMillis = null }) { Text("حذف تاریخ") }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(
                         checked = configureAnswerKey,
@@ -817,7 +839,8 @@ private fun AddExamSheetDialog(
         },
         confirmButton = {
             val submitExam = {
-                onSave(name, parsedCount ?: 0, parsedDuration ?: 0, negativeMarking, configureAnswerKey)
+                val scheduledDate = selectedDateMillis?.let { Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate().toString() }
+                onSave(name, parsedCount ?: 0, parsedDuration ?: 0, negativeMarking, configureAnswerKey, scheduledDate)
             }
             Button(
                 onClick = submitExam,
@@ -833,6 +856,14 @@ private fun AddExamSheetDialog(
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("انصراف") } },
     )
+    if (showDatePicker) {
+        val datePickerState = rememberDatePickerState(initialSelectedDateMillis = selectedDateMillis ?: System.currentTimeMillis())
+        DatePickerDialog(
+            onDismissRequest = { showDatePicker = false },
+            confirmButton = { TextButton(onClick = { selectedDateMillis = datePickerState.selectedDateMillis; showDatePicker = false }) { Text("تأیید") } },
+            dismissButton = { TextButton(onClick = { showDatePicker = false }) { Text("انصراف") } },
+        ) { DatePicker(state = datePickerState) }
+    }
 }
 
 private fun ExamActionResult.toMessage(): String = when (this) {
