@@ -1,5 +1,6 @@
 package com.mzarmehi1390.darsyar.core.designsystem
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -29,7 +30,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun DarsYarSurface(
     modifier: Modifier = Modifier,
-    cornerRadius: androidx.compose.ui.unit.Dp = 20.dp,
+    cornerRadius: androidx.compose.ui.unit.Dp = DarsYarTokens.cardCornerRadius,
     containerColor: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.surfaceContainerLow,
     content: @Composable BoxScope.() -> Unit,
 ) {
@@ -37,6 +38,7 @@ fun DarsYarSurface(
         modifier = modifier,
         shape = RoundedCornerShape(cornerRadius),
         color = containerColor,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.48f)),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
         content = { Box(Modifier.fillMaxWidth(), content = content) },
@@ -56,7 +58,7 @@ fun DarsYarActionButton(
             onClick = onClick,
             modifier = modifier.defaultMinSize(minHeight = 48.dp),
             enabled = enabled,
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(DarsYarTokens.controlCornerRadius),
             colors = ButtonDefaults.buttonColors(),
         ) { Text(text) }
     } else {

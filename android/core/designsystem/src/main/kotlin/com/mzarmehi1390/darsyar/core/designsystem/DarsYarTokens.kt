@@ -1,0 +1,33 @@
+package com.mzarmehi1390.darsyar.core.designsystem
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+
+/** Centralized geometry and color tokens for the lightweight One UI-inspired interface. */
+object DarsYarTokens {
+    val lightPrimary = Color(0xFF2563A6)
+    val lightOnPrimary = Color(0xFFFFFFFF)
+    val lightSecondary = Color(0xFF596B80)
+    val lightTertiary = Color(0xFF087F75)
+    val lightBackground = Color(0xFFF3F5F8)
+    val lightSurface = Color(0xFFFFFFFF)
+    val lightSurfaceVariant = Color(0xFFE9EDF2)
+    val lightOutline = Color(0xFFD8DEE7)
+    val darkPrimary = Color(0xFFA8C9F5)
+    val darkOnPrimary = Color(0xFF12385F)
+    val darkSecondary = Color(0xFFB8C8DA)
+    val darkTertiary = Color(0xFF8DD5C8)
+    val darkBackground = Color(0xFF101419)
+    val darkSurface = Color(0xFF171C22)
+    val darkSurfaceVariant = Color(0xFF292F37)
+    val darkOutline = Color(0xFF414A56)
+    val pageHorizontalPadding = 20.dp
+    val pageVerticalPadding = 16.dp
+    val sectionSpacing = 20.dp
+    val cardSpacing = 12.dp
+    val cardCornerRadius = 22.dp
+    val compactCardCornerRadius = 18.dp
+    val controlCornerRadius = 16.dp
+    val dialogCornerRadius = 28.dp
+    val minimumTouchTarget = 48.dp
+}
