@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
 import com.mzarmehi1390.darsyar.features.dashboard.domain.DashboardTaskSummary
+import com.mzarmehi1390.darsyar.features.dashboard.domain.DashboardTodaySummary
 import com.mzarmehi1390.darsyar.core.common.models.StudyTask
 import com.mzarmehi1390.darsyar.core.designsystem.PlannerTaskCard
 import com.mzarmehi1390.darsyar.core.designsystem.TaskEditorDialog
@@ -47,6 +48,7 @@ data class DashboardUpcomingExam(val name: String, val scheduledDate: String)
 data class DashboardUiState(
     val tasks: List<StudyTask> = emptyList(),
     val upcomingExam: DashboardUpcomingExam? = null,
+    val todaySummary: DashboardTodaySummary = DashboardTodaySummary(emptyList(), emptyList()),
     val isLoading: Boolean = true,
     val errorMessage: String? = null,
 )
@@ -142,6 +144,51 @@ fun DashboardScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             TextButton(onClick = onExams) { Text("مشاهدهٔ آزمون‌ها") }
+                        }
+                    }
+                }
+            }
+            item(key = "dashboard-today-plan") {
+                DarsYarSurface(
+                    modifier = Modifier.fillMaxWidth(),
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                ) {
+                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("برنامهٔ امروز", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        if (state.todaySummary.sessions.isEmpty() && state.todaySummary.dueTasks.isEmpty()) {
+                            Text("برای امروز جلسهٔ مطالعه یا تکلیف زمان‌بندی‌شده‌ای نداری.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                        }
+                        state.todaySummary.sessions.forEach { session ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(session.title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                                    Text(session.subject, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                val hour = session.startMinutes / 60
+                                val minute = (session.startMinutes % 60).toString().padStart(2, '0')
+                                Text(
+                                    PersianDigits.toPersianDigits("${hour.toString().padStart(2, '0')}:$minute"),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                                if (session.completed) Text("انجام‌شده", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary)
+                            }
+                        }
+                        if (state.todaySummary.dueTasks.isNotEmpty()) {
+                            Text("تکالیف امروز", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                            state.todaySummary.dueTasks.forEach { task ->
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        Text(task.title, style = MaterialTheme.typography.bodyMedium)
+                                        Text(task.subject, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                    Text(
+                                        if (task.done) "انجام‌شده" else "باقی‌مانده",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (task.done) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
+                                    )
+                                }
+                            }
                         }
                     }
                 }

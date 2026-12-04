@@ -30,6 +30,7 @@ import com.mzarmehi1390.darsyar.features.dashboard.presentation.DashboardActionR
 import com.mzarmehi1390.darsyar.features.dashboard.presentation.DashboardScreen
 import com.mzarmehi1390.darsyar.features.dashboard.presentation.DashboardUiState
 import com.mzarmehi1390.darsyar.features.dashboard.presentation.DashboardUpcomingExam
+import com.mzarmehi1390.darsyar.features.dashboard.domain.DashboardTodaySummary
 import com.mzarmehi1390.darsyar.features.exams.presentation.ExamViewModel
 import com.mzarmehi1390.darsyar.features.exams.presentation.ExamsScreen
 import com.mzarmehi1390.darsyar.features.planner.presentation.PlannerScreen
@@ -128,6 +129,7 @@ fun NativeAppNavigation(
                         state = DashboardUiState(
                             tasks = plannerState.tasks,
                             upcomingExam = upcomingExam,
+                            todaySummary = DashboardTodaySummary.from(plannerState.tasks, plannerState.sessions, LocalDate.parse(today)),
                             isLoading = plannerState.isLoading,
                             errorMessage = plannerState.errorMessage,
                         ),
