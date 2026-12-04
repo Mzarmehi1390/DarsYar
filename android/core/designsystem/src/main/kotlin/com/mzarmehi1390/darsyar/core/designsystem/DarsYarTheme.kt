@@ -11,10 +11,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.Typography
+import androidx.compose.material3.Shapes
+import androidx.compose.foundation.shape.RoundedCornerShape
+
+private val DarsYarShapes = Shapes(
+    extraSmall = RoundedCornerShape(12.dp),
+    small = RoundedCornerShape(DarsYarTokens.controlCornerRadius),
+    medium = RoundedCornerShape(DarsYarTokens.compactCardCornerRadius),
+    large = RoundedCornerShape(DarsYarTokens.cardCornerRadius),
+    extraLarge = RoundedCornerShape(DarsYarTokens.dialogCornerRadius),
+)
 
 private val LightColors = lightColorScheme(
     primary = DarsYarTokens.lightPrimary,
@@ -76,6 +87,7 @@ fun DarsYarTheme(
         MaterialTheme(
             colorScheme = if (darkTheme) DarkColors else LightColors,
             typography = Typography(),
+            shapes = DarsYarShapes,
             content = content,
         )
     }
