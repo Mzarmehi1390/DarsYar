@@ -42,6 +42,7 @@ class LegacyPreferencesImporter @Inject constructor(
         // data created after this first check.
         val hasNativeData = database.studyTaskDao().count() > 0 ||
             database.studySessionDao().count() > 0 ||
+            database.studyRecordDao().count() > 0 ||
             database.examSheetDao().count() > 0 ||
             database.examResultDao().count() > 0 ||
             current?.activeExamId != null

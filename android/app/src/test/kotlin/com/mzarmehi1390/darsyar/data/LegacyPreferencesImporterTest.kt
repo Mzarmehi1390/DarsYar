@@ -6,6 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.mzarmehi1390.darsyar.core.database.DarsYarDatabase
 import com.mzarmehi1390.darsyar.core.database.entity.AppStateEntity
 import com.mzarmehi1390.darsyar.core.database.entity.StudyTaskEntity
+import com.mzarmehi1390.darsyar.core.database.entity.StudyRecordEntity
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -389,6 +390,31 @@ class LegacyPreferencesImporterTest {
         assertEquals("legacy-result-2", results["شناسهٔ حذف‌شده"]?.id)
     }
 
+    @Test
+    fun skipsLegacyImportWhenOnlyNativeStudyHistoryExists() = runBlocking {
+        database.studyRecordDao().insert(
+            StudyRecordEntity(
+                id = "focus-native",
+                subject = "ریاضی",
+                startedAtEpochMillis = 1_795_600_000_000L,
+                endedAtEpochMillis = 1_795_600_900_000L,
+                durationSeconds = 900,
+                dateKey = "2026-11-24",
+                linkedScheduledSessionId = null,
+            ),
+        )
+        preferences.edit()
+            .putString(
+                "flutter.darsyar.tasks",
+                """[{"id":"legacy-task","title":"Legacy"}]""",
+            )
+            .commit()
+
+        assertEquals(LegacyImportOutcome.SKIPPED_NATIVE_DATA, importer.importIfNeeded())
+        assertEquals(1, database.studyRecordDao().count())
+        assertEquals(null, database.studyTaskDao().findById("legacy-task"))
+        assertTrue(database.appStateDao().get()?.legacyImportCompleted == true)
+    }
     @Test
     fun skipsImportWhenNativeDataAlreadyExists() = runBlocking {
         database.studyTaskDao().upsertAll(

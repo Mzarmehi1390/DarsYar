@@ -21,6 +21,9 @@ interface StudyRecordDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertAll(records: List<StudyRecordEntity>)
 
+    @Query("SELECT COUNT(*) FROM study_records")
+    suspend fun count(): Int
+
     @Query("DELETE FROM study_records")
     suspend fun deleteAll()
 }
