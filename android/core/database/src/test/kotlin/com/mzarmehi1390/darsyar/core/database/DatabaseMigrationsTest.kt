@@ -143,7 +143,25 @@ class DatabaseMigrationsTest {
         MIGRATION_1_2.migrate(database)
         MIGRATION_2_3.migrate(database)
         MIGRATION_3_4.migrate(database)
+        database.execSQL(
+            """
+            CREATE TABLE exam_sheets (
+                id TEXT NOT NULL PRIMARY KEY,
+                name TEXT NOT NULL,
+                questionCount INTEGER NOT NULL,
+                durationSeconds INTEGER NOT NULL,
+                negativeMarking INTEGER NOT NULL,
+                isCompleted INTEGER NOT NULL,
+                answersJson TEXT NOT NULL,
+                answerKeyJson TEXT NOT NULL,
+                markedJson TEXT NOT NULL
+            )
+            """.trimIndent(),
+        )
         MIGRATION_4_5.migrate(database)
+        database.execSQL(
+            "INSERT INTO exam_sheets (id, name, questionCount, durationSeconds, negativeMarking, isCompleted, answersJson, answerKeyJson, markedJson) VALUES ('exam-1', 'Exam', 10, 1800, 0, 0, '{}', '{}', '[]')",
+        )
 
         database.execSQL(
             """
