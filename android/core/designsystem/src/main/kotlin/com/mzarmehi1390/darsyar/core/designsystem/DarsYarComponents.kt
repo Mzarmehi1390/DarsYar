@@ -93,7 +93,7 @@ fun DarsYarActionButton(
     if (primary) {
         Button(
             onClick = onClick,
-            modifier = modifier.defaultMinSize(minHeight = 48.dp),
+            modifier = modifier.defaultMinSize(minHeight = DarsYarTokens.minimumTouchTarget),
             enabled = enabled,
             shape = RoundedCornerShape(DarsYarTokens.controlCornerRadius),
             colors = ButtonDefaults.buttonColors(),
@@ -120,8 +120,8 @@ fun DarsYarIconButton(
     val interactionSource = remember { MutableInteractionSource() }
     Box(
         modifier = modifier
-            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .defaultMinSize(minWidth = DarsYarTokens.minimumTouchTarget, minHeight = DarsYarTokens.minimumTouchTarget)
+            .clip(RoundedCornerShape(DarsYarTokens.controlCornerRadius))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .semantics { contentDescription = description }
             .clickable(
@@ -144,7 +144,7 @@ fun DarsYarDialogSurface(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(DarsYarTokens.dialogCornerRadius),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         tonalElevation = 2.dp,
         shadowElevation = 0.dp,

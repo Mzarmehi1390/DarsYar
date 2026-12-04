@@ -1,5 +1,7 @@
 package com.mzarmehi1390.darsyar.features.dashboard.presentation
 
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
 
 import androidx.compose.foundation.clickable
@@ -96,14 +98,17 @@ fun DashboardScreen(
     Box(Modifier.fillMaxSize().padding(padding)) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(24.dp),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                horizontal = DarsYarTokens.pageHorizontalPadding,
+                vertical = DarsYarTokens.pageVerticalPadding,
+            ),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("درس‌یار", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
-                    Text("برنامه‌ریزی هوشمند برای یادگیری بهتر", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+                DarsYarPageHeader(
+                    title = "درس‌یار",
+                    subtitle = "برنامه‌ریزی هوشمند برای یادگیری بهتر",
+                )
             }
             item {
                 DarsYarSurface(
