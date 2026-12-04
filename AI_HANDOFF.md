@@ -41,8 +41,8 @@ The first two documents describe the native migration baseline. The existing red
 - Do not delete the Flutter implementation until native feature parity and migration have been validated. Keep `main` as a recoverable source of truth.
 - No destructive persistence migration. Preserve the v1 JSON backup importer.
 - Persian/RTL, light/dark/system themes and reduced-motion preference must work.
-- Liquid Glass must not be mislabeled: blur and opacity alone are not refraction. Prove backdrop sampling and fallbacks in a showcase first.
-- Dense study content prioritizes legibility over material effects.
+- Visual direction (latest): follow Samsung One UI 9-style native app UI patterns, implemented with standard Android/Compose APIs and compatible fallbacks. Keep surfaces simple, fast and legible; no glass/refraction/shader engine or heavy blur.
+- Dense study content prioritizes legibility, accessibility and performance over decorative effects.
 - Do not claim a build, test, performance number or device validation without actual evidence.
 
 ## Workflow
@@ -61,7 +61,7 @@ The first two documents describe the native migration baseline. The existing red
 - Phase 1 — Repository audit: initial audit and inventory documented in `docs/NATIVE_REBUILD_AUDIT.md` and `docs/FEATURE_INVENTORY.md`.
 - Phase 2 — Architecture and technical design: proposal documented in `docs/ARCHITECTURE.md`, `docs/MODULES.md`, `docs/DATA_MIGRATION.md` and `docs/LIQUID_GLASS_ENGINE.md`.
 - Phase 3 — Native project foundation: 12 production modules (app + 6 core + 5 feature modules) and a separate macrobenchmark test module, Compose entry point, Hilt application, CI, Room entities/DAOs, DataStore preference migration, typed domain models, entity mappers, transactional repository and initial scoring/planner/task/session rules are present. Exam domain also has immutable answer-sheet operations, deterministic exam-taking/timer transitions, and immutable result creation/recalculation/key/name synchronization, with unit tests. The app module has Core Library Desugaring enabled. CI has exposed and helped correct AGP 9 Kotlin plugin conflicts, dependency/API mismatches, DataStore migration API usage, Room imports, scoring-test expectations and compileSdk requirements. Android modules compile against API 37; app targetSdk remains 36. CI installs Android SDK Platform 37.0 and Build Tools 37.0.0.
-- Phase 4 — Liquid Glass: not started; rendering approach remains documented only.
+- Phase 4 — Native One UI 9-style redesign: the user's 2026-12-03 direction supersedes the earlier Liquid Glass concept. Use lightweight native Compose surfaces, standard Android components, restrained motion and consistent spacing; do not build shaders, refraction, blur engines or custom renderers. Full-screen visual refinement remains a later stage.
 - Phase 5 — Core data/business logic: Room/DataStore foundations, exam scoring, answer-sheet mutation, exam-taking lifecycle, result synchronization, planner/task rules, transactional one-time Flutter SharedPreferences importer, v1 JSON backup codec, SAF backup UI and transactional restore are implemented with automated tests. Remaining work includes device verification of the exact legacy Flutter preference file/key format, end-to-end restore/export validation and complete feature wiring.
 - Phase 6 — Feature screens: planner and dashboard UI foundations are present; full feature parity and screen-level tests remain outstanding.
 - Phases 7–10: full test suite, device profiling and release artifacts remain outstanding.
@@ -141,3 +141,12 @@ For the full audited module map, dependency-boundary violations, and ordered cle
 - Corrective test change: retain the enabled-state check, try the accessibility click, and keep the existing coordinate-tap fallback; remove the unreliable `AccessibilityNodeInfo.isClickable` precondition. A new Full CI run is still required to validate the complete flow.
 - Architecture audit: all five feature Gradle modules currently have no feature-to-feature dependencies. Shared task/session models are in `:core:common`; cross-feature wiring remains in `:app`. The architecture boundary script passed in Fast CI.
 - Liquid Glass remains a later dedicated phase; shader compilation smoke tests alone do not prove a backdrop-capture/refraction implementation. Do not start the visual redesign phase until the user supplies the requested design Skill and method.
+
+## Current execution update — 2026-12-04
+
+- Native branch head: `0b796f347c706ad61874eeb04fa81181e339f3f1`.
+- Exam scheduling is now persisted as an optional ISO date in the exam-sheet model and Room v5, with a non-destructive `MIGRATION_4_5`; backup export/restore remains backward-compatible. New sheets can be scheduled, and saved sheets can have their date edited or cleared. Invalid dates are rejected before persistence.
+- Dashboard now shows the nearest unfinished scheduled exam, today's dated tasks, and today's study sessions. Legacy weekday-only sessions are included when their weekday matches the current day; explicit session dates take precedence. Today's task/session rows can be completed or reopened directly from the dashboard.
+- Dashboard summary selection is isolated in a pure domain helper with regression tests. Summary derivation is memoized against task/session data and the current date to avoid recomputing during unrelated timer ticks.
+- Verified CI: [run 47356403533](https://github.com/Mzarmehi1390/DarsYar/actions/runs/47356403533) passed architecture checks, unit tests and lint on `0b796f347c706ad61874eeb04fa81181e339f3f1`. Earlier dashboard commits also passed CI (runs 47354396001 and 47354952448).
+- Remaining release gates are unchanged: verify Flutter SharedPreferences migration against a real installed legacy app, exercise backup export/restore end-to-end on device, validate release-signing continuity, complete full UI parity and perform device/performance profiling. Do not equate passing fast CI with emulator/device validation.
