@@ -861,13 +861,15 @@ private fun SessionEditorDialog(
             ) {
                 OutlinedTextField(
                     value = title,
-                    onValueChange = { title = it },
+                    onValueChange = { title = it.take(100) },
+                    modifier = Modifier.fillMaxWidth(),
                     label = { Text("عنوان جلسه") },
                     singleLine = true,
                 )
                 OutlinedTextField(
                     value = subject,
-                    onValueChange = { subject = it },
+                    onValueChange = { subject = it.take(50) },
+                    modifier = Modifier.fillMaxWidth(),
                     label = { Text("درس (اختیاری)") },
                     singleLine = true,
                 )
@@ -940,7 +942,12 @@ private fun SessionEditorDialog(
                 }
                 OutlinedTextField(
                     value = duration,
-                    onValueChange = { duration = it.filter(PersianDigits::isSupportedDigit).take(4) },
+                    onValueChange = {
+                        duration = it.filter { character ->
+                            PersianDigits.isSupportedDigit(character) || character.isDigit()
+                        }.take(4)
+                    },
+                    modifier = Modifier.fillMaxWidth(),
                     label = { Text("مدت (دقیقه)") },
                     singleLine = true,
                 )
