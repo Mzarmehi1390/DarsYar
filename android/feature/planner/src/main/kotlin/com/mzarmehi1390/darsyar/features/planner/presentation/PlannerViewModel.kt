@@ -53,6 +53,19 @@ sealed interface PlannerActionResult {
     data class Failure(val cause: Throwable) : PlannerActionResult
 }
 
+private data class PlannerCollections(
+    val tasks: List<StudyTask>,
+    val sessions: List<StudySession>,
+    val studyRecords: List<StudyRecord>,
+)
+
+private data class PlannerSources(
+    val tasks: List<StudyTask>,
+    val sessions: List<StudySession>,
+    val studyRecords: List<StudyRecord>,
+    val timerSnapshot: StudyTimerSnapshot,
+)
+
 @HiltViewModel
 class PlannerViewModel @Inject constructor(
     private val repository: PlannerRepository,
@@ -84,21 +97,40 @@ class PlannerViewModel @Inject constructor(
         }
     }
 
-    val uiState: StateFlow<PlannerUiState> = combine(
-        repository.observeTasks(),
-        repository.observeStudySessions(),
+    private val plannerCollections = combine(
+        combine(
+            repository.observeTasks(),
+            repository.observeStudySessions(),
+        ) { tasks, sessions -> tasks to sessions },
         repository.observeStudyRecords(),
+    ) { taskAndSessions, studyRecords ->
+        PlannerCollections(taskAndSessions.first, taskAndSessions.second, studyRecords)
+    }
+
+    private val plannerSources = combine(
+        plannerCollections,
         repository.observeStudyTimer(),
+    ) { collections, timerSnapshot ->
+        PlannerSources(
+            tasks = collections.tasks,
+            sessions = collections.sessions,
+            studyRecords = collections.studyRecords,
+            timerSnapshot = timerSnapshot,
+        )
+    }
+
+    val uiState: StateFlow<PlannerUiState> = combine(
+        plannerSources,
         actionError,
         timerClock,
-    ) { tasks, sessions, studyRecords, timerSnapshot, error, now ->
+    ) { sources, error, now ->
         PlannerUiState(
-            tasks = tasks,
-            sessions = sessions,
-            studyRecords = studyRecords,
+            tasks = sources.tasks,
+            sessions = sources.sessions,
+            studyRecords = sources.studyRecords,
             isLoading = false,
             errorMessage = error,
-            timer = StudyTimerOperations.refresh(timerSnapshot.toTimerState(), now),
+            timer = StudyTimerOperations.refresh(sources.timerSnapshot.toTimerState(), now),
         )
     }.onStart { emit(PlannerUiState()) }
         .catch { throwable ->
