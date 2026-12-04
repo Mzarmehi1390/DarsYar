@@ -25,7 +25,9 @@ object DarsYarTokens {
     val pageVerticalPadding = 16.dp
     val sectionSpacing = 20.dp
     val cardSpacing = 12.dp
+    /** Standard inset for primary feature cards. */
     val cardContentPadding = 16.dp
+    /** Tighter inset for dense, horizontally repeated cards such as planner day tiles. */
     val compactCardContentPadding = 12.dp
     val cardCornerRadius = 22.dp
     val compactCardCornerRadius = 18.dp
