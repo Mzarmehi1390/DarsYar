@@ -375,7 +375,7 @@ class PlannerViewModel @Inject constructor(
         ) return
 
         val refreshed = StudyTimerOperations.refresh(snapshot.toTimerState(), nowEpochMillis)
-        if (refreshed.isRunning) return
+        if (refreshed.isRunning && expectedDeadlineEpochMillis != null) return
 
         val startedAt = snapshot.startedAtEpochMillis
         val activeSeconds = (snapshot.durationSeconds - refreshed.remainingSeconds)

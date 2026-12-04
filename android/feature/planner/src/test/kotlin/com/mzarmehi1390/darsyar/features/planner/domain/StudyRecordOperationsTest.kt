@@ -33,6 +33,35 @@ class StudyRecordOperationsTest {
         assertEquals(2, record.durationSeconds)
     }
 
+    @Test
+    fun createWithDuration_excludesPausedWallClockTime() {
+        val record = StudyRecordOperations.createWithDuration(
+            id = "focus-1",
+            subject = " Math ",
+            startedAtEpochMillis = 1_795_824_000_000L,
+            endedAtEpochMillis = 1_795_827_600_000L,
+            durationSeconds = 900,
+            zoneId = utc,
+        )
+
+        assertEquals("Math", record.subject)
+        assertEquals(900, record.durationSeconds)
+        assertEquals(3_600, (record.endedAtEpochMillis - record.startedAtEpochMillis) / 1_000L)
+        assertEquals("2026-11-28", record.dateKey)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun createWithDuration_rejectsActiveDurationLongerThanWallClockInterval() {
+        StudyRecordOperations.createWithDuration(
+            id = "focus-invalid",
+            subject = "Math",
+            startedAtEpochMillis = 1_000L,
+            endedAtEpochMillis = 2_000L,
+            durationSeconds = 2,
+            zoneId = utc,
+        )
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun rejectsNonPositiveInterval() {
         StudyRecordOperations.create("record-3", "علوم", 5_000L, 5_000L, zoneId = utc)
