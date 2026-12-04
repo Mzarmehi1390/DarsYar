@@ -111,9 +111,9 @@ class StudyStatisticsTest {
         assertEquals(3_000_000_000L, result.dailyTotals[0].actualSeconds)
         assertEquals(1_500_000_000L, result.dailyTotals[1].actualSeconds)
         assertEquals(4_500_000_000L, result.totalActualStudySeconds)
-        assertEquals(75_000_000, result.dailyTotals[0].actualMinutes)
+        assertEquals(50_000_000, result.dailyTotals[0].actualMinutes)
         assertEquals(25_000_000, result.dailyTotals[1].actualMinutes)
-        assertEquals(100_000_000, result.totalActualStudyMinutes)
+        assertEquals(75_000_000, result.totalActualStudyMinutes)
     }
     private fun session(id: String, date: String, minutes: Int, completed: Boolean) =
         StudySession(id, "مطالعه", "علوم", 0, 540, minutes, completed, date)
