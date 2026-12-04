@@ -196,7 +196,7 @@ fun BackupSettingsScreen(
         }
         DarsYarSurface(modifier = Modifier.fillMaxWidth()) {
             Row(
-                Modifier.fillMaxWidth().padding(DarsYarTokens.cardSpacing.dp),
+                Modifier.fillMaxWidth().padding(DarsYarTokens.cardSpacing),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
