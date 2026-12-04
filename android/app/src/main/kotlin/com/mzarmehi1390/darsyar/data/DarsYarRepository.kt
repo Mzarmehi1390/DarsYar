@@ -28,6 +28,7 @@ import javax.inject.Singleton
 data class DarsYarSnapshot(
     val tasks: List<StudyTask>,
     val studySessions: List<StudySession>,
+    val studyRecords: List<StudyRecord> = emptyList(),
     val exams: List<ExamSheet>,
     val results: List<ExamResult>,
     val activeExamId: String?,
@@ -112,6 +113,7 @@ class DarsYarRepository @Inject constructor(
         DarsYarSnapshot(
             tasks = database.studyTaskDao().observeAll().first().map { it.toDomain() },
             studySessions = database.studySessionDao().observeAll().first().map { it.toDomain() },
+            studyRecords = database.studyRecordDao().observeAll().first().map { it.toDomain() },
             exams = database.examSheetDao().observeAll().first().map { it.toDomain() },
             results = database.examResultDao().getAll().map { it.toDomain() },
             activeExamId = database.appStateDao().get()?.activeExamId,
@@ -461,10 +463,12 @@ class DarsYarRepository @Inject constructor(
         database.withTransaction {
             database.studyTaskDao().deleteAll()
             database.studySessionDao().deleteAll()
+            database.studyRecordDao().deleteAll()
             database.examResultDao().deleteAll()
             database.examSheetDao().deleteAll()
             database.studyTaskDao().upsertAll(snapshot.tasks.map { it.toEntity() })
             database.studySessionDao().upsertAll(snapshot.studySessions.map { it.toEntity() })
+            database.studyRecordDao().upsertAll(snapshot.studyRecords.map { it.toEntity() })
             database.examSheetDao().upsertAll(snapshot.exams.map { it.toEntity() })
             database.examResultDao().upsertAll(snapshot.results.map { it.toEntity() })
             val current = database.appStateDao().get()

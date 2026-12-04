@@ -84,32 +84,21 @@ class PlannerViewModel @Inject constructor(
         }
     }
 
-    private data class PlannerSources(
-        val tasks: List<StudyTask>,
-        val sessions: List<StudySession>,
-        val studyRecords: List<StudyRecord>,
-        val timerSnapshot: StudyTimerSnapshot,
-    )
-
     val uiState: StateFlow<PlannerUiState> = combine(
-        combine(
-            repository.observeTasks(),
-            repository.observeStudySessions(),
-            repository.observeStudyRecords(),
-            repository.observeStudyTimer(),
-        ) { tasks, sessions, studyRecords, timerSnapshot ->
-            PlannerSources(tasks, sessions, studyRecords, timerSnapshot)
-        },
+        repository.observeTasks(),
+        repository.observeStudySessions(),
+        repository.observeStudyRecords(),
+        repository.observeStudyTimer(),
         actionError,
         timerClock,
-    ) { sources, error, now ->
+    ) { tasks, sessions, studyRecords, timerSnapshot, error, now ->
         PlannerUiState(
-            tasks = sources.tasks,
-            sessions = sources.sessions,
-            studyRecords = sources.studyRecords,
+            tasks = tasks,
+            sessions = sessions,
+            studyRecords = studyRecords,
             isLoading = false,
             errorMessage = error,
-            timer = StudyTimerOperations.refresh(sources.timerSnapshot.toTimerState(), now),
+            timer = StudyTimerOperations.refresh(timerSnapshot.toTimerState(), now),
         )
     }.onStart { emit(PlannerUiState()) }
         .catch { throwable ->

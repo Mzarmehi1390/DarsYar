@@ -6,7 +6,7 @@ import com.mzarmehi1390.darsyar.core.common.models.StudyTask
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
-data class StudyRecordSummary(val dateKey: String, val subject: String, val durationSeconds: Int)
+data class StudyRecordSummary(val dateKey: String, val subject: String, val durationSeconds: Int, val id: String = "", val startedAtEpochMillis: Long = 0L)
 data class DailyStudyTotal(val date: LocalDate, val plannedMinutes: Int, val completedMinutes: Int, val actualMinutes: Int = 0)
 
 data class StudyStatistics(
@@ -47,14 +47,18 @@ data class StudyStatistics(
                 )
             }
             val subjectSeconds = linkedMapOf<String, Int>()
+            val dailySeconds = IntArray(7)
             records.forEach { record ->
                 val date = PlannerCalendar.parseDateKey(record.dateKey) ?: return@forEach
                 if (!PlannerCalendar.isInWeek(date, start) || record.durationSeconds <= 0) return@forEach
                 val index = ChronoUnit.DAYS.between(start, date).toInt()
                 val current = totals[index]
-                totals[index] = current.copy(actualMinutes = current.actualMinutes + record.durationSeconds / 60)
+                dailySeconds[index] += record.durationSeconds
                 val subject = record.subject.trim().ifBlank { "عمومی" }
                 subjectSeconds[subject] = (subjectSeconds[subject] ?: 0) + record.durationSeconds
+            }
+            dailySeconds.forEachIndexed { index, seconds ->
+                totals[index] = totals[index].copy(actualMinutes = seconds / 60)
             }
             val taskList = tasks.toList()
             return StudyStatistics(

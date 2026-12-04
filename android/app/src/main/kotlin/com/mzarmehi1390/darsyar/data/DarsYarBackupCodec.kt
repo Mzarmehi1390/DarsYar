@@ -3,6 +3,7 @@ package com.mzarmehi1390.darsyar.data
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamResult
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamSheet
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudySession
+import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyRecord
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTask
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -18,6 +19,7 @@ import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
 
@@ -70,6 +72,19 @@ internal object DarsYarBackupCodec {
                         put("durationMinutes", JsonPrimitive(session.durationMinutes))
                         put("completed", JsonPrimitive(session.completed))
                         putNullable("scheduledDate", session.scheduledDate)
+                    })
+                }
+            })
+            put("studyRecords", buildJsonArray {
+                snapshot.studyRecords.forEach { record ->
+                    add(buildJsonObject {
+                        put("id", JsonPrimitive(record.id))
+                        put("subject", JsonPrimitive(record.subject))
+                        put("startedAtEpochMillis", JsonPrimitive(record.startedAtEpochMillis))
+                        put("endedAtEpochMillis", JsonPrimitive(record.endedAtEpochMillis))
+                        put("durationSeconds", JsonPrimitive(record.durationSeconds))
+                        put("dateKey", JsonPrimitive(record.dateKey))
+                        putNullable("linkedScheduledSessionId", record.linkedScheduledSessionId)
                     })
                 }
             })
@@ -196,6 +211,35 @@ internal object DarsYarBackupCodec {
         if (exams.isEmpty()) throw BackupFormatException("Backup has no exam sheets.")
         validateUniqueIds(exams.map { it.id }, "exams")
 
+        // Missing studyRecords identifies a legacy backup and means empty history.
+        val studyRecordElements = when (val element = root["studyRecords"]) {
+            null -> JsonArray(emptyList())
+            is JsonArray -> element
+            else -> invalid("studyRecords")
+        }
+        val studyRecords = studyRecordElements.mapIndexed { index, element ->
+            val scope = "studyRecords[$index]"
+            val item = element.objectValue(scope)
+            val startedAt = item.optionalLong("startedAtEpochMillis", scope) ?: invalid("$scope.startedAtEpochMillis")
+            val endedAt = item.optionalLong("endedAtEpochMillis", scope) ?: invalid("$scope.endedAtEpochMillis")
+            val duration = item.optionalInt("durationSeconds", scope) ?: invalid("$scope.durationSeconds")
+            val dateKey = item.requiredString("dateKey", scope)
+            validateDate(dateKey, "$scope.dateKey")
+            if (startedAt < 0L || endedAt <= startedAt || duration <= 0 ||
+                duration.toLong() > (endedAt - startedAt) / 1000L + 1L
+            ) invalid("$scope.interval")
+            StudyRecord(
+                id = item.requiredString("id", scope),
+                subject = item.optionalString("subject", scope)?.takeIf(String::isNotBlank) ?: "عمومی",
+                startedAtEpochMillis = startedAt,
+                endedAtEpochMillis = endedAt,
+                durationSeconds = duration,
+                dateKey = dateKey,
+                linkedScheduledSessionId = item.optionalString("linkedScheduledSessionId", scope),
+            )
+        }
+        validateUniqueIds(studyRecords.map { it.id }, "studyRecords")
+
         val resultElements = root.requiredArray("results")
         // Flutter accepts missing/empty result IDs and does not enforce result-ID
         // uniqueness. Room uses the ID as a primary key, so normalize collisions
@@ -259,6 +303,7 @@ internal object DarsYarBackupCodec {
         return DarsYarSnapshot(
             tasks = tasks,
             studySessions = sessions,
+            studyRecords = studyRecords,
             exams = exams,
             results = results,
             activeExamId = activeId,
@@ -302,6 +347,14 @@ internal object DarsYarBackupCodec {
         val element = this[key] ?: return null
         if (element === JsonNull) return null
         return (element as? JsonPrimitive)?.booleanOrNull ?: invalid("$scope.$key")
+    }
+
+    private fun JsonObject.optionalLong(key: String, scope: String): Long? {
+        val element = this[key] ?: return null
+        if (element === JsonNull) return null
+        val primitive = element as? JsonPrimitive ?: invalid("$scope.$key")
+        if (primitive.isString) invalid("$scope.$key")
+        return primitive.longOrNull ?: invalid("$scope.$key")
     }
 
     private fun JsonObject.optionalInt(key: String, scope: String): Int? {

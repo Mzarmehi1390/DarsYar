@@ -155,6 +155,8 @@ fun NativeAppNavigation(
                                 dateKey = it.dateKey,
                                 subject = it.subject,
                                 durationSeconds = it.durationSeconds,
+                                id = it.id,
+                                startedAtEpochMillis = it.startedAtEpochMillis,
                             )
                         },
                     )

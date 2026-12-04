@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
+import com.mzarmehi1390.darsyar.core.common.JalaliDate
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
 import com.mzarmehi1390.darsyar.core.common.models.StudySession
 import com.mzarmehi1390.darsyar.core.common.models.StudyTask
@@ -33,6 +34,9 @@ import com.mzarmehi1390.darsyar.features.statistics.domain.ExamPerformanceRecord
 import com.mzarmehi1390.darsyar.features.statistics.domain.StudyStatistics
 import com.mzarmehi1390.darsyar.features.statistics.domain.StudyRecordSummary
 import java.time.LocalDate
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
 
 @Composable
@@ -103,6 +107,26 @@ Column(
                         Text(subject, color = colors.onSurface)
                         Text(minutes.toHourMinuteLabel(), color = colors.primary, fontWeight = FontWeight.SemiBold)
                     }
+                }
+            }
+        }
+    }
+    DarsYarSurface(modifier = Modifier.fillMaxWidth(), containerColor = colors.surfaceContainerHigh) {
+        Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("تاریخچهٔ مطالعه", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            val recentRecords = studyRecords.sortedByDescending { it.startedAtEpochMillis }.take(12)
+            if (recentRecords.isEmpty()) Text("هنوز سابقه‌ای از تایمر مطالعه ثبت نشده است.", color = colors.onSurfaceVariant)
+            else recentRecords.forEach { record ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(record.subject.ifBlank { "عمومی" }, fontWeight = FontWeight.Medium)
+                        val date = JalaliDate.formatIsoDateKey(record.dateKey)
+                        val time = if (record.startedAtEpochMillis > 0L) Instant.ofEpochMilli(record.startedAtEpochMillis)
+                            .atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm")) else ""
+                        Text(PersianDigits.format(listOf(date, time).filter(String::isNotBlank).joinToString(" · ")),
+                            style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+                    }
+                    Text(record.durationSeconds.toStudyDurationLabel(), color = colors.primary, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -230,6 +254,10 @@ private fun DrawScope.drawWeeklyBars(
         drawRoundRect(completedColor, Offset(centerX - barWidth / 2, baseline - completedHeight), Size(barWidth, completedHeight.coerceAtLeast(0f)), CornerRadius(barWidth / 2))
     }
 }
+
+private fun Int.toStudyDurationLabel(): String =
+    if (this < 60) "\${PersianDigits.format(this)} ثانیه"
+    else (this / 60).toHourMinuteLabel() + if (this % 60 == 0) "" else " و \${PersianDigits.format(this % 60)} ثانیه"
 
 private fun Int.toHourMinuteLabel(): String =
     if (this < 60) "${PersianDigits.format(this)} دقیقه" else "${PersianDigits.format(this / 60)} ساعت و ${PersianDigits.format(this % 60)} دقیقه"
