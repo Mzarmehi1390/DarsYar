@@ -31,6 +31,7 @@ import com.mzarmehi1390.darsyar.features.statistics.domain.DailyStudyTotal
 import com.mzarmehi1390.darsyar.features.statistics.domain.ExamPerformanceAnalytics
 import com.mzarmehi1390.darsyar.features.statistics.domain.ExamPerformanceRecord
 import com.mzarmehi1390.darsyar.features.statistics.domain.StudyStatistics
+import com.mzarmehi1390.darsyar.features.statistics.domain.StudyRecordSummary
 import java.time.LocalDate
 import kotlin.math.roundToInt
 
@@ -39,10 +40,11 @@ fun StatisticsScreen(
     sessions: List<StudySession>,
     tasks: List<StudyTask>,
     examResults: List<ExamPerformanceRecord> = emptyList(),
+    studyRecords: List<StudyRecordSummary> = emptyList(),
     today: LocalDate = LocalDate.now(),
 ) {
-    val statistics = remember(sessions, tasks, today) {
-        StudyStatistics.calculate(sessions, tasks, today)
+    val statistics = remember(sessions, tasks, studyRecords, today) {
+        StudyStatistics.calculate(sessions, tasks, today, studyRecords)
     }
     val examSummary = remember(examResults) {
         ExamPerformanceAnalytics.summarize(examResults)
@@ -60,7 +62,7 @@ Column(
     }
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
         MetricCard("زمان برنامه‌ریزی", statistics.totalPlannedMinutes.toHourMinuteLabel(), Modifier.weight(1f))
-        MetricCard("زمان مطالعه‌شده", statistics.totalCompletedMinutes.toHourMinuteLabel(), Modifier.weight(1f))
+        MetricCard("زمان مطالعه‌شده", statistics.totalActualStudyMinutes.toHourMinuteLabel(), Modifier.weight(1f))
     }
     DarsYarSurface(
     modifier = Modifier.fillMaxWidth(),
@@ -70,7 +72,7 @@ Column(
             Text("روند هفتگی مطالعه", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 LegendDot(colors.primary.copy(alpha = 0.35f), "برنامه‌ریزی‌شده")
-                LegendDot(colors.tertiary, "تکمیل‌شده")
+                LegendDot(colors.tertiary, "مطالعهٔ واقعی")
             }
             Canvas(Modifier.fillMaxWidth().height(184.dp)) {
                 drawWeeklyBars(statistics.dailyTotals, colors.primary.copy(alpha = 0.22f), colors.tertiary, colors.outlineVariant)
@@ -92,9 +94,22 @@ Column(
             ProgressLine("انجام وظایف", statistics.taskCompletion, "${PersianDigits.format(statistics.completedTaskCount)} از ${PersianDigits.format(statistics.totalTaskCount)} وظیفه")
         }
     }
+    if (statistics.subjectStudyMinutes.isNotEmpty()) {
+        DarsYarSurface(modifier = Modifier.fillMaxWidth(), containerColor = colors.surfaceContainerHigh) {
+            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("زمان مطالعه به تفکیک درس", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                statistics.subjectStudyMinutes.toList().sortedByDescending { it.second }.forEach { (subject, minutes) ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(subject, color = colors.onSurface)
+                        Text(minutes.toHourMinuteLabel(), color = colors.primary, fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+        }
+    }
     ExamPerformanceCard(examSummary)
     Text(
-        "آمار مطالعه از جلسات و وظایف ذخیره‌شده و آمار آزمون از نتایج دارای درصد معتبر محاسبه می‌شود.",
+        "زمان مطالعه‌شده از سوابق واقعی تایمر محاسبه می‌شود و از جلسات برنامه‌ریزی‌شده جداست.",
         style = MaterialTheme.typography.bodySmall,
         color = colors.onSurfaceVariant,
     )
@@ -198,7 +213,7 @@ private fun DrawScope.drawWeeklyBars(
     completedColor: androidx.compose.ui.graphics.Color,
     gridColor: androidx.compose.ui.graphics.Color,
 ) {
-    val maxValue = dailyTotals.maxOfOrNull(DailyStudyTotal::plannedMinutes)?.coerceAtLeast(1) ?: 1
+    val maxValue = dailyTotals.maxOfOrNull { maxOf(it.plannedMinutes, it.actualMinutes) }?.coerceAtLeast(1) ?: 1
     val baseline = size.height - 8.dp.toPx()
     val chartHeight = baseline - 8.dp.toPx()
     repeat(3) { line ->
@@ -210,7 +225,7 @@ private fun DrawScope.drawWeeklyBars(
     dailyTotals.forEachIndexed { index, day ->
         val centerX = size.width - slotWidth * (index + 0.5f)
         val plannedHeight = chartHeight * day.plannedMinutes / maxValue.toFloat()
-        val completedHeight = chartHeight * day.completedMinutes / maxValue.toFloat()
+        val completedHeight = chartHeight * day.actualMinutes / maxValue.toFloat()
         drawRoundRect(plannedColor, Offset(centerX - barWidth / 2, baseline - plannedHeight), Size(barWidth, plannedHeight.coerceAtLeast(0f)), CornerRadius(barWidth / 2))
         drawRoundRect(completedColor, Offset(centerX - barWidth / 2, baseline - completedHeight), Size(barWidth, completedHeight.coerceAtLeast(0f)), CornerRadius(barWidth / 2))
     }

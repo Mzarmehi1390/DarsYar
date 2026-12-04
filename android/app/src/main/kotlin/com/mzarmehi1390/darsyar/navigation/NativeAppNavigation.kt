@@ -35,6 +35,7 @@ import com.mzarmehi1390.darsyar.features.planner.presentation.PlannerScreen
 import com.mzarmehi1390.darsyar.features.planner.presentation.PlannerViewModel
 import com.mzarmehi1390.darsyar.features.settings.presentation.BackupSettingsScreen
 import com.mzarmehi1390.darsyar.features.statistics.domain.ExamPerformanceRecord
+import com.mzarmehi1390.darsyar.features.statistics.domain.StudyRecordSummary
 import com.mzarmehi1390.darsyar.features.statistics.presentation.StatisticsScreen
 import kotlinx.serialization.Serializable
 
@@ -149,6 +150,13 @@ fun NativeAppNavigation(
                         sessions = plannerState.sessions,
                         tasks = plannerState.tasks,
                         examResults = examPerformance,
+                        studyRecords = plannerState.studyRecords.map {
+                            StudyRecordSummary(
+                                dateKey = it.dateKey,
+                                subject = it.subject,
+                                durationSeconds = it.durationSeconds,
+                            )
+                        },
                     )
                 }
                 composable<SettingsRoute> {
