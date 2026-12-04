@@ -1,15 +1,14 @@
 package com.mzarmehi1390.darsyar.features.settings.presentation
 
-import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
-import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
-import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarAlertDialog
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSectionTitle
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
 
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,9 +21,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -133,76 +132,114 @@ fun BackupSettingsScreen(
         )
     }
 
-    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = DarsYarTokens.pageHorizontalPadding, vertical = DarsYarTokens.pageVerticalPadding),
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(
+                horizontal = DarsYarTokens.pageHorizontalPadding,
+                vertical = DarsYarTokens.pageVerticalPadding,
+            ),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         DarsYarPageHeader(
             title = "تنظیمات",
             subtitle = "ظاهر و نگهداری اطلاعات برنامه را مدیریت کن.",
         )
+
         DarsYarSurface(modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.fillMaxWidth().padding(DarsYarTokens.pageHorizontalPadding), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text("ظاهر برنامه", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-        Text("پوستهٔ برنامه", style = MaterialTheme.typography.titleMedium)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            listOf("system" to "سیستم", "light" to "روشن", "dark" to "تیره").forEach { (mode, label) ->
-                if (preferences.themeMode == mode) {
-                    Button(
-                        onClick = { scope.launch { preferencesRepository.setThemeMode(mode) } },
-                        modifier = Modifier.weight(1f),
-                    ) { Text(label) }
-                } else {
-                    OutlinedButton(
-                        onClick = { scope.launch { preferencesRepository.setThemeMode(mode) } },
-                        modifier = Modifier.weight(1f),
-                    ) { Text(label) }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(DarsYarTokens.cardSpacing),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                DarsYarSectionTitle("ظاهر برنامه")
+                Text("پوستهٔ برنامه", style = MaterialTheme.typography.titleMedium)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    listOf("system" to "سیستم", "light" to "روشن", "dark" to "تیره")
+                        .forEach { (mode, label) ->
+                            if (preferences.themeMode == mode) {
+                                Button(
+                                    onClick = {
+                                        scope.launch { preferencesRepository.setThemeMode(mode) }
+                                    },
+                                    modifier = Modifier.weight(1f),
+                                ) { Text(label) }
+                            } else {
+                                OutlinedButton(
+                                    onClick = {
+                                        scope.launch { preferencesRepository.setThemeMode(mode) }
+                                    },
+                                    modifier = Modifier.weight(1f),
+                                ) { Text(label) }
+                            }
+                        }
                 }
-            }
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth().clickable {
-                scope.launch { preferencesRepository.setAnimationsEnabled(!preferences.animationsEnabled) }
-            }.padding(vertical = 2.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text("انیمیشن‌های برنامه", style = MaterialTheme.typography.titleMedium)
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(3.dp),
+                    ) {
+                        Text("انیمیشن‌های برنامه", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            if (preferences.animationsEnabled) {
+                                "حرکت‌ها و جابه‌جایی‌های نرم فعال هستند."
+                            } else {
+                                "حالت سبک: حرکت‌های کوتاه و کم‌جلوه اجرا می‌شوند."
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(
+                        checked = preferences.animationsEnabled,
+                        onCheckedChange = { enabled ->
+                            scope.launch { preferencesRepository.setAnimationsEnabled(enabled) }
+                        },
+                    )
+                }
+
                 Text(
-                    if (preferences.animationsEnabled) "حرکت‌ها و جابه‌جایی‌های نرم فعال هستند."
-                    else "حالت سبک: حرکت‌های کوتاه و کم‌جلوه اجرا می‌شوند.",
+                    "اطلاعات درس‌یار به‌صورت محلی روی همین دستگاه ذخیره می‌شود. فایل پشتیبان را خودتان انتخاب و مدیریت می‌کنید.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Switch(
-                checked = preferences.animationsEnabled,
-                onCheckedChange = { enabled ->
-                    scope.launch { preferencesRepository.setAnimationsEnabled(enabled) }
-                },
-            )
         }
-        Text(
-            "اطلاعات درس‌یار به‌صورت محلی روی همین دستگاه ذخیره می‌شود. فایل پشتیبان را خودتان انتخاب و مدیریت می‌کنید.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-            }
-        }
+
         DarsYarSurface(modifier = Modifier.fillMaxWidth()) {
             Row(
-                Modifier.fillMaxWidth().padding(DarsYarTokens.cardSpacing),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(DarsYarTokens.cardSpacing),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("▣", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.headlineMedium)
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("ذخیره‌سازی محلی", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(
+                    "▣",
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.headlineMedium,
+                )
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
+                    Text(
+                        "ذخیره‌سازی محلی",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
                     Text(
                         "وظایف، برنامه‌ها، سوابق مطالعه و پاسخ‌ها روی همین دستگاه ذخیره می‌شوند.",
                         style = MaterialTheme.typography.bodySmall,
@@ -211,45 +248,55 @@ fun BackupSettingsScreen(
                 }
             }
         }
+
         DarsYarSurface(modifier = Modifier.fillMaxWidth()) {
-            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("پشتیبان‌گیری و بازیابی", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-        Text(
-            "از کارها، برنامهٔ مطالعه، سوابق واقعی تایمر، آزمون‌ها و نتایج خود یک فایل JSON بسازید. " +
-                "برای انتقال اطلاعات به دستگاه دیگر، همین فایل را بازیابی کنید.",
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Button(
-            onClick = { exportLauncher.launch("darsyar-backup.json") },
-            enabled = !busy,
-            modifier = Modifier.fillMaxWidth(),
-        ) { Text("ذخیرهٔ نسخهٔ پشتیبان") }
-        OutlinedButton(
-            onClick = { importLauncher.launch(arrayOf("application/json")) },
-            enabled = !busy,
-            modifier = Modifier.fillMaxWidth(),
-        ) { Text("انتخاب فایل برای بازیابی") }
-        if (busy) {
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically,
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(DarsYarTokens.cardSpacing),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                CircularProgressIndicator()
-                Text("در حال پردازش…", modifier = Modifier.padding(start = 8.dp))
+                DarsYarSectionTitle("پشتیبان‌گیری و بازیابی")
+                Text(
+                    "از کارها، برنامهٔ مطالعه، سوابق واقعی تایمر، آزمون‌ها و نتایج خود یک فایل JSON بسازید. " +
+                        "برای انتقال اطلاعات به دستگاه دیگر، همین فایل را بازیابی کنید.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Button(
+                    onClick = { exportLauncher.launch("darsyar-backup.json") },
+                    enabled = !busy,
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("ذخیرهٔ نسخهٔ پشتیبان") }
+                OutlinedButton(
+                    onClick = { importLauncher.launch(arrayOf("application/json")) },
+                    enabled = !busy,
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("انتخاب فایل برای بازیابی") }
+
+                if (busy) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        CircularProgressIndicator()
+                        Text("در حال پردازش…", modifier = Modifier.padding(start = 8.dp))
+                    }
+                }
+                statusMessage?.let { message ->
+                    Text(
+                        message,
+                        color = MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                Text(
+                    "فایل فقط با انتخاب خودتان از طریق پنجرهٔ امن اندروید خوانده یا ذخیره می‌شود؛ " +
+                        "برنامه به مجوز دسترسی گسترده به حافظه نیاز ندارد.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
-        statusMessage?.let {
-            Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyMedium)
-        }
-        Text(
-            "فایل فقط با انتخاب خودتان از طریق پنجرهٔ امن اندروید خوانده یا ذخیره می‌شود؛ " +
-                "برنامه به مجوز دسترسی گسترده به حافظه نیاز ندارد.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-            }
-        }
-    }
     }
 }
