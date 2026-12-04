@@ -74,6 +74,7 @@ class ExamViewModelTest {
             answers = mapOf(1 to 2, 4 to 1),
             answerKey = mapOf(1 to 2, 4 to 0),
             marked = setOf(4),
+            scheduledDate = "2026-12-10",
         )
         var result: ExamActionResult? = null
 
@@ -82,6 +83,25 @@ class ExamViewModelTest {
 
         assertEquals(sheet, repository.sheets.value.single())
         assertEquals(ExamActionResult.Success, result)
+    }
+
+    @Test
+    fun saveSheet_rejectsInvalidScheduledDateBeforePersistence() = runTest(mainDispatcher) {
+        val repository = FakeExamRepository()
+        val viewModel = ExamViewModel(repository)
+        var result: ExamActionResult? = null
+
+        viewModel.saveSheet(
+            ExamSheet(
+                id = "exam-invalid-date",
+                name = "آزمون علوم",
+                scheduledDate = "2026-02-30",
+            ),
+        ) { result = it }
+        advanceUntilIdle()
+
+        assertTrue(result is ExamActionResult.Invalid)
+        assertTrue(repository.savedSheets.isEmpty())
     }
 
     @Test
