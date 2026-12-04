@@ -11,6 +11,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -151,7 +152,7 @@ fun BackupSettingsScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(DarsYarTokens.cardSpacing),
+                    .padding(DarsYarTokens.cardContentPadding),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 DarsYarSectionTitle("ظاهر برنامه")
@@ -167,14 +168,14 @@ fun BackupSettingsScreen(
                                     onClick = {
                                         scope.launch { preferencesRepository.setThemeMode(mode) }
                                     },
-                                    modifier = Modifier.weight(1f),
+                                    modifier = Modifier.weight(1f).defaultMinSize(minHeight = DarsYarTokens.minimumTouchTarget),
                                 ) { Text(label) }
                             } else {
                                 OutlinedButton(
                                     onClick = {
                                         scope.launch { preferencesRepository.setThemeMode(mode) }
                                     },
-                                    modifier = Modifier.weight(1f),
+                                    modifier = Modifier.weight(1f).defaultMinSize(minHeight = DarsYarTokens.minimumTouchTarget),
                                 ) { Text(label) }
                             }
                         }
@@ -188,7 +189,7 @@ fun BackupSettingsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).defaultMinSize(minHeight = DarsYarTokens.minimumTouchTarget),
                         verticalArrangement = Arrangement.spacedBy(3.dp),
                     ) {
                         Text("انیمیشن‌های برنامه", style = MaterialTheme.typography.titleMedium)
@@ -222,7 +223,7 @@ fun BackupSettingsScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(DarsYarTokens.cardSpacing),
+                    .padding(DarsYarTokens.cardContentPadding),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -232,7 +233,7 @@ fun BackupSettingsScreen(
                     style = MaterialTheme.typography.headlineMedium,
                 )
                 Column(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).defaultMinSize(minHeight = DarsYarTokens.minimumTouchTarget),
                     verticalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
                     Text(
@@ -253,7 +254,7 @@ fun BackupSettingsScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(DarsYarTokens.cardSpacing),
+                    .padding(DarsYarTokens.cardContentPadding),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 DarsYarSectionTitle("پشتیبان‌گیری و بازیابی")
