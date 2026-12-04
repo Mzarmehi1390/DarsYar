@@ -138,7 +138,7 @@ fun DashboardScreen(
                         modifier = Modifier.fillMaxWidth(),
                         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                     ) {
-                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                             Text("آزمون پیشِ رو", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             Text(exam.name, style = MaterialTheme.typography.bodyLarge)
                             val formattedDate = runCatching {
@@ -160,7 +160,7 @@ fun DashboardScreen(
                     modifier = Modifier.fillMaxWidth(),
                     containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                 ) {
-                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text("برنامهٔ امروز", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         if (state.todaySummary.sessions.isEmpty() && state.todaySummary.dueTasks.isEmpty()) {
                             Text("برای امروز جلسهٔ مطالعه یا تکلیف زمان‌بندی‌شده‌ای نداری.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
@@ -242,11 +242,7 @@ fun DashboardScreen(
             // visible for first launch and when every task is already complete.
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(
-                        "دسترسی سریع",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.SemiBold,
-                    )
+                    DarsYarSectionTitle("دسترسی سریع")
                     BoxWithConstraints(Modifier.fillMaxWidth()) {
                         if (maxWidth < 360.dp) {
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -339,7 +335,7 @@ private fun DashboardQuickAction(
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            modifier = Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding),
             verticalArrangement = Arrangement.spacedBy(7.dp),
         ) {
             Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
