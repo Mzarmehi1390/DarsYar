@@ -233,7 +233,7 @@ fun BackupSettingsScreen(
                     style = MaterialTheme.typography.headlineMedium,
                 )
                 Column(
-                    modifier = Modifier.weight(1f).defaultMinSize(minHeight = DarsYarTokens.minimumTouchTarget),
+                    modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
                     Text(
