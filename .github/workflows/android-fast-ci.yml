@@ -30,7 +30,7 @@ jobs:
   fast-checks:
     name: Architecture, unit tests and lint
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 25
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -61,4 +61,4 @@ jobs:
 
       - name: Compile modules, run unit tests and lint (no APK packaging)
         working-directory: android
-        run: gradle --no-daemon --max-workers=2 --stacktrace test :app:lintDebug :feature:planner:lintDebug :core:database:lintDebug
+        run: gradle --no-daemon --max-workers=4 --stacktrace test
