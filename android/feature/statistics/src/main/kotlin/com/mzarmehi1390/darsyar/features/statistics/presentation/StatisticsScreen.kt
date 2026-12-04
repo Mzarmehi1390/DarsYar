@@ -25,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
 import com.mzarmehi1390.darsyar.core.common.JalaliDate
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSectionTitle
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
@@ -73,7 +74,7 @@ Column(
     containerColor = colors.surfaceContainerHigh,
 ) {
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text("روند هفتگی مطالعه", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            DarsYarSectionTitle("روند هفتگی مطالعه")
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 LegendDot(colors.primary.copy(alpha = 0.35f), "برنامه‌ریزی‌شده")
                 LegendDot(colors.tertiary, "مطالعهٔ واقعی")
@@ -93,7 +94,7 @@ Column(
     containerColor = colors.surfaceContainerHigh,
 ) {
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("پیشرفت", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            DarsYarSectionTitle("پیشرفت")
             ProgressLine("تکمیل جلسات", statistics.completion, "${PersianDigits.format(statistics.totalCompletedMinutes)} از ${PersianDigits.format(statistics.totalPlannedMinutes)} دقیقه")
             ProgressLine("انجام وظایف", statistics.taskCompletion, "${PersianDigits.format(statistics.completedTaskCount)} از ${PersianDigits.format(statistics.totalTaskCount)} وظیفه")
         }
@@ -101,7 +102,7 @@ Column(
     if (statistics.subjectStudySeconds.isNotEmpty()) {
         DarsYarSurface(modifier = Modifier.fillMaxWidth(), containerColor = colors.surfaceContainerHigh) {
             Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("زمان مطالعه به تفکیک درس", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                DarsYarSectionTitle("زمان مطالعه به تفکیک درس")
                 statistics.subjectStudySeconds.toList().sortedByDescending { it.second }.forEach { (subject, seconds) ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(subject, color = colors.onSurface)
@@ -113,7 +114,7 @@ Column(
     }
     DarsYarSurface(modifier = Modifier.fillMaxWidth(), containerColor = colors.surfaceContainerHigh) {
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("تاریخچهٔ مطالعه", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            DarsYarSectionTitle("تاریخچهٔ مطالعه")
             val recentRecords = studyRecords.sortedByDescending { it.startedAtEpochMillis }.take(12)
             if (recentRecords.isEmpty()) Text("هنوز سابقه‌ای از تایمر مطالعه ثبت نشده است.", color = colors.onSurfaceVariant)
             else recentRecords.forEach { record ->
@@ -149,7 +150,7 @@ private fun ExamPerformanceCard(summary: com.mzarmehi1390.darsyar.features.stati
         containerColor = colors.surfaceContainerHigh,
     ) {
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("عملکرد آزمون‌ها", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            DarsYarSectionTitle("عملکرد آزمون‌ها")
             if (summary.scoredAttemptCount == 0) {
                 Text("هنوز نتیجهٔ دارای درصد برای نمایش آمار ثبت نشده است.", color = colors.onSurfaceVariant)
             } else {

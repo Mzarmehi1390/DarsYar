@@ -1,5 +1,6 @@
 package com.mzarmehi1390.darsyar.features.planner.presentation
 
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSectionTitle
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
@@ -684,7 +685,7 @@ private fun WeeklyPlannerReport(summary: PlannerSummary) {
             Modifier.fillMaxWidth().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("گزارش هفتگی مطالعه", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            DarsYarSectionTitle("گزارش هفتگی مطالعه")
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 WeeklyMetric("برنامه‌ریزی‌شده", summary.plannedMinutes, Modifier.weight(1f))
                 WeeklyMetric("تکمیل‌شده", summary.completedMinutes, Modifier.weight(1f))

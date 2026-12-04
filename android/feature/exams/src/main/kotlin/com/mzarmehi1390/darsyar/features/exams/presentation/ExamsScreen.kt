@@ -57,6 +57,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import com.mzarmehi1390.darsyar.core.common.JalaliDate
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSectionTitle
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
@@ -217,7 +218,7 @@ Scaffold(
                                     Modifier.fillMaxWidth().padding(18.dp),
                                     verticalArrangement = Arrangement.spacedBy(10.dp),
                                 ) {
-                                    Text("ساخت آزمون جدید", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                                    DarsYarSectionTitle("ساخت آزمون جدید")
                                     Text(
                                         "تعداد سؤال، زمان و نمرهٔ منفی را تعیین کن؛ سپس پاسخ‌برگ و کلید را آماده کن.",
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -235,7 +236,7 @@ Scaffold(
                     }
                     1 -> {
                         item {
-                            Text("برگه‌های ذخیره‌شده", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                            DarsYarSectionTitle("برگه‌های ذخیره‌شده")
                         }
                         if (state.sheets.isEmpty()) {
                             item { EmptyExamCard("هنوز برگه‌ای ثبت نشده است.") }

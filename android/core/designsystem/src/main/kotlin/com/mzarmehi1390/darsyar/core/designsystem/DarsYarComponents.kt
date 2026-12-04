@@ -152,3 +152,19 @@ fun DarsYarDialogSurface(
         Box(Modifier.fillMaxWidth(), content = content)
     }
 }
+
+
+/** Consistent typography for section headings inside feature pages. */
+@Composable
+fun DarsYarSectionTitle(
+    title: String,
+    modifier: Modifier = Modifier,
+) {
+    Text(
+        text = title,
+        modifier = modifier,
+        style = MaterialTheme.typography.titleLarge,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.onSurface,
+    )
+}
