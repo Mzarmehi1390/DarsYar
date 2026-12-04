@@ -529,6 +529,17 @@ class PlannerViewModelTest {
 
         override fun observeTasks(): Flow<List<StudyTask>> = tasks.asStateFlow()
         override fun observeStudySessions(): Flow<List<StudySession>> = sessionFlow.asStateFlow()
+        private val studyRecords = MutableStateFlow<List<com.mzarmehi1390.darsyar.features.planner.domain.models.StudyRecord>>(emptyList())
+
+        override fun observeStudyRecords(): Flow<List<com.mzarmehi1390.darsyar.features.planner.domain.models.StudyRecord>> =
+            studyRecords.asStateFlow()
+
+        override suspend fun insertStudyRecord(
+            record: com.mzarmehi1390.darsyar.features.planner.domain.models.StudyRecord,
+        ) {
+            studyRecords.value = studyRecords.value.filterNot { it.id == record.id } + record
+        }
+
         override fun observeStudyTimer(): Flow<com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTimerSnapshot> =
             timerFlow.asStateFlow()
 

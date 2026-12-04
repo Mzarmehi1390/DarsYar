@@ -94,7 +94,7 @@ class DatabaseMigrationsTest {
             context,
             DarsYarDatabase::class.java,
             name,
-        ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
+        ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build()
 
         try {
             // Opening through Room runs its real migration path and validates every entity.
@@ -336,6 +336,13 @@ class DatabaseMigrationsTest {
             .callback(
                 object : SupportSQLiteOpenHelper.Callback(1) {
                     override fun onCreate(db: SupportSQLiteDatabase) {
+                        db.execSQL(
+                            """
+                            CREATE TABLE IF NOT EXISTS study_sessions (
+                                id TEXT NOT NULL PRIMARY KEY
+                            )
+                            """.trimIndent(),
+                        )
                         db.execSQL(
                             """
                             CREATE TABLE IF NOT EXISTS app_state (
