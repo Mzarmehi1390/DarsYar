@@ -3,7 +3,6 @@ package com.mzarmehi1390.darsyar.core.designsystem
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,7 +18,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -103,7 +101,7 @@ fun DarsYarActionButton(
             onClick = onClick,
             modifier = modifier.defaultMinSize(minHeight = 48.dp),
             enabled = enabled,
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(DarsYarTokens.controlCornerRadius),
         ) { Text(text) }
     }
 }
@@ -117,7 +115,6 @@ fun DarsYarIconButton(
     enabled: Boolean = true,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
     Box(
         modifier = modifier
             .defaultMinSize(minWidth = DarsYarTokens.minimumTouchTarget, minHeight = DarsYarTokens.minimumTouchTarget)
@@ -126,8 +123,6 @@ fun DarsYarIconButton(
             .semantics { contentDescription = description }
             .clickable(
                 enabled = enabled,
-                interactionSource = interactionSource,
-                indication = null,
                 role = Role.Button,
                 onClick = onClick,
             )
