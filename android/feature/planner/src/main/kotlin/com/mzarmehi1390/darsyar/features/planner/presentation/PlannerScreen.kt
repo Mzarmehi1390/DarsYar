@@ -188,8 +188,11 @@ Scaffold(
                                 singleLine = true,
                                 label = { Text("درس (اختیاری)") },
                             )
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                listOf(25, 50, 90).forEach { minutes ->
+                            LazyRow(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                items(listOf(25, 50, 90)) { minutes ->
                                     FilterChip(
                                         selected = focusDurationMinutes == minutes,
                                         onClick = { focusDurationMinutes = minutes },
