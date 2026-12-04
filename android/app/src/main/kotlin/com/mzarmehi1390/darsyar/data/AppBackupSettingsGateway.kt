@@ -19,6 +19,7 @@ class AppBackupSettingsGateway @Inject constructor(
             summary = BackupSettingsSummary(
                 taskCount = summary.taskCount,
                 studySessionCount = summary.studySessionCount,
+                studyRecordCount = summary.studyRecordCount,
                 examCount = summary.examCount,
                 resultCount = summary.resultCount,
             ),

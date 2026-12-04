@@ -5,6 +5,7 @@ import java.io.InputStream
 data class BackupSettingsSummary(
     val taskCount: Int,
     val studySessionCount: Int,
+    val studyRecordCount: Int,
     val examCount: Int,
     val resultCount: Int,
 )
