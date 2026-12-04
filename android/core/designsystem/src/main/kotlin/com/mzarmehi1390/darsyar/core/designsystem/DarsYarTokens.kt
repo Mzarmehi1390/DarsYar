@@ -26,6 +26,7 @@ object DarsYarTokens {
     val sectionSpacing = 20.dp
     val cardSpacing = 12.dp
     val cardContentPadding = 16.dp
+    val compactCardContentPadding = 12.dp
     val cardCornerRadius = 22.dp
     val compactCardCornerRadius = 18.dp
     val controlCornerRadius = 16.dp

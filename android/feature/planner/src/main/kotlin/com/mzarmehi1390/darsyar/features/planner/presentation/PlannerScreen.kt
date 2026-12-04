@@ -168,7 +168,7 @@ Scaffold(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                     ) {
                         Column(
-                            modifier = Modifier.fillMaxWidth().padding(16.dp),
+                            modifier = Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             Row(
@@ -300,7 +300,7 @@ Scaffold(
                                 },
                             ) {
                                 Column(
-                                    modifier = Modifier.fillMaxWidth().padding(12.dp),
+                                    modifier = Modifier.fillMaxWidth().padding(DarsYarTokens.compactCardContentPadding),
                                     verticalArrangement = Arrangement.spacedBy(7.dp),
                                 ) {
                                     Row(
@@ -692,7 +692,7 @@ private fun WeeklyPlannerReport(summary: PlannerSummary) {
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Column(
-            Modifier.fillMaxWidth().padding(16.dp),
+            Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             DarsYarSectionTitle("گزارش هفتگی مطالعه")
@@ -934,7 +934,7 @@ private fun SessionEditorDialog(
                             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                         ) {
                             Column(
-                                modifier = Modifier.fillMaxWidth().padding(12.dp),
+                                modifier = Modifier.fillMaxWidth().padding(DarsYarTokens.compactCardContentPadding),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {

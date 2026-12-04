@@ -202,7 +202,7 @@ Scaffold(
                                     .semantics { contentDescription = "darsyar_active_exam_card" },
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ) {
-                                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Column(Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Text("آزمون فعال", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
                                     Text(activeSheet.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer, fontWeight = FontWeight.Bold)
                                     Text("پاسخ‌های ثبت‌شده محفوظ‌اند؛ می‌توانی ادامه بدهی.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
@@ -220,7 +220,7 @@ Scaffold(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ) {
                                 Column(
-                                    Modifier.fillMaxWidth().padding(18.dp),
+                                    Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding),
                                     verticalArrangement = Arrangement.spacedBy(10.dp),
                                 ) {
                                     DarsYarSectionTitle("ساخت آزمون جدید")
@@ -253,7 +253,7 @@ Scaffold(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ) {
                                     Column(
-                                        Modifier.fillMaxWidth().padding(14.dp),
+                                        Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding),
                                         verticalArrangement = Arrangement.spacedBy(10.dp),
                                     ) {
                                         Row(
@@ -651,7 +651,7 @@ private fun ExamHistoryResultCard(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(14.dp),
+            modifier = Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding),
             verticalArrangement = Arrangement.spacedBy(9.dp),
         ) {
             Row(
@@ -709,7 +709,7 @@ private fun ExamHistorySummaryCard(summary: ExamHistorySummary) {
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(14.dp),
+            modifier = Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text("خلاصهٔ عملکرد", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -1062,7 +1062,7 @@ private fun ExamTakingDialog(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                 ) {
                     Column(
-                        modifier = Modifier.fillMaxWidth().padding(14.dp),
+                        modifier = Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
@@ -1314,7 +1314,7 @@ private fun ExamPercentageCalculatorCard() {
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(14.dp),
+            modifier = Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text("ماشین‌حساب درصد آزمون", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
