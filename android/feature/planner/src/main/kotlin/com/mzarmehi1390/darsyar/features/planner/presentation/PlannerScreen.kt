@@ -38,6 +38,8 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -943,11 +945,12 @@ private fun SessionEditorDialog(
                 OutlinedTextField(
                     value = duration,
                     onValueChange = {
-                        duration = it.filter { character ->
-                            PersianDigits.isSupportedDigit(character) || character.isDigit()
-                        }.take(4)
+                        duration = PersianDigits.toPersianDigits(
+                            PersianDigits.toLatinDigits(it).filter(Char::isDigit).take(4),
+                        )
                     },
                     modifier = Modifier.fillMaxWidth(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     label = { Text("مدت (دقیقه)") },
                     singleLine = true,
                 )
