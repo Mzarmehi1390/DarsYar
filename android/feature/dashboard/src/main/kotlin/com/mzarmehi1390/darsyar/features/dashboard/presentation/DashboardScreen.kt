@@ -42,8 +42,11 @@ import com.mzarmehi1390.darsyar.core.designsystem.TaskEditorDialog
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
+data class DashboardUpcomingExam(val name: String, val scheduledDate: String)
+
 data class DashboardUiState(
     val tasks: List<StudyTask> = emptyList(),
+    val upcomingExam: DashboardUpcomingExam? = null,
     val isLoading: Boolean = true,
     val errorMessage: String? = null,
 )
@@ -116,6 +119,29 @@ fun DashboardScreen(
                             errorMessage != null -> Text(errorMessage, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                             tasks.isEmpty() -> Text("هنوز کاری ثبت نکرده‌ای. از برنامه‌ریز اولین کار خودت را اضافه کن.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                             else -> Text("${PersianDigits.format(summary.remainingCount)} کار باقی مانده است.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
+            state.upcomingExam?.let { exam ->
+                item(key = "dashboard-upcoming-exam") {
+                    DarsYarSurface(
+                        modifier = Modifier.fillMaxWidth(),
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                            Text("آزمون پیشِ رو", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                            Text(exam.name, style = MaterialTheme.typography.bodyLarge)
+                            val formattedDate = runCatching {
+                                com.mzarmehi1390.darsyar.core.common.JalaliDate
+                                    .fromGregorian(LocalDate.parse(exam.scheduledDate)).toDisplayString()
+                            }.getOrDefault(exam.scheduledDate)
+                            Text(
+                                "تاریخ: ${PersianDigits.toPersianDigits(formattedDate)}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            TextButton(onClick = onExams) { Text("مشاهدهٔ آزمون‌ها") }
                         }
                     }
                 }

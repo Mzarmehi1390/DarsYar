@@ -29,6 +29,7 @@ import com.mzarmehi1390.darsyar.core.datastore.DarsYarPreferencesRepository
 import com.mzarmehi1390.darsyar.features.dashboard.presentation.DashboardActionResult
 import com.mzarmehi1390.darsyar.features.dashboard.presentation.DashboardScreen
 import com.mzarmehi1390.darsyar.features.dashboard.presentation.DashboardUiState
+import com.mzarmehi1390.darsyar.features.dashboard.presentation.DashboardUpcomingExam
 import com.mzarmehi1390.darsyar.features.exams.presentation.ExamViewModel
 import com.mzarmehi1390.darsyar.features.exams.presentation.ExamsScreen
 import com.mzarmehi1390.darsyar.features.planner.presentation.PlannerScreen
@@ -38,6 +39,7 @@ import com.mzarmehi1390.darsyar.features.statistics.domain.ExamPerformanceRecord
 import com.mzarmehi1390.darsyar.features.statistics.domain.StudyRecordSummary
 import com.mzarmehi1390.darsyar.features.statistics.presentation.StatisticsScreen
 import kotlinx.serialization.Serializable
+import java.time.LocalDate
 
 @Serializable private data object HomeRoute
 @Serializable private data object PlannerRoute
@@ -113,9 +115,19 @@ fun NativeAppNavigation(
                 composable<HomeRoute> {
                     val plannerViewModel: PlannerViewModel = hiltViewModel()
                     val plannerState by plannerViewModel.uiState.collectAsStateWithLifecycle()
+                    val examViewModel: ExamViewModel = hiltViewModel()
+                    val examState by examViewModel.uiState.collectAsStateWithLifecycle()
+                    val today = LocalDate.now().toString()
+                    val upcomingExam = remember(examState.sheets, today) {
+                        examState.sheets.asSequence()
+                            .filter { !it.isCompleted && it.scheduledDate != null && it.scheduledDate >= today }
+                            .minByOrNull { it.scheduledDate.orEmpty() }
+                            ?.let { DashboardUpcomingExam(it.name, it.scheduledDate.orEmpty()) }
+                    }
                     DashboardScreen(
                         state = DashboardUiState(
                             tasks = plannerState.tasks,
+                            upcomingExam = upcomingExam,
                             isLoading = plannerState.isLoading,
                             errorMessage = plannerState.errorMessage,
                         ),
