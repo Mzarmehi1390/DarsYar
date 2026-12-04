@@ -274,12 +274,12 @@ Scaffold(
                                         }
                                         Text(
                                             "${PersianDigits.format(sheet.questionCount)} سؤال · ${formatExamDuration(sheet.durationSeconds)} · ${PersianDigits.format(sheet.answers.size)} پاسخ ثبت‌شده · ${PersianDigits.format(sheet.marked.size)} سؤال علامت‌دار",
-                                            sheet.scheduledDate?.let { date ->
-                                                Text("زمان‌بندی: ${formatScheduledExamDate(date)}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                                            }
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
+                                        sheet.scheduledDate?.let { date ->
+                                            Text("زمان‌بندی: ${formatScheduledExamDate(date)}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                                        }
                                         if (sheet.isCompleted) {
                                             Text(
                                                 "آزمون پایان یافته",
