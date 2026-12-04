@@ -15,7 +15,7 @@ interface StudyRecordDao {
     @Query("SELECT * FROM study_records WHERE dateKey = :dateKey ORDER BY startedAtEpochMillis DESC")
     fun observeForDate(dateKey: String): Flow<List<StudyRecordEntity>>
 
-    @Insert(onConflict = OnConflictStrategy.ABORT)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(record: StudyRecordEntity)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)

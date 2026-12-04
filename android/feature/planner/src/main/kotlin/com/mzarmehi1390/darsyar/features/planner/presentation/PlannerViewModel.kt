@@ -9,6 +9,7 @@ import com.mzarmehi1390.darsyar.features.planner.domain.PlannerOperations
 import com.mzarmehi1390.darsyar.features.planner.domain.PlannerRepository
 import com.mzarmehi1390.darsyar.features.planner.domain.PlannerWeekCopyService
 import com.mzarmehi1390.darsyar.features.planner.domain.PlannerWeekCopyResult
+import com.mzarmehi1390.darsyar.features.planner.domain.StudyRecordOperations
 import com.mzarmehi1390.darsyar.features.planner.domain.StudySessionOperations
 import com.mzarmehi1390.darsyar.features.planner.domain.SessionValidation
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudySession
@@ -74,7 +75,9 @@ class PlannerViewModel @Inject constructor(
                     timerClock.value = System.currentTimeMillis()
                     delay(1_000)
                 }
-                timerClock.value = System.currentTimeMillis()
+                val completedAt = System.currentTimeMillis()
+                timerClock.value = completedAt
+                finishFocusTimer(expectedDeadlineEpochMillis = deadline, nowEpochMillis = completedAt)
             }
         }
     }
@@ -293,7 +296,7 @@ class PlannerViewModel @Inject constructor(
     }
 
     fun startFocusTimer(durationSeconds: Int, subject: String) {
-        val normalizedSubject = subject.trim().take(120)
+        val normalizedSubject = subject.trim().take(120).ifBlank { "عمومی" }
         viewModelScope.launch {
             timerMutationMutex.withLock {
                 val now = System.currentTimeMillis()
@@ -341,10 +344,57 @@ class PlannerViewModel @Inject constructor(
         }
     }
 
-    fun resetFocusTimer() {
+    /** Ends the current focus interval and persists only active countdown time. */
+    fun stopFocusTimer() {
         viewModelScope.launch {
-            timerMutationMutex.withLock { repository.clearStudyTimer() }
+            timerMutationMutex.withLock {
+                finishFocusTimerLocked(nowEpochMillis = System.currentTimeMillis())
+            }
         }
+    }
+
+    /** Reset is an explicit end action: partial focused time is saved before clearing. */
+    fun resetFocusTimer() = stopFocusTimer()
+
+    private suspend fun finishFocusTimer(
+        expectedDeadlineEpochMillis: Long?,
+        nowEpochMillis: Long,
+    ) {
+        timerMutationMutex.withLock {
+            finishFocusTimerLocked(expectedDeadlineEpochMillis, nowEpochMillis)
+        }
+    }
+
+    private suspend fun finishFocusTimerLocked(
+        expectedDeadlineEpochMillis: Long? = null,
+        nowEpochMillis: Long,
+    ) {
+        val snapshot = repository.observeStudyTimer().first()
+        if (expectedDeadlineEpochMillis != null &&
+            snapshot.deadlineEpochMillis != expectedDeadlineEpochMillis
+        ) return
+
+        val refreshed = StudyTimerOperations.refresh(snapshot.toTimerState(), nowEpochMillis)
+        if (refreshed.isRunning) return
+
+        val startedAt = snapshot.startedAtEpochMillis
+        val activeSeconds = (snapshot.durationSeconds - refreshed.remainingSeconds)
+            .coerceIn(0, snapshot.durationSeconds)
+        if (startedAt != null && activeSeconds > 0) {
+            val record = StudyRecordOperations.createWithDuration(
+                id = "focus-$startedAt",
+                subject = snapshot.subject.ifBlank { "عمومی" },
+                startedAtEpochMillis = startedAt,
+                endedAtEpochMillis = nowEpochMillis.coerceAtLeast(startedAt + 1L),
+                durationSeconds = activeSeconds,
+            )
+            // Stable IDs plus REPLACE-on-conflict make recovery idempotent if the
+            // process dies after inserting the record but before clearing the timer.
+            repository.insertStudyRecord(record)
+        }
+        repository.clearStudyTimer()
+        timerClock.value = nowEpochMillis
+        actionError.update { null }
     }
 
     fun clearError() {
