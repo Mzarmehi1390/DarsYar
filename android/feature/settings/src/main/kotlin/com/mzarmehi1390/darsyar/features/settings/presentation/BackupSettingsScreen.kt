@@ -189,7 +189,7 @@ fun BackupSettingsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(
-                        modifier = Modifier.weight(1f).defaultMinSize(minHeight = DarsYarTokens.minimumTouchTarget),
+                        modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(3.dp),
                     ) {
                         Text("انیمیشن‌های برنامه", style = MaterialTheme.typography.titleMedium)
