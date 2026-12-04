@@ -7,7 +7,7 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
 data class StudyRecordSummary(val dateKey: String, val subject: String, val durationSeconds: Int, val id: String = "", val startedAtEpochMillis: Long = 0L)
-data class DailyStudyTotal(val date: LocalDate, val plannedMinutes: Int, val completedMinutes: Int, val actualMinutes: Int = 0)
+data class DailyStudyTotal(val date: LocalDate, val plannedMinutes: Int, val completedMinutes: Int, val actualMinutes: Int = 0, val actualSeconds: Long = 0L)
 
 data class StudyStatistics(
     val weekStart: LocalDate,
@@ -15,7 +15,9 @@ data class StudyStatistics(
     val totalPlannedMinutes: Int,
     val totalCompletedMinutes: Int,
     val totalActualStudyMinutes: Int,
+    val totalActualStudySeconds: Long = 0L,
     val subjectStudyMinutes: Map<String, Int>,
+    val subjectStudySeconds: Map<String, Long> = emptyMap(),
     val completedTaskCount: Int,
     val totalTaskCount: Int,
 ) {
@@ -46,18 +48,18 @@ data class StudyStatistics(
                     completedMinutes = current.completedMinutes + if (session.completed) session.durationMinutes else 0,
                 )
             }
-            val subjectSeconds = linkedMapOf<String, Int>()
-            val dailySeconds = IntArray(7)
+            val subjectSeconds = linkedMapOf<String, Long>()
+            val dailySeconds = LongArray(7)
             records.forEach { record ->
                 val date = PlannerCalendar.parseDateKey(record.dateKey) ?: return@forEach
                 if (!PlannerCalendar.isInWeek(date, start) || record.durationSeconds <= 0) return@forEach
                 val index = ChronoUnit.DAYS.between(start, date).toInt()
                 dailySeconds[index] += record.durationSeconds
                 val subject = record.subject.trim().ifBlank { "عمومی" }
-                subjectSeconds[subject] = (subjectSeconds[subject] ?: 0) + record.durationSeconds
+                subjectSeconds[subject] = (subjectSeconds[subject] ?: 0L) + record.durationSeconds.toLong()
             }
             dailySeconds.forEachIndexed { index, seconds ->
-                totals[index] = totals[index].copy(actualMinutes = seconds / 60)
+                totals[index] = totals[index].copy(actualMinutes = seconds.toDisplayMinutes(), actualSeconds = seconds)
             }
             val taskList = tasks.toList()
             return StudyStatistics(
@@ -65,11 +67,15 @@ data class StudyStatistics(
                 dailyTotals = totals.toList(),
                 totalPlannedMinutes = totals.sumOf(DailyStudyTotal::plannedMinutes),
                 totalCompletedMinutes = totals.sumOf(DailyStudyTotal::completedMinutes),
-                totalActualStudyMinutes = subjectSeconds.values.sum() / 60,
-                subjectStudyMinutes = subjectSeconds.mapValues { it.value / 60 }.filterValues { it > 0 },
+                totalActualStudyMinutes = subjectSeconds.values.sum().toDisplayMinutes(),
+                totalActualStudySeconds = subjectSeconds.values.sum(),
+                subjectStudyMinutes = subjectSeconds.mapValues { it.value.toDisplayMinutes() }.filterValues { it > 0 },
+                subjectStudySeconds = subjectSeconds.toMap(),
                 completedTaskCount = taskList.count(StudyTask::done),
                 totalTaskCount = taskList.size,
             )
         }
     }
 }
+
+private fun Long.toDisplayMinutes(): Int = (this / 60L).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()

@@ -66,7 +66,7 @@ Column(
     }
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
         MetricCard("زمان برنامه‌ریزی", statistics.totalPlannedMinutes.toHourMinuteLabel(), Modifier.weight(1f))
-        MetricCard("زمان مطالعه‌شده", statistics.totalActualStudyMinutes.toHourMinuteLabel(), Modifier.weight(1f))
+        MetricCard("زمان مطالعه‌شده", statistics.totalActualStudySeconds.toStudyDurationLabel(), Modifier.weight(1f))
     }
     DarsYarSurface(
     modifier = Modifier.fillMaxWidth(),
@@ -98,14 +98,14 @@ Column(
             ProgressLine("انجام وظایف", statistics.taskCompletion, "${PersianDigits.format(statistics.completedTaskCount)} از ${PersianDigits.format(statistics.totalTaskCount)} وظیفه")
         }
     }
-    if (statistics.subjectStudyMinutes.isNotEmpty()) {
+    if (statistics.subjectStudySeconds.isNotEmpty()) {
         DarsYarSurface(modifier = Modifier.fillMaxWidth(), containerColor = colors.surfaceContainerHigh) {
             Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("زمان مطالعه به تفکیک درس", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                statistics.subjectStudyMinutes.toList().sortedByDescending { it.second }.forEach { (subject, minutes) ->
+                statistics.subjectStudySeconds.toList().sortedByDescending { it.second }.forEach { (subject, seconds) ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(subject, color = colors.onSurface)
-                        Text(minutes.toHourMinuteLabel(), color = colors.primary, fontWeight = FontWeight.SemiBold)
+                        Text(seconds.toStudyDurationLabel(), color = colors.primary, fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -126,7 +126,7 @@ Column(
                         Text(PersianDigits.toPersianDigits(listOf(date, time).filter(String::isNotBlank).joinToString(" · ")),
                             style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
                     }
-                    Text(record.durationSeconds.toStudyDurationLabel(), color = colors.primary, fontWeight = FontWeight.SemiBold)
+                    Text(record.durationSeconds.toLong().toStudyDurationLabel(), color = colors.primary, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -255,9 +255,9 @@ private fun DrawScope.drawWeeklyBars(
     }
 }
 
-private fun Int.toStudyDurationLabel(): String =
-    if (this < 60) PersianDigits.format(this) + " ثانیه"
-    else (this / 60).toHourMinuteLabel() + if (this % 60 == 0) "" else " و " + PersianDigits.format(this % 60) + " ثانیه"
+private fun Long.toStudyDurationLabel(): String =
+    if (this < 60L) PersianDigits.format(this.toInt()) + " ثانیه"
+    else (this / 60L).coerceAtMost(Int.MAX_VALUE.toLong()).toInt().toHourMinuteLabel() + if (this % 60L == 0L) "" else " و " + PersianDigits.format((this % 60L).toInt()) + " ثانیه"
 
 private fun Int.toHourMinuteLabel(): String =
     if (this < 60) "${PersianDigits.format(this)} دقیقه" else "${PersianDigits.format(this / 60)} ساعت و ${PersianDigits.format(this % 60)} دقیقه"

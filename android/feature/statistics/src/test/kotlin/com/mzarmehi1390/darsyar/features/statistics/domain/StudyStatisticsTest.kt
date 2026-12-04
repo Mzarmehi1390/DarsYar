@@ -81,6 +81,40 @@ class StudyStatisticsTest {
         assertEquals(0, result.subjectStudyMinutes["علوم"] ?: 0)
     }
 
+    @Test
+    fun retainsSubMinuteStudyTimeInWeeklyAndSubjectTotals() {
+        val records = listOf(
+            StudyRecordSummary("2026-11-21", "ریاضی", 40),
+            StudyRecordSummary("2026-11-21", "ریاضی", 40),
+            StudyRecordSummary("2026-11-21", "علوم", 40),
+        )
+
+        val result = StudyStatistics.calculate(emptyList(), emptyList(), saturday, records)
+
+        assertEquals(120L, result.totalActualStudySeconds)
+        assertEquals(120L, result.dailyTotals.first().actualSeconds)
+        assertEquals(80L, result.subjectStudySeconds["ریاضی"])
+        assertEquals(40L, result.subjectStudySeconds["علوم"])
+        assertEquals(2, result.totalActualStudyMinutes)
+    }
+
+    @Test
+    fun largeStudyHistoryDoesNotOverflowSecondAggregates() {
+        val records = listOf(
+            StudyRecordSummary("2026-11-21", "ریاضی", 1_500_000_000),
+            StudyRecordSummary("2026-11-21", "ریاضی", 1_500_000_000),
+            StudyRecordSummary("2026-11-22", "علوم", 1_500_000_000),
+        )
+
+        val result = StudyStatistics.calculate(emptyList(), emptyList(), saturday, records)
+
+        assertEquals(3_000_000_000L, result.dailyTotals[0].actualSeconds)
+        assertEquals(1_500_000_000L, result.dailyTotals[1].actualSeconds)
+        assertEquals(4_500_000_000L, result.totalActualStudySeconds)
+        assertEquals(75_000_000, result.dailyTotals[0].actualMinutes)
+        assertEquals(25_000_000, result.dailyTotals[1].actualMinutes)
+        assertEquals(100_000_000, result.totalActualStudyMinutes)
+    }
     private fun session(id: String, date: String, minutes: Int, completed: Boolean) =
         StudySession(id, "مطالعه", "علوم", 0, 540, minutes, completed, date)
 }
