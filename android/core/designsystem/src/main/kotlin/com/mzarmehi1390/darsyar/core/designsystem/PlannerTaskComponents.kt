@@ -35,7 +35,7 @@ import java.util.UUID
 fun PlannerTaskCard(task: StudyTask, onToggle: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
     DarsYarSurface(
         modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
-        cornerRadius = 18.dp,
+        cornerRadius = DarsYarTokens.compactCardCornerRadius,
     ) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
@@ -91,12 +91,14 @@ fun TaskEditorDialog(task: StudyTask?, initialDueDate: LocalDate, onDismiss: () 
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 OutlinedTextField(
+                    modifier = Modifier.fillMaxWidth(),
                     value = title,
                     onValueChange = { title = it.take(100) },
                     label = { Text("عنوان کار") },
                     singleLine = true,
                 )
                 OutlinedTextField(
+                    modifier = Modifier.fillMaxWidth(),
                     value = subject,
                     onValueChange = { subject = it.take(50) },
                     label = { Text("درس (اختیاری)") },
