@@ -1323,11 +1323,11 @@ private fun ExamPercentageCalculatorCard() {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = correct,
                     onValueChange = { correct = sanitize(it) },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.fillMaxWidth(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     label = { Text("درست") },
                     singleLine = true,
@@ -1335,7 +1335,7 @@ private fun ExamPercentageCalculatorCard() {
                 OutlinedTextField(
                     value = wrong,
                     onValueChange = { wrong = sanitize(it) },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.fillMaxWidth(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     label = { Text("غلط") },
                     singleLine = true,
@@ -1343,7 +1343,7 @@ private fun ExamPercentageCalculatorCard() {
                 OutlinedTextField(
                     value = unanswered,
                     onValueChange = { unanswered = sanitize(it) },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.fillMaxWidth(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     label = { Text("بی‌پاسخ") },
                     singleLine = true,
