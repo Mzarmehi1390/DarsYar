@@ -30,7 +30,7 @@ jobs:
   fast-checks:
     name: Architecture, unit tests and lint
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v4
