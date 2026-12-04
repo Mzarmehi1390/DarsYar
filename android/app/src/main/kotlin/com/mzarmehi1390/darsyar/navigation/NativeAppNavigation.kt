@@ -118,7 +118,8 @@ fun NativeAppNavigation(
                     val plannerState by plannerViewModel.uiState.collectAsStateWithLifecycle()
                     val examViewModel: ExamViewModel = hiltViewModel()
                     val examState by examViewModel.uiState.collectAsStateWithLifecycle()
-                    val today = LocalDate.now().toString()
+                    val todayDate = LocalDate.now()
+                    val today = todayDate.toString()
                     val upcomingExam = remember(examState.sheets, today) {
                         examState.sheets.asSequence()
                             .filter { !it.isCompleted && it.scheduledDate?.let { date -> date >= today } == true }
@@ -129,13 +130,16 @@ fun NativeAppNavigation(
                         state = DashboardUiState(
                             tasks = plannerState.tasks,
                             upcomingExam = upcomingExam,
-                            todaySummary = DashboardTodaySummary.from(plannerState.tasks, plannerState.sessions, LocalDate.parse(today)),
+                            todaySummary = remember(plannerState.tasks, plannerState.sessions, today) {
+                                DashboardTodaySummary.from(plannerState.tasks, plannerState.sessions, todayDate)
+                            },
                             isLoading = plannerState.isLoading,
                             errorMessage = plannerState.errorMessage,
                         ),
                         onPlanner = ::navigatePlanner,
                         onExams = ::navigateExams,
                         onToggleTask = plannerViewModel::toggleTask,
+                        onToggleSession = plannerViewModel::toggleSession,
                         onSaveTask = { task, callback ->
                             plannerViewModel.saveTask(task) { callback(it.toDashboardActionResult()) }
                         },

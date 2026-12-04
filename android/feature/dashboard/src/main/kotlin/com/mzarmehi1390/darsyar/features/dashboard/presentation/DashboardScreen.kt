@@ -71,6 +71,7 @@ fun DashboardScreen(
     onPlanner: () -> Unit,
     onExams: () -> Unit,
     onToggleTask: (StudyTask) -> Unit,
+    onToggleSession: (com.mzarmehi1390.darsyar.core.common.models.StudySession) -> Unit,
     onSaveTask: (StudyTask, (DashboardActionResult) -> Unit) -> Unit,
     onDeleteTask: (String, (DashboardActionResult) -> Unit) -> Unit,
 ) {
@@ -159,7 +160,11 @@ fun DashboardScreen(
                             Text("برای امروز جلسهٔ مطالعه یا تکلیف زمان‌بندی‌شده‌ای نداری.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                         }
                         state.todaySummary.sessions.forEach { session ->
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Row(
+                                Modifier.fillMaxWidth().clickable(role = Role.Button) { onToggleSession(session) },
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text(session.title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                                     Text(session.subject, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -177,7 +182,11 @@ fun DashboardScreen(
                         if (state.todaySummary.dueTasks.isNotEmpty()) {
                             Text("تکالیف امروز", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                             state.todaySummary.dueTasks.forEach { task ->
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                Row(
+                                    Modifier.fillMaxWidth().clickable(role = Role.Button) { onToggleTask(task) },
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
                                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                         Text(task.title, style = MaterialTheme.typography.bodyMedium)
                                         Text(task.subject, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
