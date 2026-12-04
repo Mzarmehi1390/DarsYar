@@ -134,6 +134,35 @@ class DatabaseMigrationsTest {
 
 
     @Test
+    fun migration3To4_createsIndependentStudyRecordStorage() {
+        val database = openVersionOneDatabase()
+        MIGRATION_1_2.migrate(database)
+        MIGRATION_2_3.migrate(database)
+        MIGRATION_3_4.migrate(database)
+
+        database.execSQL(
+            """
+            INSERT INTO study_records (
+                id, subject, startedAtEpochMillis, endedAtEpochMillis,
+                durationSeconds, dateKey, linkedScheduledSessionId
+            ) VALUES ('record-1', 'Math', 1000, 61000, 60, '2026-11-28', NULL)
+            """.trimIndent(),
+        )
+        database.query(
+            "SELECT subject, durationSeconds, dateKey FROM study_records WHERE id = 'record-1'",
+        ).use { cursor ->
+            assertTrue(cursor.moveToFirst())
+            assertEquals("Math", cursor.getString(0))
+            assertEquals(60, cursor.getInt(1))
+            assertEquals("2026-11-28", cursor.getString(2))
+        }
+        database.query("SELECT COUNT(*) FROM study_sessions").use { cursor ->
+            assertTrue(cursor.moveToFirst())
+            assertEquals(0, cursor.getInt(0))
+        }
+    }
+
+    @Test
     fun migration2To3_addsFocusTimerDefaultsWithoutChangingExamState() {
         val database = openVersionOneDatabase()
         database.execSQL(
