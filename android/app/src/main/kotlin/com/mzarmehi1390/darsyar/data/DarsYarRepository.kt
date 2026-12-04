@@ -15,6 +15,7 @@ import com.mzarmehi1390.darsyar.features.planner.domain.PlannerDayCopyResult
 import com.mzarmehi1390.darsyar.features.planner.domain.PlannerWeekCopyResult
 import com.mzarmehi1390.darsyar.features.planner.domain.PlannerCalendar
 import com.mzarmehi1390.darsyar.features.planner.domain.PlannerOperations
+import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyRecord
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudySession
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTask
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTimerSnapshot
@@ -41,6 +42,18 @@ class DarsYarRepository @Inject constructor(
 
     override fun observeStudySessions(): Flow<List<StudySession>> =
         database.studySessionDao().observeAll().map { rows -> rows.map { it.toDomain() } }
+
+    override fun observeStudyRecords(): Flow<List<StudyRecord>> =
+        database.studyRecordDao().observeAll().map { rows -> rows.map { it.toDomain() } }
+
+    override suspend fun insertStudyRecord(record: StudyRecord) {
+        require(record.id.isNotBlank())
+        require(record.subject.isNotBlank() && record.subject.length <= 120)
+        require(record.startedAtEpochMillis >= 0L)
+        require(record.endedAtEpochMillis > record.startedAtEpochMillis)
+        require(record.durationSeconds > 0)
+        database.studyRecordDao().insert(record.toEntity())
+    }
 
     override fun observeExamSheets(): Flow<List<ExamSheet>> =
         database.examSheetDao().observeAll().map { rows -> rows.map { it.toDomain() } }

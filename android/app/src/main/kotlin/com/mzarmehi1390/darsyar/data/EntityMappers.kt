@@ -2,10 +2,12 @@ package com.mzarmehi1390.darsyar.data
 
 import com.mzarmehi1390.darsyar.core.database.entity.ExamResultEntity
 import com.mzarmehi1390.darsyar.core.database.entity.ExamSheetEntity
+import com.mzarmehi1390.darsyar.core.database.entity.StudyRecordEntity
 import com.mzarmehi1390.darsyar.core.database.entity.StudySessionEntity
 import com.mzarmehi1390.darsyar.core.database.entity.StudyTaskEntity
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamResult
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamSheet
+import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyRecord
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudySession
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTask
 import org.json.JSONArray
@@ -133,3 +135,23 @@ private fun String.toIntSet(): Set<Int> = runCatching {
         }
     }
 }.getOrDefault(emptySet())
+
+internal fun StudyRecord.toEntity() = StudyRecordEntity(
+    id = id,
+    subject = subject,
+    startedAtEpochMillis = startedAtEpochMillis,
+    endedAtEpochMillis = endedAtEpochMillis,
+    durationSeconds = durationSeconds,
+    dateKey = dateKey,
+    linkedScheduledSessionId = linkedScheduledSessionId,
+)
+
+internal fun StudyRecordEntity.toDomain() = StudyRecord(
+    id = id,
+    subject = subject,
+    startedAtEpochMillis = startedAtEpochMillis,
+    endedAtEpochMillis = endedAtEpochMillis,
+    durationSeconds = durationSeconds,
+    dateKey = dateKey,
+    linkedScheduledSessionId = linkedScheduledSessionId,
+)

@@ -5,6 +5,7 @@ import androidx.room.Room
 import com.mzarmehi1390.darsyar.core.database.DarsYarDatabase
 import com.mzarmehi1390.darsyar.core.database.MIGRATION_1_2
 import com.mzarmehi1390.darsyar.core.database.MIGRATION_2_3
+import com.mzarmehi1390.darsyar.core.database.MIGRATION_3_4
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -24,6 +25,6 @@ object DatabaseModule {
         DarsYarDatabase::class.java,
         DarsYarDatabase.DATABASE_NAME,
     )
-        .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+        .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
         .build()
 }
