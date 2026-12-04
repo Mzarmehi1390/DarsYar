@@ -11,6 +11,7 @@ import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamResult
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamSheet
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Instant
+import java.time.LocalDate
 import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
@@ -95,6 +96,7 @@ class ExamViewModel @Inject constructor(
             sheet.name.isBlank() -> "نام آزمون نمی‌تواند خالی باشد"
             sheet.questionCount !in 1..MAX_QUESTION_COUNT -> "تعداد سؤال‌ها باید بین ۱ تا ۲۰۰ باشد"
             sheet.durationSeconds !in 1..MAX_DURATION_SECONDS -> "مدت آزمون معتبر نیست"
+            sheet.scheduledDate != null && runCatching { LocalDate.parse(sheet.scheduledDate).toString() != sheet.scheduledDate }.getOrDefault(true) -> "تاریخ زمان‌بندی آزمون معتبر نیست"
             sheet.answers.keys.any { it !in 1..sheet.questionCount } -> "شمارهٔ یکی از پاسخ‌ها معتبر نیست"
             sheet.answers.values.any { it !in 0..3 } -> "گزینهٔ یکی از پاسخ‌ها معتبر نیست"
             sheet.answerKey.keys.any { it !in 1..sheet.questionCount } -> "شمارهٔ یکی از پاسخ‌های کلیدی معتبر نیست"

@@ -87,6 +87,7 @@ fun ExamsScreen(viewModel: ExamViewModel) {
     var answerKeySheet by remember { mutableStateOf<ExamSheet?>(null) }
     var historicalResult by remember { mutableStateOf<ExamResult?>(null) }
     var renameSheet by remember { mutableStateOf<ExamSheet?>(null) }
+    var scheduleSheet by remember { mutableStateOf<ExamSheet?>(null) }
     var deleteSheet by remember { mutableStateOf<ExamSheet?>(null) }
     val historySummary = remember(state.results) { ExamHistoryAnalytics.summarize(state.results) }
     // The timer updates once per second; keep list derivations tied to their source data.
@@ -270,6 +271,9 @@ Scaffold(
                                             )
                                             TextButton(onClick = { renameSheet = sheet }) {
                                                 Text("تغییر نام")
+                                            }
+                                            TextButton(onClick = { scheduleSheet = sheet }) {
+                                                Text(if (sheet.scheduledDate == null) "زمان‌بندی" else "ویرایش تاریخ")
                                             }
                                         }
                                         Text(
@@ -489,6 +493,25 @@ renameSheet?.let { sheet ->
     )
 }
 
+scheduleSheet?.let { sheet ->
+    EditExamScheduleDialog(
+        sheet = sheet,
+        onDismiss = { scheduleSheet = null },
+        onSave = { scheduledDate ->
+            viewModel.saveSheet(sheet.copy(scheduledDate = scheduledDate)) { result ->
+                scope.launch {
+                    snackbar.showSnackbar(
+                        if (result == ExamActionResult.Success) "زمان‌بندی آزمون ذخیره شد"
+                        else result.toMessage(),
+                    )
+                    if (result == ExamActionResult.Success) scheduleSheet = null
+                }
+            }
+        },
+    )
+}
+
+
 if (showAddSheet) {
     AddExamSheetDialog(
         onDismiss = { showAddSheet = false },
@@ -517,6 +540,48 @@ if (showAddSheet) {
 }
 
 
+
+@Composable
+private fun EditExamScheduleDialog(
+    sheet: ExamSheet,
+    onDismiss: () -> Unit,
+    onSave: (String?) -> Unit,
+) {
+    val initialMillis = remember(sheet.id, sheet.scheduledDate) {
+        sheet.scheduledDate?.let { value ->
+            runCatching { LocalDate.parse(value).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli() }.getOrNull()
+        }
+    }
+    val dateState = rememberDatePickerState(initialSelectedDateMillis = initialMillis)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("زمان‌بندی آزمون") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(sheet.name, style = MaterialTheme.typography.titleSmall)
+                DatePicker(state = dateState, showModeToggle = false)
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    val date = dateState.selectedDateMillis?.let {
+                        Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate().toString()
+                    }
+                    onSave(date)
+                },
+            ) { Text("ذخیره") }
+        },
+        dismissButton = {
+            Row {
+                if (sheet.scheduledDate != null) {
+                    TextButton(onClick = { onSave(null) }) { Text("حذف تاریخ") }
+                }
+                TextButton(onClick = onDismiss) { Text("انصراف") }
+            }
+        },
+    )
+}
 
 private fun formatScheduledExamDate(value: String): String = runCatching {
     JalaliDate.fromGregorian(LocalDate.parse(value)).toDisplayString()
