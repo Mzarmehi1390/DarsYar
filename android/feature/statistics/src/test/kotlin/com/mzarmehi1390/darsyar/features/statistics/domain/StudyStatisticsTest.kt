@@ -49,6 +49,24 @@ class StudyStatisticsTest {
         assertEquals(1.0, result.taskCompletion, 0.0)
     }
 
+
+    @Test
+    fun aggregatesRealStudyRecordsSeparatelyFromPlannedSessions() {
+        val records = listOf(
+            StudyRecordSummary("2026-11-21", "ریاضی", 1_800),
+            StudyRecordSummary("2026-11-21", "علوم", 900),
+            StudyRecordSummary("2026-11-22", "ریاضی", 600),
+            StudyRecordSummary("invalid", "نامعتبر", 3_600),
+        )
+        val result = StudyStatistics.calculate(emptyList(), emptyList(), saturday, records)
+        assertEquals(55, result.totalActualStudyMinutes)
+        assertEquals(45, result.dailyTotals[0].actualMinutes)
+        assertEquals(10, result.dailyTotals[1].actualMinutes)
+        assertEquals(40, result.subjectStudyMinutes["ریاضی"])
+        assertEquals(15, result.subjectStudyMinutes["علوم"])
+        assertEquals(0, result.totalCompletedMinutes)
+    }
+
     private fun session(id: String, date: String, minutes: Int, completed: Boolean) =
         StudySession(id, "مطالعه", "علوم", 0, 540, minutes, completed, date)
 }
