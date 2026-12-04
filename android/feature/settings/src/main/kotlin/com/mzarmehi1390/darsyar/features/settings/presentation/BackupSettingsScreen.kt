@@ -3,6 +3,7 @@ package com.mzarmehi1390.darsyar.features.settings.presentation
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarAlertDialog
 
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -17,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -95,7 +95,7 @@ fun BackupSettingsScreen(
     }
 
     pendingBackup?.let { backup ->
-        AlertDialog(
+        DarsYarAlertDialog(
             onDismissRequest = { if (!busy) pendingBackup = null },
             title = { Text("بازیابی نسخهٔ پشتیبان؟") },
             text = {
