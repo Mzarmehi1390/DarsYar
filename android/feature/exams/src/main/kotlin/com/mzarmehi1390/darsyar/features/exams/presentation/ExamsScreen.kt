@@ -153,8 +153,15 @@ Scaffold(
             subtitle = "برگه‌ها را مدیریت کن و نتیجهٔ آزمون‌هایت را نگه دار.",
         )
         state.errorMessage?.let { message ->
-            Card(modifier = Modifier.darsYarAnimateContentSize(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
-                Text(message, modifier = Modifier.padding(12.dp), color = MaterialTheme.colorScheme.onErrorContainer)
+            DarsYarSurface(
+                modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
+                containerColor = MaterialTheme.colorScheme.errorContainer,
+            ) {
+                Text(
+                    message,
+                    modifier = Modifier.fillMaxWidth().padding(DarsYarTokens.cardSpacing),
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                )
             }
         }
         if (state.isLoading) {
@@ -779,8 +786,15 @@ private fun HistoryMetric(label: String, value: String, modifier: Modifier = Mod
 
 @Composable
 private fun EmptyExamCard(message: String) {
-    Card(modifier = Modifier.darsYarAnimateContentSize(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
-        Text(message, modifier = Modifier.fillMaxWidth().padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    DarsYarSurface(
+        modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Text(
+            message,
+            modifier = Modifier.fillMaxWidth().padding(DarsYarTokens.cardSpacing),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
