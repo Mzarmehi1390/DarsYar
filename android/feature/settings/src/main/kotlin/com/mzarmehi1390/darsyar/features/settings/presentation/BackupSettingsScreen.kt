@@ -99,7 +99,8 @@ fun BackupSettingsScreen(
             text = {
                 Text(
                     "این فایل شامل ${backup.summary.taskCount} کار، " +
-                        "${backup.summary.studySessionCount} جلسهٔ مطالعه، " +
+                        "${backup.summary.studySessionCount} جلسهٔ برنامه‌ریزی‌شده، " +
+                        "${backup.summary.studyRecordCount} سابقهٔ مطالعهٔ واقعی، " +
                         "${backup.summary.examCount} آزمون و " +
                         "${backup.summary.resultCount} نتیجه است. " +
                         "با ادامه، اطلاعات فعلی برنامه با اطلاعات این فایل جایگزین می‌شود.",
@@ -207,7 +208,7 @@ fun BackupSettingsScreen(
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text("ذخیره‌سازی محلی", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Text(
-                        "وظایف و پاسخ‌ها روی همین دستگاه ذخیره می‌شوند.",
+                        "وظایف، برنامه‌ها، سوابق مطالعه و پاسخ‌ها روی همین دستگاه ذخیره می‌شوند.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -218,7 +219,7 @@ fun BackupSettingsScreen(
             Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("پشتیبان‌گیری و بازیابی", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         Text(
-            "از کارها، جلسات مطالعه، آزمون‌ها و نتایج خود یک فایل JSON بسازید. " +
+            "از کارها، برنامهٔ مطالعه، سوابق واقعی تایمر، آزمون‌ها و نتایج خود یک فایل JSON بسازید. " +
                 "برای انتقال اطلاعات به دستگاه دیگر، همین فایل را بازیابی کنید.",
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
