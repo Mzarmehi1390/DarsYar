@@ -13,6 +13,7 @@ import com.mzarmehi1390.darsyar.features.planner.domain.StudyRecordOperations
 import com.mzarmehi1390.darsyar.features.planner.domain.StudySessionOperations
 import com.mzarmehi1390.darsyar.features.planner.domain.SessionValidation
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudySession
+import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyRecord
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTask
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTimerSnapshot
 import com.mzarmehi1390.darsyar.features.planner.domain.StudyTimerOperations
@@ -40,6 +41,7 @@ import kotlinx.coroutines.flow.update
 data class PlannerUiState(
     val tasks: List<StudyTask> = emptyList(),
     val sessions: List<StudySession> = emptyList(),
+    val studyRecords: List<StudyRecord> = emptyList(),
     val isLoading: Boolean = true,
     val errorMessage: String? = null,
     val timer: StudyTimerState = StudyTimerState(),
@@ -85,13 +87,15 @@ class PlannerViewModel @Inject constructor(
     val uiState: StateFlow<PlannerUiState> = combine(
         repository.observeTasks(),
         repository.observeStudySessions(),
+        repository.observeStudyRecords(),
         repository.observeStudyTimer(),
         actionError,
         timerClock,
-    ) { tasks, sessions, timerSnapshot, error, now ->
+    ) { tasks, sessions, studyRecords, timerSnapshot, error, now ->
         PlannerUiState(
             tasks = tasks,
             sessions = sessions,
+            studyRecords = studyRecords,
             isLoading = false,
             errorMessage = error,
             timer = StudyTimerOperations.refresh(timerSnapshot.toTimerState(), now),
