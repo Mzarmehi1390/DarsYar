@@ -62,6 +62,35 @@ class ExamViewModelTest {
     }
 
     @Test
+    fun saveSheet_serializesRapidSnapshotsAndPersistsNewestAnswersLast() = runTest(mainDispatcher) {
+        val repository = FakeExamRepository()
+        val viewModel = ExamViewModel(repository)
+        val gate = CompletableDeferred<Unit>()
+        repository.sheetSaveGate = gate
+        val older = ExamSheet(
+            id = "exam-ordered",
+            name = "آزمون",
+            questionCount = 5,
+            answers = mapOf(1 to 0),
+        )
+        val newer = older.copy(answers = mapOf(1 to 2, 2 to 3))
+
+        viewModel.saveSheet(older)
+        runCurrent()
+        viewModel.saveSheet(newer)
+        runCurrent()
+
+        assertEquals(1, repository.maxConcurrentSheetSaves)
+        assertEquals(1, repository.savedSheets.size)
+        gate.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(1, repository.maxConcurrentSheetSaves)
+        assertEquals(newer, repository.sheets.value.single())
+        assertEquals(listOf(older, newer), repository.savedSheets)
+    }
+
+    @Test
     fun saveSheet_persistsValidSheetAndReportsSuccess() = runTest(mainDispatcher) {
         val repository = FakeExamRepository()
         val viewModel = ExamViewModel(repository)
@@ -813,6 +842,9 @@ class ExamViewModelTest {
         var saveStarted: CompletableDeferred<Unit>? = null
         var activeSessionSaves: Int = 0
         var maxConcurrentSessionSaves: Int = 0
+        var sheetSaveGate: CompletableDeferred<Unit>? = null
+        var activeSheetSaves: Int = 0
+        var maxConcurrentSheetSaves: Int = 0
 
         override fun observeExamSheets(): Flow<List<ExamSheet>> {
             examSheetObservationCount++
@@ -861,8 +893,15 @@ class ExamViewModelTest {
         }
 
         override suspend fun upsertExamSheet(sheet: ExamSheet) {
-            savedSheets += sheet
-            sheets.value = sheets.value.filterNot { it.id == sheet.id } + sheet
+            activeSheetSaves++
+            maxConcurrentSheetSaves = maxOf(maxConcurrentSheetSaves, activeSheetSaves)
+            try {
+                sheetSaveGate?.await()
+                savedSheets += sheet
+                sheets.value = sheets.value.filterNot { it.id == sheet.id } + sheet
+            } finally {
+                activeSheetSaves--
+            }
         }
 
         override suspend fun completeExam(

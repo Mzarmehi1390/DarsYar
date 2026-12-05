@@ -59,6 +59,7 @@ class ExamViewModel @Inject constructor(
     private var activeQuestionCount: Int = 0
     private var pendingSessionPersistence: Job? = null
     private val sessionPersistenceMutex = Mutex()
+    private val sheetPersistenceMutex = Mutex()
     private val completionInFlight = mutableSetOf<String>()
 
     val uiState: StateFlow<ExamUiState> = combine(
@@ -108,7 +109,10 @@ class ExamViewModel @Inject constructor(
             onResult(ExamActionResult.Invalid(invalid))
             return
         }
-        performAction(onResult) { repository.upsertExamSheet(sheet) }
+        // Serialize full-sheet snapshots so rapid answer edits cannot finish out of order.
+        performAction(onResult) {
+            sheetPersistenceMutex.withLock { repository.upsertExamSheet(sheet) }
+        }
     }
 
     fun startExam(sheetId: String, onResult: (ExamActionResult) -> Unit = {}) {
