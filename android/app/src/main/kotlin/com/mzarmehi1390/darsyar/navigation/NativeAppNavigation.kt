@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -73,11 +74,11 @@ fun NativeAppNavigation(
     }
 
     val destinations = listOf(
-        AppDestination("خانه", Icons.Filled.Home, currentDestination?.route == HomeRoute::class.qualifiedName) { navigateTo(HomeRoute) },
-        AppDestination("برنامه‌ریز", Icons.Filled.DateRange, currentDestination?.route == PlannerRoute::class.qualifiedName) { navigateTo(PlannerRoute) },
-        AppDestination("آزمون‌ها", Icons.Filled.Check, currentDestination?.route == ExamsRoute::class.qualifiedName) { navigateTo(ExamsRoute) },
-        AppDestination("آمار", Icons.Filled.Info, currentDestination?.route == StatisticsRoute::class.qualifiedName) { navigateTo(StatisticsRoute) },
-        AppDestination("تنظیمات", Icons.Filled.Settings, currentDestination?.route == SettingsRoute::class.qualifiedName) { navigateTo(SettingsRoute) },
+        AppDestination("خانه", Icons.Filled.Home, currentDestination?.hasRoute<HomeRoute>() == true) { navigateTo(HomeRoute) },
+        AppDestination("برنامه‌ریز", Icons.Filled.DateRange, currentDestination?.hasRoute<PlannerRoute>() == true) { navigateTo(PlannerRoute) },
+        AppDestination("آزمون‌ها", Icons.Filled.Check, currentDestination?.hasRoute<ExamsRoute>() == true) { navigateTo(ExamsRoute) },
+        AppDestination("آمار", Icons.Filled.Info, currentDestination?.hasRoute<StatisticsRoute>() == true) { navigateTo(StatisticsRoute) },
+        AppDestination("تنظیمات", Icons.Filled.Settings, currentDestination?.hasRoute<SettingsRoute>() == true) { navigateTo(SettingsRoute) },
     )
 
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
