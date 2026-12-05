@@ -3,10 +3,16 @@ package com.mzarmehi1390.darsyar.navigation
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Assignment
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -16,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -24,7 +31,6 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
 import com.mzarmehi1390.darsyar.data.AppBackupSettingsGateway
 import com.mzarmehi1390.darsyar.core.datastore.DarsYarPreferencesRepository
 import com.mzarmehi1390.darsyar.features.dashboard.presentation.DashboardActionResult
@@ -67,11 +73,11 @@ fun NativeAppNavigation(
     }
 
     val destinations = listOf(
-        AppDestination("خانه", "⌂", currentDestination?.route == HomeRoute::class.qualifiedName) { navigateTo(HomeRoute) },
-        AppDestination("برنامه‌ریز", "▦", currentDestination?.route == PlannerRoute::class.qualifiedName) { navigateTo(PlannerRoute) },
-        AppDestination("آزمون‌ها", "✓", currentDestination?.route == ExamsRoute::class.qualifiedName) { navigateTo(ExamsRoute) },
-        AppDestination("آمار", "▤", currentDestination?.route == StatisticsRoute::class.qualifiedName) { navigateTo(StatisticsRoute) },
-        AppDestination("تنظیمات", "⚙", currentDestination?.route == SettingsRoute::class.qualifiedName) { navigateTo(SettingsRoute) },
+        AppDestination("خانه", Icons.Filled.Home, currentDestination?.route == HomeRoute::class.qualifiedName) { navigateTo(HomeRoute) },
+        AppDestination("برنامه‌ریز", Icons.Filled.DateRange, currentDestination?.route == PlannerRoute::class.qualifiedName) { navigateTo(PlannerRoute) },
+        AppDestination("آزمون‌ها", Icons.Filled.Assignment, currentDestination?.route == ExamsRoute::class.qualifiedName) { navigateTo(ExamsRoute) },
+        AppDestination("آمار", Icons.Filled.BarChart, currentDestination?.route == StatisticsRoute::class.qualifiedName) { navigateTo(StatisticsRoute) },
+        AppDestination("تنظیمات", Icons.Filled.Settings, currentDestination?.route == SettingsRoute::class.qualifiedName) { navigateTo(SettingsRoute) },
     )
 
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
@@ -92,9 +98,9 @@ fun NativeAppNavigation(
                                 selected = destination.selected,
                                 onClick = destination.onClick,
                                 icon = {
-                                    Text(
-                                        destination.symbol,
-                                        style = MaterialTheme.typography.titleLarge,
+                                    Icon(
+                                        imageVector = destination.icon,
+                                        contentDescription = null,
                                     )
                                 },
                                 label = {
@@ -192,7 +198,7 @@ fun NativeAppNavigation(
     }
 }
 
-private fun com.mzarmehi1390.darsyar.features.planner.presentation.PlannerActionResult.toDashboardActionResult(): DashboardActionResult =
+private fun com.mzarmehi1390.darsyar.features.planner.presentation.PlannerActionResult.toDashboardActionResult() =
     when (this) {
         com.mzarmehi1390.darsyar.features.planner.presentation.PlannerActionResult.Success -> DashboardActionResult.Success
         is com.mzarmehi1390.darsyar.features.planner.presentation.PlannerActionResult.Invalid -> DashboardActionResult.Invalid(reason)
@@ -201,7 +207,7 @@ private fun com.mzarmehi1390.darsyar.features.planner.presentation.PlannerAction
 
 private data class AppDestination(
     val label: String,
-    val symbol: String,
+    val icon: ImageVector,
     val selected: Boolean,
     val onClick: () -> Unit,
 )
