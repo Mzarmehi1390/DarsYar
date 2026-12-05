@@ -49,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
@@ -79,6 +80,8 @@ fun BackupSettingsScreen(
                     ?: error("Unable to open selected destination.")
                 output.bufferedWriter(Charsets.UTF_8).use { it.write(json) }
                 statusMessage = "نسخهٔ پشتیبان با موفقیت ذخیره شد."
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (_: Exception) {
                 statusMessage = "ذخیرهٔ نسخهٔ پشتیبان انجام نشد."
             } finally {
@@ -98,6 +101,8 @@ fun BackupSettingsScreen(
                     gateway.readAndValidateBackup(input)
                 } ?: throw IllegalStateException("Unable to open selected backup.")
                 pendingBackup = validated
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (_: Exception) {
                 statusMessage = "فایل انتخاب‌شده معتبر نیست یا خواندن آن ممکن نشد."
             } finally {
@@ -129,7 +134,9 @@ fun BackupSettingsScreen(
                         try {
                             gateway.restoreBackup(backup.json)
                             statusMessage = "اطلاعات با موفقیت بازیابی شد."
-                        } catch (_: Exception) {
+                        } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
                             statusMessage = "بازیابی نسخهٔ پشتیبان انجام نشد."
                         } finally {
                             busy = false
