@@ -5,8 +5,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Assignment
-import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.CheckBox
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
@@ -75,8 +75,8 @@ fun NativeAppNavigation(
     val destinations = listOf(
         AppDestination("خانه", Icons.Filled.Home, currentDestination?.route == HomeRoute::class.qualifiedName) { navigateTo(HomeRoute) },
         AppDestination("برنامه‌ریز", Icons.Filled.DateRange, currentDestination?.route == PlannerRoute::class.qualifiedName) { navigateTo(PlannerRoute) },
-        AppDestination("آزمون‌ها", Icons.Filled.Assignment, currentDestination?.route == ExamsRoute::class.qualifiedName) { navigateTo(ExamsRoute) },
-        AppDestination("آمار", Icons.Filled.BarChart, currentDestination?.route == StatisticsRoute::class.qualifiedName) { navigateTo(StatisticsRoute) },
+        AppDestination("آزمون‌ها", Icons.Filled.CheckBox, currentDestination?.route == ExamsRoute::class.qualifiedName) { navigateTo(ExamsRoute) },
+        AppDestination("آمار", Icons.Filled.Info, currentDestination?.route == StatisticsRoute::class.qualifiedName) { navigateTo(StatisticsRoute) },
         AppDestination("تنظیمات", Icons.Filled.Settings, currentDestination?.route == SettingsRoute::class.qualifiedName) { navigateTo(SettingsRoute) },
     )
 
