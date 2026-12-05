@@ -35,6 +35,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
@@ -167,7 +170,13 @@ fun DashboardScreen(
                         }
                         state.todaySummary.sessions.forEach { session ->
                             Row(
-                                Modifier.fillMaxWidth().clickable(role = Role.Button) { onToggleSession(session) },
+                                Modifier.fillMaxWidth()
+                                    .padding(vertical = DarsYarTokens.compactContentSpacing)
+                                    .semantics {
+                                        contentDescription = "جلسهٔ مطالعه ${session.title}، درس ${session.subject}"
+                                        stateDescription = if (session.completed) "انجام‌شده" else "انجام‌نشده"
+                                    }
+                                    .clickable(role = Role.Button) { onToggleSession(session) },
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
@@ -189,7 +198,13 @@ fun DashboardScreen(
                             Text("تکالیف امروز", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                             state.todaySummary.dueTasks.forEach { task ->
                                 Row(
-                                    Modifier.fillMaxWidth().clickable(role = Role.Button) { onToggleTask(task) },
+                                    Modifier.fillMaxWidth()
+                                        .padding(vertical = DarsYarTokens.compactContentSpacing)
+                                        .semantics {
+                                            contentDescription = "تکلیف ${task.title}، درس ${task.subject}"
+                                            stateDescription = if (task.done) "انجام‌شده" else "باقی‌مانده"
+                                        }
+                                        .clickable(role = Role.Button) { onToggleTask(task) },
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
