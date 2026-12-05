@@ -10,6 +10,7 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.Row
@@ -34,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
@@ -195,6 +197,13 @@ fun BackupSettingsScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .toggleable(
+                            value = preferences.animationsEnabled,
+                            role = Role.Switch,
+                            onValueChange = { enabled ->
+                                scope.launch { preferencesRepository.setAnimationsEnabled(enabled) }
+                            },
+                        )
                         .padding(vertical = 4.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
@@ -208,21 +217,15 @@ fun BackupSettingsScreen(
                             if (preferences.animationsEnabled) {
                                 "حرکت‌ها و جابه‌جایی‌های نرم فعال هستند."
                             } else {
-                                "حالت سبک: حرکت‌های کوتاه و کم‌جلوه اجرا می‌شوند."
+                                "انیمیشن‌ها غیرفعال‌اند تا رابط کاربری با حرکت کمتر اجرا شود."
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     Switch(
-                        modifier = Modifier.semantics {
-                            contentDescription = "انیمیشن‌های برنامه"
-                            stateDescription = if (preferences.animationsEnabled) "فعال" else "غیرفعال"
-                        },
                         checked = preferences.animationsEnabled,
-                        onCheckedChange = { enabled ->
-                            scope.launch { preferencesRepository.setAnimationsEnabled(enabled) }
-                        },
+                        onCheckedChange = null,
                     )
                 }
 
