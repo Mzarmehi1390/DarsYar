@@ -138,7 +138,7 @@ Scaffold(
 ) { contentPadding ->
     Column(
         modifier = Modifier.fillMaxSize().padding(contentPadding).padding(horizontal = DarsYarTokens.pageHorizontalPadding, vertical = DarsYarTokens.pageVerticalPadding),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(DarsYarTokens.pageContentSpacing),
     ) {
         DarsYarPageHeader(
             title = "برنامه‌ریز",
@@ -169,7 +169,7 @@ Scaffold(
                     ) {
                         Column(
                             modifier = Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.cardContentSpacing),
                         ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -693,7 +693,7 @@ private fun WeeklyPlannerReport(summary: PlannerSummary) {
     ) {
         Column(
             Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.cardContentSpacing),
         ) {
             DarsYarSectionTitle("گزارش هفتگی مطالعه")
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
