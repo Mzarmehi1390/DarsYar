@@ -476,4 +476,5 @@ private fun StudyTimerSnapshot.toTimerState() = StudyTimerState(
     remainingSeconds = remainingSeconds,
     deadlineEpochMillis = deadlineEpochMillis,
     isRunning = !isPaused && deadlineEpochMillis != null,
+    hasStarted = startedAtEpochMillis != null,
 )

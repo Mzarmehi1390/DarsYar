@@ -75,8 +75,7 @@ import java.util.UUID
 @Composable
 fun PlannerScreen(viewModel: PlannerViewModel) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val isFocusTimerInProgress = state.timer.isRunning ||
-        (!state.timer.isComplete && state.timer.remainingSeconds < state.timer.durationSeconds)
+    val isFocusTimerInProgress = state.timer.hasStarted
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var showTaskEditor by remember { mutableStateOf(false) }
@@ -220,8 +219,7 @@ Scaffold(
                                         onClick = viewModel::pauseFocusTimer,
                                         modifier = Modifier.weight(1f),
                                     ) { Text("توقف") }
-                                    state.timer.remainingSeconds < state.timer.durationSeconds &&
-                                        !state.timer.isComplete -> Button(
+                                    state.timer.hasStarted && !state.timer.isComplete -> Button(
                                             onClick = viewModel::resumeFocusTimer,
                                             modifier = Modifier.weight(1f),
                                         ) { Text("ادامه") }
@@ -230,7 +228,10 @@ Scaffold(
                                         modifier = Modifier.weight(1f),
                                     ) { Text(if (state.timer.isComplete) "شروع دوباره" else "شروع مطالعه") }
                                 }
-                                TextButton(onClick = viewModel::resetFocusTimer) { Text("بازنشانی") }
+                                TextButton(
+                                    onClick = viewModel::resetFocusTimer,
+                                    enabled = state.timer.hasStarted,
+                                ) { Text("بازنشانی") }
                             }
                             if (state.timer.isComplete) {
                                 Text("زمان تمرکز به پایان رسید", color = MaterialTheme.colorScheme.primary)

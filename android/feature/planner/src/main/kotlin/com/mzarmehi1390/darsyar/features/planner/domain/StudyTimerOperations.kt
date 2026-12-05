@@ -9,6 +9,8 @@ data class StudyTimerState(
     val remainingSeconds: Int = DEFAULT_DURATION_SECONDS,
     val deadlineEpochMillis: Long? = null,
     val isRunning: Boolean = false,
+    /** True after start until the timer is explicitly reset or its record is finalized. */
+    val hasStarted: Boolean = false,
 ) {
     val elapsedSeconds: Int
         get() = (durationSeconds - remainingSeconds).coerceAtLeast(0)
@@ -35,6 +37,7 @@ object StudyTimerOperations {
             remainingSeconds = durationSeconds,
             deadlineEpochMillis = nowEpochMillis + durationSeconds * 1_000L,
             isRunning = true,
+            hasStarted = true,
         )
     }
 

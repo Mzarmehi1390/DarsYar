@@ -46,6 +46,26 @@ class StudyTimerOperationsTest {
     }
 
     @Test
+    fun pausingImmediatelyKeepsTheSessionResumableAndLocksItsSettings() {
+        val started = StudyTimerOperations.start(1_500, 10_000L)
+        val paused = StudyTimerOperations.pause(started, 10_000L)
+
+        assertTrue(paused.hasStarted)
+        assertFalse(paused.isRunning)
+        assertEquals(1_500, paused.remainingSeconds)
+
+        val resumed = StudyTimerOperations.resume(paused, 20_000L)
+        assertTrue(resumed.hasStarted)
+        assertTrue(resumed.isRunning)
+        assertEquals(1_520_000L, resumed.deadlineEpochMillis)
+    }
+
+    @Test
+    fun resettingTimerClearsStartedState() {
+        assertFalse(StudyTimerOperations.reset().hasStarted)
+    }
+
+    @Test
     fun refreshingPausedTimerDoesNotChangeIt() {
         val paused = StudyTimerState(durationSeconds = 600, remainingSeconds = 240)
         assertEquals(paused, StudyTimerOperations.refresh(paused, 9_999_999L))
