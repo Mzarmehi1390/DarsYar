@@ -1,6 +1,7 @@
 package com.mzarmehi1390.darsyar.features.planner.presentation
 
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSectionTitle
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSectionHeader
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
@@ -344,7 +345,7 @@ Scaffold(
                 }
                 item { WeeklyPlannerReport(summary = weeklySummary) }
                 item {
-                    SectionHeading(
+                    DarsYarSectionHeader(
                         title = "کارهای من",
                         detail = "${remainingTaskCount} کار باقی‌مانده · ${visibleTasks.size} نمایش",
                     )
@@ -726,14 +727,6 @@ private fun WeeklyMetric(label: String, minutes: Int, modifier: Modifier = Modif
         Text(PersianDigits.format(minutes), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
         Text("دقیقه", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
-    }
-}
-
-@Composable
-private fun SectionHeading(title: String, detail: String) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        Text(detail, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
