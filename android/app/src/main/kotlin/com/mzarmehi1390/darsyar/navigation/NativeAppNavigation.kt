@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckBox
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
@@ -75,7 +75,7 @@ fun NativeAppNavigation(
     val destinations = listOf(
         AppDestination("خانه", Icons.Filled.Home, currentDestination?.route == HomeRoute::class.qualifiedName) { navigateTo(HomeRoute) },
         AppDestination("برنامه‌ریز", Icons.Filled.DateRange, currentDestination?.route == PlannerRoute::class.qualifiedName) { navigateTo(PlannerRoute) },
-        AppDestination("آزمون‌ها", Icons.Filled.CheckBox, currentDestination?.route == ExamsRoute::class.qualifiedName) { navigateTo(ExamsRoute) },
+        AppDestination("آزمون‌ها", Icons.Filled.Check, currentDestination?.route == ExamsRoute::class.qualifiedName) { navigateTo(ExamsRoute) },
         AppDestination("آمار", Icons.Filled.Info, currentDestination?.route == StatisticsRoute::class.qualifiedName) { navigateTo(StatisticsRoute) },
         AppDestination("تنظیمات", Icons.Filled.Settings, currentDestination?.route == SettingsRoute::class.qualifiedName) { navigateTo(SettingsRoute) },
     )
@@ -100,7 +100,7 @@ fun NativeAppNavigation(
                                 icon = {
                                     Icon(
                                         imageVector = destination.icon,
-                                        contentDescription = null,
+                                        contentDescription = destination.label,
                                     )
                                 },
                                 label = {
