@@ -81,7 +81,7 @@ class ExamViewModelTest {
         runCurrent()
 
         assertEquals(1, repository.maxConcurrentSheetSaves)
-        assertEquals(1, repository.savedSheets.size)
+        assertTrue(repository.savedSheets.isEmpty())
         gate.complete(Unit)
         advanceUntilIdle()
 
