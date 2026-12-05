@@ -24,6 +24,14 @@ object DarsYarTokens {
     val pageHorizontalPadding = 20.dp
     val pageVerticalPadding = 16.dp
     val sectionSpacing = 20.dp
+    /** Standard separation between page-level content sections. */
+    val pageContentSpacing = 16.dp
+    /** Default vertical rhythm inside a content card. */
+    val cardContentSpacing = 12.dp
+    /** Compact spacing for form controls and dense metric groups. */
+    val compactContentSpacing = 8.dp
+    /** Spacing between related form fields. */
+    val formFieldSpacing = 14.dp
     val cardSpacing = 12.dp
     /** Standard inset for primary feature cards. */
     val cardContentPadding = 16.dp
