@@ -58,38 +58,20 @@ fun NativeAppNavigation(
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
 
-    fun navigateHome() = navController.navigate(HomeRoute) {
-        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-        launchSingleTop = true
-        restoreState = true
-    }
-    fun navigatePlanner() = navController.navigate(PlannerRoute) {
-        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-        launchSingleTop = true
-        restoreState = true
-    }
-    fun navigateExams() = navController.navigate(ExamsRoute) {
-        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-        launchSingleTop = true
-        restoreState = true
-    }
-    fun navigateStatistics() = navController.navigate(StatisticsRoute) {
-        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-        launchSingleTop = true
-        restoreState = true
-    }
-    fun navigateSettings() = navController.navigate(SettingsRoute) {
-        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-        launchSingleTop = true
-        restoreState = true
+    fun navigateTo(route: Any) {
+        navController.navigate(route) {
+            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
     }
 
     val destinations = listOf(
-        AppDestination("خانه", "⌂", currentDestination?.route == HomeRoute::class.qualifiedName, ::navigateHome),
-        AppDestination("برنامه‌ریز", "▦", currentDestination?.route == PlannerRoute::class.qualifiedName, ::navigatePlanner),
-        AppDestination("آزمون‌ها", "✓", currentDestination?.route == ExamsRoute::class.qualifiedName, ::navigateExams),
-        AppDestination("آمار", "▤", currentDestination?.route == StatisticsRoute::class.qualifiedName, ::navigateStatistics),
-        AppDestination("تنظیمات", "⚙", currentDestination?.route == SettingsRoute::class.qualifiedName, ::navigateSettings),
+        AppDestination("خانه", "⌂", currentDestination?.route == HomeRoute::class.qualifiedName) { navigateTo(HomeRoute) },
+        AppDestination("برنامه‌ریز", "▦", currentDestination?.route == PlannerRoute::class.qualifiedName) { navigateTo(PlannerRoute) },
+        AppDestination("آزمون‌ها", "✓", currentDestination?.route == ExamsRoute::class.qualifiedName) { navigateTo(ExamsRoute) },
+        AppDestination("آمار", "▤", currentDestination?.route == StatisticsRoute::class.qualifiedName) { navigateTo(StatisticsRoute) },
+        AppDestination("تنظیمات", "⚙", currentDestination?.route == SettingsRoute::class.qualifiedName) { navigateTo(SettingsRoute) },
     )
 
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
@@ -159,8 +141,8 @@ fun NativeAppNavigation(
                             isLoading = plannerState.isLoading,
                             errorMessage = plannerState.errorMessage,
                         ),
-                        onPlanner = ::navigatePlanner,
-                        onExams = ::navigateExams,
+                        onPlanner = { navigateTo(PlannerRoute) },
+                        onExams = { navigateTo(ExamsRoute) },
                         onToggleTask = plannerViewModel::toggleTask,
                         onToggleSession = plannerViewModel::toggleSession,
                         onSaveTask = { task, callback ->
