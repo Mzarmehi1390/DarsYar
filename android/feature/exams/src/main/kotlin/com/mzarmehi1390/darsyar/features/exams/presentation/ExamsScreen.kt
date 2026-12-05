@@ -449,7 +449,11 @@ takingSheet?.let { sheet ->
         onCancelFinish = viewModel::cancelFinish,
         onQuestionSelected = viewModel::selectQuestion,
         onDismiss = {
+            // Leaving the taking dialog must pause and persist the deadline.
+            // The Activity can remain RESUMED, so lifecycle callbacks alone
+            // would otherwise leave an invisible exam running without timer ticks.
             viewModel.cancelFinish()
+            viewModel.pauseExam()
             takingSheet = null
         },
         onDraftChanged = { updated -> viewModel.saveSheet(updated) },
