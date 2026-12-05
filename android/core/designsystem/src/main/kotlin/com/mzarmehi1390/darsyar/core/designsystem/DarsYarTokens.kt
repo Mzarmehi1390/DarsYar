@@ -49,5 +49,12 @@ object DarsYarTokens {
     val compactCardCornerRadius = 18.dp
     val controlCornerRadius = 16.dp
     val dialogCornerRadius = 28.dp
+    /** Shared dialog content and action layout metrics. */
+    val dialogContentPadding = 24.dp
+    val dialogContentSpacing = 16.dp
+    val dialogActionSpacing = 8.dp
+    val dialogMinWidth = 280.dp
+    val dialogMaxWidth = 560.dp
+    val dialogMaxHeight = 640.dp
     val minimumTouchTarget = 48.dp
 }
