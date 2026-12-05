@@ -1012,7 +1012,12 @@ private fun ExamTakingDialog(
                         color = if (totalSeconds <= 60) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold,
                     )
-                    TextButton(onClick = if (takingState.isTaking) onPause else onResume) {
+                    TextButton(
+                        onClick = if (takingState.isTaking) onPause else onResume,
+                        modifier = Modifier.semantics {
+                            contentDescription = if (takingState.isTaking) "توقف موقت آزمون" else "ادامه زمان آزمون"
+                        },
+                    ) {
                         Text(if (takingState.isTaking) "توقف موقت" else "ادامهٔ زمان")
                     }
                 }
@@ -1020,6 +1025,12 @@ private fun ExamTakingDialog(
                     "${PersianDigits.format(answeredCount)} پاسخ ثبت‌شده · ${PersianDigits.format(unansweredCount)} بی‌پاسخ · ${PersianDigits.format(marked.size)} علامت‌دار",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                androidx.compose.material3.LinearProgressIndicator(
+                    progress = { answeredCount.toFloat() / sheet.questionCount.coerceAtLeast(1) },
+                    modifier = Modifier.fillMaxWidth().semantics {
+                        contentDescription = "پیشرفت پاسخ‌گویی: ${PersianDigits.format(answeredCount)} از ${PersianDigits.format(sheet.questionCount)} سؤال"
+                    },
                 )
             }
         },
@@ -1053,6 +1064,14 @@ private fun ExamTakingDialog(
                                 contentColor = content,
                             ),
                             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                            modifier = Modifier.semantics {
+                                contentDescription = buildString {
+                                    append("سؤال ${PersianDigits.format(number)}")
+                                    append(if (number == currentQuestion) "، سؤال فعلی" else "")
+                                    append(if (isAnswered) "، پاسخ داده شده" else "، بی‌پاسخ")
+                                    append(if (isMarked) "، علامت‌دار" else "")
+                                }
+                            },
                         ) { Text(PersianDigits.format(number)) }
                     }
                 }
@@ -1067,10 +1086,15 @@ private fun ExamTakingDialog(
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                             Text("سؤال ${PersianDigits.format(currentQuestion)} از ${PersianDigits.format(sheet.questionCount)}", fontWeight = FontWeight.Bold)
-                            TextButton(onClick = {
-                                marked = if (currentQuestion in marked) marked - currentQuestion else marked + currentQuestion
-                                onDraftChanged(sheet.copy(answers = answers, marked = marked))
-                            }) {
+                            TextButton(
+                                onClick = {
+                                    marked = if (currentQuestion in marked) marked - currentQuestion else marked + currentQuestion
+                                    onDraftChanged(sheet.copy(answers = answers, marked = marked))
+                                },
+                                modifier = Modifier.semantics {
+                                    contentDescription = if (currentQuestion in marked) "حذف علامت سؤال ${PersianDigits.format(currentQuestion)}" else "علامت‌گذاری سؤال ${PersianDigits.format(currentQuestion)} برای بازگشت"
+                                },
+                            ) {
                                 Text(if (currentQuestion in marked) "حذف علامت" else "علامت برای بازگشت")
                             }
                         }
@@ -1087,7 +1111,9 @@ private fun ExamTakingDialog(
                                     marked = updated.marked
                                     onDraftChanged(updated)
                                 },
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier.fillMaxWidth().semantics {
+                                    contentDescription = "گزینه ${PersianDigits.format(option + 1)} برای سؤال ${PersianDigits.format(currentQuestion)}${if (selected) "، انتخاب‌شده" else ""}"
+                                },
                                 colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
                                     containerColor = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
                                     contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
