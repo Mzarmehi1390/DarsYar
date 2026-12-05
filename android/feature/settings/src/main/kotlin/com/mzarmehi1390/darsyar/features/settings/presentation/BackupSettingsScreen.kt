@@ -133,7 +133,6 @@ fun BackupSettingsScreen(
             },
             confirmButton = {
                 TextButton(enabled = !busy, onClick = {
-                    pendingBackup = null
                     scope.launch {
                         busy = true
                         statusMessage = null
@@ -141,11 +140,13 @@ fun BackupSettingsScreen(
                             withContext(Dispatchers.IO) {
                                 gateway.restoreBackup(backup.json)
                             }
+                            pendingBackup = null
                             statusMessage = "اطلاعات با موفقیت بازیابی شد."
                         } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: Exception) {
-                            statusMessage = "بازیابی نسخهٔ پشتیبان انجام نشد."
+                            throw cancelled
+                        } catch (_: Exception) {
+                            // Keep the validated backup available so the user can retry.
+                            statusMessage = "بازیابی نسخهٔ پشتیبان انجام نشد. می‌توانی دوباره تلاش کنی."
                         } finally {
                             busy = false
                         }
