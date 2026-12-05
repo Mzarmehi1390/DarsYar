@@ -71,7 +71,7 @@ fun JalaliDatePickerDialog(
         onDismissRequest = onDismiss,
         title = { Text("انتخاب تاریخ شمسی") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(DarsYarTokens.cardContentSpacing)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -104,14 +104,14 @@ fun JalaliDatePickerDialog(
                     Row(Modifier.fillMaxWidth()) {
                         week.forEach { date ->
                             if (date == null) {
-                                Text(" ", modifier = Modifier.weight(1f).padding(vertical = 8.dp))
+                                Text(" ", modifier = Modifier.weight(1f).padding(vertical = DarsYarTokens.smallContentSpacing))
                             } else {
                                 val isSelected = date == selectedDate
                                 val isToday = date == LocalDate.now()
                                 Column(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .padding(2.dp)
+                                        .padding(DarsYarTokens.microContentSpacing)
                                         .size(36.dp)
                                         .clip(CircleShape)
                                         .background(
