@@ -21,6 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -31,6 +32,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mzarmehi1390.darsyar.core.datastore.DarsYarPreferences
 import com.mzarmehi1390.darsyar.core.datastore.DarsYarPreferencesRepository
@@ -39,7 +46,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.size
 import kotlinx.coroutines.launch
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
 
 @Composable
 fun BackupSettingsScreen(
@@ -168,7 +178,8 @@ fun BackupSettingsScreen(
                                     onClick = {
                                         scope.launch { preferencesRepository.setThemeMode(mode) }
                                     },
-                                    modifier = Modifier.weight(1f).defaultMinSize(minHeight = DarsYarTokens.minimumTouchTarget),
+                                    modifier = Modifier.weight(1f).defaultMinSize(minHeight = DarsYarTokens.minimumTouchTarget)
+                                        .semantics { selected = preferences.themeMode == mode },
                                 ) { Text(label) }
                             } else {
                                 OutlinedButton(
@@ -204,6 +215,10 @@ fun BackupSettingsScreen(
                         )
                     }
                     Switch(
+                        modifier = Modifier.semantics {
+                            contentDescription = "انیمیشن‌های برنامه"
+                            stateDescription = if (preferences.animationsEnabled) "فعال" else "غیرفعال"
+                        },
                         checked = preferences.animationsEnabled,
                         onCheckedChange = { enabled ->
                             scope.launch { preferencesRepository.setAnimationsEnabled(enabled) }
@@ -227,10 +242,11 @@ fun BackupSettingsScreen(
                 horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.cardContentSpacing),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    "▣",
-                    color = MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.headlineMedium,
+                Icon(
+                    imageVector = Icons.Filled.Info,
+                    contentDescription = "ذخیره‌سازی محلی",
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(28.dp),
                 )
                 Column(
                     modifier = Modifier.weight(1f),
@@ -287,6 +303,7 @@ fun BackupSettingsScreen(
                 statusMessage?.let { message ->
                     Text(
                         message,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                         color = MaterialTheme.colorScheme.primary,
                         style = MaterialTheme.typography.bodyMedium,
                     )
