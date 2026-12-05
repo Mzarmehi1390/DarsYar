@@ -994,7 +994,7 @@ private fun ExamTakingDialog(
     }
 
     DarsYarAlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { if (!takingState.isSavingResult) onDismiss() },
         title = {
             Column(verticalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing)) {
                 Text(sheet.name, style = MaterialTheme.typography.titleLarge)
@@ -1014,6 +1014,7 @@ private fun ExamTakingDialog(
                     )
                     TextButton(
                         onClick = if (takingState.isTaking) onPause else onResume,
+                        enabled = !takingState.isSavingResult,
                         modifier = Modifier.semantics {
                             contentDescription = if (takingState.isTaking) "توقف موقت آزمون" else "ادامه زمان آزمون"
                         },
@@ -1059,6 +1060,7 @@ private fun ExamTakingDialog(
                         }
                         androidx.compose.material3.FilledTonalButton(
                             onClick = { selectQuestion(number) },
+                            enabled = !takingState.isSavingResult,
                             colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(
                                 containerColor = container,
                                 contentColor = content,
@@ -1091,6 +1093,7 @@ private fun ExamTakingDialog(
                                     marked = if (currentQuestion in marked) marked - currentQuestion else marked + currentQuestion
                                     onDraftChanged(sheet.copy(answers = answers, marked = marked))
                                 },
+                                enabled = !takingState.isSavingResult,
                                 modifier = Modifier.semantics {
                                     contentDescription = if (currentQuestion in marked) "حذف علامت سؤال ${PersianDigits.format(currentQuestion)}" else "علامت‌گذاری سؤال ${PersianDigits.format(currentQuestion)} برای بازگشت"
                                 },
@@ -1111,6 +1114,7 @@ private fun ExamTakingDialog(
                                     marked = updated.marked
                                     onDraftChanged(updated)
                                 },
+                                enabled = !takingState.isSavingResult,
                                 modifier = Modifier.fillMaxWidth().semantics {
                                     contentDescription = "گزینه ${PersianDigits.format(option + 1)} برای سؤال ${PersianDigits.format(currentQuestion)}${if (selected) "، انتخاب‌شده" else ""}"
                                 },
@@ -1126,17 +1130,20 @@ private fun ExamTakingDialog(
                             }
                         }
                         if (currentQuestion in answers) {
-                            TextButton(onClick = {
-                                val updated = ExamSheetOperations.setAnswer(
-                                    updatedSheet,
-                                    question = currentQuestion,
-                                    answer = null,
-                                    marked = currentQuestion in marked,
-                                )
-                                answers = updated.answers
-                                marked = updated.marked
-                                onDraftChanged(updated)
-                            }) { Text("پاک‌کردن پاسخ") }
+                            TextButton(
+                                onClick = {
+                                    val updated = ExamSheetOperations.setAnswer(
+                                        updatedSheet,
+                                        question = currentQuestion,
+                                        answer = null,
+                                        marked = currentQuestion in marked,
+                                    )
+                                    answers = updated.answers
+                                    marked = updated.marked
+                                    onDraftChanged(updated)
+                                },
+                                enabled = !takingState.isSavingResult,
+                            ) { Text("پاک‌کردن پاسخ") }
                         }
                     }
                 }
@@ -1148,11 +1155,11 @@ private fun ExamTakingDialog(
                 ) {
                     TextButton(
                         onClick = { selectQuestion(currentQuestion - 1) },
-                        enabled = currentQuestion > 1,
+                        enabled = currentQuestion > 1 && !takingState.isSavingResult,
                     ) { Text("سؤال قبلی") }
                     TextButton(
                         onClick = { selectQuestion(currentQuestion + 1) },
-                        enabled = currentQuestion < sheet.questionCount,
+                        enabled = currentQuestion < sheet.questionCount && !takingState.isSavingResult,
                     ) { Text("سؤال بعدی") }
                 }
             }
