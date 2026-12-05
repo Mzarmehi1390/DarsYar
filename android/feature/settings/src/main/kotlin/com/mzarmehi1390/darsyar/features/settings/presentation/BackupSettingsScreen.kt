@@ -159,7 +159,7 @@ fun BackupSettingsScreen(
                 Text("پوستهٔ برنامه", style = MaterialTheme.typography.titleMedium)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
                 ) {
                     listOf("system" to "سیستم", "light" to "روشن", "dark" to "تیره")
                         .forEach { (mode, label) ->

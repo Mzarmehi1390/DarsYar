@@ -30,6 +30,14 @@ object DarsYarTokens {
     val cardContentSpacing = 12.dp
     /** Compact spacing for form controls and dense metric groups. */
     val compactContentSpacing = 8.dp
+    /** Tight spacing for closely related labels and controls. */
+    val tightContentSpacing = 4.dp
+    /** Small spacing for compact visual groupings. */
+    val smallContentSpacing = 6.dp
+    /** Standard spacing for adjacent content rows. */
+    val regularContentSpacing = 10.dp
+    /** Minimal separation for stacked micro-labels. */
+    val microContentSpacing = 2.dp
     /** Spacing between related form fields. */
     val formFieldSpacing = 14.dp
     val cardSpacing = 12.dp

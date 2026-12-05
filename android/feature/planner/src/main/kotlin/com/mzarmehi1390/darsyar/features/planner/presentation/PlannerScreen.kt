@@ -161,7 +161,7 @@ Scaffold(
                 CircularProgressIndicator()
             }
         } else {
-            LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing)) {
                 item {
                     DarsYarSurface(
                         modifier = Modifier.fillMaxWidth(),
@@ -195,7 +195,7 @@ Scaffold(
                             )
                             LazyRow(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
                             ) {
                                 items(listOf(25, 50, 90)) { minutes ->
                                     FilterChip(
@@ -207,7 +207,7 @@ Scaffold(
                             }
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 when {
@@ -274,7 +274,7 @@ Scaffold(
                     ) { Text(if (isCopyingWeek) "در حال کپی…" else "کپی برنامه به هفتهٔ بعد") }
                 }
                 item {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing)) {
                         items(weekDates, key = { it.toString() }) { date ->
                             val day = PlannerCalendar.weekdayForDate(date)
                             val jalaliDate = JalaliDate.fromGregorian(date)
@@ -360,7 +360,7 @@ Scaffold(
                     )
                 }
                 item {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing)) {
                         item {
                             FilterChip(
                                 selected = taskStatusFilter == TaskStatusFilter.ALL,
@@ -423,7 +423,7 @@ Scaffold(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DarsYarTokens.microContentSpacing)) {
                             Text(
                                 weekdayName(PlannerCalendar.weekdayForDate(selectedDate)),
                                 style = MaterialTheme.typography.titleLarge,
@@ -634,7 +634,7 @@ private fun PlannerQuickStats(
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
     ) {
         PlannerQuickStat(
             label = "جلسه‌ها",
@@ -666,7 +666,7 @@ private fun PlannerQuickStat(
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing),
         ) {
             Text(
                 PersianDigits.format(value),
@@ -696,10 +696,10 @@ private fun WeeklyPlannerReport(summary: PlannerSummary) {
             verticalArrangement = Arrangement.spacedBy(DarsYarTokens.cardContentSpacing),
         ) {
             DarsYarSectionTitle("گزارش هفتگی مطالعه")
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing)) {
                 WeeklyMetric("برنامه‌ریزی‌شده", summary.plannedMinutes, Modifier.weight(1f))
                 WeeklyMetric("تکمیل‌شده", summary.completedMinutes, Modifier.weight(1f))
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DarsYarTokens.microContentSpacing)) {
                     Text("${PersianDigits.format(kotlin.math.round(progress * 100).toInt().coerceIn(0, 100))}٪", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                     Text("پیشرفت", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
                 }
@@ -722,7 +722,7 @@ private fun WeeklyPlannerReport(summary: PlannerSummary) {
 
 @Composable
 private fun WeeklyMetric(label: String, minutes: Int, modifier: Modifier = Modifier) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(DarsYarTokens.microContentSpacing)) {
         Text(PersianDigits.format(minutes), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
         Text("دقیقه", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
@@ -782,7 +782,7 @@ private fun SessionCard(
             }
             Row(
                 modifier = Modifier.fillMaxWidth().padding(start = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
@@ -874,7 +874,7 @@ private fun SessionEditorDialog(
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth().heightIn(max = 480.dp).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
             ) {
                 OutlinedTextField(
                     value = title,
@@ -890,9 +890,9 @@ private fun SessionEditorDialog(
                     label = { Text("درس (اختیاری)") },
                     singleLine = true,
                 )
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing)) {
                     Text("روز هفته", style = MaterialTheme.typography.labelLarge)
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing)) {
                         items(listOf(6, 0, 1, 2, 3, 4, 5), key = { it }) { day ->
                             FilterChip(
                                 selected = weekday == day,
@@ -910,13 +910,13 @@ private fun SessionEditorDialog(
                         }
                     }
                 }
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(DarsYarTokens.microContentSpacing)) {
                             Text("ساعت شروع", style = MaterialTheme.typography.labelLarge)
                             Text(
                                 startTime,
@@ -936,7 +936,7 @@ private fun SessionEditorDialog(
                             Column(
                                 modifier = Modifier.fillMaxWidth().padding(DarsYarTokens.compactCardContentPadding),
                                 horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
                             ) {
                                 TimePicker(state = timePickerState)
                                 Row(

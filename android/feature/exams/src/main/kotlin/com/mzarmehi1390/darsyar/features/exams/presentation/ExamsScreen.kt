@@ -169,7 +169,7 @@ Scaffold(
         } else {
             LazyRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
             ) {
                 items(
                     listOf(
@@ -192,7 +192,7 @@ Scaffold(
             }
             LazyColumn(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing),
             ) {
                 item {
                     state.activeExamId?.let { activeId ->
@@ -202,7 +202,7 @@ Scaffold(
                                     .semantics { contentDescription = "darsyar_active_exam_card" },
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ) {
-                                Column(Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Column(Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding), verticalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing)) {
                                     Text("آزمون فعال", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
                                     Text(activeSheet.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer, fontWeight = FontWeight.Bold)
                                     Text("پاسخ‌های ثبت‌شده محفوظ‌اند؛ می‌توانی ادامه بدهی.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
@@ -221,7 +221,7 @@ Scaffold(
         ) {
                                 Column(
                                     Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding),
-                                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                                    verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing),
                                 ) {
                                     DarsYarSectionTitle("ساخت آزمون جدید")
                                     Text(
@@ -254,11 +254,11 @@ Scaffold(
         ) {
                                     Column(
                                         Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding),
-                                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                                        verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing),
                                     ) {
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
                                             verticalAlignment = Alignment.CenterVertically,
                                         ) {
                                             Text(
@@ -294,7 +294,7 @@ Scaffold(
                                         } else {
                                             Row(
                                                 modifier = Modifier.fillMaxWidth(),
-                                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
                                             ) {
                                                 Button(
                                                     onClick = {
@@ -322,7 +322,7 @@ Scaffold(
                                         }
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
                                         ) {
                                             androidx.compose.material3.OutlinedButton(
                                                 onClick = { answerKeySheet = sheet },
@@ -557,7 +557,7 @@ private fun EditExamScheduleDialog(
         onDismissRequest = onDismiss,
         title = { Text("زمان‌بندی آزمون") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing)) {
                 Text(sheet.name, style = MaterialTheme.typography.titleSmall)
                 DatePicker(state = dateState, showModeToggle = false)
             }
@@ -676,14 +676,14 @@ private fun ExamHistoryResultCard(
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing)) {
                 HistoryMetric("تعداد سؤال", result.questionCount.toString(), Modifier.weight(1f))
                 HistoryMetric("کلیدگذاری‌شده", "${result.keyedQuestions}/${result.questionCount}", Modifier.weight(1f))
                 HistoryMetric("نمره منفی", if (result.negativeMarking) "فعال" else "خاموش", Modifier.weight(1f))
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
             ) {
                 HistoryMetric("درست", result.correct.toString(), Modifier.weight(1f))
                 HistoryMetric("غلط", result.wrong.toString(), Modifier.weight(1f))
@@ -713,18 +713,18 @@ private fun ExamHistorySummaryCard(summary: ExamHistorySummary) {
             verticalArrangement = Arrangement.spacedBy(DarsYarTokens.cardContentSpacing),
         ) {
             Text("خلاصهٔ عملکرد", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing)) {
                 HistoryMetric("تعداد آزمون", summary.attemptCount.toString(), Modifier.weight(1f))
                 HistoryMetric("میانگین درصد", summary.averagePercentage?.let { PersianDigits.toPersianDigits("%.1f٪".format(it)) } ?: "—", Modifier.weight(1f))
                 HistoryMetric("بهترین درصد", summary.bestPercentage?.let { PersianDigits.toPersianDigits("%.1f٪".format(it)) } ?: "—", Modifier.weight(1f))
             }
             if (summary.recentTrend.isNotEmpty()) {
                 Text("روند ۷ نتیجهٔ قابل محاسبه", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing)) {
                     summary.recentTrend.forEachIndexed { index, value ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
@@ -775,7 +775,7 @@ private fun HistoryMetric(label: String, value: String, modifier: Modifier = Mod
         modifier = modifier.clip(RoundedCornerShape(12.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .padding(10.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing),
     ) {
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
@@ -822,7 +822,7 @@ private fun AddExamSheetDialog(
         modifier = Modifier.semantics { contentDescription = "darsyar_exam_creation_dialog" },
         title = { Text("برگهٔ آزمون جدید") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing)) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it.take(100) },
@@ -839,7 +839,7 @@ private fun AddExamSheetDialog(
                     singleLine = true,
                 )
                 Text("مدت آزمون", style = MaterialTheme.typography.labelLarge)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing)) {
                     OutlinedTextField(
                         value = hours,
                         onValueChange = { hours = PersianDigits.toPersianDigits(PersianDigits.toLatinDigits(it).filter(Char::isDigit).take(2)) },
@@ -867,7 +867,7 @@ private fun AddExamSheetDialog(
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing),
                 ) {
                     listOf(15, 30, 45, 60, 90, 120).forEach { preset ->
                         TextButton(
@@ -996,7 +996,7 @@ private fun ExamTakingDialog(
     DarsYarAlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing)) {
                 Text(sheet.name, style = MaterialTheme.typography.titleLarge)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -1029,7 +1029,7 @@ private fun ExamTakingDialog(
                 verticalArrangement = Arrangement.spacedBy(DarsYarTokens.formFieldSpacing),
             ) {
                 Text("انتخاب شمارهٔ سؤال", style = MaterialTheme.typography.labelLarge)
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing)) {
                     items(sheet.questionCount) { index ->
                         val number = index + 1
                         val isAnswered = answers.containsKey(number)
@@ -1063,7 +1063,7 @@ private fun ExamTakingDialog(
                 ) {
                     Column(
                         modifier = Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing),
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                             Text("سؤال ${PersianDigits.format(currentQuestion)} از ${PersianDigits.format(sheet.questionCount)}", fontWeight = FontWeight.Bold)
@@ -1191,7 +1191,7 @@ private fun AnswerKeyDialog(
     DarsYarAlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing)) {
                 Text("کلید پاسخ")
                 Text(sheet.name, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -1199,7 +1199,7 @@ private fun AnswerKeyDialog(
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = negativeMarking, onCheckedChange = { negativeMarking = it })
@@ -1230,7 +1230,7 @@ private fun AnswerKeyDialog(
                     progress = { answerKey.size.toFloat() / sheet.questionCount.coerceAtLeast(1) },
                     modifier = Modifier.fillMaxWidth(),
                 )
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing)) {
                     items(sheet.questionCount) { index ->
                         val question = index + 1
                         DarsYarSurface(
@@ -1315,7 +1315,7 @@ private fun ExamPercentageCalculatorCard() {
         ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing),
         ) {
             Text("ماشین‌حساب درصد آزمون", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(
@@ -1323,7 +1323,7 @@ private fun ExamPercentageCalculatorCard() {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing)) {
                 OutlinedTextField(
                     value = correct,
                     onValueChange = { correct = sanitize(it) },

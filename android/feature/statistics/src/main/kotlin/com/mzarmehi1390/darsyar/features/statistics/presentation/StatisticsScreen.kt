@@ -101,7 +101,7 @@ Column(
     }
     if (statistics.subjectStudySeconds.isNotEmpty()) {
         DarsYarSurface(modifier = Modifier.fillMaxWidth(), containerColor = colors.surfaceContainerHigh) {
-            Column(Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding), verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing)) {
                 DarsYarSectionTitle("زمان مطالعه به تفکیک درس")
                 statistics.subjectStudySeconds.toList().sortedByDescending { it.second }.forEach { (subject, seconds) ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -154,7 +154,7 @@ private fun ExamPerformanceCard(summary: com.mzarmehi1390.darsyar.features.stati
             if (summary.scoredAttemptCount == 0) {
                 Text("هنوز نتیجهٔ دارای درصد برای نمایش آمار ثبت نشده است.", color = colors.onSurfaceVariant)
             } else {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing)) {
                     ExamMetric("میانگین", summary.averagePercentage, Modifier.weight(1f))
                     ExamMetric("بهترین", summary.bestPercentage, Modifier.weight(1f))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -196,7 +196,7 @@ private fun MetricCard(title: String, value: String, modifier: Modifier = Modifi
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
-        Column(Modifier.padding(DarsYarTokens.cardContentPadding), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.padding(DarsYarTokens.cardContentPadding), verticalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing)) {
             Text(title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
         }
@@ -205,7 +205,7 @@ private fun MetricCard(title: String, value: String, modifier: Modifier = Modifi
 
 @Composable
 private fun LegendDot(color: androidx.compose.ui.graphics.Color, label: String) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing)) {
         Canvas(Modifier.size(9.dp)) { drawCircle(color = color, radius = size.minDimension / 2) }
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
