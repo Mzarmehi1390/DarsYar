@@ -99,7 +99,7 @@ fun DarsYarActionButton(
     } else {
         OutlinedButton(
             onClick = onClick,
-            modifier = modifier.defaultMinSize(minHeight = 48.dp),
+            modifier = modifier.defaultMinSize(minHeight = DarsYarTokens.minimumTouchTarget),
             enabled = enabled,
             shape = RoundedCornerShape(DarsYarTokens.controlCornerRadius),
         ) { Text(text) }
