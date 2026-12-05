@@ -59,13 +59,13 @@ fun StatisticsScreen(
     val colors = MaterialTheme.colorScheme
 Column(
     modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = DarsYarTokens.pageHorizontalPadding, vertical = DarsYarTokens.pageVerticalPadding),
-    verticalArrangement = Arrangement.spacedBy(16.dp),
+    verticalArrangement = Arrangement.spacedBy(DarsYarTokens.pageContentSpacing),
 ) {
     DarsYarPageHeader(
         title = "آمار مطالعه",
         subtitle = "گزارش عملکرد هفتهٔ جاری",
     )
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+    Row(horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.cardContentSpacing), modifier = Modifier.fillMaxWidth()) {
         MetricCard("زمان برنامه‌ریزی", statistics.totalPlannedMinutes.toHourMinuteLabel(), Modifier.weight(1f))
         MetricCard("زمان مطالعه‌شده", statistics.totalActualStudySeconds.toStudyDurationLabel(), Modifier.weight(1f))
     }
@@ -73,9 +73,9 @@ Column(
     modifier = Modifier.fillMaxWidth(),
     containerColor = colors.surfaceContainerHigh,
 ) {
-        Column(Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding), verticalArrangement = Arrangement.spacedBy(DarsYarTokens.formFieldSpacing)) {
             DarsYarSectionTitle("روند هفتگی مطالعه")
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.pageContentSpacing)) {
                 LegendDot(colors.primary.copy(alpha = 0.35f), "برنامه‌ریزی‌شده")
                 LegendDot(colors.tertiary, "مطالعهٔ واقعی")
             }
@@ -93,7 +93,7 @@ Column(
     modifier = Modifier.fillMaxWidth(),
     containerColor = colors.surfaceContainerHigh,
 ) {
-        Column(Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding), verticalArrangement = Arrangement.spacedBy(DarsYarTokens.cardContentSpacing)) {
             DarsYarSectionTitle("پیشرفت")
             ProgressLine("تکمیل جلسات", statistics.completion, "${PersianDigits.format(statistics.totalCompletedMinutes)} از ${PersianDigits.format(statistics.totalPlannedMinutes)} دقیقه")
             ProgressLine("انجام وظایف", statistics.taskCompletion, "${PersianDigits.format(statistics.completedTaskCount)} از ${PersianDigits.format(statistics.totalTaskCount)} وظیفه")
@@ -113,7 +113,7 @@ Column(
         }
     }
     DarsYarSurface(modifier = Modifier.fillMaxWidth(), containerColor = colors.surfaceContainerHigh) {
-        Column(Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding), verticalArrangement = Arrangement.spacedBy(DarsYarTokens.cardContentSpacing)) {
             DarsYarSectionTitle("تاریخچهٔ مطالعه")
             val recentRecords = studyRecords.sortedByDescending { it.startedAtEpochMillis }.take(12)
             if (recentRecords.isEmpty()) Text("هنوز سابقه‌ای از تایمر مطالعه ثبت نشده است.", color = colors.onSurfaceVariant)
@@ -149,7 +149,7 @@ private fun ExamPerformanceCard(summary: com.mzarmehi1390.darsyar.features.stati
         modifier = Modifier.fillMaxWidth(),
         containerColor = colors.surfaceContainerHigh,
     ) {
-        Column(Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding), verticalArrangement = Arrangement.spacedBy(DarsYarTokens.cardContentSpacing)) {
             DarsYarSectionTitle("عملکرد آزمون‌ها")
             if (summary.scoredAttemptCount == 0) {
                 Text("هنوز نتیجهٔ دارای درصد برای نمایش آمار ثبت نشده است.", color = colors.onSurfaceVariant)
