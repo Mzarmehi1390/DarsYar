@@ -375,8 +375,8 @@ answerKeySheet?.let { sheet ->
         onSave = { updated ->
             viewModel.saveSheet(updated) { result ->
                 scope.launch { snackbar.showSnackbar(result.toMessage()) }
+                if (result == ExamActionResult.Success) answerKeySheet = null
             }
-            answerKeySheet = null
         },
     )
 }
@@ -433,8 +433,8 @@ historicalResult?.let { result ->
                         } else action.toMessage(),
                     )
                 }
+                if (action == ExamActionResult.Success) historicalResult = null
             }
-            historicalResult = null
         },
     )
 }
