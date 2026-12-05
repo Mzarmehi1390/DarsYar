@@ -1158,21 +1158,38 @@ private fun ExamTakingDialog(
             }
         },
         confirmButton = {
-            if (takingState.isFinishing && takingState.remainingSeconds == 0) {
-                Button(
-                    onClick = { onFinish(updatedSheet) },
-                    enabled = !takingState.isSavingResult,
-                ) {
-                    Text(if (takingState.isSavingResult) "در حال ثبت نتیجه..." else "تلاش دوباره برای ثبت نتیجه")
+            when {
+                takingState.isSavingResult -> {
+                    Button(onClick = {}, enabled = false) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.width(18.dp).height(18.dp),
+                                strokeWidth = 2.dp,
+                            )
+                            Text("در حال ثبت نتیجه…")
+                        }
+                    }
                 }
-            } else {
-                Button(onClick = {
-                    if (onBeginFinish()) showFinishConfirmation = true
-                }) { Text("پایان و ثبت نتیجه") }
+                takingState.isFinishing && takingState.remainingSeconds == 0 -> {
+                    Button(onClick = { onFinish(updatedSheet) }) {
+                        Text("تلاش دوباره برای ثبت نتیجه")
+                    }
+                }
+                else -> {
+                    Button(onClick = {
+                        if (onBeginFinish()) showFinishConfirmation = true
+                    }) { Text("پایان و ثبت نتیجه") }
+                }
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("ذخیره و خروج") }
+            TextButton(
+                onClick = onDismiss,
+                enabled = !takingState.isSavingResult,
+            ) { Text("ذخیره و خروج") }
         },
     )
 
