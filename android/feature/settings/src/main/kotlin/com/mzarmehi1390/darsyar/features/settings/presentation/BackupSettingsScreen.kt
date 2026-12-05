@@ -50,7 +50,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 
@@ -75,10 +77,12 @@ fun BackupSettingsScreen(
             busy = true
             statusMessage = null
             try {
-                val json = gateway.exportBackup()
-                val output = context.contentResolver.openOutputStream(uri)
-                    ?: error("Unable to open selected destination.")
-                output.bufferedWriter(Charsets.UTF_8).use { it.write(json) }
+                withContext(Dispatchers.IO) {
+                    val json = gateway.exportBackup()
+                    val output = context.contentResolver.openOutputStream(uri)
+                        ?: error("Unable to open selected destination.")
+                    output.bufferedWriter(Charsets.UTF_8).use { it.write(json) }
+                }
                 statusMessage = "نسخهٔ پشتیبان با موفقیت ذخیره شد."
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -97,9 +101,11 @@ fun BackupSettingsScreen(
             busy = true
             statusMessage = null
             try {
-                val validated = context.contentResolver.openInputStream(uri)?.use { input ->
-                    gateway.readAndValidateBackup(input)
-                } ?: throw IllegalStateException("Unable to open selected backup.")
+                val validated = withContext(Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)?.use { input ->
+                        gateway.readAndValidateBackup(input)
+                    } ?: throw IllegalStateException("Unable to open selected backup.")
+                }
                 pendingBackup = validated
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -132,7 +138,9 @@ fun BackupSettingsScreen(
                         busy = true
                         statusMessage = null
                         try {
-                            gateway.restoreBackup(backup.json)
+                            withContext(Dispatchers.IO) {
+                                gateway.restoreBackup(backup.json)
+                            }
                             statusMessage = "اطلاعات با موفقیت بازیابی شد."
                         } catch (cancelled: CancellationException) {
                 throw cancelled
