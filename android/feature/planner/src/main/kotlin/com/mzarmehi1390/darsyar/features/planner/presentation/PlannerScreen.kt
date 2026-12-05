@@ -75,6 +75,8 @@ import java.util.UUID
 @Composable
 fun PlannerScreen(viewModel: PlannerViewModel) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val isFocusTimerInProgress = state.timer.isRunning ||
+        (!state.timer.isComplete && state.timer.remainingSeconds < state.timer.durationSeconds)
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var showTaskEditor by remember { mutableStateOf(false) }
@@ -191,6 +193,7 @@ Scaffold(
                                 value = focusSubject,
                                 onValueChange = { focusSubject = it.take(120) },
                                 modifier = Modifier.fillMaxWidth(),
+                                enabled = !isFocusTimerInProgress,
                                 singleLine = true,
                                 label = { Text("درس (اختیاری)") },
                             )
@@ -202,6 +205,7 @@ Scaffold(
                                     FilterChip(
                                         selected = focusDurationMinutes == minutes,
                                         onClick = { focusDurationMinutes = minutes },
+                                        enabled = !isFocusTimerInProgress,
                                         label = { Text("${PersianDigits.format(minutes)} دقیقه") },
                                     )
                                 }
