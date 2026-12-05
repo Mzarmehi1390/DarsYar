@@ -63,7 +63,7 @@ fun DarsYarPageHeader(
                 horizontal = DarsYarTokens.pageHorizontalPadding,
                 vertical = DarsYarTokens.pageVerticalPadding,
             ),
-            verticalArrangement = Arrangement.spacedBy(5.dp),
+            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
         ) {
             Text(
                 text = title,
@@ -126,7 +126,7 @@ fun DarsYarIconButton(
                 role = Role.Button,
                 onClick = onClick,
             )
-            .padding(12.dp),
+            .padding(DarsYarTokens.compactCardContentPadding),
         contentAlignment = Alignment.Center,
         content = content,
     )
