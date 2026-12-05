@@ -47,36 +47,31 @@ fun DarsYarSurface(
 }
 
 
-/** Consistent page title treatment shared by top-level feature destinations. */
+/** Large, unboxed page heading following the native One UI content hierarchy. */
 @Composable
 fun DarsYarPageHeader(
     title: String,
     subtitle: String,
     modifier: Modifier = Modifier,
 ) {
-    DarsYarSurface(
-        modifier = modifier.fillMaxWidth(),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+    Column(
+        modifier = modifier.fillMaxWidth().padding(
+            top = DarsYarTokens.tightContentSpacing,
+            bottom = DarsYarTokens.smallContentSpacing,
+        ),
+        verticalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing),
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(
-                horizontal = DarsYarTokens.pageHorizontalPadding,
-                vertical = DarsYarTokens.pageVerticalPadding,
-            ),
-            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        Text(
+            text = title,
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+            text = subtitle,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
