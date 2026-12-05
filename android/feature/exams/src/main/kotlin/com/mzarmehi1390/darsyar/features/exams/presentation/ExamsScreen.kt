@@ -144,7 +144,7 @@ Scaffold(
 ) { contentPadding ->
     Column(
         modifier = Modifier.fillMaxSize().padding(contentPadding).padding(horizontal = DarsYarTokens.pageHorizontalPadding, vertical = DarsYarTokens.pageVerticalPadding),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(DarsYarTokens.pageContentSpacing),
     ) {
         DarsYarPageHeader(
             title = "آزمون‌ها",
@@ -710,7 +710,7 @@ private fun ExamHistorySummaryCard(summary: ExamHistorySummary) {
         ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.cardContentSpacing),
         ) {
             Text("خلاصهٔ عملکرد", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1026,7 +1026,7 @@ private fun ExamTakingDialog(
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement = Arrangement.spacedBy(DarsYarTokens.formFieldSpacing),
             ) {
                 Text("انتخاب شمارهٔ سؤال", style = MaterialTheme.typography.labelLarge)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
