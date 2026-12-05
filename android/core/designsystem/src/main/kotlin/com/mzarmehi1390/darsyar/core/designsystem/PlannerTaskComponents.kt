@@ -38,7 +38,7 @@ fun PlannerTaskCard(task: StudyTask, onToggle: () -> Unit, onEdit: () -> Unit, o
         cornerRadius = DarsYarTokens.compactCardCornerRadius,
     ) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+            Modifier.fillMaxWidth().padding(horizontal = DarsYarTokens.compactCardContentPadding, vertical = DarsYarTokens.regularContentSpacing),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Checkbox(
@@ -46,8 +46,8 @@ fun PlannerTaskCard(task: StudyTask, onToggle: () -> Unit, onEdit: () -> Unit, o
                 onCheckedChange = { onToggle() },
             )
             Column(
-                Modifier.weight(1f).padding(start = 6.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                Modifier.weight(1f).padding(start = DarsYarTokens.smallContentSpacing),
+                verticalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing),
             ) {
                 Text(
                     task.title,
@@ -88,7 +88,7 @@ fun TaskEditorDialog(task: StudyTask?, initialDueDate: LocalDate, onDismiss: () 
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth().heightIn(max = 480.dp).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing),
             ) {
                 OutlinedTextField(
                     modifier = Modifier.fillMaxWidth(),
