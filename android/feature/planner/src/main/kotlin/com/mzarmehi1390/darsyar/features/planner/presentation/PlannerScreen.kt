@@ -301,7 +301,7 @@ Scaffold(
                             ) {
                                 Column(
                                     modifier = Modifier.fillMaxWidth().padding(DarsYarTokens.compactCardContentPadding),
-                                    verticalArrangement = Arrangement.spacedBy(7.dp),
+                                    verticalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
                                 ) {
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
@@ -751,12 +751,12 @@ private fun SessionCard(
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(7.dp),
+            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(9.dp),
+                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing),
             ) {
                 TextButton(onClick = onToggle) {
                     Text(

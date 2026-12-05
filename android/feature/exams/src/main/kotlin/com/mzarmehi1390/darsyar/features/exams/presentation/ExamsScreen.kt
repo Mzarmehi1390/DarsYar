@@ -1,5 +1,7 @@
 package com.mzarmehi1390.darsyar.features.exams.presentation
 
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -652,7 +654,7 @@ private fun ExamHistoryResultCard(
         ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding),
-            verticalArrangement = Arrangement.spacedBy(9.dp),
+            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),

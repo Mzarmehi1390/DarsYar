@@ -141,7 +141,7 @@ fun BackupSettingsScreen(
                 horizontal = DarsYarTokens.pageHorizontalPadding,
                 vertical = DarsYarTokens.pageVerticalPadding,
             ),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(DarsYarTokens.pageContentSpacing),
     ) {
         DarsYarPageHeader(
             title = "تنظیمات",
@@ -153,7 +153,7 @@ fun BackupSettingsScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(DarsYarTokens.cardContentPadding),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement = Arrangement.spacedBy(DarsYarTokens.formFieldSpacing),
             ) {
                 DarsYarSectionTitle("ظاهر برنامه")
                 Text("پوستهٔ برنامه", style = MaterialTheme.typography.titleMedium)
@@ -190,7 +190,7 @@ fun BackupSettingsScreen(
                 ) {
                     Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(3.dp),
+                        verticalArrangement = Arrangement.spacedBy(DarsYarTokens.microContentSpacing),
                     ) {
                         Text("انیمیشن‌های برنامه", style = MaterialTheme.typography.titleMedium)
                         Text(
@@ -224,7 +224,7 @@ fun BackupSettingsScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(DarsYarTokens.cardContentPadding),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.cardContentSpacing),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
@@ -234,7 +234,7 @@ fun BackupSettingsScreen(
                 )
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                    verticalArrangement = Arrangement.spacedBy(DarsYarTokens.microContentSpacing),
                 ) {
                     Text(
                         "ذخیره‌سازی محلی",
@@ -255,7 +255,7 @@ fun BackupSettingsScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(DarsYarTokens.cardContentPadding),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(DarsYarTokens.cardContentSpacing),
             ) {
                 DarsYarSectionTitle("پشتیبان‌گیری و بازیابی")
                 Text(

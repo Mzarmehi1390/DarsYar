@@ -1,5 +1,7 @@
 package com.mzarmehi1390.darsyar.features.statistics.presentation
 
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -119,7 +121,7 @@ Column(
             if (recentRecords.isEmpty()) Text("هنوز سابقه‌ای از تایمر مطالعه ثبت نشده است.", color = colors.onSurfaceVariant)
             else recentRecords.forEach { record ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DarsYarTokens.microContentSpacing)) {
                         Text(record.subject.ifBlank { "عمومی" }, fontWeight = FontWeight.Medium)
                         val date = JalaliDate.formatIsoDateKey(record.dateKey)
                         val time = if (record.startedAtEpochMillis > 0L) Instant.ofEpochMilli(record.startedAtEpochMillis)
@@ -157,7 +159,7 @@ private fun ExamPerformanceCard(summary: com.mzarmehi1390.darsyar.features.stati
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing)) {
                     ExamMetric("میانگین", summary.averagePercentage, Modifier.weight(1f))
                     ExamMetric("بهترین", summary.bestPercentage, Modifier.weight(1f))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing)) {
                         Text("تعداد نتایج", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
                         Text(
                             PersianDigits.format(summary.attemptCount),
@@ -179,7 +181,7 @@ private fun ExamPerformanceCard(summary: com.mzarmehi1390.darsyar.features.stati
 
 @Composable
 private fun ExamMetric(label: String, percentage: Double?, modifier: Modifier = Modifier) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing)) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
             percentage?.let { "${PersianDigits.format(it.roundToInt())}٪" } ?: "—",
@@ -215,7 +217,7 @@ private fun LegendDot(color: androidx.compose.ui.graphics.Color, label: String) 
 private fun ProgressLine(label: String, value: Double, detail: String) {
     val trackColor = MaterialTheme.colorScheme.surfaceVariant
     val progressColor = MaterialTheme.colorScheme.primary
-    Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(label, fontWeight = FontWeight.Medium)
             Text("${PersianDigits.format((value * 100).toInt())}٪", color = progressColor, fontWeight = FontWeight.Bold)

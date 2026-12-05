@@ -103,7 +103,7 @@ fun DashboardScreen(
                 horizontal = DarsYarTokens.pageHorizontalPadding,
                 vertical = DarsYarTokens.pageVerticalPadding,
             ),
-            verticalArrangement = Arrangement.spacedBy(18.dp),
+            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.sectionSpacing),
         ) {
             item {
                 DarsYarPageHeader(
@@ -116,7 +116,7 @@ fun DashboardScreen(
                     modifier = Modifier.fillMaxWidth(),
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 ) {
-                    Column(Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding), verticalArrangement = Arrangement.spacedBy(DarsYarTokens.cardContentSpacing)) {
                         DarsYarSectionTitle("تمرکز امروز · پیشرفت کارها")
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Text("${PersianDigits.format(completedCount)} از ${PersianDigits.format(summary.totalCount)} کار انجام‌شده")
@@ -138,7 +138,7 @@ fun DashboardScreen(
                         modifier = Modifier.fillMaxWidth(),
                         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                     ) {
-                        Column(Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding), verticalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing)) {
                             Text("آزمون پیشِ رو", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                             Text(exam.name, style = MaterialTheme.typography.bodyLarge)
                             val formattedDate = runCatching {
@@ -241,7 +241,7 @@ fun DashboardScreen(
             // Quick actions are independent of task availability. Keep them
             // visible for first launch and when every task is already complete.
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(DarsYarTokens.cardContentSpacing)) {
                     DarsYarSectionTitle("دسترسی سریع")
                     BoxWithConstraints(Modifier.fillMaxWidth()) {
                         if (maxWidth < 360.dp) {
@@ -262,7 +262,7 @@ fun DashboardScreen(
                                 )
                             }
                         } else {
-                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.cardContentSpacing)) {
                                 DashboardQuickAction(
                                     title = "برنامه‌ریزی درسی",
                                     subtitle = "مدیریت وظایف و جلسات مطالعه",
@@ -336,7 +336,7 @@ private fun DashboardQuickAction(
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding),
-            verticalArrangement = Arrangement.spacedBy(7.dp),
+            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
         ) {
             Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
