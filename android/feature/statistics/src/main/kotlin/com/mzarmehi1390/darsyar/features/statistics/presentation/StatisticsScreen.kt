@@ -23,6 +23,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
 import com.mzarmehi1390.darsyar.core.common.JalaliDate
@@ -58,6 +60,23 @@ fun StatisticsScreen(
         ExamPerformanceAnalytics.summarize(examResults)
     }
     val colors = MaterialTheme.colorScheme
+    // Keep expensive list ordering out of ordinary recompositions of the statistics page.
+    val subjectTotals = remember(statistics.subjectStudySeconds) {
+        statistics.subjectStudySeconds.toList().sortedByDescending { it.second }
+    }
+    val recentRecords = remember(studyRecords) {
+        studyRecords.sortedByDescending { it.startedAtEpochMillis }.take(12)
+    }
+    val weeklyChartDescription = remember(statistics.dailyTotals) {
+        statistics.dailyTotals.joinToString(
+            prefix = "نمودار هفتگی مطالعه. ",
+            separator = "؛ ",
+        ) { day ->
+            "${day.date.dayOfWeek.persianShortName()}: " +
+                "برنامه‌ریزی‌شده ${PersianDigits.format(day.plannedMinutes)} دقیقه، " +
+                "مطالعهٔ واقعی ${PersianDigits.format(day.actualMinutes)} دقیقه"
+        }
+    }
 Column(
     modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = DarsYarTokens.pageHorizontalPadding, vertical = DarsYarTokens.pageVerticalPadding),
     verticalArrangement = Arrangement.spacedBy(DarsYarTokens.pageContentSpacing),
@@ -80,7 +99,7 @@ Column(
                 LegendDot(colors.primary.copy(alpha = 0.35f), "برنامه‌ریزی‌شده")
                 LegendDot(colors.tertiary, "مطالعهٔ واقعی")
             }
-            Canvas(Modifier.fillMaxWidth().height(184.dp)) {
+            Canvas(Modifier.fillMaxWidth().height(184.dp).semantics { contentDescription = weeklyChartDescription }) {
                 drawWeeklyBars(statistics.dailyTotals, colors.primary.copy(alpha = 0.22f), colors.tertiary, colors.outlineVariant)
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -104,7 +123,7 @@ Column(
         DarsYarSurface(modifier = Modifier.fillMaxWidth(), containerColor = colors.surfaceContainerHigh) {
             Column(Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding), verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing)) {
                 DarsYarSectionTitle("زمان مطالعه به تفکیک درس")
-                statistics.subjectStudySeconds.toList().sortedByDescending { it.second }.forEach { (subject, seconds) ->
+                subjectTotals.forEach { (subject, seconds) ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(subject, color = colors.onSurface)
                         Text(seconds.toStudyDurationLabel(), color = colors.primary, fontWeight = FontWeight.SemiBold)
@@ -116,7 +135,6 @@ Column(
     DarsYarSurface(modifier = Modifier.fillMaxWidth(), containerColor = colors.surfaceContainerHigh) {
         Column(Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding), verticalArrangement = Arrangement.spacedBy(DarsYarTokens.cardContentSpacing)) {
             DarsYarSectionTitle("تاریخچهٔ مطالعه")
-            val recentRecords = studyRecords.sortedByDescending { it.startedAtEpochMillis }.take(12)
             if (recentRecords.isEmpty()) Text("هنوز سابقه‌ای از تایمر مطالعه ثبت نشده است.", color = colors.onSurfaceVariant)
             else recentRecords.forEach { record ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -221,7 +239,11 @@ private fun ProgressLine(label: String, value: Double, detail: String) {
             Text(label, fontWeight = FontWeight.Medium)
             Text("${PersianDigits.format((value * 100).toInt())}٪", color = progressColor, fontWeight = FontWeight.Bold)
         }
-        Canvas(Modifier.fillMaxWidth().height(8.dp)) {
+        Canvas(
+            Modifier.fillMaxWidth().height(8.dp).semantics {
+                contentDescription = "$label: ${PersianDigits.format((value * 100).roundToInt().coerceIn(0, 100))} درصد؛ $detail"
+            },
+        ) {
             drawRoundRect(color = trackColor, cornerRadius = CornerRadius(size.height / 2))
             drawRoundRect(
                 color = progressColor,
