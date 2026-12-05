@@ -1,6 +1,5 @@
 package com.mzarmehi1390.darsyar.features.statistics.presentation
 
-import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
