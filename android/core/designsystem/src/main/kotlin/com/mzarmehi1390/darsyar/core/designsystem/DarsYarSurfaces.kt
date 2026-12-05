@@ -29,17 +29,17 @@ fun DarsYarAlertDialog(
 ) {
     BasicAlertDialog(onDismissRequest = onDismissRequest) {
         DarsYarDialogSurface(
-            modifier = modifier.fillMaxWidth().widthIn(min = 280.dp, max = 560.dp).heightIn(max = 640.dp),
+            modifier = modifier.fillMaxWidth().widthIn(min = DarsYarTokens.dialogMinWidth, max = DarsYarTokens.dialogMaxWidth).heightIn(max = DarsYarTokens.dialogMaxHeight),
         ) {
             Column(
-                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(DarsYarTokens.dialogContentPadding),
+                verticalArrangement = Arrangement.spacedBy(DarsYarTokens.dialogContentSpacing),
             ) {
                 title()
                 text()
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.dialogActionSpacing),
                 ) {
                     Spacer(Modifier.weight(1f))
                     confirmButton()
