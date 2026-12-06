@@ -22,7 +22,7 @@ This audit records the repository state observed on the branch. Presence of a cl
 
 ### P0 — Validation accuracy
 
-1. The Fast CI step was named as if it ran compilation, unit tests and lint, but its command was only `gradle test`. This audit changes it to run `:app:assembleDebug test lint` so the automatic gate matches its name and catches APK packaging/Lint failures.
+1. The Fast CI step was named as if it ran compilation, unit tests and lint, but its command was only `gradle test`. This audit corrects it to run `:app:assembleDebug test lint` so the automatic gate matches its name and catches APK packaging/Lint failures.
 2. The Room database source declares schema version 5, while the only committed exported schema snapshot found in the tree is `2.json`. The manual Full CI workflow also hard-codes a check for `2.json`. This is a stale schema-validation gate and must be reconciled with an actually generated Room v5 snapshot before release. Do not fabricate a schema export.
 3. Full CI is configured for manual `workflow_dispatch` only. The latest observed success is Fast CI; it does not prove emulator process recovery, full APK packaging, or Room schema verification.
 

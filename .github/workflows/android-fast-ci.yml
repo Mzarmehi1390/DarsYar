@@ -59,6 +59,6 @@ jobs:
       - name: Enforce feature module dependency boundaries
         run: bash scripts/check-feature-dependencies.sh
 
-      - name: Compile modules, run unit tests and lint (no APK packaging)
+      - name: Build debug APK, run unit tests and lint
         working-directory: android
-        run: gradle --no-daemon --max-workers=4 --stacktrace test
+        run: gradle --no-daemon --max-workers=4 --stacktrace :app:assembleDebug test lint
