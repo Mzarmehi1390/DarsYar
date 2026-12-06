@@ -42,15 +42,22 @@
 - Light/dark mode and reduced-motion behavior.
 - Compact viewport and enlarged font scale.
 
-### Instrumented tests and Macrobenchmark — current state
-- `ExamProcessRecoveryTest` exercises creation, pausing, saving and cold-process restoration of an active exam.
-- `PlannerFrameTimingBenchmark` captures startup and planner-scroll frame timing.
-- These are device/emulator tests in `:macrobenchmark`; their source presence is not evidence that the latest branch has passed them.
-- No dedicated Compose UI test suite currently covers all five navigation destinations, form validation, backup flows, RTL or large font sizes.
+### Performance tests
+- Macrobenchmark cold/warm startup.
+- Planner/exam list scrolling.
+- Navigation transitions.
+- Glass showcase rendering.
+- Frame timing and memory during shader/backdrop updates.
+- Baseline Profile generation only after stable critical user journeys exist.
 
 ## CI gates
 
-The automatic Fast CI runs `:app:assembleDebug`, `test` and `lint`. The manually dispatched Full CI additionally runs `:macrobenchmark:connectedCheck`, Room schema checks and APK artifact upload. Detekt is declared in the version catalog/root plugin block but a complete Detekt gate is not yet established. A green Fast CI alone is not feature-complete validation.
+The native workflow initially runs:
+- `:app:assembleDebug`
+- `test`
+- `lint`
+
+Add instrumented Compose tests, Macrobenchmark and Detekt as their test targets/configuration are introduced. A green debug build alone is not feature-complete validation.
 
 ## Test data policy
 

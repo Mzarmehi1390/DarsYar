@@ -62,3 +62,11 @@ jobs:
       - name: Build debug APK, run unit tests and lint
         working-directory: android
         run: gradle --no-daemon --max-workers=4 --stacktrace :app:assembleDebug test lint
+
+      - name: Upload generated Room schema snapshots for review
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: darsyar-room-schemas-generated
+          path: android/core/database/schemas/**/*.json
+          if-no-files-found: error

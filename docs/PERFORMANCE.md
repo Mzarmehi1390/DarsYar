@@ -11,17 +11,19 @@
 - Follow the lightweight One UI 9-style native design: solid readable surfaces, standard Compose components and restrained transitions; no shader, refraction or heavy blur engine.
 - Do not reduce quality or disable animation solely to make a benchmark pass.
 
-## Performance budget
+## Graphics budget
 
 Measure:
-- Cold and warm startup latency.
-- Planner scroll frame timing and jank.
-- Navigation and dialog interaction latency.
-- Memory after repeated navigation and long lists.
-- CPU/battery behavior during an active focus timer and while backgrounded.
-- Exam question navigation and answer entry with up to 200 questions.
+- AGSL shader compile/prewarm time.
+- Backdrop acquisition and invalidation cost.
+- GPU overdraw and offscreen render passes.
+- Shader texture reads and memory bandwidth.
+- Layer/bitmap allocation and cache retention.
+- 60/90/120 Hz frame pacing where supported.
+- Scroll jank with long task/session and question collections.
+- Battery impact of repeated invalidation.
 
-Avoid unnecessary recomposition, main-thread disk work, unbounded caches and periodic background wakeups.
+No unbounded bitmap cache. No full-screen blur by default. No per-frame shader recompilation. No recursive backdrop capture.
 
 ## Benchmark scenarios
 
@@ -32,7 +34,9 @@ Avoid unnecessary recomposition, main-thread disk work, unbounded caches and per
 5. Open an exam with 200 questions and move through the question navigator.
 6. Toggle answers and review marks.
 7. Open/close sheets and dialogs with the keyboard visible.
-8. Open dialogs and forms with the keyboard visible and large font scale.
+8. Render one focal glass surface over the ambient backdrop.
+9. Animate selected glass controls.
+10. Run fallback renderer on a device/API without AGSL.
 
 ## Reporting format
 

@@ -62,6 +62,7 @@ The application ID remains unchanged, but Android only permits an in-place updat
 ## Release checklist
 
 - [ ] Gradle wrapper launcher and JAR committed and verified (only `gradle-wrapper.properties` is currently tracked).
+- [ ] Room v5 schema export is committed and matches generated output.
 - [ ] Fast CI and manually dispatched Full CI both pass on the final commit.
 - [ ] minSdk/targetSdk support policy confirmed.
 - [ ] Original release signing identity verified.
