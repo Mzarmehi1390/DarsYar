@@ -94,6 +94,7 @@ fun DashboardScreen(
     var editingTask by remember { mutableStateOf<StudyTask?>(null) }
     var showTaskEditor by remember { mutableStateOf(false) }
     var deletingTask by remember { mutableStateOf<StudyTask?>(null) }
+    var isDeletingTask by remember { mutableStateOf(false) }
 
     Scaffold(
         containerColor = Color.Transparent,
@@ -318,20 +319,30 @@ fun DashboardScreen(
 
     deletingTask?.let { task ->
         DarsYarAlertDialog(
-            onDismissRequest = { deletingTask = null },
+            onDismissRequest = { if (!isDeletingTask) deletingTask = null },
             title = { Text("حذف وظیفه") },
             text = { Text("آیا از حذف «${task.title}» مطمئن هستی؟") },
             confirmButton = {
                 TextButton(
+                    enabled = !isDeletingTask,
                     onClick = {
-                        deletingTask = null
-                        onDeleteTask(task.id) { result ->
-                            scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
+                        if (!isDeletingTask) {
+                            isDeletingTask = true
+                            onDeleteTask(task.id) { result ->
+                                scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
+                                isDeletingTask = false
+                                if (result is DashboardActionResult.Success) deletingTask = null
+                            }
                         }
                     },
-                ) { Text("حذف", color = MaterialTheme.colorScheme.error) }
+                ) { Text(if (isDeletingTask) "در حال حذف…" else "حذف", color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = { deletingTask = null }) { Text("انصراف") } },
+            dismissButton = {
+                TextButton(
+                    enabled = !isDeletingTask,
+                    onClick = { deletingTask = null },
+                ) { Text("انصراف") }
+            },
         )
     }
 }

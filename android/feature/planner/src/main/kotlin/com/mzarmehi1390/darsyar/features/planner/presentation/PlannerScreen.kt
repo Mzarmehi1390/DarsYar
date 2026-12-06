@@ -81,6 +81,8 @@ fun PlannerScreen(viewModel: PlannerViewModel) {
     var showTaskEditor by remember { mutableStateOf(false) }
     var editingTask by remember { mutableStateOf<StudyTask?>(null) }
     var pendingTaskDeletion by remember { mutableStateOf<StudyTask?>(null) }
+    var isDeletingTask by remember { mutableStateOf(false) }
+    var isDeletingSession by remember { mutableStateOf(false) }
     var taskSearchQuery by remember { mutableStateOf("") }
     var focusSubject by remember { mutableStateOf("") }
     var focusDurationMinutes by remember { mutableStateOf(25) }
@@ -562,42 +564,58 @@ if (showWeekCopyConfirmation) {
 
 pendingTaskDeletion?.let { task ->
     DarsYarAlertDialog(
-        onDismissRequest = { pendingTaskDeletion = null },
+        onDismissRequest = { if (!isDeletingTask) pendingTaskDeletion = null },
         title = { Text("حذف وظیفه") },
         text = { Text("وظیفه «${task.title}» حذف شود؟") },
         confirmButton = {
             TextButton(
+                enabled = !isDeletingTask,
                 onClick = {
-                    pendingTaskDeletion = null
-                    viewModel.deleteTask(task.id) { result ->
-                        scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
+                    if (!isDeletingTask) {
+                        isDeletingTask = true
+                        viewModel.deleteTask(task.id) { result ->
+                            scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
+                            isDeletingTask = false
+                            if (result == PlannerActionResult.Success) pendingTaskDeletion = null
+                        }
                     }
                 },
-            ) { Text("حذف", color = MaterialTheme.colorScheme.error) }
+            ) { Text(if (isDeletingTask) "در حال حذف…" else "حذف", color = MaterialTheme.colorScheme.error) }
         },
         dismissButton = {
-            TextButton(onClick = { pendingTaskDeletion = null }) { Text("انصراف") }
+            TextButton(
+                enabled = !isDeletingTask,
+                onClick = { pendingTaskDeletion = null },
+            ) { Text("انصراف") }
         },
     )
 }
 
 pendingSessionDeletion?.let { session ->
     DarsYarAlertDialog(
-        onDismissRequest = { pendingSessionDeletion = null },
+        onDismissRequest = { if (!isDeletingSession) pendingSessionDeletion = null },
         title = { Text("حذف جلسه مطالعه") },
         text = { Text("جلسه «${session.title}» حذف شود؟") },
         confirmButton = {
             TextButton(
+                enabled = !isDeletingSession,
                 onClick = {
-                    pendingSessionDeletion = null
-                    viewModel.deleteSession(session.id) { result ->
-                        scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
+                    if (!isDeletingSession) {
+                        isDeletingSession = true
+                        viewModel.deleteSession(session.id) { result ->
+                            scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
+                            isDeletingSession = false
+                            if (result == PlannerActionResult.Success) pendingSessionDeletion = null
+                        }
                     }
                 },
-            ) { Text("حذف", color = MaterialTheme.colorScheme.error) }
+            ) { Text(if (isDeletingSession) "در حال حذف…" else "حذف", color = MaterialTheme.colorScheme.error) }
         },
         dismissButton = {
-            TextButton(onClick = { pendingSessionDeletion = null }) { Text("انصراف") }
+            TextButton(
+                enabled = !isDeletingSession,
+                onClick = { pendingSessionDeletion = null },
+            ) { Text("انصراف") }
         },
     )
 }
