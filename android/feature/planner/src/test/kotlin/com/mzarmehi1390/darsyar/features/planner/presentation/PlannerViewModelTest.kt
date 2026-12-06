@@ -44,6 +44,30 @@ class PlannerViewModelTest {
     }
 
     @Test
+    fun pausingAtExpiredDeadline_finalizesRecordAndClearsTimer() = runTest(mainDispatcher) {
+        val expiredTimer = com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTimerSnapshot(
+            durationSeconds = 60,
+            remainingSeconds = 1,
+            deadlineEpochMillis = 0L,
+            startedAtEpochMillis = 0L,
+            subject = "ریاضی",
+            isPaused = false,
+        )
+        val repository = FakePlannerRepository(initialTimer = expiredTimer)
+        val viewModel = PlannerViewModel(repository)
+
+        viewModel.pauseFocusTimer()
+        advanceUntilIdle()
+
+        assertTrue(repository.studyRecordsSnapshot().single().subject == "ریاضی")
+        assertEquals(60, repository.studyRecordsSnapshot().single().durationSeconds)
+        assertEquals(
+            com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTimerSnapshot(),
+            repository.timerSnapshot(),
+        )
+    }
+
+    @Test
     fun idleFocusTimer_doesNotKeepVirtualSchedulerAlive() = runTest(mainDispatcher) {
         val viewModel = PlannerViewModel(FakePlannerRepository())
 
@@ -517,15 +541,19 @@ class PlannerViewModelTest {
 
     private class FakePlannerRepository(
         initialSessions: List<StudySession> = emptyList(),
+        initialTimer: com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTimerSnapshot =
+            com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTimerSnapshot(),
     ) : PlannerRepository {
         val tasks = MutableStateFlow<List<StudyTask>>(emptyList())
         private val sessionFlow = MutableStateFlow(initialSessions)
-        private val timerFlow = MutableStateFlow(com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTimerSnapshot())
+        private val timerFlow = MutableStateFlow(initialTimer)
         val savedTasks = mutableListOf<StudyTask>()
         val savedSessions = mutableListOf<StudySession>()
         val deletedSessionIds = mutableListOf<String>()
         var beforeUpsertSession: suspend () -> Unit = {}
         fun sessionsSnapshot(): List<StudySession> = sessionFlow.value
+        fun studyRecordsSnapshot() = studyRecords.value
+        fun timerSnapshot() = timerFlow.value
 
         override fun observeTasks(): Flow<List<StudyTask>> = tasks.asStateFlow()
         override fun observeStudySessions(): Flow<List<StudySession>> = sessionFlow.asStateFlow()

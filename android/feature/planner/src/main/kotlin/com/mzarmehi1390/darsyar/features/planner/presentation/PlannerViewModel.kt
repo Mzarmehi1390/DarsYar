@@ -356,12 +356,20 @@ class PlannerViewModel @Inject constructor(
         viewModelScope.launch {
             timerMutationMutex.withLock {
                 val snapshot = repository.observeStudyTimer().first()
-                val paused = StudyTimerOperations.pause(snapshot.toTimerState(), System.currentTimeMillis())
-                repository.saveStudyTimer(snapshot.copy(
-                    remainingSeconds = paused.remainingSeconds,
-                    deadlineEpochMillis = null,
-                    isPaused = true,
-                ))
+                val nowEpochMillis = System.currentTimeMillis()
+                val paused = StudyTimerOperations.pause(snapshot.toTimerState(), nowEpochMillis)
+                if (paused.isComplete) {
+                    // If the deadline expires while the user presses pause, the
+                    // repository update would cancel the expiry collector. Finalize
+                    // here instead of persisting an unresumable completed timer.
+                    finishFocusTimerLocked(nowEpochMillis = nowEpochMillis)
+                } else {
+                    repository.saveStudyTimer(snapshot.copy(
+                        remainingSeconds = paused.remainingSeconds,
+                        deadlineEpochMillis = null,
+                        isPaused = true,
+                    ))
+                }
             }
         }
     }
