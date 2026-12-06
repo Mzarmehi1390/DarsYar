@@ -23,6 +23,14 @@ class ExamHistoryAnalyticsTest {
             java.time.Instant.parse("2026-11-01T10:00:00Z"),
             ExamHistoryDateTime.parseInstant("2026-11-01T10:00:00", utc),
         )
+        assertEquals(
+            java.time.Instant.parse("2026-11-01T00:00:00Z"),
+            ExamHistoryDateTime.parseInstant("2026-11-01", utc),
+        )
+        assertEquals(
+            java.time.Instant.parse("2026-11-01T10:00:00.123Z"),
+            ExamHistoryDateTime.parseInstant("2026-11-01T10:00:00.123", utc),
+        )
         assertEquals(null, ExamHistoryDateTime.parseInstant("not-a-date", utc))
     }
 
