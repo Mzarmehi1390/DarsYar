@@ -13,6 +13,20 @@ class ExamHistoryAnalyticsTest {
     )
 
     @Test
+    fun historyDateTimeParsesUtcOffsetAndLocalIsoTimestamps() {
+        val utc = java.time.ZoneId.of("UTC")
+        assertEquals(
+            java.time.Instant.parse("2026-11-01T07:00:00Z"),
+            ExamHistoryDateTime.parseInstant("2026-11-01T10:00:00+03:00", utc),
+        )
+        assertEquals(
+            java.time.Instant.parse("2026-11-01T10:00:00Z"),
+            ExamHistoryDateTime.parseInstant("2026-11-01T10:00:00", utc),
+        )
+        assertEquals(null, ExamHistoryDateTime.parseInstant("not-a-date", utc))
+    }
+
+    @Test
     fun summarizeSeparatesAttemptCountFromScoredAttemptsAndOrdersTrend() {
         val results = listOf(
             result("third", "2026-11-03T10:00:00Z", 80.0),

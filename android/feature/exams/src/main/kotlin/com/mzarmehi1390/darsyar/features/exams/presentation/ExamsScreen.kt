@@ -64,6 +64,7 @@ import com.mzarmehi1390.darsyar.features.exams.domain.ExamPercentageCalculator
 import com.mzarmehi1390.darsyar.features.exams.domain.ExamDurationOperations
 import com.mzarmehi1390.darsyar.features.exams.domain.ExamSheetOperations
 import com.mzarmehi1390.darsyar.features.exams.domain.ExamHistoryAnalytics
+import com.mzarmehi1390.darsyar.features.exams.domain.ExamHistoryDateTime
 import com.mzarmehi1390.darsyar.features.exams.domain.ExamHistorySummary
 import com.mzarmehi1390.darsyar.features.exams.domain.ExamTakingState
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamResult
@@ -611,14 +612,16 @@ private fun formatExamDuration(durationSeconds: Int): String {
 }
 
 private fun historyTimestamp(value: String): Long =
-    runCatching { Instant.parse(value).toEpochMilli() }.getOrDefault(0L)
+    ExamHistoryDateTime.parseInstant(value)?.toEpochMilli() ?: 0L
 
-private fun formatHistoryDate(value: String): String = runCatching {
-    val localDateTime = Instant.parse(value).atZone(ZoneId.systemDefault())
+private fun formatHistoryDate(value: String): String {
+    val localDateTime = ExamHistoryDateTime.parseInstant(value)
+        ?.atZone(ZoneId.systemDefault())
+        ?: return value
     val jalaliDate = JalaliDate.fromGregorian(localDateTime.toLocalDate()).toDisplayString()
     val localTime = "%02d:%02d".format(localDateTime.hour, localDateTime.minute)
-    PersianDigits.toPersianDigits("$jalaliDate $localTime")
-}.getOrElse { value }
+    return PersianDigits.toPersianDigits("$jalaliDate $localTime")
+}
 
 @Composable
 private fun RenameExamDialog(
