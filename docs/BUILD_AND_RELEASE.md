@@ -13,20 +13,20 @@ The native Android Gradle project is rooted at `android/`. The legacy Flutter so
 | Application ID | `com.mzarmehi1390.darsyar` |
 | Namespace | `com.mzarmehi1390.darsyar` |
 | minSdk | 23 (Android 6.0) |
-| compileSdk | 36 |
+| compileSdk | 37 |
 | targetSdk | 36 |
 | versionCode | 2 |
 | versionName | 1.1.0 |
 | JDK | 17 |
 | Gradle | 9.6.0 |
 | Android Gradle Plugin | 9.5.0 |
-| Kotlin | 2.4.21 |
+| Kotlin | 2.2.21 |
 
 ## Build from a developer machine
 
 Requirements:
 - JDK 17.
-- Android SDK with API 36 platform and build tools.
+- Android SDK with API 37 platform and Build Tools 37.0.0.
 - Gradle 9.6.0 available on PATH.
 - Android SDK environment variables configured.
 
@@ -49,7 +49,7 @@ The workflow:
 1. Checks out the branch.
 2. Installs JDK 17.
 3. provisions Gradle 9.6.0.
-4. accepts Android SDK licenses and installs API 36/build tools.
+4. accepts Android SDK licenses and installs API 37 / Build Tools 37.0.0.
 5. runs debug APK assembly, unit tests and Android Lint.
 6. uploads the debug APK only after successful validation.
 
@@ -61,11 +61,11 @@ The application ID remains unchanged, but Android only permits an in-place updat
 
 ## Release checklist
 
-- [ ] Gradle wrapper launcher and JAR committed and verified.
-- [ ] Native CI passes.
+- [ ] Gradle wrapper launcher and JAR committed and verified (only `gradle-wrapper.properties` is currently tracked).
+- [ ] Fast CI and manually dispatched Full CI both pass on the final commit.
 - [ ] minSdk/targetSdk support policy confirmed.
 - [ ] Original release signing identity verified.
 - [ ] Migration from the last Flutter release tested on a device.
-- [ ] Backup/restore tested.
-- [ ] Release APK and AAB built and install-tested.
+- [ ] Backup export and restore tested end-to-end on a real Android device.
+- [ ] Release APK and AAB built and install-tested on supported Android versions.
 - [ ] No Flutter runtime or Dart build step is required by native CI.

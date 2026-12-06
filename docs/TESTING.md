@@ -1,6 +1,6 @@
 # Native Android Testing Strategy
 
-> Strategy and initial CI contract. A first pure Kotlin exam-scoring test suite has been added; broad native feature coverage is not yet available.
+> وضعیت مشاهده‌شده در شاخهٔ `feat/native-android-rebuild`: ۳۵ فایل تست Kotlin واحد در ماژول‌های app/core/feature و دو سناریوی Macrobenchmark وجود دارد. تست Compose UI مستقل فعلاً وجود ندارد؛ پوشش domain و persistence از پوشش کامل تعاملات صفحه‌ای بیشتر است.
 
 ## Test layers
 
@@ -31,7 +31,7 @@
 - Animation preference defaults and persistence.
 - Legacy preference migration does not overwrite an explicit native preference.
 
-### Compose UI tests
+### Compose UI tests — remaining gap
 - Four root destinations and selected navigation state.
 - RTL semantics and focus behavior.
 - Task/session creation, edit, completion and deletion.

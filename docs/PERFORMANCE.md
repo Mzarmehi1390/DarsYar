@@ -1,6 +1,6 @@
 # Native Performance Engineering Plan
 
-> Targets and measurement plan only. No native performance result has been measured yet. The current code is still a foundation build; no on-device profile exists.
+> وضعیت: مسیرهای اندازه‌گیری Macrobenchmark برای بازیابی فرایند آزمون و frame timing برنامه‌ریز در کد وجود دارند؛ اما در این ممیزی هیچ نتیجهٔ اندازه‌گیری قابل استناد برای commit فعلی دریافت نشده است. بنابراین هیچ ادعای FPS، مصرف RAM، باتری یا زمان startup ثبت نمی‌شود.
 
 ## Principles
 
@@ -8,7 +8,7 @@
 - Keep business work and disk operations off the main thread.
 - Keep frequently changing state local to the smallest possible Compose subtree.
 - Use immutable UI state and stable list keys.
-- Keep dense planner/exam content on solid surfaces; glass is limited to bounded visual chrome.
+- Follow the lightweight One UI 9-style native design: solid readable surfaces, standard Compose components and restrained transitions; no shader, refraction or heavy blur engine.
 - Do not reduce quality or disable animation solely to make a benchmark pass.
 
 ## Graphics budget
@@ -29,7 +29,7 @@ No unbounded bitmap cache. No full-screen blur by default. No per-frame shader r
 
 1. Cold start from process death.
 2. Warm start from background.
-3. Navigate through all four primary destinations.
+3. Navigate through all five primary destinations.
 4. Scroll planner with 100+ synthetic sessions/tasks.
 5. Open an exam with 200 questions and move through the question navigator.
 6. Toggle answers and review marks.
