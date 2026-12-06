@@ -3,7 +3,7 @@
 Audit date: 2026-12-06  
 Repository: `Mzarmehi1390/DarsYar`  
 Branch: `feat/native-android-rebuild`  
-Audited HEAD: `5aceab1fdfa7970008f8bada9eed6ecdd7d58502`
+Audited HEAD: `9566a3a545285dddb118240344c03b341ae2bab3`
 
 This audit records the repository state observed on the branch. Presence of a class or screen is not treated as proof of end-to-end feature parity.
 
@@ -16,19 +16,19 @@ This audit records the repository state observed on the branch. Presence of a cl
 - Five primary screens are wired in `NativeAppNavigation`: Dashboard, Planner, Exams, Statistics and Settings.
 - Planner includes task management, study sessions, weekly planning/copy and the focus timer. Exams includes answer sheets, exam-taking, answer-key editing, scoring/results/history, scheduling and the percentage calculator. Settings includes theme/animation preferences and backup/restore.
 - Shared One UI-inspired tokens/theme/components exist, with RTL forced at the app theme level and Jalali/Persian digit utilities in core.
-- Last observed Fast CI run `47656395656`, attempt 2, completed successfully for the audited HEAD. It ran architecture boundary checks and Gradle `test`; it did not package an APK or run the emulator Macrobenchmark suite.
+- Fast CI run `47661498299` completed successfully for HEAD `9566a3a`. Its job confirms architecture boundaries, debug APK assembly, Android UI-test Kotlin compilation, unit tests and Lint all passed. It uploaded generated Room schema snapshots as an artifact; the generated v5 file is not yet committed. No emulator execution is implied by this Fast CI result.
 
 ## Findings and release gates
 
 ### P0 — Validation accuracy
 
-1. The Fast CI step was named as if it ran compilation, unit tests and lint, but its command was only `gradle test`. This audit corrects it to run `:app:assembleDebug test lint` so the automatic gate matches its name and catches APK packaging/Lint failures.
-2. The Room database source declares schema version 5, while the only committed exported schema snapshot found in the tree is `2.json`. The Full CI schema gate is being moved to `5.json`; Fast CI now uploads the KSP-generated schema snapshots so the actual Room v5 export can be reviewed and committed, rather than fabricated.
-3. Full CI is configured for manual `workflow_dispatch` only. The latest observed success is Fast CI; it does not prove emulator process recovery, full APK packaging, or Room schema verification.
+1. Fast CI now runs `:app:assembleDebug :app:compileDebugAndroidTestKotlin test lint`, so APK packaging, Android UI-test compilation, unit tests and Lint are checked by the automatic gate.
+2. The Room database source declares schema version 5, while the only committed exported schema snapshot found in the tree is `2.json`. Fast CI uploads KSP-generated schema snapshots for review; the genuine v5 export still needs to be committed and the Full CI schema check must validate it.
+3. Full CI is configured for manual `workflow_dispatch` only. Fast CI success does not prove emulator process recovery, instrumented UI execution, or Room schema verification.
 
 ### P1 — Product and UI validation
 
-1. The five primary native destinations exist and use shared design-system primitives, but no dedicated Compose UI test source files were found. Critical interaction flows still need screen-level/instrumented coverage.
+1. A Compose navigation smoke test now verifies selection and visible screen titles for all five primary destinations. It also exercises both dashboard quick actions (planner and exams); this test has compiled successfully but still needs execution on an emulator.
 2. The Macrobenchmark module contains an active-exam cold-process recovery scenario and a planner frame-timing scenario. These must pass on the final HEAD; source presence alone is not validation.
 3. A full Flutter-to-Native interaction-by-interaction parity pass remains necessary for planner/task/session flows, exam lifecycle, answer-key/result recalculation, statistics, preferences and backup/restore.
 4. The One UI 9 direction is lightweight and standard Compose. Old documents that still prescribe Liquid Glass, AGSL or shader work must not override this product decision.
@@ -43,18 +43,16 @@ This audit records the repository state observed on the branch. Presence of a cl
 ### P2 — Delivery and performance
 
 1. Only `gradle-wrapper.properties` is tracked; wrapper launcher scripts/JAR are absent. A reproducible wrapper-based build is still a release-readiness item.
-2. No measured performance numbers for startup, frame timing, RAM or battery are recorded for the audited HEAD. Macrobenchmark scenarios exist but need a successful run and reviewed output.
+2. No measured performance numbers for startup, frame timing, RAM or battery are recorded for the current HEAD. Macrobenchmark scenarios exist but need a successful run and reviewed output.
 3. APK installation and launch on a real device, RTL/accessibility checks, compact screens and enlarged font-scale checks remain to be demonstrated.
 
 ## Execution order
 
-1. Correct automatic CI so it actually packages a debug APK and runs Lint as well as unit tests.
-2. Generate and commit the genuine Room v5 schema export, then update the Full CI schema check to validate that exact version.
-3. Run Full CI on the final branch head and resolve emulator/build/test failures.
-4. Add focused Compose UI tests for the five destinations and the highest-risk workflows.
-5. Complete Flutter-vs-Native parity review and real-device legacy migration + backup/restore checks.
-6. Profile startup, planner/exam interactions, memory and background timer behavior; optimize only measured bottlenecks.
-7. Verify signing continuity, build release artifacts and install-test them before calling the native rebuild release-ready.
+1. Generate and commit the genuine Room v5 schema export, then update the Full CI schema check to validate that exact version.
+2. Run Full CI on the final branch head and resolve emulator/build/test failures, including the Compose navigation and dashboard quick-action tests.
+3. Complete Flutter-vs-Native parity review and real-device legacy migration + backup/restore checks.
+4. Profile startup, planner/exam interactions, memory and background timer behavior; optimize only measured bottlenecks.
+5. Verify signing continuity, build release artifacts and install-test them before calling the native rebuild release-ready.
 
 ## Scope lock
 
