@@ -373,8 +373,9 @@ answerKeySheet?.let { sheet ->
     AnswerKeyDialog(
         sheet = sheet,
         onDismiss = { answerKeySheet = null },
-        onSave = { updated ->
+        onSave = { updated, onComplete ->
             viewModel.saveSheet(updated) { result ->
+                onComplete(result == ExamActionResult.Success)
                 scope.launch { snackbar.showSnackbar(result.toMessage()) }
                 if (result == ExamActionResult.Success) answerKeySheet = null
             }
@@ -426,12 +427,13 @@ historicalResult?.let { result ->
     AnswerKeyDialog(
         sheet = historySheet,
         onDismiss = { historicalResult = null },
-        onSave = { updated ->
+        onSave = { updated, onComplete ->
             viewModel.updateHistoricalAnswerKey(
                 resultId = result.id,
                 answerKey = updated.answerKey,
                 negativeMarking = updated.negativeMarking,
             ) { action ->
+                onComplete(action == ExamActionResult.Success)
                 scope.launch {
                     snackbar.showSnackbar(
                         if (action == ExamActionResult.Success) {
@@ -1243,13 +1245,14 @@ private fun ExamTakingDialog(
 private fun AnswerKeyDialog(
     sheet: ExamSheet,
     onDismiss: () -> Unit,
-    onSave: (ExamSheet) -> Unit,
+    onSave: (ExamSheet, (Boolean) -> Unit) -> Unit,
 ) {
     var answerKey by remember(sheet.id) { mutableStateOf(sheet.answerKey) }
     var negativeMarking by remember(sheet.id) { mutableStateOf(sheet.negativeMarking) }
+    var isSaving by remember(sheet.id) { mutableStateOf(false) }
 
     DarsYarAlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { if (!isSaving) onDismiss() },
         title = {
             Column(verticalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing)) {
                 Text("کلید پاسخ")
@@ -1262,7 +1265,7 @@ private fun AnswerKeyDialog(
                 verticalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = negativeMarking, onCheckedChange = { negativeMarking = it })
+                    Checkbox(checked = negativeMarking, onCheckedChange = { negativeMarking = it }, enabled = !isSaving)
                     Text("اعمال نمرهٔ منفی (هر ۳ غلط = ۱ درست)")
                 }
                 Row(
@@ -1281,7 +1284,7 @@ private fun AnswerKeyDialog(
                                 sheet.copy(answerKey = answerKey),
                             ).answerKey
                         },
-                        enabled = answerKey.isNotEmpty(),
+                        enabled = answerKey.isNotEmpty() && !isSaving,
                     ) {
                         Text("پاک‌کردن همه")
                     }
@@ -1325,6 +1328,7 @@ private fun AnswerKeyDialog(
                                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                             RadioButton(
                                                 selected = answerKey[question] == option,
+                                                enabled = !isSaving,
                                                 onClick = {
                                                     answerKey = ExamSheetOperations.setAnswerKeyOption(
                                                         sheet.copy(answerKey = answerKey),
@@ -1344,11 +1348,36 @@ private fun AnswerKeyDialog(
             }
         },
         confirmButton = {
-            Button(onClick = {
-                onSave(sheet.copy(answerKey = answerKey, negativeMarking = negativeMarking))
-            }) { Text("ذخیرهٔ کلید") }
+            Button(
+                onClick = {
+                    if (!isSaving) {
+                        isSaving = true
+                        onSave(sheet.copy(answerKey = answerKey, negativeMarking = negativeMarking)) {
+                            isSaving = false
+                        }
+                    }
+                },
+                enabled = !isSaving,
+            ) {
+                if (isSaving) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.width(18.dp).height(18.dp),
+                            strokeWidth = 2.dp,
+                        )
+                        Text("در حال ذخیره…")
+                    }
+                } else {
+                    Text("ذخیرهٔ کلید")
+                }
+            }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("انصراف") } },
+        dismissButton = {
+            TextButton(onClick = onDismiss, enabled = !isSaving) { Text("انصراف") }
+        },
     )
 }
 
