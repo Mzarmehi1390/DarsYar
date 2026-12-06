@@ -55,10 +55,10 @@ class ExamHistoryAnalyticsTest {
     }
 
     @Test
-    fun summarizeOrdersOffsetTimestampsByInstantRatherThanText() {
+    fun summarizeOrdersOffsetTimestampsByInstantRatherThanIdWhenOffsetsDiffer() {
         val results = listOf(
-            result("later", "2026-11-01T08:00:00Z", 80.0),
-            result("earlier", "2026-11-01T10:00:00+03:00", 40.0),
+            result("a-later", "2026-11-01T07:30:00Z", 80.0),
+            result("z-earlier", "2026-11-01T10:00:00+03:00", 40.0),
         )
 
         val summary = ExamHistoryAnalytics.summarize(results)

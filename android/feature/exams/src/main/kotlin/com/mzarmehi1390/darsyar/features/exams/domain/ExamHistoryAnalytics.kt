@@ -1,7 +1,6 @@
 package com.mzarmehi1390.darsyar.features.exams.domain
 
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamResult
-import java.time.Instant
 
 /** Lightweight, deterministic aggregates for the exam-history overview. */
 data class ExamHistorySummary(
@@ -33,5 +32,5 @@ object ExamHistoryAnalytics {
     }
 
     private fun timestamp(value: String): Long =
-        runCatching { Instant.parse(value).toEpochMilli() }.getOrDefault(0L)
+        ExamHistoryDateTime.parseInstant(value)?.toEpochMilli() ?: 0L
 }
