@@ -3,7 +3,7 @@
 Audit date: 2026-12-06  
 Repository: `Mzarmehi1390/DarsYar`  
 Branch: `feat/native-android-rebuild`  
-Audited HEAD: `9566a3a545285dddb118240344c03b341ae2bab3`
+Audited HEAD: `4f6fd06310822188f05244b0eb4781131d3606da`
 
 This audit records the repository state observed on the branch. Presence of a class or screen is not treated as proof of end-to-end feature parity.
 
@@ -16,19 +16,19 @@ This audit records the repository state observed on the branch. Presence of a cl
 - Five primary screens are wired in `NativeAppNavigation`: Dashboard, Planner, Exams, Statistics and Settings.
 - Planner includes task management, study sessions, weekly planning/copy and the focus timer. Exams includes answer sheets, exam-taking, answer-key editing, scoring/results/history, scheduling and the percentage calculator. Settings includes theme/animation preferences and backup/restore.
 - Shared One UI-inspired tokens/theme/components exist, with RTL forced at the app theme level and Jalali/Persian digit utilities in core.
-- Fast CI run `47661498299` completed successfully for HEAD `9566a3a`. Its job confirms architecture boundaries, debug APK assembly, Android UI-test Kotlin compilation, unit tests and Lint all passed. It uploaded generated Room schema snapshots as an artifact; the generated v5 file is not yet committed. No emulator execution is implied by this Fast CI result.
+- Fast CI run `47664122170` completed successfully for HEAD `4f6fd063`. Its job confirms architecture boundaries, debug APK assembly, Android UI-test Kotlin compilation, unit tests and Lint all passed. It uploaded generated Room schema snapshots as an artifact; the generated v5 file is not yet committed. No emulator execution is implied by this Fast CI result.
 
 ## Findings and release gates
 
 ### P0 — Validation accuracy
 
-1. Fast CI now runs `:app:assembleDebug :app:compileDebugAndroidTestKotlin test lint`, so APK packaging, Android UI-test compilation, unit tests and Lint are checked by the automatic gate.
+1. Fast CI runs `:app:assembleDebug :app:compileDebugAndroidTestKotlin test lint`, so APK packaging, Android UI-test compilation, unit tests and Lint are checked by the automatic gate.
 2. The Room database source declares schema version 5, while the only committed exported schema snapshot found in the tree is `2.json`. Fast CI uploads KSP-generated schema snapshots for review; the genuine v5 export still needs to be committed and the Full CI schema check must validate it.
 3. Full CI is configured for manual `workflow_dispatch` only. Fast CI success does not prove emulator process recovery, instrumented UI execution, or Room schema verification.
 
 ### P1 — Product and UI validation
 
-1. A Compose navigation smoke test now verifies selection and visible screen titles for all five primary destinations. It also exercises both dashboard quick actions (planner and exams); this test has compiled successfully but still needs execution on an emulator.
+1. A Compose navigation smoke test verifies selection and rendered screen titles for all five primary destinations. Matching page titles that duplicate bottom-navigation labels are asserted as a pair to avoid ambiguous single-node selectors. The test also exercises both dashboard quick actions (planner and exams); it has compiled successfully but still needs execution on an emulator.
 2. The Macrobenchmark module contains an active-exam cold-process recovery scenario and a planner frame-timing scenario. These must pass on the final HEAD; source presence alone is not validation.
 3. A full Flutter-to-Native interaction-by-interaction parity pass remains necessary for planner/task/session flows, exam lifecycle, answer-key/result recalculation, statistics, preferences and backup/restore.
 4. The One UI 9 direction is lightweight and standard Compose. Old documents that still prescribe Liquid Glass, AGSL or shader work must not override this product decision.

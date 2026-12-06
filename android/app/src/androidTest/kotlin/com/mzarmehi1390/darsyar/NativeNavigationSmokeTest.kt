@@ -1,11 +1,12 @@
 package com.mzarmehi1390.darsyar
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -34,7 +35,12 @@ class NativeNavigationSmokeTest {
             val navigationItem = composeRule.onNode(hasText(label) and hasClickAction())
             navigationItem.performClick()
             navigationItem.assertIsSelected()
-            composeRule.onNodeWithText(screenTitle).assertIsDisplayed()
+
+            // Page titles matching their bottom-navigation labels produce two
+            // semantic text nodes; the distinct dashboard/statistics titles produce one.
+            composeRule.onAllNodesWithText(screenTitle).assertCountEquals(
+                expectedSize = if (label == screenTitle) 2 else 1,
+            )
         }
     }
 
@@ -45,13 +51,13 @@ class NativeNavigationSmokeTest {
         composeRule.onNodeWithText("رفتن به برنامه‌ریز ←")
             .performScrollTo()
             .performClick()
-        composeRule.onNodeWithText("برنامه‌ریز").assertIsDisplayed()
+        composeRule.onAllNodesWithText("برنامه‌ریز").assertCountEquals(2)
 
         composeRule.onNode(hasText("خانه") and hasClickAction()).performClick()
         composeRule.onNodeWithText("رفتن به آزمون‌ها ←")
             .performScrollTo()
             .performClick()
-        composeRule.onNodeWithText("آزمون‌ها").assertIsDisplayed()
+        composeRule.onAllNodesWithText("آزمون‌ها").assertCountEquals(2)
     }
 
     private fun waitForNavigation() {
