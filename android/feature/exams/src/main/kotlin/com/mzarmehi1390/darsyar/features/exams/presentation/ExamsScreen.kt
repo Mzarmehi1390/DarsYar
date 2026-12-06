@@ -90,6 +90,7 @@ fun ExamsScreen(viewModel: ExamViewModel) {
     var renameSheet by remember { mutableStateOf<ExamSheet?>(null) }
     var scheduleSheet by remember { mutableStateOf<ExamSheet?>(null) }
     var deleteSheet by remember { mutableStateOf<ExamSheet?>(null) }
+    var isDeletingSheet by remember { mutableStateOf(false) }
     val historySummary = remember(state.results) { ExamHistoryAnalytics.summarize(state.results) }
     // The timer updates once per second; keep list derivations tied to their source data.
     val orderedResults = remember(state.results) {
@@ -390,18 +391,23 @@ deleteSheet?.let { sheet ->
     DeleteExamSheetDialog(
         sheet = sheet,
         linkedHistoryCount = linkedHistoryCount,
-        onDismiss = { deleteSheet = null },
+        isDeleting = isDeletingSheet,
+        onDismiss = { if (!isDeletingSheet) deleteSheet = null },
         onConfirm = {
-            viewModel.deleteSheet(sheet.id) { result ->
-                scope.launch {
-                    snackbar.showSnackbar(
-                        if (result == ExamActionResult.Success) {
-                            "برگهٔ آزمون و تاریخچهٔ مرتبط حذف شدند"
-                        } else result.toMessage(),
-                    )
+            if (!isDeletingSheet) {
+                isDeletingSheet = true
+                viewModel.deleteSheet(sheet.id) { result ->
+                    isDeletingSheet = false
+                    scope.launch {
+                        snackbar.showSnackbar(
+                            if (result == ExamActionResult.Success) {
+                                "برگهٔ آزمون و تاریخچهٔ مرتبط حذف شدند"
+                            } else result.toMessage(),
+                        )
+                    }
+                    if (result == ExamActionResult.Success) deleteSheet = null
                 }
             }
-            deleteSheet = null
         },
     )
 }
