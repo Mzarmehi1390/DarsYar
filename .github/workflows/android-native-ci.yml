@@ -4,9 +4,15 @@ concurrency:
   group: native-android-full-${{ github.ref }}
   cancel-in-progress: true
 
-# Run this workflow manually at the end of a development milestone or before release.
-# Fast CI runs automatically on each relevant push and pull request.
+# Run on the native rebuild branch and keep manual dispatch available.
 on:
+  push:
+    branches:
+      - feat/native-android-rebuild
+    paths:
+      - "android/**"
+      - ".github/workflows/android-native-ci.yml"
+      - "scripts/check-feature-dependencies.sh"
   workflow_dispatch:
 
 permissions:
