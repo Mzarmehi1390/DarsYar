@@ -32,7 +32,7 @@ class ExamProcessRecoveryTest {
                 // Launch the app's exported activity explicitly during setup. Going through
                 // the Pixel Launcher here made the test depend on launcher responsiveness.
                 device.executeShellCommand("am start -W -n $TARGET_PACKAGE/.MainActivity")
-                waitForDescription("darsyar_nav_exams")
+                waitForText("آزمون‌ها")
 
                 openExams()
                 // A previously active exam is intentionally auto-resumed by ExamsScreen.
@@ -116,7 +116,9 @@ class ExamProcessRecoveryTest {
     }
 
     private fun MacrobenchmarkScope.openExams() {
-        clickDescription("darsyar_nav_exams")
+        // The bottom navigation exposes its localized label as the accessible text;
+        // it does not publish an internal darsyar_nav_* content description.
+        clickText("آزمون‌ها")
     }
 
     private fun MacrobenchmarkScope.waitForDescription(value: String) {
