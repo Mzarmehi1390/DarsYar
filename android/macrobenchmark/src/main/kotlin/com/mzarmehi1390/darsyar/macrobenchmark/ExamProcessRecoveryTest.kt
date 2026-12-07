@@ -35,10 +35,12 @@ class ExamProcessRecoveryTest {
                 waitForText("آزمون‌ها")
 
                 openExams()
-                // A previously active exam is intentionally auto-resumed by ExamsScreen.
-                // Dismiss that restored dialog before creating this test's isolated exam.
-                if (device.wait(Until.hasObject(By.text("ذخیره و خروج")), 2_000L)) {
-                    clickText("ذخیره و خروج")
+                // A previously active exam may be reopened as a modal immediately
+                // after navigation. Back invokes the dialog's real dismiss callback,
+                // which pauses and persists that session before the isolated scenario.
+                if (device.wait(Until.hasObject(By.text("توقف موقت")), 2_000L)) {
+                    device.pressBack()
+                    waitForText("برگه‌های ذخیره‌شده")
                 }
                 waitForDescription("darsyar_exam_create")
                 clickDescription("darsyar_exam_create")
