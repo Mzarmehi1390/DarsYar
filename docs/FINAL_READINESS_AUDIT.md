@@ -1,9 +1,9 @@
 # DarsYar — Full Project Readiness Audit
 
-Audit date: 2026-12-06  
+Audit date: 2026-12-07  
 Repository: `Mzarmehi1390/DarsYar`  
 Branch: `feat/native-android-rebuild`  
-Audited HEAD: `4f6fd06310822188f05244b0eb4781131d3606da`
+Audited HEAD before this audit update: `a0344f510c12cf5c60e3b0f8e2d9601f63354430`
 
 This audit records the repository state observed on the branch. Presence of a class or screen is not treated as proof of end-to-end feature parity.
 
@@ -16,15 +16,17 @@ This audit records the repository state observed on the branch. Presence of a cl
 - Five primary screens are wired in `NativeAppNavigation`: Dashboard, Planner, Exams, Statistics and Settings.
 - Planner includes task management, study sessions, weekly planning/copy and the focus timer. Exams includes answer sheets, exam-taking, answer-key editing, scoring/results/history, scheduling and the percentage calculator. Settings includes theme/animation preferences and backup/restore.
 - Shared One UI-inspired tokens/theme/components exist, with RTL forced at the app theme level and Jalali/Persian digit utilities in core.
-- Fast CI run `47664122170` completed successfully for HEAD `4f6fd063`. Its job confirms architecture boundaries, debug APK assembly, Android UI-test Kotlin compilation, unit tests and Lint all passed. It uploaded generated Room schema snapshots as an artifact; the generated v5 file is not yet committed. No emulator execution is implied by this Fast CI result.
+- Fast CI run `47671901779` completed successfully for commit `cc13f297`. Its job confirms architecture boundaries, debug APK assembly, Android UI-test Kotlin compilation, unit tests and Lint all passed. This does not imply emulator execution.
+- The genuine Room v5 schema export is now committed at `android/core/database/schemas/com.mzarmehi1390.darsyar.core.database.DarsYarDatabase/5.json` (schema version 5, identity hash `c7a97fc19cb801658a522a5e293743ca`). It was fetched back from GitHub and parsed successfully after commit `d0bddda`.
+- Full CI now runs automatically on pushes to `feat/native-android-rebuild` that touch Android sources, the Full CI workflow or the dependency-boundary script; manual dispatch remains enabled. Full CI run `47855240025` was observed in progress on commit `a0344f5`. Fast CI run `47855153988` for the schema commit was also still active when this audit was updated.
 
 ## Findings and release gates
 
 ### P0 — Validation accuracy
 
 1. Fast CI runs `:app:assembleDebug :app:compileDebugAndroidTestKotlin test lint`, so APK packaging, Android UI-test compilation, unit tests and Lint are checked by the automatic gate.
-2. The Room database source declares schema version 5, while the only committed exported schema snapshot found in the tree is `2.json`. Fast CI uploads KSP-generated schema snapshots for review; the genuine v5 export still needs to be committed and the Full CI schema check must validate it.
-3. Full CI is configured for manual `workflow_dispatch` only. Fast CI success does not prove emulator process recovery, instrumented UI execution, or Room schema verification.
+2. Room v5 schema tracking is now present and its committed file is verified. Full CI still needs to pass its export-diff check on the current branch head.
+3. Full CI includes dependency boundaries, build/unit tests/lint, emulator process-death recovery, Room schema export/commit checks and debug APK artifact upload. A running workflow is not counted as a pass; review its final result before treating these gates as complete.
 
 ### P1 — Product and UI validation
 
@@ -37,7 +39,7 @@ This audit records the repository state observed on the branch. Presence of a cl
 
 1. The legacy Flutter SharedPreferences file/key assumptions still require verification against a real installed legacy build.
 2. Backup export and restore need end-to-end validation on an Android device, including malformed input, cancellation, replacement confirmation and failure recovery.
-3. Room migrations 1→2→3→4→5 have migration code and Robolectric coverage, but current exported schema snapshot tracking is stale as noted above.
+3. Room migrations 1→2→3→4→5 have migration code and Robolectric coverage. The v5 schema snapshot is now committed; the Full CI schema/export comparison remains to be completed.
 4. Release signing continuity is unknown. Same application ID does not guarantee in-place update compatibility without the original signing identity.
 
 ### P2 — Delivery and performance
@@ -48,11 +50,10 @@ This audit records the repository state observed on the branch. Presence of a cl
 
 ## Execution order
 
-1. Generate and commit the genuine Room v5 schema export, then update the Full CI schema check to validate that exact version.
-2. Run Full CI on the final branch head and resolve emulator/build/test failures, including the Compose navigation and dashboard quick-action tests.
-3. Complete Flutter-vs-Native parity review and real-device legacy migration + backup/restore checks.
-4. Profile startup, planner/exam interactions, memory and background timer behavior; optimize only measured bottlenecks.
-5. Verify signing continuity, build release artifacts and install-test them before calling the native rebuild release-ready.
+1. Finish the active Full CI run and resolve any build, unit-test, lint, emulator or schema-check failures.
+2. Complete Flutter-vs-Native parity review and real-device legacy migration + backup/restore checks.
+3. Profile startup, planner/exam interactions, memory and background timer behavior; optimize only measured bottlenecks.
+4. Verify signing continuity, build release artifacts and install-test them before calling the native rebuild release-ready.
 
 ## Scope lock
 
