@@ -85,7 +85,21 @@ jobs:
           profile: pixel_2
           emulator-boot-timeout: 600
           disable-linux-hw-accel: false
-          script: gradle --no-daemon --stacktrace -p android :macrobenchmark:connectedCheck
+          script: |
+            set +e
+            gradle --no-daemon --stacktrace -p android :macrobenchmark:connectedCheck
+            status=$?
+            if [ "$status" -ne 0 ]; then
+              # The result XML is the only place that carries the real assertion
+              # message. Print it into the job log so a failure stays diagnosable
+              # without downloading the diagnostics artifact.
+              echo "===== Android emulator errors ====="
+              adb -s emulator-5554 logcat -d -t 120 '*:E' 2>/dev/null || true
+              echo "===== Macrobenchmark result XML ====="
+              find android/macrobenchmark/build/outputs/androidTest-results -name '*.xml' -print -exec cat {} \; 2>/dev/null || true
+              echo "===== End of macrobenchmark diagnostics ====="
+            fi
+            exit "$status"
 
       - name: Upload emulator test diagnostics
         if: always()
