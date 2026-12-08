@@ -36,10 +36,13 @@ class ExamProcessRecoveryTest {
 
                 openExams()
                 // A previously active exam may be reopened as a modal immediately
-                // after navigation. Back invokes the dialog's real dismiss callback,
-                // which pauses and persists that session before the isolated scenario.
+                // after navigation. Use its explicit pause and save-and-exit actions:
+                // this follows the same persisted user path without relying on the
+                // Activity's platform Back dispatch while a Compose dialog is open.
                 if (device.wait(Until.hasObject(By.text("توقف موقت")), 2_000L)) {
-                    device.pressBack()
+                    clickText("توقف موقت")
+                    waitForText("ادامهٔ زمان")
+                    clickText("ذخیره و خروج")
                     waitForText("برگه‌های ذخیره‌شده")
                 }
                 waitForDescription("darsyar_exam_create")
