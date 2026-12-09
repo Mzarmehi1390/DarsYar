@@ -246,7 +246,7 @@ Scaffold(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         style = MaterialTheme.typography.bodySmall,
                                     )
-                                    Button(onClick = { showAddSheet = true }) { Text("ساخت پاسخ‌برگ") }
+                                    Button(onClick = { showAddSheet = true }) { Text("ایجاد پاسخ‌برگ") }
                                 }
                             }
                         }
@@ -849,21 +849,20 @@ private fun AddExamSheetDialog(
     DarsYarAlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.semantics { contentDescription = "darsyar_exam_creation_dialog" },
-        title = { Text("مشخصات آزمون") },
+        title = { Text("برگهٔ آزمون جدید") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing)) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it.take(100) },
                     label = { Text("نام آزمون") },
-                    placeholder = { Text("مثلاً آزمون فصل اول ریاضی") },
                     modifier = Modifier.fillMaxWidth().semantics { contentDescription = "darsyar_exam_name" },
                     singleLine = true,
                 )
                 OutlinedTextField(
                     value = count,
                     onValueChange = { count = PersianDigits.toPersianDigits(PersianDigits.toLatinDigits(it).filter(Char::isDigit).take(3)) },
-                    label = { Text("تعداد سؤال (۱ تا ۲۰۰)") },
+                    label = { Text("تعداد سؤال") },
                     modifier = Modifier.fillMaxWidth().semantics { contentDescription = "darsyar_exam_question_count" },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
@@ -922,14 +921,7 @@ private fun AddExamSheetDialog(
                         checked = negativeMarking,
                         onCheckedChange = { negativeMarking = it },
                     )
-                    Column(verticalArrangement = Arrangement.spacedBy(DarsYarTokens.microContentSpacing)) {
-                        Text("محاسبه با نمرهٔ منفی")
-                        Text(
-                            "هر سه پاسخ غلط، معادل یک پاسخ درست کسر می‌شود.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                    Text("اعمال نمرهٔ منفی")
                 }
                 androidx.compose.material3.OutlinedButton(onClick = { showDatePicker = true }, modifier = Modifier.fillMaxWidth()) {
                     Text(selectedDateMillis?.let { millis ->
@@ -946,13 +938,8 @@ private fun AddExamSheetDialog(
                             contentDescription = "darsyar_exam_configure_answer_key"
                         },
                     )
-                    Text("کلید پاسخ اختیاری")
+                    Text("ورود کلید پاسخ پس از ساخت")
                 }
-                Text(
-                    "ثبت کلید پاسخ اختیاری است و می‌توانی بعد از آزمون آن را وارد کنی.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
         },
         confirmButton = {
@@ -974,7 +961,7 @@ private fun AddExamSheetDialog(
                     parsedCount != null && parsedCount in 1..200 &&
                     parsedDuration != null,
             ) {
-                Text("ساخت پاسخ‌برگ و شروع آزمون")
+                Text("ذخیره")
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("انصراف") } },
