@@ -4,20 +4,21 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
+import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
-import androidx.compose.material3.Typography
-import androidx.compose.material3.Shapes
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.unit.sp
 
 private val DarsYarShapes = Shapes(
     extraSmall = RoundedCornerShape(12.dp),
@@ -28,42 +29,54 @@ private val DarsYarShapes = Shapes(
 )
 
 private val LightColors = lightColorScheme(
-    primary = DarsYarTokens.lightPrimary,
-    onPrimary = DarsYarTokens.lightOnPrimary,
-    secondary = DarsYarTokens.lightSecondary,
-    tertiary = DarsYarTokens.lightTertiary,
+    primary = DarsYarTokens.accent,
+    onPrimary = androidx.compose.ui.graphics.Color.White,
+    secondary = DarsYarTokens.secondaryBlue,
+    tertiary = DarsYarTokens.tertiaryViolet,
     background = DarsYarTokens.lightBackground,
     surface = DarsYarTokens.lightSurface,
-    surfaceVariant = DarsYarTokens.lightSurfaceVariant,
-    surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFF8F9FB),
-    surfaceContainer = Color(0xFFF0F2F5),
-    surfaceContainerHigh = Color(0xFFE9EDF2),
-    surfaceContainerHighest = Color(0xFFE2E7ED),
+    surfaceVariant = DarsYarTokens.lightSurfaceRaised,
+    surfaceContainerLowest = androidx.compose.ui.graphics.Color(0xFFFFFFFF),
+    surfaceContainerLow = androidx.compose.ui.graphics.Color(0xFFF5F8FD),
+    surfaceContainer = DarsYarTokens.lightCanvas,
+    surfaceContainerHigh = androidx.compose.ui.graphics.Color(0xFFE4EEF7),
+    surfaceContainerHighest = DarsYarTokens.lightSurfaceRaised,
     outline = DarsYarTokens.lightOutline,
-    outlineVariant = Color(0xFFE4E8EE),
-    onSurface = Color(0xFF191E24),
-    onSurfaceVariant = Color(0xFF5E6874),
+    outlineVariant = androidx.compose.ui.graphics.Color(0xFFC9D8E4),
+    onSurface = DarsYarTokens.lightText,
+    onSurfaceVariant = DarsYarTokens.lightMuted,
 )
 
 private val DarkColors = darkColorScheme(
-    primary = DarsYarTokens.darkPrimary,
-    onPrimary = DarsYarTokens.darkOnPrimary,
-    secondary = DarsYarTokens.darkSecondary,
-    tertiary = DarsYarTokens.darkTertiary,
+    primary = DarsYarTokens.accentLight,
+    onPrimary = androidx.compose.ui.graphics.Color(0xFF092016),
+    secondary = androidx.compose.ui.graphics.Color(0xFF9BC4E8),
+    tertiary = androidx.compose.ui.graphics.Color(0xFFB8A8EE),
     background = DarsYarTokens.darkBackground,
     surface = DarsYarTokens.darkSurface,
-    surfaceVariant = DarsYarTokens.darkSurfaceVariant,
-    surfaceContainerLowest = Color(0xFF14191F),
-    surfaceContainerLow = Color(0xFF1B2027),
-    surfaceContainer = Color(0xFF20262E),
-    surfaceContainerHigh = Color(0xFF292F37),
-    surfaceContainerHighest = Color(0xFF343B45),
+    surfaceVariant = DarsYarTokens.darkSurfaceRaised,
+    surfaceContainerLowest = androidx.compose.ui.graphics.Color(0xFF0A1321),
+    surfaceContainerLow = DarsYarTokens.darkCanvas,
+    surfaceContainer = androidx.compose.ui.graphics.Color(0xFF16273A),
+    surfaceContainerHigh = androidx.compose.ui.graphics.Color(0xFF1D3047),
+    surfaceContainerHighest = DarsYarTokens.darkSurfaceRaised,
     outline = DarsYarTokens.darkOutline,
-    outlineVariant = Color(0xFF343C46),
-    onSurface = Color(0xFFE5EAF0),
-    onSurfaceVariant = Color(0xFFBAC3CE),
+    outlineVariant = androidx.compose.ui.graphics.Color(0xFF33475C),
+    onSurface = DarsYarTokens.darkText,
+    onSurfaceVariant = DarsYarTokens.darkMuted,
 )
+
+private val DarsYarTypography = Typography().let { base ->
+    base.copy(
+        headlineMedium = base.headlineMedium.copy(
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-0.4).sp,
+        ),
+        titleLarge = base.titleLarge.copy(fontWeight = FontWeight.SemiBold),
+        titleMedium = base.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+        labelLarge = base.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+    )
+}
 
 /** App-wide motion preference consumed by size-changing Compose components. */
 val LocalDarsYarAnimationsEnabled = compositionLocalOf { true }
@@ -86,7 +99,7 @@ fun DarsYarTheme(
     ) {
         MaterialTheme(
             colorScheme = if (darkTheme) DarkColors else LightColors,
-            typography = Typography(),
+            typography = DarsYarTypography,
             shapes = DarsYarShapes,
             content = content,
         )

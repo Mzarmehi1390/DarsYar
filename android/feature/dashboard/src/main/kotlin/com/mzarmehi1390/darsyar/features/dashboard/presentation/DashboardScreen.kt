@@ -1,24 +1,33 @@
 package com.mzarmehi1390.darsyar.features.dashboard.presentation
 
-import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSectionTitle
-import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
-import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
-import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
-import com.mzarmehi1390.darsyar.core.designsystem.DarsYarAlertDialog
-
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -32,30 +41,34 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
-import com.mzarmehi1390.darsyar.features.dashboard.domain.DashboardTaskSummary
-import com.mzarmehi1390.darsyar.features.dashboard.domain.DashboardTodaySummary
-import com.mzarmehi1390.darsyar.core.common.models.StudyTask
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarAlertDialog
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSectionTitle
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
+import com.mzarmehi1390.darsyar.core.designsystem.LocalDarsYarAnimationsEnabled
 import com.mzarmehi1390.darsyar.core.designsystem.PlannerTaskCard
 import com.mzarmehi1390.darsyar.core.designsystem.TaskEditorDialog
+import com.mzarmehi1390.darsyar.core.common.models.StudyTask
+import com.mzarmehi1390.darsyar.features.dashboard.domain.DashboardTaskSummary
 import kotlinx.coroutines.launch
-import java.time.LocalDate
-
-data class DashboardUpcomingExam(val name: String, val scheduledDate: String)
 
 data class DashboardUiState(
     val tasks: List<StudyTask> = emptyList(),
-    val upcomingExam: DashboardUpcomingExam? = null,
-    val todaySummary: DashboardTodaySummary = DashboardTodaySummary(emptyList(), emptyList()),
     val isLoading: Boolean = true,
     val errorMessage: String? = null,
 )
@@ -72,24 +85,24 @@ private fun DashboardActionResult.toUserMessage(): String = when (this) {
     is DashboardActionResult.Failure -> cause.message ?: "عملیات ناموفق بود"
 }
 
+/**
+ * Home page, rebuilt to follow Flutter's dashboard: page heading, the progress
+ * hero card, the two quick actions and the upcoming tasks. Nothing here reads
+ * the exam or planner schedule, because Flutter keeps those on their own pages.
+ */
 @Composable
 fun DashboardScreen(
     state: DashboardUiState,
     onPlanner: () -> Unit,
     onExams: () -> Unit,
     onToggleTask: (StudyTask) -> Unit,
-    onToggleSession: (com.mzarmehi1390.darsyar.core.common.models.StudySession) -> Unit,
     onSaveTask: (StudyTask, (DashboardActionResult) -> Unit) -> Unit,
     onDeleteTask: (String, (DashboardActionResult) -> Unit) -> Unit,
 ) {
     val tasks = state.tasks
     val errorMessage = state.errorMessage
-    // One bounded pass computes every dashboard aggregate; the pending preview
-    // never materializes more than three task references.
+    // One bounded pass computes every dashboard aggregate.
     val summary = remember(tasks) { DashboardTaskSummary.from(tasks) }
-    val completedCount = summary.completedCount
-    val pendingTasks = summary.pendingTasks
-    val progress = summary.progress
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var editingTask by remember { mutableStateOf<StudyTask?>(null) }
@@ -101,12 +114,16 @@ fun DashboardScreen(
         containerColor = Color.Transparent,
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
-    Box(Modifier.fillMaxSize().padding(padding)) {
         LazyColumn(
-            modifier = Modifier.fillMaxSize().testTag("darsyar_dashboard_scroll_container"),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .testTag("darsyar_dashboard_scroll_container"),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                horizontal = DarsYarTokens.pageHorizontalPadding,
-                vertical = DarsYarTokens.pageVerticalPadding,
+                start = DarsYarTokens.pageHorizontalPadding,
+                end = DarsYarTokens.pageHorizontalPadding,
+                top = DarsYarTokens.pageVerticalPadding,
+                bottom = DarsYarTokens.pageBottomClearance,
             ),
             verticalArrangement = Arrangement.spacedBy(DarsYarTokens.sectionSpacing),
         ) {
@@ -114,113 +131,60 @@ fun DashboardScreen(
                 DarsYarPageHeader(
                     title = "درس‌یار",
                     subtitle = "برنامه‌ریزی هوشمند برای یادگیری بهتر",
+                    icon = Icons.Filled.List,
                 )
             }
             item {
-                DarsYarSurface(
-                    modifier = Modifier.fillMaxWidth(),
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                ) {
-                    Column(Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding), verticalArrangement = Arrangement.spacedBy(DarsYarTokens.cardContentSpacing)) {
-                        DarsYarSectionTitle("تمرکز امروز · پیشرفت کارها")
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                            Text("${PersianDigits.format(completedCount)} از ${PersianDigits.format(summary.totalCount)} کار انجام‌شده")
-                            Text(if (tasks.isEmpty()) "—" else "${PersianDigits.format(summary.progressPercent)}٪", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-                        }
-                        LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
-                        when {
-                            state.isLoading -> Text("در حال دریافت اطلاعات…", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            errorMessage != null -> Text(errorMessage, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                            tasks.isEmpty() -> Text("هنوز کاری ثبت نکرده‌ای. از برنامه‌ریز اولین کار خودت را اضافه کن.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            else -> Text("${PersianDigits.format(summary.remainingCount)} کار باقی مانده است.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                }
+                DashboardProgressCard(
+                    completedCount = summary.completedCount,
+                    totalCount = summary.totalCount,
+                    progress = summary.progress,
+                    progressPercent = summary.progressPercent,
+                )
             }
-            state.upcomingExam?.let { exam ->
-                item(key = "dashboard-upcoming-exam") {
-                    DarsYarSurface(
-                        modifier = Modifier.fillMaxWidth(),
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                    ) {
-                        Column(Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding), verticalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing)) {
-                            Text("آزمون پیشِ رو", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                            Text(exam.name, style = MaterialTheme.typography.bodyLarge)
-                            val formattedDate = runCatching {
-                                com.mzarmehi1390.darsyar.core.common.JalaliDate
-                                    .fromGregorian(LocalDate.parse(exam.scheduledDate)).toDisplayString()
-                            }.getOrDefault(exam.scheduledDate)
-                            Text(
-                                "تاریخ: ${PersianDigits.toPersianDigits(formattedDate)}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            item { DarsYarSectionTitle("دسترسی سریع") }
+            item {
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val compact = maxWidth < 350.dp
+                    if (compact) {
+                        Column(verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing)) {
+                            DashboardQuickAction(
+                                icon = Icons.Filled.DateRange,
+                                title = "برنامه‌ریزی درسی",
+                                subtitle = "مدیریت وظایف",
+                                tint = Color(0xFFDDF5E9),
+                                compact = true,
+                                onClick = onPlanner,
+                                modifier = Modifier.fillMaxWidth(),
                             )
-                            TextButton(onClick = onExams) { Text("مشاهدهٔ آزمون‌ها") }
+                            DashboardQuickAction(
+                                icon = Icons.Filled.Check,
+                                title = "پاسخ‌برگ آزمون",
+                                subtitle = "ثبت پاسخ‌ها",
+                                tint = Color(0xFFD5F0E8),
+                                compact = true,
+                                onClick = onExams,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
                         }
-                    }
-                }
-            }
-            item(key = "dashboard-today-plan") {
-                DarsYarSurface(
-                    modifier = Modifier.fillMaxWidth(),
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                ) {
-                    Column(Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding), verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing)) {
-                        Text("برنامهٔ امروز", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                        if (state.todaySummary.sessions.isEmpty() && state.todaySummary.dueTasks.isEmpty()) {
-                            Text("برای امروز جلسهٔ مطالعه یا تکلیف زمان‌بندی‌شده‌ای نداری.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                        }
-                        state.todaySummary.sessions.forEach { session ->
-                            Row(
-                                Modifier.fillMaxWidth()
-                                    .padding(vertical = DarsYarTokens.compactContentSpacing)
-                                    .semantics {
-                                        contentDescription = "جلسهٔ مطالعه ${session.title}، درس ${session.subject}"
-                                        stateDescription = if (session.completed) "انجام‌شده" else "انجام‌نشده"
-                                    }
-                                    .clickable(role = Role.Button) { onToggleSession(session) },
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DarsYarTokens.microContentSpacing)) {
-                                    Text(session.title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                                    Text(session.subject, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                }
-                                val hour = session.startMinutes / 60
-                                val minute = (session.startMinutes % 60).toString().padStart(2, '0')
-                                Text(
-                                    PersianDigits.toPersianDigits("${hour.toString().padStart(2, '0')}:$minute"),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.primary,
-                                )
-                                if (session.completed) Text("انجام‌شده", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary)
-                            }
-                        }
-                        if (state.todaySummary.dueTasks.isNotEmpty()) {
-                            Text("تکالیف امروز", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-                            state.todaySummary.dueTasks.forEach { task ->
-                                Row(
-                                    Modifier.fillMaxWidth()
-                                        .padding(vertical = DarsYarTokens.compactContentSpacing)
-                                        .semantics {
-                                            contentDescription = "تکلیف ${task.title}، درس ${task.subject}"
-                                            stateDescription = if (task.done) "انجام‌شده" else "باقی‌مانده"
-                                        }
-                                        .clickable(role = Role.Button) { onToggleTask(task) },
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DarsYarTokens.microContentSpacing)) {
-                                        Text(task.title, style = MaterialTheme.typography.bodyMedium)
-                                        Text(task.subject, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    }
-                                    Text(
-                                        if (task.done) "انجام‌شده" else "باقی‌مانده",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = if (task.done) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
-                                    )
-                                }
-                            }
+                    } else {
+                        Row(horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.cardSpacing)) {
+                            DashboardQuickAction(
+                                icon = Icons.Filled.DateRange,
+                                title = "برنامه‌ریزی درسی",
+                                subtitle = "مدیریت وظایف",
+                                tint = Color(0xFFDDF5E9),
+                                onClick = onPlanner,
+                                modifier = Modifier.weight(1f),
+                            )
+                            DashboardQuickAction(
+                                icon = Icons.Filled.Check,
+                                title = "پاسخ‌برگ آزمون",
+                                subtitle = "ثبت پاسخ‌ها",
+                                tint = Color(0xFFD5F0E8),
+                                onClick = onExams,
+                                modifier = Modifier.weight(1f),
+                            )
                         }
                     }
                 }
@@ -230,23 +194,37 @@ fun DashboardScreen(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    DarsYarSectionTitle("کارهای پیشِ رو")
-                    Spacer(Modifier.weight(1f))
+                    Text(
+                        text = "وظایف پیش رو",
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
                     TextButton(onClick = onPlanner) { Text("مشاهده همه") }
                 }
             }
-            if (state.isLoading) {
-                item { Text("در حال بارگذاری کارها…", color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            } else if (pendingTasks.isEmpty()) {
-                item {
+            when {
+                state.isLoading -> item {
                     Text(
-                        if (tasks.isEmpty()) "با افزودن کار در برنامه‌ریز، آن‌ها را اینجا دنبال کن."
-                        else "عالی است؛ فعلاً کار ناتمامی نداری.",
+                        "در حال بارگذاری کارها…",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-            } else {
-                items(pendingTasks, key = StudyTask::id) { task ->
+                errorMessage != null -> item {
+                    Text(
+                        errorMessage,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+                summary.pendingTasks.isEmpty() -> item {
+                    DashboardEmptyTasks(
+                        title = "هنوز وظیفه‌ای ثبت نشده",
+                        subtitle = "از بخش برنامه‌ریزی، اولین وظیفه‌ات را اضافه کن.",
+                    )
+                }
+                else -> items(summary.pendingTasks, key = StudyTask::id) { task ->
                     PlannerTaskCard(
                         task = task,
                         onToggle = { onToggleTask(task) },
@@ -255,59 +233,13 @@ fun DashboardScreen(
                     )
                 }
             }
-            // Quick actions are independent of task availability. Keep them
-            // visible for first launch and when every task is already complete.
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(DarsYarTokens.cardContentSpacing)) {
-                    DarsYarSectionTitle("دسترسی سریع")
-                    BoxWithConstraints(Modifier.fillMaxWidth()) {
-                        if (maxWidth < 360.dp) {
-                            Column(verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing)) {
-                                DashboardQuickAction(
-                                    title = "برنامه‌ریزی درسی",
-                                    subtitle = "مدیریت وظایف و جلسات مطالعه",
-                                    actionLabel = "رفتن به برنامه‌ریز ←",
-                                    onClick = onPlanner,
-                                    modifier = Modifier.fillMaxWidth(),
-                                )
-                                DashboardQuickAction(
-                                    title = "پاسخ‌برگ آزمون",
-                                    subtitle = "ساخت آزمون و ثبت پاسخ‌ها",
-                                    actionLabel = "رفتن به آزمون‌ها ←",
-                                    onClick = onExams,
-                                    modifier = Modifier.fillMaxWidth(),
-                                )
-                            }
-                        } else {
-                            Row(horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.cardContentSpacing)) {
-                                DashboardQuickAction(
-                                    title = "برنامه‌ریزی درسی",
-                                    subtitle = "مدیریت وظایف و جلسات مطالعه",
-                                    actionLabel = "رفتن به برنامه‌ریز ←",
-                                    onClick = onPlanner,
-                                    modifier = Modifier.weight(1f),
-                                )
-                                DashboardQuickAction(
-                                    title = "پاسخ‌برگ آزمون",
-                                    subtitle = "ساخت آزمون و ثبت پاسخ‌ها",
-                                    actionLabel = "رفتن به آزمون‌ها ←",
-                                    onClick = onExams,
-                                    modifier = Modifier.weight(1f),
-                                )
-                            }
-                        }
-                    }
-                }
-            }
         }
     }
-    }
-
 
     if (showTaskEditor) {
         TaskEditorDialog(
             task = editingTask,
-            initialDueDate = LocalDate.now(),
+            initialDueDate = java.time.LocalDate.now(),
             onDismiss = { showTaskEditor = false },
             onSave = { task ->
                 onSaveTask(task) { result ->
@@ -348,26 +280,223 @@ fun DashboardScreen(
     }
 }
 
-
+/** Progress hero card, matching Flutter's headed glass card. */
 @Composable
-private fun DashboardQuickAction(
-    title: String,
-    subtitle: String,
-    actionLabel: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
+private fun DashboardProgressCard(
+    completedCount: Int,
+    totalCount: Int,
+    progress: Float,
+    progressPercent: Int,
 ) {
+    val animationsEnabled = LocalDarsYarAnimationsEnabled.current
+    val animatedProgress by animateFloatAsState(
+        targetValue = progress,
+        animationSpec = if (animationsEnabled) tween(durationMillis = 220) else tween(durationMillis = 0),
+        label = "dashboard-progress",
+    )
     DarsYarSurface(
-        modifier = modifier.clickable(role = Role.Button, onClick = onClick),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = Modifier.fillMaxWidth(),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding),
-            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(DarsYarTokens.cardContentPadding),
+            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing),
         ) {
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(actionLabel, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = "هر روز، یک قدم به هدفت نزدیک‌تر",
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.ExtraBold,
+                )
+                Spacer(Modifier.width(DarsYarTokens.cardSpacing))
+                Box(
+                    modifier = Modifier
+                        .size(52.dp)
+                        .clip(RoundedCornerShape(19.dp))
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f))
+                        .border(
+                            width = 1.dp,
+                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
+                            shape = RoundedCornerShape(19.dp),
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Star,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(25.dp),
+                    )
+                }
+            }
+            Text(
+                text = "برنامه‌ات را ساده نگه دار و با استمرار پیش برو.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = if (totalCount == 0) {
+                        "هنوز وظیفه‌ای ثبت نشده است"
+                    } else {
+                        "وظایف انجام‌شده: ${PersianDigits.format(completedCount)} از ${PersianDigits.format(totalCount)}"
+                    },
+                    modifier = Modifier.weight(1f),
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    text = "${PersianDigits.format(progressPercent)}٪",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(8.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.09f)),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .fillMaxWidth(animatedProgress.coerceIn(0f, 1f))
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(DarsYarTokens.accent),
+                )
+            }
+        }
+    }
+}
+
+/** Two large pressable cards, using Flutter's tinted icon wells. */
+@Composable
+private fun DashboardQuickAction(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    tint: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    compact: Boolean = false,
+) {
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val iconTop = if (dark) lerp(tint, Color(0xFF18372B), 0.58f) else lerp(tint, Color.White, 0.34f)
+    val iconBottom = if (dark) lerp(tint, Color(0xFF0B1B14), 0.72f) else lerp(tint, Color(0xFFB5DDC9), 0.30f)
+    val iconColor = if (dark) DarsYarTokens.accentLight else Color(0xFF12664A)
+    DarsYarSurface(
+        modifier = modifier
+            .height(if (compact) 116.dp else 172.dp)
+            .clickable(role = Role.Button, onClick = onClick),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        if (compact) {
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(DarsYarTokens.compactCardContentPadding),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.cardSpacing),
+            ) {
+                QuickActionIcon(icon, iconTop, iconBottom, iconColor)
+                Column(Modifier.weight(1f)) {
+                    Text(title, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                    Text(
+                        subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                    )
+                }
+                Icon(
+                    imageVector = Icons.Filled.KeyboardArrowLeft,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(DarsYarTokens.cardContentPadding),
+                verticalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing),
+                horizontalAlignment = Alignment.Start,
+            ) {
+                QuickActionIcon(icon, iconTop, iconBottom, iconColor)
+                Spacer(Modifier.height(DarsYarTokens.compactContentSpacing))
+                Text(title, fontWeight = FontWeight.ExtraBold)
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuickActionIcon(
+    icon: ImageVector,
+    top: Color,
+    bottom: Color,
+    color: Color,
+) {
+    Box(
+        modifier = Modifier
+            .size(46.dp)
+            .clip(RoundedCornerShape(15.dp))
+            .background(Brush.linearGradient(colors = listOf(top, bottom)))
+            .border(
+                width = 1.dp,
+                color = Color.White.copy(alpha = 0.6f),
+                shape = RoundedCornerShape(15.dp),
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = color,
+            modifier = Modifier.size(23.dp),
+        )
+    }
+}
+
+/** Empty state with an icon, a title and an explanation, as in Flutter. */
+@Composable
+private fun DashboardEmptyTasks(title: String, subtitle: String) {
+    DarsYarSurface(
+        modifier = Modifier.fillMaxWidth(),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(DarsYarTokens.cardSpacing),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing),
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Star,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(28.dp),
+            )
+            Text(title, fontWeight = FontWeight.Bold)
+            Text(
+                subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

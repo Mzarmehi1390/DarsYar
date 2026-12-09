@@ -62,10 +62,10 @@ class NativeExamCreationDialogTest {
 
     private fun openExams() {
         composeRule.waitUntil(timeoutMillis = UI_TIMEOUT_MILLIS) {
-            composeRule.onAllNodes(hasText("آزمون‌ها") and hasClickAction())
+            composeRule.onAllNodes(hasText("پاسخ‌برگ") and hasClickAction())
                 .fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNode(hasText("آزمون‌ها") and hasClickAction()).performClick()
+        composeRule.onNode(hasText("پاسخ‌برگ") and hasClickAction()).performClick()
         waitForDescription("darsyar_exam_create")
     }
 

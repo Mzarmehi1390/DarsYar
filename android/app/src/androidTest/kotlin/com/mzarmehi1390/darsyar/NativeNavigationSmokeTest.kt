@@ -21,11 +21,11 @@ class NativeNavigationSmokeTest {
 
     @Test
     fun allPrimaryDestinationsCanBeSelected() {
+        // The native shell mirrors Flutter's four tabs and labels.
         val destinations = listOf(
             "خانه" to "درس‌یار",
-            "برنامه‌ریز" to "برنامه‌ریز",
-            "آزمون‌ها" to "آزمون‌ها",
-            "آمار" to "آمار مطالعه",
+            "برنامه‌ریزی" to "برنامه‌ریزی",
+            "پاسخ‌برگ" to "پاسخ‌برگ",
             "تنظیمات" to "تنظیمات",
         )
 
@@ -36,8 +36,8 @@ class NativeNavigationSmokeTest {
             navigationItem.performClick()
             navigationItem.assertIsSelected()
 
-            // Page titles matching their bottom-navigation labels produce two
-            // semantic text nodes; the distinct dashboard/statistics titles produce one.
+            // A page title that matches its tab label produces two semantic text
+            // nodes; the dashboard title differs from its tab label.
             composeRule.onAllNodesWithText(screenTitle).assertCountEquals(
                 expectedSize = if (label == screenTitle) 2 else 1,
             )
@@ -49,17 +49,15 @@ class NativeNavigationSmokeTest {
         waitForNavigation()
 
         composeRule.onNodeWithTag("darsyar_dashboard_scroll_container")
-            .performScrollToNode(hasText("رفتن به برنامه‌ریز ←", substring = true))
-        composeRule.onNode(hasText("رفتن به برنامه‌ریز ←", substring = true) and hasClickAction())
-            .performClick()
-        composeRule.onAllNodesWithText("برنامه‌ریز").assertCountEquals(2)
+            .performScrollToNode(hasText("برنامه‌ریزی درسی"))
+        composeRule.onNode(hasText("برنامه‌ریزی درسی") and hasClickAction()).performClick()
+        composeRule.onAllNodesWithText("برنامه‌ریزی").assertCountEquals(2)
 
         composeRule.onNode(hasText("خانه") and hasClickAction()).performClick()
         composeRule.onNodeWithTag("darsyar_dashboard_scroll_container")
-            .performScrollToNode(hasText("رفتن به آزمون‌ها ←", substring = true))
-        composeRule.onNode(hasText("رفتن به آزمون‌ها ←", substring = true) and hasClickAction())
-            .performClick()
-        composeRule.onAllNodesWithText("آزمون‌ها").assertCountEquals(2)
+            .performScrollToNode(hasText("پاسخ‌برگ آزمون"))
+        composeRule.onNode(hasText("پاسخ‌برگ آزمون") and hasClickAction()).performClick()
+        composeRule.onAllNodesWithText("پاسخ‌برگ").assertCountEquals(2)
     }
 
     private fun waitForNavigation() {

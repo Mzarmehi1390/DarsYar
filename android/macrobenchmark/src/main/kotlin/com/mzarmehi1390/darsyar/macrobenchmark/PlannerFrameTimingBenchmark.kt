@@ -33,10 +33,10 @@ class PlannerFrameTimingBenchmark {
             measureBlock = {
                 // Keep launch inside measureBlock so StartupTimingMetric observes it.
                 startActivityAndWait()
-                check(device.wait(Until.hasObject(By.text("برنامه‌ریز")), UI_TIMEOUT_MILLIS)) {
+                check(device.wait(Until.hasObject(By.text("برنامه‌ریزی")), UI_TIMEOUT_MILLIS)) {
                     "Planner navigation item was not visible."
                 }
-                checkNotNull(device.findObject(By.text("برنامه‌ریز"))).click()
+                checkNotNull(device.findObject(By.text("برنامه‌ریزی"))).click()
                 device.waitForIdle()
                 repeat(4) {
                     device.swipe(

@@ -73,7 +73,10 @@ import java.time.LocalDate
 import java.util.UUID
 
 @Composable
-fun PlannerScreen(viewModel: PlannerViewModel) {
+fun PlannerScreen(
+    viewModel: PlannerViewModel,
+    onStatistics: (() -> Unit)? = null,
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val isFocusTimerInProgress = state.timer.hasStarted
     val snackbar = remember { SnackbarHostState() }
@@ -145,8 +148,21 @@ Scaffold(
         verticalArrangement = Arrangement.spacedBy(DarsYarTokens.pageContentSpacing),
     ) {
         DarsYarPageHeader(
-            title = "برنامه‌ریز",
+            title = "برنامه‌ریزی",
             subtitle = "برنامهٔ هفتگی، کارها و جلسات مطالعه‌ات را یکجا مدیریت کن.",
+            icon = androidx.compose.material.icons.Icons.Filled.DateRange,
+            trailing = if (onStatistics == null) {
+                null
+            } else {
+                {
+                    TextButton(
+                        onClick = onStatistics,
+                        modifier = Modifier.semantics {
+                            contentDescription = "darsyar_planner_statistics"
+                        },
+                    ) { Text("آمار مطالعه") }
+                }
+            },
         )
         state.errorMessage?.let { message ->
             DarsYarSurface(

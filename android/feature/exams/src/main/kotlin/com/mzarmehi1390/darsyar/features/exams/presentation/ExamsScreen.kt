@@ -144,8 +144,9 @@ Scaffold(
         verticalArrangement = Arrangement.spacedBy(DarsYarTokens.pageContentSpacing),
     ) {
         DarsYarPageHeader(
-            title = "آزمون‌ها",
+            title = "پاسخ‌برگ",
             subtitle = "برگه‌ها را مدیریت کن و نتیجهٔ آزمون‌هایت را نگه دار.",
+            icon = androidx.compose.material.icons.Icons.Filled.Check,
         )
         state.errorMessage?.let { message ->
             DarsYarSurface(

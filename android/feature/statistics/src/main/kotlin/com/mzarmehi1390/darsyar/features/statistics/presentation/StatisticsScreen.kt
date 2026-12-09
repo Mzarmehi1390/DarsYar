@@ -84,6 +84,7 @@ Column(
     DarsYarPageHeader(
         title = "آمار مطالعه",
         subtitle = "گزارش عملکرد هفتهٔ جاری",
+        icon = androidx.compose.material.icons.Icons.Filled.List,
     )
     Row(horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.cardContentSpacing), modifier = Modifier.fillMaxWidth()) {
         MetricCard("زمان برنامه‌ریزی", statistics.totalPlannedMinutes.toHourMinuteLabel(), Modifier.weight(1f))

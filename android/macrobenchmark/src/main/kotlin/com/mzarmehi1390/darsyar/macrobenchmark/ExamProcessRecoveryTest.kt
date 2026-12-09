@@ -44,7 +44,7 @@ class ExamProcessRecoveryTest {
                 device.executeShellCommand("am start -W -n $TARGET_PACKAGE/.MainActivity")
                 // Wait for the first screen before seeding so the write cannot race
                 // the startup migration, which decides whether to import legacy data.
-                waitForText("آزمون‌ها")
+                waitForText("پاسخ‌برگ")
                 openExams()
                 seedPausedExam(examName, remainingSeconds)
                 waitForDescription("darsyar_active_exam_card")
@@ -89,7 +89,7 @@ class ExamProcessRecoveryTest {
     private fun MacrobenchmarkScope.openExams() {
         // The bottom navigation exposes its localized label as the accessible
         // text; it does not publish an internal darsyar_nav_* description.
-        clickText("آزمون‌ها")
+        clickText("پاسخ‌برگ")
         waitForDescription("darsyar_exam_create")
     }
 

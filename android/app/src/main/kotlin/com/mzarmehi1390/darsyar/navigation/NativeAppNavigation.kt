@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
@@ -15,6 +14,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -33,11 +34,10 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mzarmehi1390.darsyar.data.AppBackupSettingsGateway
 import com.mzarmehi1390.darsyar.core.datastore.DarsYarPreferencesRepository
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarBackdrop
 import com.mzarmehi1390.darsyar.features.dashboard.presentation.DashboardActionResult
 import com.mzarmehi1390.darsyar.features.dashboard.presentation.DashboardScreen
 import com.mzarmehi1390.darsyar.features.dashboard.presentation.DashboardUiState
-import com.mzarmehi1390.darsyar.features.dashboard.presentation.DashboardUpcomingExam
-import com.mzarmehi1390.darsyar.features.dashboard.domain.DashboardTodaySummary
 import com.mzarmehi1390.darsyar.features.exams.presentation.ExamViewModel
 import com.mzarmehi1390.darsyar.features.exams.presentation.ExamsScreen
 import com.mzarmehi1390.darsyar.features.planner.presentation.PlannerScreen
@@ -47,7 +47,6 @@ import com.mzarmehi1390.darsyar.features.statistics.domain.ExamPerformanceRecord
 import com.mzarmehi1390.darsyar.features.statistics.domain.StudyRecordSummary
 import com.mzarmehi1390.darsyar.features.statistics.presentation.StatisticsScreen
 import kotlinx.serialization.Serializable
-import java.time.LocalDate
 
 @Serializable private data object HomeRoute
 @Serializable private data object PlannerRoute
@@ -72,25 +71,29 @@ fun NativeAppNavigation(
         }
     }
 
+    // Flutter's shell carries four tabs; statistics stays reachable from the
+    // planner until its report cards are ported there.
     val destinations = listOf(
         AppDestination("خانه", Icons.Filled.Home, currentDestination?.route == HomeRoute::class.qualifiedName) { navigateTo(HomeRoute) },
-        AppDestination("برنامه‌ریز", Icons.Filled.DateRange, currentDestination?.route == PlannerRoute::class.qualifiedName) { navigateTo(PlannerRoute) },
-        AppDestination("آزمون‌ها", Icons.Filled.Check, currentDestination?.route == ExamsRoute::class.qualifiedName) { navigateTo(ExamsRoute) },
-        AppDestination("آمار", Icons.Filled.Info, currentDestination?.route == StatisticsRoute::class.qualifiedName) { navigateTo(StatisticsRoute) },
+        AppDestination("برنامه‌ریزی", Icons.Filled.DateRange, currentDestination?.route == PlannerRoute::class.qualifiedName) { navigateTo(PlannerRoute) },
+        AppDestination("پاسخ‌برگ", Icons.Filled.Check, currentDestination?.route == ExamsRoute::class.qualifiedName) { navigateTo(ExamsRoute) },
         AppDestination("تنظیمات", Icons.Filled.Settings, currentDestination?.route == SettingsRoute::class.qualifiedName) { navigateTo(SettingsRoute) },
     )
 
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Box(Modifier.fillMaxSize()) {
+        // The atmospheric backdrop paints once behind the whole shell, like
+        // Flutter's GlassAmbientBackground.
+        DarsYarBackdrop()
         Scaffold(
             containerColor = Color.Transparent,
             bottomBar = {
                 androidx.compose.foundation.layout.Column {
                     HorizontalDivider(
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
                         thickness = 1.dp,
                     )
                     NavigationBar(
-                        containerColor = MaterialTheme.colorScheme.surface,
+                        containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
                         tonalElevation = 0.dp,
                     ) {
                         destinations.forEach { destination ->
@@ -106,16 +109,17 @@ fun NativeAppNavigation(
                                 label = {
                                     Text(
                                         destination.label,
+                                        fontSize = 10.5.sp,
                                         style = MaterialTheme.typography.labelSmall,
                                     )
                                 },
                                 alwaysShowLabel = true,
-                                colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
+                                colors = NavigationBarItemDefaults.colors(
                                     selectedIconColor = MaterialTheme.colorScheme.primary,
                                     selectedTextColor = MaterialTheme.colorScheme.primary,
                                     unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                     unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    indicatorColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
                                 ),
                             )
                         }
@@ -123,34 +127,25 @@ fun NativeAppNavigation(
                 }
             },
         ) { padding ->
-            NavHost(navController, startDestination = HomeRoute, modifier = Modifier.padding(padding)) {
+            NavHost(
+                navController,
+                startDestination = HomeRoute,
+                modifier = Modifier
+                    .padding(padding)
+                    .background(Color.Transparent),
+            ) {
                 composable<HomeRoute> {
                     val plannerViewModel: PlannerViewModel = hiltViewModel()
                     val plannerState by plannerViewModel.uiState.collectAsStateWithLifecycle()
-                    val examViewModel: ExamViewModel = hiltViewModel()
-                    val examState by examViewModel.uiState.collectAsStateWithLifecycle()
-                    val todayDate = LocalDate.now()
-                    val today = todayDate.toString()
-                    val upcomingExam = remember(examState.sheets, today) {
-                        examState.sheets.asSequence()
-                            .filter { !it.isCompleted && it.scheduledDate?.let { date -> date >= today } == true }
-                            .minByOrNull { it.scheduledDate.orEmpty() }
-                            ?.let { DashboardUpcomingExam(it.name, it.scheduledDate.orEmpty()) }
-                    }
                     DashboardScreen(
                         state = DashboardUiState(
                             tasks = plannerState.tasks,
-                            upcomingExam = upcomingExam,
-                            todaySummary = remember(plannerState.tasks, plannerState.sessions, today) {
-                                DashboardTodaySummary.from(plannerState.tasks, plannerState.sessions, todayDate)
-                            },
                             isLoading = plannerState.isLoading,
                             errorMessage = plannerState.errorMessage,
                         ),
                         onPlanner = { navigateTo(PlannerRoute) },
                         onExams = { navigateTo(ExamsRoute) },
                         onToggleTask = plannerViewModel::toggleTask,
-                        onToggleSession = plannerViewModel::toggleSession,
                         onSaveTask = { task, callback ->
                             plannerViewModel.saveTask(task) { callback(it.toDashboardActionResult()) }
                         },
@@ -161,7 +156,7 @@ fun NativeAppNavigation(
                 }
                 composable<PlannerRoute> {
                     val viewModel: PlannerViewModel = hiltViewModel()
-                    PlannerScreen(viewModel)
+                    PlannerScreen(viewModel, onStatistics = { navigateTo(StatisticsRoute) })
                 }
                 composable<ExamsRoute> {
                     val viewModel: ExamViewModel = hiltViewModel()

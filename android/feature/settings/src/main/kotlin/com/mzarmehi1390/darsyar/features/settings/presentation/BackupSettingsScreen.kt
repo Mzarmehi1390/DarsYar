@@ -174,6 +174,7 @@ fun BackupSettingsScreen(
         DarsYarPageHeader(
             title = "تنظیمات",
             subtitle = "ظاهر و نگهداری اطلاعات برنامه را مدیریت کن.",
+            icon = androidx.compose.material.icons.Icons.Filled.Settings,
         )
 
         DarsYarSurface(modifier = Modifier.fillMaxWidth()) {
