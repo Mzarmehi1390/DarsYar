@@ -43,15 +43,11 @@ The repository currently contains Gradle wrapper properties but does not yet tra
 
 ## CI
 
-Workflow: `.github/workflows/android-native-ci.yml`
+Two workflows gate this branch:
 
-The workflow:
-1. Checks out the branch.
-2. Installs JDK 17.
-3. provisions Gradle 9.6.0.
-4. accepts Android SDK licenses and installs API 37 / Build Tools 37.0.0.
-5. runs debug APK assembly, unit tests and Android Lint.
-6. uploads the debug APK only after successful validation.
+`.github/workflows/android-fast-ci.yml` runs the feature-boundary script, `:app:assembleDebug`, `:app:compileDebugAndroidTestKotlin`, `:macrobenchmark:assembleDebug`, all unit tests and Lint. Compiling the macrobenchmark APK here keeps a benchmark compile error out of the long emulator job.
+
+`.github/workflows/android-native-ci.yml` (Full CI) repeats the build, unit tests and Lint, then enables KVM and runs `:app:connectedDebugAndroidTest` and `:macrobenchmark:connectedCheck` on an API 35 emulator, annotates JUnit failures, uploads emulator diagnostics, verifies the committed Room schema snapshots and uploads the debug APK.
 
 The old Flutter CI remains on main and is not evidence of native build health.
 
