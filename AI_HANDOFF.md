@@ -265,3 +265,19 @@ For the full audited module map, dependency-boundary violations, and ordered cle
   app-state row from defaults, which zeroed a paused exam's remaining time. It now preserves
   a durable session (`skipPreservesADurableSessionInsteadOfResettingItsTimer`).
 - Do not reintroduce `am broadcast --ordered`; it returns no output on the emulator.
+
+
+## Third green verification — `0043835`
+
+- Full CI job `148569571335` (build-and-test, emulator instrumented tests) and Fast CI
+  job `148569587997` (architecture, unit tests and lint) both passed.
+- What it covers: the app now runs with `animationsEnabled = false`, so the removed
+  motion switch in Settings cannot leave a preference that changes behaviour; the shell
+  paints one detached navigation pill instead of a full-width bar; and each saved answer
+  sheet exposes a single `⋮` menu in place of five buttons.
+- `NativeNavigationSmokeTest` still passes because each pill tab keeps `selectable` with
+  its label, so `hasText(label) and hasClickAction()` resolves to the same node that
+  `assertIsSelected` then checks.
+- Pushing a second commit inside a running job cancels the first one: GitHub's
+  concurrency group replaced the `2d596ba` run (`148567251540`, `148567249721`, both
+  cancelled) with the `0043835` run, which is why that pair has no result of its own.
