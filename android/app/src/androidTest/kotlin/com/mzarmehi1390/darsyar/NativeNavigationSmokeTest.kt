@@ -25,7 +25,7 @@ class NativeNavigationSmokeTest {
         val destinations = listOf(
             "خانه" to "درس‌یار",
             "برنامه‌ریزی" to "برنامه‌ریزی درسی",
-            "پاسخ‌برگ" to "پاسخ‌برگ",
+            "پاسخ‌برگ" to "پاسخ‌برگ آزمون",
             "تنظیمات" to "تنظیمات",
         )
 
@@ -57,7 +57,7 @@ class NativeNavigationSmokeTest {
         composeRule.onNodeWithTag("darsyar_dashboard_scroll_container")
             .performScrollToNode(hasText("پاسخ‌برگ آزمون"))
         composeRule.onNode(hasText("پاسخ‌برگ آزمون") and hasClickAction()).performClick()
-        composeRule.onAllNodesWithText("پاسخ‌برگ").assertCountEquals(2)
+        composeRule.onAllNodesWithText("پاسخ‌برگ آزمون").assertCountEquals(1)
     }
 
     private fun waitForNavigation() {

@@ -146,8 +146,8 @@ Scaffold(
         verticalArrangement = Arrangement.spacedBy(DarsYarTokens.pageContentSpacing),
     ) {
         DarsYarPageHeader(
-            title = "پاسخ‌برگ",
-            subtitle = "برگه‌ها را مدیریت کن و نتیجهٔ آزمون‌هایت را نگه دار.",
+            title = "پاسخ‌برگ آزمون",
+            subtitle = "آزمون بساز، پاسخ‌ها را ثبت کن و نتیجه‌ها را بررسی کن.",
             icon = Icons.Filled.Check,
         )
         state.errorMessage?.let { message ->
@@ -173,10 +173,9 @@ Scaffold(
             ) {
                 items(
                     listOf(
-                        0 to "ساخت آزمون",
+                        0 to "ساخت آزمون جدید",
                         1 to "آزمون‌های من",
-                        2 to "تاریخچه",
-                        3 to "محاسبه درصد",
+                        2 to "محاسبه درصد",
                     ),
                     key = { it.first },
                 ) { (index, label) ->
@@ -351,11 +350,9 @@ Scaffold(
                                 }
                             }
                         }
-                    }
-                    2 -> {
                         item {
                             Text(
-                                "تاریخچهٔ نتایج",
+                                "نتایج آزمون‌ها",
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold,
                             )
@@ -374,7 +371,9 @@ Scaffold(
                             }
                         }
                     }
-                    else -> item { ExamPercentageCalculatorCard() }
+                    2 -> {
+                        item { ExamPercentageCalculatorCard() }
+                    }
                 }
             }
         }
