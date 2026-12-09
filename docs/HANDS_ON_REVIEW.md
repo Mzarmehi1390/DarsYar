@@ -33,11 +33,14 @@ below that is marked as unverified has not been demonstrated on a device.
    you left. Finish it to see the history, percentage and trend.
 5. **Statistics.** Study minutes, task and session counts, exam average and the
    recent-result trend.
-6. **Settings.** Theme mode, reduced-motion preference, backup export/import.
-7. **Process death.** With an exam open and paused, swipe the app away from
+6. **Settings.** Theme mode, the local-storage note, and backup export/import. The
+   app plays no motion by default, so there is no animation switch to try.
+7. **Bottom bar.** The detached pill should float above the content on every tab,
+   tint the selected tab, and label all four tabs.
+8. **Process death.** With an exam open and paused, swipe the app away from
    recents, reopen it, then tap `بازگشت به آزمون` on the exams tab: the timer must
    come back where you left it.
-8. **RTL and large text.** Persian labels should stay right-to-left, and enlarged
+9. **RTL and large text.** Persian labels should stay right-to-left, and enlarged
    system font sizes should not clip the settings, statistics or dashboard content.
 
 ## Known gaps in this build
