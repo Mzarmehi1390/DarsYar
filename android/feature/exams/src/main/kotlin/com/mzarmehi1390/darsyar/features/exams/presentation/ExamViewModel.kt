@@ -87,7 +87,7 @@ class ExamViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             val activeId = repository.observeActiveExamId().first()
-            if (activeId != null) restoreExamSession(activeId)
+            if (activeId != null) restoreExamSession(activeId, startIfMissing = false)
         }
     }
 
@@ -145,7 +145,17 @@ class ExamViewModel @Inject constructor(
         }
     }
 
-    private suspend fun restoreExamSession(examId: String, knownSheet: ExamSheet? = null) {
+    /**
+     * Reloads the durable session for [examId]. [startIfMissing] is only true when
+     * the user opened the exam: startup must not invent a running countdown for a
+     * persisted selection, because the default sheet of a fresh install and a sheet
+     * the user never started would otherwise begin ticking at launch.
+     */
+    private suspend fun restoreExamSession(
+        examId: String,
+        knownSheet: ExamSheet? = null,
+        startIfMissing: Boolean = true,
+    ) {
         val sheet = knownSheet ?: repository.observeExamSheets().first().firstOrNull { it.id == examId }
             ?: return
         if (restoredExamId == examId && takingState.value.examId == examId) {
@@ -156,7 +166,11 @@ class ExamViewModel @Inject constructor(
         val now = nowEpochMillis()
         val restored = when {
             saved == null || (saved.isPaused && saved.remainingSeconds == 0 && saved.deadlineEpochMillis == null) ->
-                ExamTakingOperations.begin(ExamTakingState(), examId, sheet.durationSeconds, sheet.questionCount, now)
+                if (!startIfMissing) {
+                    return
+                } else {
+                    ExamTakingOperations.begin(ExamTakingState(), examId, sheet.durationSeconds, sheet.questionCount, now)
+                }
             saved.isPaused -> ExamTakingState(
                 examId = examId,
                 currentQuestionNumber = saved.currentQuestionNumber.coerceIn(1, sheet.questionCount),

@@ -159,7 +159,7 @@ class ExamViewModelTest {
     }
 
     @Test
-    fun restoringLegacyActiveExamWithoutTimerSnapshotStartsFreshCountdown() = runTest(mainDispatcher) {
+    fun startupKeepsActiveExamPausedUntilTheUserOpensIt() = runTest(mainDispatcher) {
         val duration = 25 * 60
         val repository = FakeExamRepository(
             initialSheets = listOf(
@@ -176,6 +176,16 @@ class ExamViewModelTest {
         viewModel.nowEpochMillis = { 100_000L }
         advanceUntilIdle()
 
+        // A persisted selection is not a started exam: the default sheet of a
+        // fresh install must not begin counting down before the user opens it.
+        assertEquals(ExamTakingState(), viewModel.uiState.value.takingState)
+        assertEquals(true, repository.examSession.value?.isPaused)
+
+        var started: ExamActionResult? = null
+        viewModel.startExam("legacy-exam") { started = it }
+        advanceUntilIdle()
+
+        assertEquals(ExamActionResult.Success, started)
         val restored = viewModel.uiState.value.takingState
         assertEquals("legacy-exam", restored.examId)
         assertTrue(restored.isTaking)

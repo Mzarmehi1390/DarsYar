@@ -42,11 +42,15 @@ class ExamProcessRecoveryTest {
                 // the Pixel Launcher here made the check depend on launcher
                 // responsiveness.
                 device.executeShellCommand("am start -W -n $TARGET_PACKAGE/.MainActivity")
+                // Wait for the first screen before seeding so the write cannot race
+                // the startup migration, which decides whether to import legacy data.
+                waitForText("آزمون‌ها")
                 openExams()
                 seedPausedExam(examName, remainingSeconds)
                 waitForDescription("darsyar_active_exam_card")
-                // The screen reopens the active exam on its own, which also proves
-                // the seeded snapshot was written before the process is killed.
+                // Opening the card proves the seeded paused snapshot round-trips
+                // through the repository before the process is killed.
+                clickDescription("darsyar_active_exam_resume")
                 waitForDescription("darsyar_exam_timer")
             },
             measureBlock = {
@@ -56,9 +60,7 @@ class ExamProcessRecoveryTest {
                 startActivityAndWait()
                 openExams()
                 waitForDescription("darsyar_active_exam_card")
-                if (!device.wait(Until.hasObject(By.desc("darsyar_exam_timer")), SHORT_TIMEOUT_MILLIS)) {
-                    clickDescription("darsyar_active_exam_resume")
-                }
+                clickDescription("darsyar_active_exam_resume")
                 waitForDescription("darsyar_exam_timer")
                 check(device.wait(Until.hasObject(By.textContains(EXPECTED_TIMER)), UI_TIMEOUT_MILLIS)) {
                     "The restored exam timer did not show the persisted remaining time " +
@@ -134,7 +136,6 @@ class ExamProcessRecoveryTest {
         const val SEED_EXTRA_REMAINING = "remaining_seconds"
         const val SEEDED_REMAINING_SECONDS = 20 * 60
         const val EXPECTED_TIMER = "20:00"
-        const val SHORT_TIMEOUT_MILLIS = 2_000L
         const val UI_TIMEOUT_MILLIS = 15_000L
     }
 }

@@ -23,6 +23,18 @@ android {
         compose = true
     }
 
+    buildTypes {
+        release {
+            // Validation-only artifact for hands-on review. It stays unminified so
+            // it behaves like the code under test, and it is signed with the debug
+            // keystore because the original release identity is unavailable. It is
+            // not a distributable release: installing it over a store build fails
+            // on the signature, and the production signing identity is unchanged.
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+
     testOptions {
         unitTests.isIncludeAndroidResources = true
     }

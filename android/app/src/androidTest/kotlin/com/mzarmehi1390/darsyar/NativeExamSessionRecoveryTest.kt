@@ -33,8 +33,10 @@ class NativeExamSessionRecoveryTest {
         openExams()
         seedPausedExam(name = "Session-${System.currentTimeMillis()}", remainingSeconds = 20 * 60)
 
-        // The exams screen reopens the active exam on its own.
-        waitForDescription("darsyar_exam_timer")
+        // The active-exam card, not an automatic dialog, is the entry point: the
+        // app must not start a countdown before the user opens the exam.
+        waitForDescription("darsyar_active_exam_card")
+        openActiveExam()
         assertTimerShowsPersistedRemainingTime()
 
         composeRule.onNode(hasText("ذخیره و خروج") and hasClickAction()).performClick()
@@ -47,8 +49,14 @@ class NativeExamSessionRecoveryTest {
         composeRule.activityRule.scenario.recreate()
 
         openExams()
-        waitForDescription("darsyar_exam_timer")
+        waitForDescription("darsyar_active_exam_card")
+        openActiveExam()
         assertTimerShowsPersistedRemainingTime()
+    }
+
+    private fun openActiveExam() {
+        composeRule.onNode(hasContentDescription("darsyar_active_exam_resume")).performClick()
+        waitForDescription("darsyar_exam_timer")
     }
 
     private fun assertTimerShowsPersistedRemainingTime() {

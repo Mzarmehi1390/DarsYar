@@ -120,15 +120,6 @@ fun ExamsScreen(viewModel: ExamViewModel) {
         }
     }
 
-    LaunchedEffect(state.activeExamId, activeSheet?.id, state.isLoading) {
-        // Room can emit its initial empty snapshot before the persisted sheet list
-        // is delivered. Never clear an active ID merely because that first snapshot
-        // does not contain its sheet; wait for the matching sheet to become available.
-        if (!state.isLoading && state.activeExamId != null && activeSheet != null && takingSheet == null) {
-            takingSheet = activeSheet
-        }
-    }
-
     LaunchedEffect(state.activeExamId, state.takingState.examId, takingSheet?.id) {
         // Timer expiry completes the attempt in the ViewModel without going through
         // the dialog's manual-finish callback. Close the taking dialog once the
@@ -213,7 +204,15 @@ Scaffold(
                                     Text(activeSheet.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer, fontWeight = FontWeight.Bold)
                                     Text("پاسخ‌های ثبت‌شده محفوظ‌اند؛ می‌توانی ادامه بدهی.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
                                     Button(
-                                        onClick = { takingSheet = activeSheet },
+                                        onClick = {
+                                            viewModel.startExam(activeSheet.id) { result ->
+                                                if (result == ExamActionResult.Success) {
+                                                    takingSheet = state.sheets.firstOrNull { it.id == activeSheet.id } ?: activeSheet
+                                                } else {
+                                                    scope.launch { snackbar.showSnackbar(result.toMessage()) }
+                                                }
+                                            }
+                                        },
                                         modifier = Modifier.semantics {
                                             contentDescription = "darsyar_active_exam_resume"
                                         },
