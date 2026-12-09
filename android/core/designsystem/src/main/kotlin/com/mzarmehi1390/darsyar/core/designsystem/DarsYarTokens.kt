@@ -4,39 +4,42 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 /**
- * Centralized geometry and color tokens for the native interface.
+ * Centralized geometry and color tokens.
  *
- * The palette and geometry mirror the Flutter design system
- * (`lib/design_system/darsyar_theme.dart`) so the native rebuild reads as the
- * same product. Glass-like depth is approximated with translucent fills,
- * gradient sheens and thin bright borders: no shader, blur or backdrop sampling.
+ * The palette is chosen for a study companion: low-arousal colours that keep the
+ * user calm and focused, solid surfaces with one accent, and high text contrast
+ * for long reading sessions. Nothing glows, blurs or shimmers.
  */
 object DarsYarTokens {
-    /** Brand accent, identical to Flutter's `DarsYarTokens.accent`. */
-    val accent = Color(0xFF16A36A)
-    val accentLight = Color(0xFF75D9A5)
-    val secondaryBlue = Color(0xFF5B83B6)
-    val tertiaryViolet = Color(0xFF6673C8)
+    /** Calm deep green: the single brand accent, used for actions and progress. */
+    val accent = Color(0xFF14795B)
+    /** Lighter accent for dark surfaces, where the deep green loses contrast. */
+    val accentLight = Color(0xFF63C79E)
+    /** Indigo secondary, used for selection states and quiet emphasis. */
+    val secondaryBlue = Color(0xFF4A5B8C)
+    val tertiaryViolet = Color(0xFF6B5CA5)
 
-    val lightBackground = Color(0xFFE5EDF6)
-    val lightCanvas = Color(0xFFEDF3F9)
-    val lightSurface = Color(0xFFF0F5FA)
-    val lightSurfaceRaised = Color(0xFFDCE7F1)
-    val lightOutline = Color(0xFFB8CADA)
-    val lightText = Color(0xFF172536)
-    val lightMuted = Color(0xFF5D7186)
+    /** Light: neutral paper tones so content, not colour, carries the screen. */
+    val lightBackground = Color(0xFFF5F6F8)
+    val lightCanvas = Color(0xFFFAFBFC)
+    val lightSurface = Color(0xFFFFFFFF)
+    val lightSurfaceRaised = Color(0xFFEDEFF3)
+    val lightOutline = Color(0xFFDCE0E6)
+    val lightText = Color(0xFF15171C)
+    val lightMuted = Color(0xFF616875)
 
-    val darkBackground = Color(0xFF0B1422)
-    val darkCanvas = Color(0xFF101D2D)
-    val darkSurface = Color(0xFF192A3D)
-    val darkSurfaceRaised = Color(0xFF263D54)
-    val darkOutline = Color(0xFF405A72)
-    val darkText = Color(0xFFEAF3FC)
-    val darkMuted = Color(0xFFA8B9CC)
+    /** Dark: soft charcoal instead of pure black to reduce eye strain at night. */
+    val darkBackground = Color(0xFF0D0F12)
+    val darkCanvas = Color(0xFF14171B)
+    val darkSurface = Color(0xFF1A1E23)
+    val darkSurfaceRaised = Color(0xFF232830)
+    val darkOutline = Color(0xFF2C323A)
+    val darkText = Color(0xFFEAECF0)
+    val darkMuted = Color(0xFFA5ABB6)
 
     val pageHorizontalPadding = 20.dp
     val pageVerticalPadding = 20.dp
-    /** Keeps the last card clear of the floating tab bar, as in Flutter. */
+    /** Keeps the last card clear of the bottom bar. */
     val pageBottomClearance = 152.dp
     val sectionSpacing = 24.dp
     /** Standard separation between page-level content sections. */
@@ -64,7 +67,7 @@ object DarsYarTokens {
     val compactCardCornerRadius = 18.dp
     val controlCornerRadius = 18.dp
     val dialogCornerRadius = 28.dp
-    /** Page heading card, matching Flutter's 25dp glass heading. */
+    /** Page heading card. */
     val headerCornerRadius = 25.dp
     /** Shared dialog content and action layout metrics. */
     val dialogContentPadding = 24.dp

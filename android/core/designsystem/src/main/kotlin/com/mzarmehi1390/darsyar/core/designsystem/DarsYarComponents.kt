@@ -27,7 +27,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -39,51 +38,32 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** Shared rounded shape used by the translucent content surfaces. */
-@Composable
-private fun surfaceShape(cornerRadius: Dp) = RoundedCornerShape(cornerRadius)
-
 /** True when the active palette is the dark one. */
 @Composable
 private fun isDarkPalette(): Boolean = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
 /**
- * Content surface mirroring Flutter's glass cards.
+ * Content card: a solid surface with one hairline border.
  *
- * A translucent fill, a faint top sheen and a hairline bright border stand in
- * for the Flutter shader surface. Nothing here samples the backdrop or blurs,
- * which keeps lists scrolling at full frame rate.
+ * Earlier revisions layered a translucent fill, a top sheen and a bright gradient
+ * border to imitate glass. Behind study content that reads as decoration, so the
+ * card is now flat and calm: solid fill, 1dp outline, no gradient anywhere.
  */
 @Composable
 fun DarsYarSurface(
     modifier: Modifier = Modifier,
     cornerRadius: Dp = DarsYarTokens.cardCornerRadius,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+    containerColor: Color = MaterialTheme.colorScheme.surface,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val shape = surfaceShape(cornerRadius)
-    val dark = isDarkPalette()
+    val shape = RoundedCornerShape(cornerRadius)
     Box(
         modifier = modifier
             .clip(shape)
-            .background(containerColor.copy(alpha = if (dark) 0.92f else 0.86f))
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        Color.White.copy(alpha = if (dark) 0.05f else 0.22f),
-                        Color.Transparent,
-                    ),
-                ),
-            )
+            .background(containerColor)
             .border(
                 width = 1.dp,
-                brush = Brush.verticalGradient(
-                    colors = listOf(
-                        Color.White.copy(alpha = if (dark) 0.16f else 0.88f),
-                        MaterialTheme.colorScheme.outlineVariant
-                            .copy(alpha = if (dark) 0.32f else 0.58f),
-                    ),
-                ),
+                color = MaterialTheme.colorScheme.outlineVariant,
                 shape = shape,
             ),
     ) {
@@ -92,10 +72,10 @@ fun DarsYarSurface(
 }
 
 /**
- * Page heading card used by every primary destination.
+ * Page heading for every primary destination.
  *
- * Matches Flutter's `DarsYarPageHeader`: a rounded translucent card with a
- * tinted icon well, a bold title, a muted subtitle and a specular top edge.
+ * A solid card with a tinted icon well, a bold title and a muted subtitle: the
+ * same hierarchy as before, without the specular highlights.
  */
 @Composable
 fun DarsYarPageHeader(
@@ -106,36 +86,18 @@ fun DarsYarPageHeader(
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val dark = isDarkPalette()
-    val shape = surfaceShape(DarsYarTokens.headerCornerRadius)
+    val shape = RoundedCornerShape(DarsYarTokens.headerCornerRadius)
     Box(
         modifier = modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        Color.White.copy(alpha = if (dark) 0.09f else 0.62f),
-                        MaterialTheme.colorScheme.surfaceContainerLow
-                            .copy(alpha = if (dark) 0.90f else 0.72f),
-                    ),
-                ),
-            )
-            .border(
-                width = 1.dp,
-                brush = Brush.verticalGradient(
-                    colors = listOf(
-                        Color.White.copy(alpha = if (dark) 0.26f else 0.95f),
-                        MaterialTheme.colorScheme.outlineVariant
-                            .copy(alpha = if (dark) 0.34f else 0.60f),
-                    ),
-                ),
-                shape = shape,
-            ),
+            .background(MaterialTheme.colorScheme.surface)
+            .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant, shape = shape),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 15.dp, vertical = 14.dp),
+                .padding(horizontal = 16.dp, vertical = 15.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (icon != null) {
@@ -144,19 +106,8 @@ fun DarsYarPageHeader(
                         .size(46.dp)
                         .clip(RoundedCornerShape(16.dp))
                         .background(
-                            Brush.linearGradient(
-                                colors = listOf(
-                                    MaterialTheme.colorScheme.primary
-                                        .copy(alpha = if (dark) 0.22f else 0.16f),
-                                    MaterialTheme.colorScheme.secondary
-                                        .copy(alpha = if (dark) 0.16f else 0.10f),
-                                ),
-                            ),
-                        )
-                        .border(
-                            width = 1.dp,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.07f),
-                            shape = RoundedCornerShape(16.dp),
+                            MaterialTheme.colorScheme.primary
+                                .copy(alpha = if (dark) 0.22f else 0.12f),
                         ),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -164,21 +115,20 @@ fun DarsYarPageHeader(
                         imageVector = icon,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(25.dp),
+                        modifier = Modifier.size(24.dp),
                     )
                 }
-                Spacer(Modifier.width(13.dp))
+                Spacer(Modifier.width(14.dp))
             }
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(3.dp),
             ) {
                 Text(
                     text = title,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
@@ -257,18 +207,14 @@ fun DarsYarDialogSurface(
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(DarsYarTokens.dialogCornerRadius),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = BorderStroke(
-            1.dp,
-            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
-        ),
-        tonalElevation = 2.dp,
-        shadowElevation = 0.dp,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        tonalElevation = 0.dp,
+        shadowElevation = 6.dp,
     ) {
         Box(Modifier.fillMaxWidth(), content = content)
     }
 }
-
 
 /** Shared section heading with an optional compact trailing summary. */
 @Composable
@@ -286,7 +232,6 @@ fun DarsYarSectionHeader(
             text = title,
             modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -311,7 +256,6 @@ fun DarsYarSectionTitle(
         text = title,
         modifier = modifier,
         style = MaterialTheme.typography.titleLarge,
-        fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onSurface,
     )
 }

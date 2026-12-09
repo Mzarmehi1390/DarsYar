@@ -43,9 +43,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -388,8 +386,7 @@ private fun DashboardQuickAction(
     compact: Boolean = false,
 ) {
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val iconTop = if (dark) lerp(tint, Color(0xFF18372B), 0.58f) else lerp(tint, Color.White, 0.34f)
-    val iconBottom = if (dark) lerp(tint, Color(0xFF0B1B14), 0.72f) else lerp(tint, Color(0xFFB5DDC9), 0.30f)
+    val iconBackground = if (dark) tint.copy(alpha = 0.18f) else tint
     val iconColor = if (dark) DarsYarTokens.accentLight else Color(0xFF12664A)
     DarsYarSurface(
         modifier = modifier
@@ -405,7 +402,7 @@ private fun DashboardQuickAction(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.cardSpacing),
             ) {
-                QuickActionIcon(icon, iconTop, iconBottom, iconColor)
+                QuickActionIcon(icon, iconBackground, iconColor)
                 Column(Modifier.weight(1f)) {
                     Text(title, fontWeight = FontWeight.ExtraBold, maxLines = 1)
                     Text(
@@ -430,7 +427,7 @@ private fun DashboardQuickAction(
                 verticalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing),
                 horizontalAlignment = Alignment.Start,
             ) {
-                QuickActionIcon(icon, iconTop, iconBottom, iconColor)
+                QuickActionIcon(icon, iconBackground, iconColor)
                 Spacer(Modifier.height(DarsYarTokens.compactContentSpacing))
                 Text(title, fontWeight = FontWeight.ExtraBold)
                 Text(
@@ -446,20 +443,14 @@ private fun DashboardQuickAction(
 @Composable
 private fun QuickActionIcon(
     icon: ImageVector,
-    top: Color,
-    bottom: Color,
+    background: Color,
     color: Color,
 ) {
     Box(
         modifier = Modifier
             .size(46.dp)
             .clip(RoundedCornerShape(15.dp))
-            .background(Brush.linearGradient(colors = listOf(top, bottom)))
-            .border(
-                width = 1.dp,
-                color = Color.White.copy(alpha = 0.6f),
-                shape = RoundedCornerShape(15.dp),
-            ),
+            .background(background),
         contentAlignment = Alignment.Center,
     ) {
         Icon(

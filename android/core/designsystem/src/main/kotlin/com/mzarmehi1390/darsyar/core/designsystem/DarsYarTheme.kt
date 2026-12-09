@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
@@ -21,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 private val DarsYarShapes = Shapes(
-    extraSmall = RoundedCornerShape(12.dp),
+    extraSmall = RoundedCornerShape(10.dp),
     small = RoundedCornerShape(DarsYarTokens.controlCornerRadius),
     medium = RoundedCornerShape(DarsYarTokens.compactCardCornerRadius),
     large = RoundedCornerShape(DarsYarTokens.cardCornerRadius),
@@ -30,50 +31,67 @@ private val DarsYarShapes = Shapes(
 
 private val LightColors = lightColorScheme(
     primary = DarsYarTokens.accent,
-    onPrimary = androidx.compose.ui.graphics.Color.White,
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFDCEEE6),
+    onPrimaryContainer = Color(0xFF0B3B2C),
     secondary = DarsYarTokens.secondaryBlue,
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFE4E8F2),
+    onSecondaryContainer = Color(0xFF23304E),
     tertiary = DarsYarTokens.tertiaryViolet,
     background = DarsYarTokens.lightBackground,
     surface = DarsYarTokens.lightSurface,
     surfaceVariant = DarsYarTokens.lightSurfaceRaised,
-    surfaceContainerLowest = androidx.compose.ui.graphics.Color(0xFFFFFFFF),
-    surfaceContainerLow = androidx.compose.ui.graphics.Color(0xFFF5F8FD),
-    surfaceContainer = DarsYarTokens.lightCanvas,
-    surfaceContainerHigh = androidx.compose.ui.graphics.Color(0xFFE4EEF7),
-    surfaceContainerHighest = DarsYarTokens.lightSurfaceRaised,
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = DarsYarTokens.lightCanvas,
+    surfaceContainer = Color(0xFFF1F3F6),
+    surfaceContainerHigh = DarsYarTokens.lightSurfaceRaised,
+    surfaceContainerHighest = Color(0xFFE5E8ED),
     outline = DarsYarTokens.lightOutline,
-    outlineVariant = androidx.compose.ui.graphics.Color(0xFFC9D8E4),
+    outlineVariant = Color(0xFFE7EAEF),
     onSurface = DarsYarTokens.lightText,
     onSurfaceVariant = DarsYarTokens.lightMuted,
 )
 
 private val DarkColors = darkColorScheme(
     primary = DarsYarTokens.accentLight,
-    onPrimary = androidx.compose.ui.graphics.Color(0xFF092016),
-    secondary = androidx.compose.ui.graphics.Color(0xFF9BC4E8),
-    tertiary = androidx.compose.ui.graphics.Color(0xFFB8A8EE),
+    onPrimary = Color(0xFF07281D),
+    primaryContainer = Color(0xFF1D3A2F),
+    onPrimaryContainer = Color(0xFFC4EBD9),
+    secondary = Color(0xFFA9B9DC),
+    onSecondary = Color(0xFF101A2E),
+    secondaryContainer = Color(0xFF27334D),
+    onSecondaryContainer = Color(0xFFD6DEF0),
+    tertiary = Color(0xFFBFB2E6),
     background = DarsYarTokens.darkBackground,
     surface = DarsYarTokens.darkSurface,
     surfaceVariant = DarsYarTokens.darkSurfaceRaised,
-    surfaceContainerLowest = androidx.compose.ui.graphics.Color(0xFF0A1321),
+    surfaceContainerLowest = Color(0xFF0A0C0F),
     surfaceContainerLow = DarsYarTokens.darkCanvas,
-    surfaceContainer = androidx.compose.ui.graphics.Color(0xFF16273A),
-    surfaceContainerHigh = androidx.compose.ui.graphics.Color(0xFF1D3047),
-    surfaceContainerHighest = DarsYarTokens.darkSurfaceRaised,
+    surfaceContainer = Color(0xFF1D2127),
+    surfaceContainerHigh = DarsYarTokens.darkSurfaceRaised,
+    surfaceContainerHighest = Color(0xFF2A3038),
     outline = DarsYarTokens.darkOutline,
-    outlineVariant = androidx.compose.ui.graphics.Color(0xFF33475C),
+    outlineVariant = Color(0xFF262C34),
     onSurface = DarsYarTokens.darkText,
     onSurfaceVariant = DarsYarTokens.darkMuted,
 )
 
+/**
+ * Type scale tuned for Persian study content: tight headings for a premium
+ * editorial feel and a comfortable body size for long lists.
+ */
 private val DarsYarTypography = Typography().let { base ->
     base.copy(
         headlineMedium = base.headlineMedium.copy(
             fontWeight = FontWeight.Bold,
-            letterSpacing = (-0.4).sp,
+            letterSpacing = (-0.3).sp,
+            lineHeight = 36.sp,
         ),
-        titleLarge = base.titleLarge.copy(fontWeight = FontWeight.SemiBold),
+        titleLarge = base.titleLarge.copy(fontWeight = FontWeight.SemiBold, letterSpacing = (-0.1).sp),
         titleMedium = base.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+        bodyMedium = base.bodyMedium.copy(lineHeight = 24.sp),
+        bodySmall = base.bodySmall.copy(lineHeight = 20.sp),
         labelLarge = base.labelLarge.copy(fontWeight = FontWeight.SemiBold),
     )
 }

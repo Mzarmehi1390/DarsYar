@@ -93,7 +93,7 @@ fun NativeAppNavigation(
                         thickness = 1.dp,
                     )
                     NavigationBar(
-                        containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
+                        containerColor = MaterialTheme.colorScheme.surface,
                         tonalElevation = 0.dp,
                     ) {
                         destinations.forEach { destination ->
