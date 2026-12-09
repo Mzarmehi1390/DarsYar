@@ -189,7 +189,6 @@ fun DarsYarIconButton(
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .semantics { contentDescription = description }
             .clickable(
-                indication = null,
                 enabled = enabled,
                 role = Role.Button,
                 onClick = onClick,

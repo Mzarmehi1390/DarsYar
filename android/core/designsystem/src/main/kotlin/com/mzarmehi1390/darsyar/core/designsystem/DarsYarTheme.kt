@@ -3,8 +3,7 @@ package com.mzarmehi1390.darsyar.core.designsystem
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.Indication
-import androidx.compose.foundation.IndicationInstance
+import androidx.compose.foundation.IndicationNodeFactory
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -18,9 +17,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
+import androidx.compose.ui.node.DelegatableNode
+import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
@@ -119,14 +119,18 @@ val LocalDarsYarAnimationsEnabled = compositionLocalOf { false }
  * Controls still change their own colours for the selected and disabled states.
  */
 @Suppress("DEPRECATION", "DEPRECATION_ERROR")
-private object NoTapIndication : Indication {
-    @Suppress("DEPRECATION", "DEPRECATION_ERROR")
-    private object Instance : IndicationInstance {
-        override fun DrawScope.drawIndication(interactionSource: InteractionSource, size: Size) = Unit
+private object NoTapIndication : IndicationNodeFactory {
+    // A node instance can only be attached to one layout node, so each component
+    // that asks for an indication gets its own silent node.
+    private class NoTapIndicationNode : Modifier.Node(), DrawModifierNode {
+        override fun ContentDrawScope.draw() = drawContent()
     }
 
-    @Composable
-    override fun rememberUpdatedInstance(interactionSource: InteractionSource): IndicationInstance = Instance
+    override fun create(interactionSource: InteractionSource): DelegatableNode = NoTapIndicationNode()
+
+    override fun hashCode(): Int = -2
+
+    override fun equals(other: Any?): Boolean = other === this
 }
 
 @Composable

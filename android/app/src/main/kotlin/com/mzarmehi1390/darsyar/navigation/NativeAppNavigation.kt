@@ -229,7 +229,6 @@ private fun DestinationTab(destination: AppDestination, modifier: Modifier = Mod
             .background(tabBackground)
             .selectable(
                 selected = destination.selected,
-                indication = null,
                 role = Role.Tab,
                 onClick = destination.onClick,
             )

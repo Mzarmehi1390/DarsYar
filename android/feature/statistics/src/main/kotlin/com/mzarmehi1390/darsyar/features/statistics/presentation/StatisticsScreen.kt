@@ -106,7 +106,7 @@ Column(
                 LegendDot(colors.primary.copy(alpha = 0.35f), "برنامه‌ریزی‌شده")
                 LegendDot(colors.tertiary, "مطالعهٔ واقعی")
             }
-            Canvas(Modifier.fillMaxWidth().height(184.dp).semantics { contentDescription = weeklyChartDescription }) {
+            Canvas(Modifier.fillMaxWidth().height(152.dp).semantics { contentDescription = weeklyChartDescription }) {
                 drawWeeklyBars(statistics.dailyTotals, colors.primary.copy(alpha = 0.22f), colors.tertiary, colors.outlineVariant)
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {

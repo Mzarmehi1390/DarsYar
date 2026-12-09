@@ -391,8 +391,8 @@ private fun DashboardQuickAction(
     val iconColor = if (dark) DarsYarTokens.accentLight else Color(0xFF12664A)
     DarsYarSurface(
         modifier = modifier
-            .height(if (compact) 116.dp else 172.dp)
-            .clickable(indication = null, role = Role.Button, onClick = onClick),
+            .height(if (compact) 96.dp else 136.dp)
+            .clickable(role = Role.Button, onClick = onClick),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         if (compact) {
@@ -421,21 +421,25 @@ private fun DashboardQuickAction(
                 )
             }
         } else {
+            // The glyph sits at the top and the labels at the bottom, so the
+            // card has no dead band under its text.
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(DarsYarTokens.cardContentPadding),
-                verticalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing),
+                verticalArrangement = Arrangement.SpaceBetween,
                 horizontalAlignment = Alignment.Start,
             ) {
                 QuickActionIcon(icon, iconBackground, iconColor)
-                Spacer(Modifier.height(DarsYarTokens.compactContentSpacing))
-                Text(title, fontWeight = FontWeight.ExtraBold)
-                Text(
-                    subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Column(verticalArrangement = Arrangement.spacedBy(DarsYarTokens.microContentSpacing)) {
+                    Text(title, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                    Text(
+                        subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                    )
+                }
             }
         }
     }
