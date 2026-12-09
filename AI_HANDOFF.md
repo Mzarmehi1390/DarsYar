@@ -160,3 +160,10 @@ For the full audited module map, dependency-boundary violations, and ordered cle
 - Full CI run `147865723830` failed only at `:macrobenchmark:connectedCheck` after the build/unit-test/lint step passed. The available GitHub annotation exposes only the shell exit code; the signed-out job page does not expose its log or diagnostic artifact contents. Artifact `16224892502` was uploaded.
 - Current uncommitted diagnostic adjustment in `.github/workflows/android-native-ci.yml` removes the verbose Gradle stack trace and converts JUnit failure messages into GitHub check annotations. It does not change app behavior or tests. Run Full CI once on this workflow version before changing the recovery test based on a guessed failure.
 - No new Android build, test, emulator run, or release artifact has been verified by this execution update.
+
+
+## Current execution update — 2026-12-09
+
+- Full CI on `3cbe693` surfaced the real emulator failure: `ExamProcessRecoveryTest` timed out waiting for the "ذخیره و خروج" action after pausing the exam. The exam dialog's action row sat below the visible area because the whole dialog, including its actions, was one scrolling column with a 520dp body cap.
+- Fix: `DarsYarAlertDialog` now keeps the title and action row pinned and scrolls only the body. Short dialogs keep their size; long ones no longer push their actions off-screen. Shared component, so every dialog benefits.
+- Not yet verified: the Fast CI compile check and the Full CI emulator run for this change are pending on the pushed commit.

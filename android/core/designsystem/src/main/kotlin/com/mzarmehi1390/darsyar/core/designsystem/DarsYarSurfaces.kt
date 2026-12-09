@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -31,12 +32,19 @@ fun DarsYarAlertDialog(
         DarsYarDialogSurface(
             modifier = modifier.fillMaxWidth().widthIn(min = DarsYarTokens.dialogMinWidth, max = DarsYarTokens.dialogMaxWidth).heightIn(max = DarsYarTokens.dialogMaxHeight),
         ) {
+            // The title and actions stay visible; only the body scrolls, so long
+            // content can never push the dismiss and confirm buttons off-screen.
             Column(
-                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(DarsYarTokens.dialogContentPadding),
+                modifier = Modifier.fillMaxWidth().padding(DarsYarTokens.dialogContentPadding),
                 verticalArrangement = Arrangement.spacedBy(DarsYarTokens.dialogContentSpacing),
             ) {
                 title()
-                text()
+                Column(
+                    modifier = Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(DarsYarTokens.dialogContentSpacing),
+                ) {
+                    text()
+                }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.dialogActionSpacing),
