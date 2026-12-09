@@ -1,5 +1,6 @@
 package com.mzarmehi1390.darsyar
 
+import android.content.Intent
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.hasClickAction
@@ -72,19 +73,15 @@ class NativeExamSessionRecoveryTest {
     }
 
     private fun seedPausedExam(name: String, remainingSeconds: Int) {
-        // The seeding receiver finishes its Room writes asynchronously. An ordered
-        // broadcast completes only after its pending result is finished, so the
-        // test cannot open the exam while the paused snapshot is still missing.
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
-        val output = instrumentation.uiAutomation.executeShellCommand(
-            "am broadcast --ordered -a $SEED_ACTION -n $SEED_COMPONENT " +
-                "--es $SEED_EXTRA_NAME $name --ei $SEED_EXTRA_REMAINING $remainingSeconds",
-        ).use { descriptor ->
-            java.io.FileInputStream(descriptor.fileDescriptor).bufferedReader().use { it.readText() }
-        }
-        check(output.contains("Broadcast completed")) {
-            "The debug seeding broadcast did not complete: $output"
-        }
+        // The receiver stores the selection and its paused timer in one app-state
+        // row, so the active-exam card only appears once the timer is durable.
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        context.sendBroadcast(
+            Intent(SEED_ACTION)
+                .setClassName(context.packageName, SEED_RECEIVER)
+                .putExtra(SEED_EXTRA_NAME, name)
+                .putExtra(SEED_EXTRA_REMAINING, remainingSeconds),
+        )
     }
 
     private fun openExams() {
@@ -104,8 +101,7 @@ class NativeExamSessionRecoveryTest {
 
     private companion object {
         const val SEED_ACTION = "com.mzarmehi1390.darsyar.action.SEED_ACTIVE_EXAM"
-        const val SEED_COMPONENT =
-            "com.mzarmehi1390.darsyar/com.mzarmehi1390.darsyar.debug.EmulatorStateSeedReceiver"
+        const val SEED_RECEIVER = "com.mzarmehi1390.darsyar.debug.EmulatorStateSeedReceiver"
         const val SEED_EXTRA_NAME = "exam_name"
         const val SEED_EXTRA_REMAINING = "remaining_seconds"
         const val EXPECTED_REMAINING_TIME = "20:00"

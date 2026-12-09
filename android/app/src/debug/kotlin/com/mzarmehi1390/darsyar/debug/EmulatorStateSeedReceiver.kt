@@ -3,9 +3,9 @@ package com.mzarmehi1390.darsyar.debug
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import com.mzarmehi1390.darsyar.features.exams.domain.ExamRepository
-import com.mzarmehi1390.darsyar.features.exams.domain.ExamSessionSnapshot
-import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamSheet
+import com.mzarmehi1390.darsyar.core.database.DarsYarDatabase
+import com.mzarmehi1390.darsyar.core.database.entity.AppStateEntity
+import com.mzarmehi1390.darsyar.core.database.entity.ExamSheetEntity
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.UUID
 import javax.inject.Inject
@@ -19,14 +19,15 @@ import kotlinx.coroutines.launch
  *
  * Process-recovery checks need an already-active exam, and recreating one through
  * the creation dialog made those checks depend on IME and dialog touch delivery
- * instead of on durable state. The receiver writes the same snapshot the app
- * writes when a user pauses an exam, so the cold-restart path under test is
- * unchanged. It is compiled into debug builds only and never ships.
+ * instead of on durable state. The exam sheet and the selected paused session are
+ * written directly, and the selection plus its timer live in one app-state row,
+ * so a reader can never observe a half-seeded exam. It is compiled into debug
+ * builds only and never ships.
  */
 @AndroidEntryPoint
 class EmulatorStateSeedReceiver : BroadcastReceiver() {
     @Inject
-    lateinit var examRepository: ExamRepository
+    lateinit var database: DarsYarDatabase
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != ACTION_SEED_ACTIVE_EXAM) return
@@ -38,26 +39,35 @@ class EmulatorStateSeedReceiver : BroadcastReceiver() {
         val pendingResult = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
-                val sheet = ExamSheet(
-                    id = UUID.randomUUID().toString(),
-                    name = examName,
-                    questionCount = DEFAULT_QUESTION_COUNT,
-                    durationSeconds = DEFAULT_DURATION_SECONDS,
-                )
-                examRepository.upsertExamSheet(sheet)
-                // The snapshot is only stored for the active exam, so the
-                // selection must be written first.
-                if (examRepository.setActiveExam(sheet.id)) {
-                    examRepository.saveExamSession(
-                        ExamSessionSnapshot(
-                            examId = sheet.id,
-                            currentQuestionNumber = 1,
-                            deadlineEpochMillis = null,
-                            remainingSeconds = remainingSeconds,
-                            isPaused = true,
+                val sheetId = UUID.randomUUID().toString()
+                database.examSheetDao().upsertAll(
+                    listOf(
+                        ExamSheetEntity(
+                            id = sheetId,
+                            name = examName,
+                            questionCount = DEFAULT_QUESTION_COUNT,
+                            durationSeconds = DEFAULT_DURATION_SECONDS,
+                            negativeMarking = false,
+                            isCompleted = false,
+                            answersJson = "{}",
+                            answerKeyJson = "{}",
+                            markedJson = "[]",
                         ),
-                    )
-                }
+                    ),
+                )
+                // Selection and paused timer in one write: the active-exam card
+                // only appears once the remaining time is already durable.
+                database.appStateDao().upsert(
+                    AppStateEntity(
+                        activeExamId = sheetId,
+                        activeExamQuestionNumber = 1,
+                        activeExamDeadlineEpochMillis = null,
+                        activeExamRemainingSeconds = remainingSeconds,
+                        activeExamIsPaused = true,
+                        legacyImportCompleted = true,
+                        updatedAtEpochMillis = System.currentTimeMillis(),
+                    ),
+                )
             } finally {
                 pendingResult.finish()
             }
