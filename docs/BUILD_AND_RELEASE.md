@@ -53,7 +53,23 @@ The old Flutter CI remains on main and is not evidence of native build health.
 
 ## Signing and in-place upgrade risk
 
-The application ID remains unchanged, but Android only permits an in-place update when the new APK is signed with the same signing identity as the installed app (and version code is higher). The original release keystore is not assumed available in CI. Do not publish or distribute an upgrade APK until signing-key continuity is verified. A debug-signed CI APK is a validation artifact, not a production release.
+The application ID remains unchanged, but Android only permits an in-place update when the new APK is signed with the same signing identity as the installed app (and version code is higher). The original release keystore is not assumed available in CI.
+
+`android/app/build.gradle.kts` reads a release identity from four environment
+variables and creates a `release` signing config only when all of them are present:
+
+| Variable | Value |
+|---|---|
+| `DARSHYAR_KEYSTORE_PATH` | keystore file, relative to `android/` or absolute |
+| `DARSHYAR_KEYSTORE_PASSWORD` | store password |
+| `DARSHYAR_KEY_ALIAS` | key alias inside the keystore |
+| `DARSHYAR_KEY_PASSWORD` | key password |
+
+With them set, `gradle :app:assembleRelease` and `gradle :app:bundleRelease`
+produce a build that can replace the published app in place, provided
+`versionCode` is above the published one. Without them the same tasks still run
+and produce the debug-signed validation artifact, which cannot replace a
+store-signed install. Never commit the keystore or its passwords.
 
 ## Release checklist
 

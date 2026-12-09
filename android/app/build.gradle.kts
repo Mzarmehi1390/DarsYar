@@ -23,15 +23,33 @@ android {
         compose = true
     }
 
+    signingConfigs {
+        // Real release signing is supplied from the environment so that no
+        // keystore or password is ever committed. With all four values present
+        // this config reproduces the published Flutter app's identity; without
+        // them the validation build keeps falling back to the debug key.
+        val keystorePath = System.getenv("DARSHYAR_KEYSTORE_PATH")
+        val keystorePassword = System.getenv("DARSHYAR_KEYSTORE_PASSWORD")
+        val keyAlias = System.getenv("DARSHYAR_KEY_ALIAS")
+        val keyPassword = System.getenv("DARSHYAR_KEY_PASSWORD")
+        if (keystorePath != null && keystorePassword != null && keyAlias != null && keyPassword != null) {
+            create("release") {
+                storeFile = rootProject.file(keystorePath)
+                storePassword = keystorePassword
+                this.keyAlias = keyAlias
+                this.keyPassword = keyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Validation-only artifact for hands-on review. It stays unminified so
-            // it behaves like the code under test, and it is signed with the debug
-            // keystore because the original release identity is unavailable. It is
-            // not a distributable release: installing it over a store build fails
-            // on the signature, and the production signing identity is unchanged.
+            // Validation artifact by default: unminified, and signed with the
+            // environment keystore when it is available, otherwise with the debug
+            // key. Producing a distributable build requires the four environment
+            // values; see docs/BUILD_AND_RELEASE.md.
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 
