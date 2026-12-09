@@ -30,8 +30,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -163,8 +167,8 @@ Scaffold(
         verticalArrangement = Arrangement.spacedBy(DarsYarTokens.pageContentSpacing),
     ) {
         DarsYarPageHeader(
-            title = "برنامه‌ریزی",
-            subtitle = "برنامهٔ هفتگی، کارها و جلسات مطالعه‌ات را یکجا مدیریت کن.",
+            title = "برنامه‌ریزی درسی",
+            subtitle = "برای هر روز، جلسه مطالعه با زمان و مدت مشخص بچین.",
             icon = Icons.Filled.DateRange,
             trailing = statisticsTrailing,
         )
@@ -264,27 +268,39 @@ Scaffold(
                 item {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        TextButton(onClick = {
+                        IconButton(onClick = {
                             val previousWeekStart = PlannerCalendar.shiftWeek(weekStart, -1)
                             weekStart = previousWeekStart
                             selectedDate = previousWeekStart
-                        }) { Text("هفتهٔ قبل") }
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("نمای هفتگی", fontWeight = FontWeight.Bold)
+                        }) {
+                            Icon(
+                                imageVector = Icons.Filled.ArrowBack,
+                                contentDescription = "هفتهٔ قبل",
+                            )
+                        }
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Text("هفته برنامه‌ریزی", fontWeight = FontWeight.Bold)
                             Text(
                                 "${formatDueDate(weekStart.toString())} تا ${formatDueDate(weekStart.plusDays(6).toString())}",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        TextButton(onClick = {
+                        IconButton(onClick = {
                             val nextWeekStart = PlannerCalendar.shiftWeek(weekStart, 1)
                             weekStart = nextWeekStart
                             selectedDate = nextWeekStart
-                        }) { Text("هفتهٔ بعد") }
+                        }) {
+                            Icon(
+                                imageVector = Icons.Filled.ArrowForward,
+                                contentDescription = "هفتهٔ بعد",
+                            )
+                        }
                     }
                 }
                 item {
@@ -299,7 +315,7 @@ Scaffold(
                     TextButton(
                         enabled = !isCopyingWeek && copyableSessionCount + datedTaskCount > 0,
                         onClick = { showWeekCopyConfirmation = true },
-                    ) { Text(if (isCopyingWeek) "در حال کپی…" else "کپی برنامه به هفتهٔ بعد") }
+                    ) { Text(if (isCopyingWeek) "در حال کپی…" else "کپی این هفته به هفته بعد") }
                 }
                 item {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing)) {
