@@ -41,6 +41,9 @@ and page content — step by step with the Flutter version.
   now follow Flutter. Still open: Flutter's setup panel fields, the saved-sheet
   card layout, the `saved_exams_view.dart` empty-state copy, and the taking and
   answer-key surfaces.
+- Settings: the appearance heading, the lite-motion copy and the three-part theme
+  control now match Flutter. Still open: the animations row as its own card with an
+  icon well, and the backup card copy from `settings_page.dart`.
 - Statistics: port Flutter's weekly report and subject breakdown into the planner
   and drop the temporary header link.
 - Settings: grouping, theme/animation selectors and the backup/restore dialogs.
