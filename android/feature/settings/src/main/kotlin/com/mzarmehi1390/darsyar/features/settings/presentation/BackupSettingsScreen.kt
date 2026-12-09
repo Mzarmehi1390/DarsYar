@@ -185,8 +185,7 @@ fun BackupSettingsScreen(
                     .padding(DarsYarTokens.cardContentPadding),
                 verticalArrangement = Arrangement.spacedBy(DarsYarTokens.formFieldSpacing),
             ) {
-                DarsYarSectionTitle("ظاهر برنامه")
-                Text("پوستهٔ برنامه", style = MaterialTheme.typography.titleMedium)
+                DarsYarSectionTitle("پوسته برنامه")
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
@@ -235,7 +234,7 @@ fun BackupSettingsScreen(
                             if (preferences.animationsEnabled) {
                                 "حرکت‌ها و جابه‌جایی‌های نرم فعال هستند."
                             } else {
-                                "انیمیشن‌ها غیرفعال‌اند تا رابط کاربری با حرکت کمتر اجرا شود."
+                                "حالت سبک: حرکت‌های کوتاه و کم‌جلوه اجرا می‌شوند."
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
