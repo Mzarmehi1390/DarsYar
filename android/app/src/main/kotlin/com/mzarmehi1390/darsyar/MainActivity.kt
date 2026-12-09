@@ -2,6 +2,7 @@ package com.mzarmehi1390.darsyar
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -50,6 +51,24 @@ class MainActivity : ComponentActivity() {
                 "dark" -> true
                 else -> isSystemInDarkTheme()
             }
+            // The system bars follow the app's own theme, not the phone's: with
+            // the light theme chosen on a dark-mode phone the status icons used
+            // to stay pale on a pale bar. Both bars stay transparent, so the
+            // app background paints behind the clock, the battery and the
+            // notification icons. The effect is keyed on the resolved theme, so
+            // the window is configured once per theme instead of on every frame.
+            LaunchedEffect(darkTheme) {
+                val scrim = android.graphics.Color.TRANSPARENT
+                val barStyle = if (darkTheme) {
+                    SystemBarStyle.dark(scrim)
+                } else {
+                    SystemBarStyle.light(scrim, scrim)
+                }
+                this@MainActivity.enableEdgeToEdge(
+                    statusBarStyle = barStyle,
+                    navigationBarStyle = barStyle,
+                )
+            }
             // The app runs without motion: the theme is told so explicitly, and
             // the former motion switch in Settings no longer exists, so the saved
             // preference is only kept for backup compatibility.
@@ -57,7 +76,12 @@ class MainActivity : ComponentActivity() {
                 val startupState by startupCoordinator.state.collectAsStateWithLifecycle()
                 var retryAttempt by remember { mutableStateOf(0) }
                 LaunchedEffect(startupCoordinator, retryAttempt) { startupCoordinator.ensureReady() }
-                Surface(modifier = Modifier.fillMaxSize()) {
+                // The window background, not the card colour: no white strip may
+                // show around the edge-to-edge content.
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background,
+                ) {
                     when (startupState) {
                         AppStartupState.NotStarted, AppStartupState.Migrating -> StartupLoadingContent()
                         AppStartupState.Ready -> NativeAppNavigation(backupSettingsGateway, preferencesRepository)

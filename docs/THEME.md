@@ -34,6 +34,20 @@ code follows, so later screens stay consistent.
    from `MainActivity`, so progress bars, size changes and transitions draw
    their final frame at once. The old motion switch and its preference key are
    gone from Settings; the key is only read so older backups still restore.
+7. Feedback: no ripple and no tap highlight. `DarsYarTheme` provides an empty
+   `LocalIndication` and every custom `clickable` passes `indication = null`, so
+   tapping a card or a tab never washes a translucent rectangle over it the way a
+   browser marks a link. Selected, disabled and completed states still change
+   the control's own colour.
+
+## System bars
+
+The status and navigation bars stay transparent and follow the app's resolved
+theme, not the phone's: `MainActivity` re-applies `enableEdgeToEdge` with a light
+or dark `SystemBarStyle` whenever the theme changes, so the clock, the battery
+and the notification icons stay readable in both themes. `values/styles.xml` and
+`values-night/styles.xml` give the launch window the same background colour as
+the app, so no white strip flashes before the first frame.
 
 ## Navigation
 

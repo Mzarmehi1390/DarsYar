@@ -44,11 +44,19 @@ android {
 
     buildTypes {
         release {
-            // Validation artifact by default: unminified, and signed with the
-            // environment keystore when it is available, otherwise with the debug
-            // key. Producing a distributable build requires the four environment
+            // Validation artifact by default, and signed with the environment
+            // keystore when it is available, otherwise with the debug key.
+            // Producing a distributable build requires the four environment
             // values; see docs/BUILD_AND_RELEASE.md.
-            isMinifyEnabled = false
+            //
+            // R8 shrinks and optimises the code the user actually installs: the
+            // debug-sized APK is what made the app feel slow.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
             signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }

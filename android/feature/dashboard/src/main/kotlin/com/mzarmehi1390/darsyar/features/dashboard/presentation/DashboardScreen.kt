@@ -392,7 +392,7 @@ private fun DashboardQuickAction(
     DarsYarSurface(
         modifier = modifier
             .height(if (compact) 116.dp else 172.dp)
-            .clickable(role = Role.Button, onClick = onClick),
+            .clickable(indication = null, role = Role.Button, onClick = onClick),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         if (compact) {

@@ -89,7 +89,7 @@ fun PlannerTaskCard(task: StudyTask, onToggle: () -> Unit, onEdit: () -> Unit, o
                                 MaterialTheme.colorScheme.surfaceContainerHigh
                             },
                         )
-                        .clickable(role = Role.Checkbox, onClick = onToggle)
+                        .clickable(indication = null, role = Role.Checkbox, onClick = onToggle)
                         .semantics {
                             contentDescription = if (task.done) {
                                 "علامت‌گذاری کار به‌عنوان انجام‌نشده"

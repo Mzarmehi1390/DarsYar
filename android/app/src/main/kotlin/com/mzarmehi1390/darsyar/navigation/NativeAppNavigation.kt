@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -84,12 +85,14 @@ fun NativeAppNavigation(
     }
 
     // The four tabs and their glyphs match the Flutter shell, so a user moving
-    // from the published app recognises the same navigation.
+    // from the published app recognises the same navigation. The selected tab is
+    // resolved from the route type, not from a class-name string, so it keeps
+    // working in the minified release build.
     val destinations = listOf(
-        AppDestination("خانه", Icons.Rounded.GridView, currentDestination?.route == HomeRoute::class.qualifiedName) { navigateTo(HomeRoute) },
-        AppDestination("برنامه‌ریزی", Icons.Rounded.CalendarMonth, currentDestination?.route == PlannerRoute::class.qualifiedName) { navigateTo(PlannerRoute) },
-        AppDestination("پاسخ‌برگ", Icons.Rounded.FactCheck, currentDestination?.route == ExamsRoute::class.qualifiedName) { navigateTo(ExamsRoute) },
-        AppDestination("تنظیمات", Icons.Rounded.Tune, currentDestination?.route == SettingsRoute::class.qualifiedName) { navigateTo(SettingsRoute) },
+        AppDestination("خانه", Icons.Rounded.GridView, currentDestination?.hasRoute(HomeRoute::class) == true) { navigateTo(HomeRoute) },
+        AppDestination("برنامه‌ریزی", Icons.Rounded.CalendarMonth, currentDestination?.hasRoute(PlannerRoute::class) == true) { navigateTo(PlannerRoute) },
+        AppDestination("پاسخ‌برگ", Icons.Rounded.FactCheck, currentDestination?.hasRoute(ExamsRoute::class) == true) { navigateTo(ExamsRoute) },
+        AppDestination("تنظیمات", Icons.Rounded.Tune, currentDestination?.hasRoute(SettingsRoute::class) == true) { navigateTo(SettingsRoute) },
     )
 
     Box(Modifier.fillMaxSize()) {
@@ -226,6 +229,7 @@ private fun DestinationTab(destination: AppDestination, modifier: Modifier = Mod
             .background(tabBackground)
             .selectable(
                 selected = destination.selected,
+                indication = null,
                 role = Role.Tab,
                 onClick = destination.onClick,
             )

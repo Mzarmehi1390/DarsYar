@@ -11,6 +11,21 @@
 - Follow the lightweight One UI 9-style native design: solid readable surfaces, standard Compose components and restrained transitions; no shader, refraction or heavy blur engine.
 - Do not reduce quality or disable animation solely to make a benchmark pass.
 
+## Release build
+
+- The `release` build type now runs R8 with resource shrinking
+  (`android/app/build.gradle.kts`, `android/app/proguard-rules.pro`), so the APK
+  a user installs is no longer the unminified, debug-sized one that felt slow.
+- `app/proguard-rules.pro` keeps the generated kotlinx.serialization serializers
+  that the backup file and the type-safe navigation routes are reached through.
+- Each tab resolves the current route by its `KClass` (`hasRoute`), not by a
+  class-name string, so obfuscation cannot break the highlighted tab.
+- Debug and `androidTest` builds keep shrinking off, so the emulator tests still
+  exercise readable code. CI assembles the shrunk release APK, which catches
+  missing-rule failures at build time; its runtime behaviour is **not** covered by
+  the instrumented tests, which run on debug. Do not claim the shrunk build was
+  exercised on a device until it has been.
+
 ## Graphics budget
 
 Measure:

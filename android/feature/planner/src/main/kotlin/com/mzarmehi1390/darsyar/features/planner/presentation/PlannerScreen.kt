@@ -365,7 +365,7 @@ Scaffold(
                                 modifier = Modifier
                                     .width(168.dp)
                                     .heightIn(min = 126.dp)
-                                    .clickable(role = Role.Button) { selectedDate = date }
+                                    .clickable(indication = null, role = Role.Button) { selectedDate = date }
                                     .semantics {
                                         contentDescription = if (date == today) {
                                             "امروز، ${weekdayName(day)}، ${PersianDigits.toPersianDigits(jalaliDate.toDisplayString())}"

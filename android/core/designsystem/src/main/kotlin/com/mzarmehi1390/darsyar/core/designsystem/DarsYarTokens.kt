@@ -37,20 +37,20 @@ object DarsYarTokens {
     val darkText = Color(0xFFEAECF0)
     val darkMuted = Color(0xFFA5ABB6)
 
-    val pageHorizontalPadding = 20.dp
-    val pageVerticalPadding = 20.dp
+    val pageHorizontalPadding = 16.dp
+    val pageVerticalPadding = 14.dp
     /**
      * Breathing room after the last card in a scrolling page.
      *
      * The navigation pill already sits in the Scaffold's bottom padding, so this
      * only keeps the final card from touching the pill after a scroll.
      */
-    val pageBottomClearance = 40.dp
-    val sectionSpacing = 24.dp
+    val pageBottomClearance = 24.dp
+    val sectionSpacing = 18.dp
     /** Standard separation between page-level content sections. */
-    val pageContentSpacing = 16.dp
+    val pageContentSpacing = 12.dp
     /** Default vertical rhythm inside a content card. */
-    val cardContentSpacing = 12.dp
+    val cardContentSpacing = 10.dp
     /** Compact spacing for form controls and dense metric groups. */
     val compactContentSpacing = 8.dp
     /** Tight spacing for closely related labels and controls. */
@@ -62,12 +62,12 @@ object DarsYarTokens {
     /** Minimal separation for stacked micro-labels. */
     val microContentSpacing = 2.dp
     /** Spacing between related form fields. */
-    val formFieldSpacing = 14.dp
-    val cardSpacing = 12.dp
+    val formFieldSpacing = 12.dp
+    val cardSpacing = 10.dp
     /** Standard inset for primary feature cards. */
-    val cardContentPadding = 16.dp
+    val cardContentPadding = 14.dp
     /** Tighter inset for dense, repeated cards such as planner day tiles. */
-    val compactCardContentPadding = 12.dp
+    val compactCardContentPadding = 10.dp
     val cardCornerRadius = 22.dp
     val compactCardCornerRadius = 18.dp
     val controlCornerRadius = 18.dp

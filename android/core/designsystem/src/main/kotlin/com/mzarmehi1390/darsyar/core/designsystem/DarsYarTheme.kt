@@ -3,6 +3,10 @@ package com.mzarmehi1390.darsyar.core.designsystem
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Indication
+import androidx.compose.foundation.IndicationInstance
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -14,7 +18,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
@@ -105,6 +111,24 @@ private val DarsYarTypography = Typography().let { base ->
  */
 val LocalDarsYarAnimationsEnabled = compositionLocalOf { false }
 
+/**
+ * App-wide indication that paints nothing.
+ *
+ * This is an app, not a web page: tapping a card or a tab must not wash a
+ * translucent highlight over the whole area the way a browser marks a link.
+ * Controls still change their own colours for the selected and disabled states.
+ */
+@Suppress("DEPRECATION", "DEPRECATION_ERROR")
+private object NoTapIndication : Indication {
+    @Suppress("DEPRECATION", "DEPRECATION_ERROR")
+    private object Instance : IndicationInstance {
+        override fun DrawScope.drawIndication(interactionSource: InteractionSource, size: Size) = Unit
+    }
+
+    @Composable
+    override fun rememberUpdatedInstance(interactionSource: InteractionSource): IndicationInstance = Instance
+}
+
 @Composable
 fun Modifier.darsYarAnimateContentSize(): Modifier {
     val animationsEnabled = LocalDarsYarAnimationsEnabled.current
@@ -120,6 +144,7 @@ fun DarsYarTheme(
     CompositionLocalProvider(
         LocalLayoutDirection provides LayoutDirection.Rtl,
         LocalDarsYarAnimationsEnabled provides animationsEnabled,
+        LocalIndication provides NoTapIndication,
     ) {
         MaterialTheme(
             colorScheme = if (darkTheme) DarkColors else LightColors,
