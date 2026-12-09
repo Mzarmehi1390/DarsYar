@@ -29,8 +29,11 @@ and page content — step by step with the Flutter version.
 
 ## Open gaps, in the order they will be closed
 
-- Planner page: Flutter's week header, seven-day overview cards, weekly report,
-  copy-day/copy-week flow, focus timer card and the session/task editors.
+- Planner page (in progress): the heading, the chevron week navigator and the copy
+  label now match Flutter. Still open: the «انتخاب روز» chip row, the «نمای کلی
+  هفته» section label above the day cards, Flutter's tinted «گزارش هفتگی مطالعه»
+  card, the selected-day action row («جلسه جدید» plus the copy-day menu) and the
+  «فهرست وظایف» block with «ثبت وظیفه».
 - Exams: the Flutter answer-sheet page (setup panel, saved sheet cards, taking
   view, answer-key editor, history page and percentage calculator).
 - Statistics: port Flutter's weekly report and subject breakdown into the planner
