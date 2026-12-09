@@ -134,12 +134,6 @@ fun ExamsScreen(viewModel: ExamViewModel) {
 Scaffold(
     containerColor = Color.Transparent,
     snackbarHost = { SnackbarHost(snackbar) },
-    floatingActionButton = {
-        Button(
-            onClick = { showAddSheet = true },
-            modifier = Modifier.semantics { contentDescription = "darsyar_exam_create" },
-        ) { Text("برگهٔ جدید") }
-    },
 ) { contentPadding ->
     Column(
         modifier = Modifier.fillMaxSize().padding(contentPadding).padding(horizontal = DarsYarTokens.pageHorizontalPadding, vertical = DarsYarTokens.pageVerticalPadding),
@@ -249,7 +243,12 @@ Scaffold(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         style = MaterialTheme.typography.bodySmall,
                                     )
-                                    Button(onClick = { showAddSheet = true }) { Text("ایجاد پاسخ‌برگ") }
+                                    Button(
+                                        onClick = { showAddSheet = true },
+                                        modifier = Modifier.semantics {
+                                            contentDescription = "darsyar_exam_create"
+                                        },
+                                    ) { Text("ساخت پاسخ‌برگ") }
                                 }
                             }
                         }

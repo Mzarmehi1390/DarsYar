@@ -159,12 +159,6 @@ fun PlannerScreen(
 Scaffold(
     containerColor = Color.Transparent,
     snackbarHost = { SnackbarHost(snackbar) },
-    floatingActionButton = {
-        Button(onClick = {
-            editingTask = null
-            showTaskEditor = true
-        }) { Text("ثبت وظیفه") }
-    },
 ) { contentPadding ->
     Column(
         modifier = Modifier.fillMaxSize().padding(contentPadding).padding(horizontal = DarsYarTokens.pageHorizontalPadding, vertical = DarsYarTokens.pageVerticalPadding),
@@ -431,10 +425,34 @@ Scaffold(
                 }
                 item { WeeklyPlannerReport(summary = weeklySummary) }
                 item {
-                    DarsYarSectionHeader(
-                        title = "فهرست وظایف",
-                        detail = "${remainingTaskCount} کار باقی‌مانده · ${visibleTasks.size} نمایش",
-                    )
+                    // Header row with the add action, as in Flutter: the page does
+                    // not use a floating button, so nothing is duplicated.
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.microContentSpacing),
+                        ) {
+                            Text(
+                                "فهرست وظایف",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                "${remainingTaskCount} کار باقی‌مانده · ${visibleTasks.size} نمایش",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Button(onClick = {
+                            editingTask = null
+                            showTaskEditor = true
+                        }) { Text("ثبت وظیفه") }
+                    }
                 }
                 item {
                     OutlinedTextField(
