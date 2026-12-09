@@ -15,7 +15,10 @@ and page content — closed step by step with the Flutter version.
   animated bar, «دسترسی سریع» icon cards, «وظایف پیش رو» with «مشاهده همه».
 - Planner: Flutter's heading, chevron week navigator, copy-week label, «انتخاب روز»
   chips, «نمای کلی هفته» label, tinted «گزارش هفتگی مطالعه» card, «جلسه جدید»,
-  «کپی این روز», «فهرست وظایف» and «ثبت وظیفه».
+  «کپی این روز», «فهرست وظایف» and «ثبت وظیفه». The task rows also follow
+  `planner_item_tiles.dart`'s `StudyTaskTile`: a round check control, an accent
+  marker, icon meta pills for subject and due date, and compact edit/delete icons
+  instead of two stacked text buttons.
 - Answer sheets: Flutter's heading, the three-segment control and the merged
   «نتایج آزمون‌ها» block inside «آزمون‌های من», plus the «پاسخ‌برگ‌های
   ذخیره‌شده» heading and the Flutter empty state. Each saved sheet now carries

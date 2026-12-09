@@ -1,15 +1,31 @@
 package com.mzarmehi1390.darsyar.core.designsystem
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Checkbox
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Event
+import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -21,8 +37,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mzarmehi1390.darsyar.core.common.JalaliDate
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
@@ -31,48 +53,145 @@ import com.mzarmehi1390.darsyar.core.common.models.StudyTask
 import java.time.LocalDate
 import java.util.UUID
 
+/**
+ * One task row, shaped like Flutter's `StudyTaskTile`: a round check control, an
+ * accent marker, the title, icon meta pills, and two compact icon actions.
+ */
 @Composable
 fun PlannerTaskCard(task: StudyTask, onToggle: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
+    val accent = MaterialTheme.colorScheme.primary
     DarsYarSurface(
         modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
         cornerRadius = DarsYarTokens.compactCardCornerRadius,
+        containerColor = if (task.done) {
+            accent.copy(alpha = 0.06f)
+        } else {
+            MaterialTheme.colorScheme.surface
+        },
     ) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = DarsYarTokens.compactCardContentPadding, vertical = DarsYarTokens.regularContentSpacing),
-            verticalAlignment = Alignment.CenterVertically,
+        Column(
+            Modifier.fillMaxWidth().padding(DarsYarTokens.compactCardContentPadding),
+            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
         ) {
-            Checkbox(
-                checked = task.done,
-                onCheckedChange = { onToggle() },
-            )
-            Column(
-                Modifier.weight(1f).padding(start = DarsYarTokens.smallContentSpacing),
-                verticalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing),
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .clip(CircleShape)
+                        .background(
+                            if (task.done) {
+                                accent.copy(alpha = 0.14f)
+                            } else {
+                                MaterialTheme.colorScheme.surfaceContainerHigh
+                            },
+                        )
+                        .clickable(role = Role.Checkbox, onClick = onToggle)
+                        .semantics {
+                            contentDescription = if (task.done) {
+                                "علامت‌گذاری کار به‌عنوان انجام‌نشده"
+                            } else {
+                                "علامت‌گذاری کار به‌عنوان انجام‌شده"
+                            }
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = if (task.done) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
+                        contentDescription = null,
+                        tint = if (task.done) accent else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(19.dp),
+                    )
+                }
+                Box(
+                    Modifier
+                        .width(3.dp)
+                        .height(32.dp)
+                        .clip(RoundedCornerShape(4.dp))
+                        .background(if (task.done) accent.copy(alpha = 0.55f) else accent),
+                )
                 Text(
                     task.title,
-                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                     textDecoration = if (task.done) TextDecoration.LineThrough else null,
                     color = if (task.done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
                 )
-                Text(
-                    task.subject.ifBlank { "بدون درس مشخص" },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+            }
+            // The pills start under the title, as in Flutter's tile.
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(start = 44.dp),
+                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TaskMetaPill(
+                    icon = Icons.Rounded.MenuBook,
+                    label = task.subject.ifBlank { "بدون درس مشخص" },
+                    modifier = Modifier.weight(1f, fill = false),
                 )
-                Text(
-                    task.dueDate?.let { "سررسید: ${formatTaskDueDate(it)}" } ?: "بدون تاریخ سررسید",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                TaskMetaPill(
+                    icon = Icons.Rounded.Event,
+                    label = task.dueDate?.let { "سررسید: ${formatTaskDueDate(it)}" } ?: "بدون تاریخ سررسید",
+                    modifier = Modifier.weight(1f, fill = false),
                 )
             }
-            Column(horizontalAlignment = Alignment.End) {
-                TextButton(onClick = onEdit) { Text("ویرایش") }
-                TextButton(onClick = onDelete) {
-                    Text("حذف", color = MaterialTheme.colorScheme.error)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                DarsYarIconButton(description = "ویرایش کار ${task.title}", onClick = onEdit) {
+                    Icon(
+                        imageVector = Icons.Rounded.Edit,
+                        contentDescription = null,
+                        tint = accent,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+                Spacer(Modifier.width(DarsYarTokens.smallContentSpacing))
+                DarsYarIconButton(description = "حذف کار ${task.title}", onClick = onDelete) {
+                    Icon(
+                        imageVector = Icons.Rounded.DeleteOutline,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp),
+                    )
                 }
             }
         }
+    }
+}
+
+/** Quiet icon-and-label pill for a task's subject or due date. */
+@Composable
+private fun TaskMetaPill(icon: ImageVector, label: String, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .clip(RoundedCornerShape(999.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(13.dp),
+        )
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
