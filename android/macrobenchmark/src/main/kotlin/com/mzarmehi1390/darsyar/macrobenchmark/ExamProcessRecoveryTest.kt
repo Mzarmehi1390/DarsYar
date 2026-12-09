@@ -76,7 +76,9 @@ class ExamProcessRecoveryTest {
      */
     private fun MacrobenchmarkScope.seedPausedExam(name: String, remainingSeconds: Int) {
         val output = device.executeShellCommand(
-            "am broadcast -a $SEED_ACTION -n $TARGET_PACKAGE/$SEED_RECEIVER " +
+            // Ordered so the command returns only after the receiver finished its
+            // Room writes; a plain broadcast lets the check read stale state.
+            "am broadcast --ordered -a $SEED_ACTION -n $TARGET_PACKAGE/$SEED_RECEIVER " +
                 "--es $SEED_EXTRA_NAME $name --ei $SEED_EXTRA_REMAINING $remainingSeconds",
         )
         check(output.contains("Broadcast completed")) {
