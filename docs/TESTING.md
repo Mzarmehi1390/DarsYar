@@ -31,16 +31,10 @@
 - Animation preference defaults and persistence.
 - Legacy preference migration does not overwrite an explicit native preference.
 
-### Compose UI tests — remaining gap
-- Four root destinations and selected navigation state.
-- RTL semantics and focus behavior.
-- Task/session creation, edit, completion and deletion.
-- Week/day selection and copy confirmations.
-- Exam creation, answer entry, review marks, timer pause/resume and finish.
-- Answer-key editing and history recalculation.
-- Backup validation, replacement confirmation and error state.
-- Light/dark mode and reduced-motion behavior.
-- Compact viewport and enlarged font scale.
+### Compose UI instrumentation coverage
+- `NativeNavigationSmokeTest` exercises selection and rendered titles for the five primary destinations, plus dashboard quick actions to Planner and Exams. It is run by Full CI on an API 35 emulator.
+- `ExamProcessRecoveryTest` verifies an active exam timer survives a cold process restart; `PlannerFrameTimingBenchmark` runs in the macrobenchmark suite on the same emulator.
+- Remaining screen-level coverage: RTL semantics and focus behavior; task/session creation, edit, completion and deletion; week/day selection and copy confirmations; exam creation, answer entry, review marks, timer pause/resume and finish; answer-key editing/history recalculation; backup validation/replacement/error paths; theme/reduced-motion; compact viewport and enlarged font scale.
 
 ### Performance tests
 - Macrobenchmark cold/warm startup.
@@ -52,12 +46,7 @@
 
 ## CI gates
 
-The native workflow initially runs:
-- `:app:assembleDebug`
-- `test`
-- `lint`
-
-Add instrumented Compose tests, Macrobenchmark and Detekt as their test targets/configuration are introduced. A green debug build alone is not feature-complete validation.
+Fast CI runs the feature-boundary check, `:app:assembleDebug`, UI-test Kotlin compilation, unit tests and Lint. Full CI additionally runs `:app:connectedDebugAndroidTest` and `:macrobenchmark:connectedCheck` on an API 35 emulator, then verifies the committed Room schema and uploads the debug APK. Emulator/UI validation is counted only after the Full CI job passes; a green debug build alone is not feature-complete validation.
 
 ## Test data policy
 

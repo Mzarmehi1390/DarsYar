@@ -76,7 +76,7 @@ jobs:
           test -w /dev/kvm
           ls -l /dev/kvm
 
-      - name: Verify process-death recovery on Android emulator
+      - name: Run navigation smoke and process-recovery tests on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -85,7 +85,7 @@ jobs:
           profile: pixel_2
           emulator-boot-timeout: 600
           disable-linux-hw-accel: false
-          script: gradle --no-daemon --console=plain -p android :macrobenchmark:connectedCheck
+          script: gradle --no-daemon --console=plain -p android :app:connectedDebugAndroidTest :macrobenchmark:connectedCheck
 
       - name: Annotate emulator test failure details
         if: failure()
@@ -97,7 +97,12 @@ jobs:
           from pathlib import Path
           import xml.etree.ElementTree as ET
 
-          reports = sorted(Path("android/macrobenchmark/build").rglob("*.xml"))
+          report_roots = (
+              Path("android/app/build/reports/androidTests/connected/debug"),
+              Path("android/app/build/outputs/androidTest-results/connected/debug"),
+              Path("android/macrobenchmark/build"),
+          )
+          reports = sorted(report for root in report_roots if root.exists() for report in root.rglob("*.xml"))
           failures = []
           for report in reports:
               try:
@@ -127,6 +132,9 @@ jobs:
         with:
           name: darsyar-emulator-test-diagnostics
           path: |
+            android/app/build/reports/androidTests/connected/debug/**
+            android/app/build/outputs/androidTest-results/connected/debug/**
+            android/app/build/outputs/logs/**
             android/macrobenchmark/build/reports/androidTests/connected/debug/**
             android/macrobenchmark/build/outputs/androidTest-results/connected/debug/**
             android/macrobenchmark/build/outputs/logs/**

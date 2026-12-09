@@ -6,6 +6,7 @@ import androidx.benchmark.macro.StartupTimingMetric
 import androidx.benchmark.macro.junit4.MacrobenchmarkRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.Until
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -67,10 +68,20 @@ class ExamProcessRecoveryTest {
                 durationMinutesField.click()
                 durationMinutesField.setText("30")
 
-                // Hide the IME so the dialog action row is fully available to UIAutomator.
+                // Hide the IME, then scroll the bounded dialog body to its lower controls.
+                // This recovery scenario does not need to open the answer-key editor.
                 device.pressBack()
-                waitForDescription("darsyar_exam_configure_answer_key")
-                clickDescription("darsyar_exam_configure_answer_key")
+                scrollDialogToDescription(
+                    dialogDescription = "darsyar_exam_creation_dialog",
+                    targetDescription = "darsyar_exam_configure_answer_key",
+                )
+                val configureAnswerKey = checkNotNull(
+                    device.findObject(By.desc("darsyar_exam_configure_answer_key")),
+                )
+                check(configureAnswerKey.isChecked) {
+                    "Answer-key setup should be enabled by default before the test disables it."
+                }
+                configureAnswerKey.click()
 
                 // Compose exposes the text-field semantics node separately from its editable
                 // child, so UiAutomator's node.text is not a reliable value assertion here.
@@ -124,6 +135,26 @@ class ExamProcessRecoveryTest {
         // The bottom navigation exposes its localized label as the accessible text;
         // it does not publish an internal darsyar_nav_* content description.
         clickText("آزمون‌ها")
+    }
+
+    private fun MacrobenchmarkScope.scrollDialogToDescription(
+        dialogDescription: String,
+        targetDescription: String,
+    ) {
+        val dialog = checkNotNull(device.findObject(By.desc(dialogDescription))) {
+            "Dialog disappeared before scrolling to $targetDescription."
+        }
+        repeat(4) {
+            if (device.wait(Until.hasObject(By.desc(targetDescription)), 500L)) return
+            val dialogBounds = dialog.visibleBounds
+            val scrollableBody = device.findObjects(By.scrollable(true)).firstOrNull { candidate ->
+                dialogBounds.contains(candidate.visibleBounds)
+            }
+            checkNotNull(scrollableBody) {
+                "No scrollable body found inside dialog $dialogDescription."
+            }.swipe(Direction.UP, 0.8f)
+        }
+        waitForDescription(targetDescription)
     }
 
     private fun MacrobenchmarkScope.waitForDescription(value: String) {
