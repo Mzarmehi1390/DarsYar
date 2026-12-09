@@ -2,55 +2,43 @@
 
 Source of truth: the Flutter app under `lib/`. Compares against the native code
 under `android/`. The product owner asked for full parity — appearance, structure
-and page content — step by step with the Flutter version.
+and page content — closed step by step with the Flutter version.
 
-## Landed in the first parity batch
+## Landed
 
-- Palette and geometry tokens now mirror `lib/design_system/darsyar_theme.dart`:
-  accent `#16A36A`, light/dark canvas and surface pairs, radii 12/18/22/25/28 and
-  the 152dp bottom clearance. The blue scheme is gone.
-- `DarsYarBackdrop` reproduces Flutter's `GlassAmbientBackground`: the diagonal
-  gradient plus the three colour wells, drawn once and without a shader.
-- `DarsYarSurface` and `DarsYarPageHeader` approximate the Flutter glass cards
-  with translucent fills, a top sheen and a hairline bright border. No blur or
-  backdrop sampling is used, per `AGENTS.md`.
-- The page header now carries the tinted icon well Flutter uses, and every primary
-  page passes an icon.
-- The shell has Flutter's four tabs and labels: خانه، برنامه‌ریزی، پاسخ‌برگ،
-  تنظیمات, over a transparent scaffold. Statistics is temporarily reachable from
-  the planner header (`آمار مطالعه`) until Flutter's report cards are ported.
-- The dashboard follows `dashboard_page.dart`: heading card, progress hero with the
-  motto and supporting line, animated bar, «دسترسی سریع» with the two tinted
-  icon cards, «وظایف پیش رو» with «مشاهده همه», three pending tasks and an icon
-  empty state. The extra «آزمون پیشِ رو» and «برنامهٔ امروز» sections are gone
-  because Flutter keeps that content on its own pages.
-- Tests updated: the navigation smoke covers the four tabs and both quick actions;
-  the exam UI tests and both benchmarks use the new tab label.
+- Palette, geometry and the ambient backdrop from `darsyar_theme.dart` and
+  `glass_ambient_background.dart`; glass-like cards built from translucent fills,
+  a top sheen and hairline borders without any shader or blur.
+- Page headers with Flutter's tinted icon well, and the shell with Flutter's four
+  tabs (خانه، برنامه‌ریزی، پاسخ‌برگ، تنظیمات) over a transparent scaffold.
+- Dashboard rebuilt around `dashboard_page.dart`: progress hero with the motto and
+  animated bar, «دسترسی سریع» icon cards, «وظایف پیش رو» with «مشاهده همه».
+- Planner: Flutter's heading, chevron week navigator, copy-week label, «انتخاب روز»
+  chips, «نمای کلی هفته» label, tinted «گزارش هفتگی مطالعه» card, «جلسه جدید»,
+  «کپی این روز», «فهرست وظایف» and «ثبت وظیفه».
+- Answer sheets: Flutter's heading, the three-segment control and the merged
+  «نتایج آزمون‌ها» block inside «آزمون‌های من», plus the «پاسخ‌برگ‌های
+  ذخیره‌شده» heading and the Flutter empty state.
+- Settings: 「پوسته برنامه」 heading, Flutter's lite-motion copy, a three-part
+  segmented theme control, and the motion preference as its own icon card.
+- Emulator and in-process tests follow the new shell; two full CI runs are green.
 
-## Open gaps, in the order they will be closed
+## Next, in order
 
-- Planner page (landed in this batch): Flutter's heading and subtitle, the chevron
-  week navigator around the week range, the «کپی این هفته به هفته بعد» label, the
-  «انتخاب روز» chip row, the «نمای کلی هفته» label above the day cards, and
-  Flutter's «جلسه جدید»، «کپی این روز» and «فهرست وظایف» wording. Still open: the
-  tinted «گزارش هفتگی مطالعه» surface, Flutter's icon-only copy-day menu, and the
-  decision on the native task search/filter row and focus-timer card, which Flutter
-  does not show on this page.
-- Exams: the heading, the three-segment control («ساخت آزمون جدید»، «آزمون‌های
-  من»، «محاسبه درصد») and the merged «نتایج آزمون‌ها» block inside «آزمون‌های من»
-  now follow Flutter. Still open: Flutter's setup panel fields, the saved-sheet
-  card layout, the `saved_exams_view.dart` empty-state copy, and the taking and
-  answer-key surfaces.
-- Settings: the appearance heading, the lite-motion copy and the three-part theme
-  control now match Flutter. Still open: the animations row as its own card with an
-  icon well, and the backup card copy from `settings_page.dart`.
-- Statistics: port Flutter's weekly report and subject breakdown into the planner
-  and drop the temporary header link.
-- Settings: grouping, theme/animation selectors and the backup/restore dialogs.
-- Type scale, icon sizes, animation timings and the reduced-motion behaviour.
-- Icons: `material-icons-core` lacks Flutter's `grid_view`, `calendar_month`,
-  `fact_check` and `tune` glyphs. The closest core icons are used; adding
-  `material-icons-extended` needs a size decision.
+1. Answer sheets: port Flutter's inline `ExamSetupPanel` form (name, question
+   count, duration, negative marking, schedule date, create action) instead of
+   opening the creation as a dialog, then move the saved-sheet card to
+   `saved_exam_card.dart`'s layout.
+2. Study statistics: Flutter shows its analytics inside the planner's weekly report
+   and the exam history; the native statistics screen is an extra page reached from
+   the planner header today. Decide whether to fold it into the planner (full
+   parity) or keep it as a deliberate native addition.
+3. Answer-key editor and exam-taking surfaces, compared with
+   `answer_key_editor_sheet.dart` and `exam_taking_view.dart`.
+4. Icons: `material-icons-core` lacks Flutter's `grid_view`, `calendar_month`,
+   `fact_check` and `tune`; adding `material-icons-extended` is a size decision
+   that has not been made.
+5. Type scale, icon sizes, animation timings and reduced-motion behaviour.
 
-Nothing in this document is a claim that the native screens are finished or
-validated; it records where the two implementations still differ.
+Nothing here is a claim that the native screens are finished; a screen is counted
+only after Fast and Full CI pass on the commit that changes it.
