@@ -1,9 +1,9 @@
 # Native theme — One UI-inspired, calm and study-first
 
 The interface keeps study content quiet, solid and readable. The floating bottom
-navigation is the one exception: it uses a restrained translucent-glass finish,
-without a costly full-screen blur or shader. This file records the direction the
-code follows, so later screens stay consistent.
+navigation is a compact raised pill with a fine border and soft shadow. Its surface
+is fully opaque: no backdrop blur or translucent wash is applied to content behind
+it. This file records the direction the code follows, so later screens stay consistent.
 
 ## Why these choices
 
@@ -14,9 +14,9 @@ code follows, so later screens stay consistent.
 - **Neutral paper background.** Off-white (`#F5F6F8`) and true white surfaces
   keep the Persian text as the only strong element on the screen; colour is spent
   on meaning, not decoration.
-- **Restrained glass.** Cards remain solid. Only the floating navigation pill has
-  a slightly translucent surface, a fine outline and a soft shadow; it avoids a
-  per-frame blur so scrolling and reading stay lightweight.
+- **Quiet navigation.** Cards and the floating navigation pill use solid surfaces.
+  The pill's fine outline and soft shadow distinguish it without fading or blurring
+  the scrolling content behind it.
 - **Warm charcoal dark mode** (`#0D0F12` background, `#1A1E23` surfaces) instead
   of pure black, to cut halation when reading at night.
 - **Contrast over subtlety.** Text is `#15171C` on light and `#EAECF0` on dark, so
@@ -54,7 +54,7 @@ before the first frame.
 
 ## Navigation
 
-The bottom bar is a detached pill: a mildly translucent `surface` fill, a 1dp
+The bottom bar is a detached pill: an opaque `surface` fill, a 1dp
 `outlineVariant` border, an 8dp shadow, a 26dp radius and 16dp side insets. It
 sits 8dp above the system navigation inset, with a compact 12dp clearance after
 the final scroll item. Each tab is an icon over its label inside a 19dp-radius

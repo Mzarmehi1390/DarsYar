@@ -191,7 +191,8 @@ private fun DarsYarNavigationPill(destinations: List<AppDestination>) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(26.dp),
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
+            // Keep the material confined to the pill; do not wash out scroll content behind it.
+            color = MaterialTheme.colorScheme.surface,
             contentColor = MaterialTheme.colorScheme.onSurface,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.75f)),
             shadowElevation = 8.dp,
