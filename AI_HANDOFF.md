@@ -281,3 +281,24 @@ For the full audited module map, dependency-boundary violations, and ordered cle
 - Pushing a second commit inside a running job cancels the first one: GitHub's
   concurrency group replaced the `2d596ba` run (`148567251540`, `148567249721`, both
   cancelled) with the `0043835` run, which is why that pair has no result of its own.
+
+
+## Fourth green verification — `5ff50ca`
+
+- Full CI job `148632448396` and Fast CI job `148632450042` both passed with R8
+  (`isMinifyEnabled = true`, `isShrinkResources = true`) on the release-validation
+  APK, so the shrunk build compiles and the emulator tests still pass.
+- The "browser link highlight" the owner reported was Compose Foundation's
+  `DefaultDebugIndication`: the app never provided `LocalIndication`, so every
+  custom `clickable` painted a translucent rectangle while pressed.
+  `DarsYarTheme` now provides an `IndicationNodeFactory` that draws only its
+  content, and the Material ripple is switched off with
+  `LocalRippleConfiguration provides null`.
+- Two API facts for later changes: `Modifier.clickable(indication = null, …)` does
+  not resolve in this Compose version, and `IndicationInstance.drawIndication` is
+  error-deprecated; implement `IndicationNodeFactory.create` instead.
+- Tab selection compares `NavDestination.hasRoute(KClass)` rather than `route`
+  against `::class.qualifiedName`, so obfuscation cannot break the selected tab.
+- The status and navigation bars take their light/dark appearance from the
+  app's resolved theme via `enableEdgeToEdge(SystemBarStyle…)` in a
+  `LaunchedEffect(darkTheme)`, not from the phone's own night setting.
