@@ -26,6 +26,9 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -186,29 +189,20 @@ fun BackupSettingsScreen(
                 verticalArrangement = Arrangement.spacedBy(DarsYarTokens.formFieldSpacing),
             ) {
                 DarsYarSectionTitle("پوسته برنامه")
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
-                ) {
-                    listOf("system" to "سیستم", "light" to "روشن", "dark" to "تیره")
-                        .forEach { (mode, label) ->
-                            if (preferences.themeMode == mode) {
-                                Button(
-                                    onClick = {
-                                        scope.launch { preferencesRepository.setThemeMode(mode) }
-                                    },
-                                    modifier = Modifier.weight(1f).defaultMinSize(minHeight = DarsYarTokens.minimumTouchTarget)
-                                        .semantics { selected = preferences.themeMode == mode },
-                                ) { Text(label) }
-                            } else {
-                                OutlinedButton(
-                                    onClick = {
-                                        scope.launch { preferencesRepository.setThemeMode(mode) }
-                                    },
-                                    modifier = Modifier.weight(1f).defaultMinSize(minHeight = DarsYarTokens.minimumTouchTarget),
-                                ) { Text(label) }
-                            }
-                        }
+                // Matches Flutter's three-part segmented control instead of
+                // three independent buttons.
+                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                    val modes = listOf("system" to "سیستم", "light" to "روشن", "dark" to "تیره")
+                    modes.forEachIndexed { index, (mode, label) ->
+                        SegmentedButton(
+                            selected = preferences.themeMode == mode,
+                            onClick = {
+                                scope.launch { preferencesRepository.setThemeMode(mode) }
+                            },
+                            shape = SegmentedButtonDefaults.itemShape(index = index, count = modes.size),
+                            label = { Text(label) },
+                        )
+                    }
                 }
 
                 Row(
