@@ -96,8 +96,14 @@ private val DarsYarTypography = Typography().let { base ->
     )
 }
 
-/** App-wide motion preference consumed by size-changing Compose components. */
-val LocalDarsYarAnimationsEnabled = compositionLocalOf { true }
+/**
+ * App-wide motion switch consumed by size-changing Compose components.
+ *
+ * The app ships in its fast mode: no entrance, layout or progress animation is
+ * played unless a caller deliberately opts in, so screens draw their final shape
+ * on the first frame.
+ */
+val LocalDarsYarAnimationsEnabled = compositionLocalOf { false }
 
 @Composable
 fun Modifier.darsYarAnimateContentSize(): Modifier {
@@ -108,7 +114,7 @@ fun Modifier.darsYarAnimateContentSize(): Modifier {
 @Composable
 fun DarsYarTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    animationsEnabled: Boolean = true,
+    animationsEnabled: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     CompositionLocalProvider(

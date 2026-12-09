@@ -12,20 +12,21 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.rounded.MotionPhotosOff
-import androidx.compose.material.icons.rounded.MotionPhotosOn
+import androidx.compose.material.icons.rounded.Backup
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.PhoneAndroid
+import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -35,7 +36,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -45,12 +45,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mzarmehi1390.darsyar.core.datastore.DarsYarPreferences
 import com.mzarmehi1390.darsyar.core.datastore.DarsYarPreferencesRepository
@@ -219,58 +215,6 @@ fun BackupSettingsScreen(
             }
         }
 
-        // Motion preference as its own card with an icon well, as in Flutter.
-        DarsYarSurface(modifier = Modifier.fillMaxWidth()) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .toggleable(
-                        value = preferences.animationsEnabled,
-                        role = Role.Switch,
-                        onValueChange = { enabled ->
-                            scope.launch { preferencesRepository.setAnimationsEnabled(enabled) }
-                        },
-                    )
-                    .padding(DarsYarTokens.compactCardContentPadding),
-                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.cardSpacing),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(42.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = if (preferences.animationsEnabled) Icons.Rounded.MotionPhotosOn else Icons.Rounded.MotionPhotosOff,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(21.dp),
-                    )
-                }
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(DarsYarTokens.microContentSpacing),
-                ) {
-                    Text("انیمیشن‌های برنامه", style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        if (preferences.animationsEnabled) {
-                            "حرکت‌ها و جابه‌جایی‌های نرم فعال هستند."
-                        } else {
-                            "حالت سبک: حرکت‌های کوتاه و کم‌جلوه اجرا می‌شوند."
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Switch(
-                    checked = preferences.animationsEnabled,
-                    onCheckedChange = null,
-                )
-            }
-        }
-
         DarsYarSurface(modifier = Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier
@@ -279,12 +223,20 @@ fun BackupSettingsScreen(
                 horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.cardContentSpacing),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.PhoneAndroid,
-                    contentDescription = "ذخیره‌سازی محلی",
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(28.dp),
-                )
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(RoundedCornerShape(15.dp))
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.PhoneAndroid,
+                        contentDescription = "ذخیره‌سازی محلی",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(23.dp),
+                    )
+                }
                 Column(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(DarsYarTokens.microContentSpacing),
@@ -310,22 +262,69 @@ fun BackupSettingsScreen(
                     .padding(DarsYarTokens.cardContentPadding),
                 verticalArrangement = Arrangement.spacedBy(DarsYarTokens.cardContentSpacing),
             ) {
-                DarsYarSectionTitle("پشتیبان‌گیری و بازیابی")
-                Text(
-                    "از کارها، برنامهٔ مطالعه، سوابق واقعی تایمر، آزمون‌ها و نتایج خود یک فایل JSON بسازید. " +
-                        "برای انتقال اطلاعات به دستگاه دیگر، همین فایل را بازیابی کنید.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                // Icon-led heading, as in Flutter's backup section.
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.cardSpacing),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Backup,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(21.dp),
+                        )
+                    }
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(DarsYarTokens.microContentSpacing),
+                    ) {
+                        Text(
+                            "پشتیبان‌گیری و بازیابی",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Text(
+                            "از کارها، برنامهٔ مطالعه، آزمون‌ها و نتایج خود یک فایل JSON بسازید " +
+                                "و برای انتقال به دستگاه دیگر همان فایل را بازیابی کنید.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
                 Button(
                     onClick = { exportLauncher.launch("darsyar-backup.json") },
                     enabled = !busy,
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text("ذخیرهٔ نسخهٔ پشتیبان") }
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.ContentCopy,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text("ذخیرهٔ نسخهٔ پشتیبان")
+                }
                 OutlinedButton(
                     onClick = { importLauncher.launch(arrayOf("application/json")) },
                     enabled = !busy,
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text("انتخاب فایل برای بازیابی") }
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Restore,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text("انتخاب فایل برای بازیابی")
+                }
 
                 if (busy) {
                     Row(

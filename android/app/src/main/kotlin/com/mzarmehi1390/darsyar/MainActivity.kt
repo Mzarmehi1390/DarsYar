@@ -50,7 +50,10 @@ class MainActivity : ComponentActivity() {
                 "dark" -> true
                 else -> isSystemInDarkTheme()
             }
-            DarsYarTheme(darkTheme = darkTheme, animationsEnabled = preferences.animationsEnabled) {
+            // The app runs without motion: the theme is told so explicitly, and
+            // the former motion switch in Settings no longer exists, so the saved
+            // preference is only kept for backup compatibility.
+            DarsYarTheme(darkTheme = darkTheme, animationsEnabled = false) {
                 val startupState by startupCoordinator.state.collectAsStateWithLifecycle()
                 var retryAttempt by remember { mutableStateOf(0) }
                 LaunchedEffect(startupCoordinator, retryAttempt) { startupCoordinator.ensureReady() }

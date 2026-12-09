@@ -39,8 +39,13 @@ object DarsYarTokens {
 
     val pageHorizontalPadding = 20.dp
     val pageVerticalPadding = 20.dp
-    /** Keeps the last card clear of the bottom bar. */
-    val pageBottomClearance = 152.dp
+    /**
+     * Breathing room after the last card in a scrolling page.
+     *
+     * The navigation pill already sits in the Scaffold's bottom padding, so this
+     * only keeps the final card from touching the pill after a scroll.
+     */
+    val pageBottomClearance = 40.dp
     val sectionSpacing = 24.dp
     /** Standard separation between page-level content sections. */
     val pageContentSpacing = 16.dp

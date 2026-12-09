@@ -28,9 +28,21 @@ code follows, so later screens stay consistent.
 1. Cards: `DarsYarSurface` only. Solid fill, 1dp outline, 22dp radius. No gradient.
 2. Headings: `DarsYarPageHeader` with the tinted icon well; titles bold, subtitles muted.
 3. One accent per screen. Progress and primary actions use `colorScheme.primary`.
-4. Depth: dialogs may raise 6dp; nothing else uses shadow.
+4. Depth: the navigation pill may raise 10dp and dialogs 6dp; nothing else uses shadow.
 5. Spacing: use `DarsYarTokens` values; never ad-hoc dp.
-6. Motion: short, functional, and disabled by the reduced-motion preference.
+6. Motion: none by default. `DarsYarTheme` is told `animationsEnabled = false`
+   from `MainActivity`, so progress bars, size changes and transitions draw
+   their final frame at once. The old motion switch and its preference key are
+   gone from Settings; the key is only read so older backups still restore.
+
+## Navigation
+
+The bottom bar is a detached pill: a `surface` fill, a 1dp `outlineVariant`
+border, a 26dp radius and 16dp side insets, floating 12dp above the system
+navigation inset. Each tab is an icon over its label inside a 19dp-radius tinted
+pill when selected, so the bar reads as one quiet control rather than four
+evenly spread hit areas. The Scaffold keeps it in `bottomBar`, so page content is
+inset by its height and never hides underneath it.
 
 ## Token map
 
