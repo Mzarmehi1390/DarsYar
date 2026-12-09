@@ -48,13 +48,13 @@ class NativeNavigationSmokeTest {
     fun dashboardQuickActionsOpenPlannerAndExams() {
         waitForNavigation()
 
-        composeRule.onNodeWithText("رفتن به برنامه‌ریز ←")
+        composeRule.onNode(hasText("رفتن به برنامه‌ریز ←", substring = true) and hasClickAction())
             .performScrollTo()
             .performClick()
         composeRule.onAllNodesWithText("برنامه‌ریز").assertCountEquals(2)
 
         composeRule.onNode(hasText("خانه") and hasClickAction()).performClick()
-        composeRule.onNodeWithText("رفتن به آزمون‌ها ←")
+        composeRule.onNode(hasText("رفتن به آزمون‌ها ←", substring = true) and hasClickAction())
             .performScrollTo()
             .performClick()
         composeRule.onAllNodesWithText("آزمون‌ها").assertCountEquals(2)

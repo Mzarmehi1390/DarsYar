@@ -46,7 +46,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -937,6 +940,11 @@ private fun AddExamSheetDialog(
                 onClick = submitExam,
                 modifier = Modifier.semantics(mergeDescendants = true) {
                     contentDescription = "darsyar_exam_save"
+                    role = Role.Button
+                    onClick(label = "ذخیره") {
+                        submitExam()
+                        true
+                    }
                 },
                 enabled = name.isNotBlank() &&
                     parsedCount != null && parsedCount in 1..200 &&

@@ -171,17 +171,17 @@ For the full audited module map, dependency-boundary violations, and ordered cle
 
 ## Current execution update — 2026-12-10
 
-- Fast CI on `5727c3a` passed: the designsystem dialog change compiles and unit tests and lint are green.
-- Full CI on `5727c3a`: build/unit-test/lint passed, but the emulator recovery test timed out waiting for `darsyar_exam_creation_dialog` to disappear after Save. The diagnostic's duration hint is static explanatory text in `AddExamSheetDialog`, not evidence that duration validation failed. The test had already confirmed the Save button was enabled; the app closes the creation dialog immediately when its Save callback runs. This points to the UI action not reaching the callback, but that remains to be confirmed.
-- Open release gaps: no release build type or signing config in `app/build.gradle.kts`; Flutter data migration and backup/restore not validated on a device; `NativeNavigationSmokeTest` compiled but never executed.
+- Fast CI on `4b8dcc1` passed (job `148169879698`). Full CI now executes both the app navigation smoke tests and the macrobenchmark suite.
+- Full CI on `4b8dcc1` failed in two places (job `148169879675`, run `48265540280`, diagnostics artifact `16264628679`): the navigation test's exact text selector could not find quick-action text merged into its clickable parent; the recovery flow reached Save but `darsyar_exam_creation_dialog` remained open. The duration hint in the dialog is static and does not prove invalid input.
+- The recovery test's scroll to the optional answer-key checkbox succeeded on this run; the remaining issue is Save activation. The enabled Save node is exposed, but both its accessibility activation and coordinate fallback left the dialog open. The callback hides the dialog immediately when invoked, so the activation path still needs an emulator-confirmed fix.
+- Current local changes add an explicit accessible click action to the Save button and match the dashboard quick actions by substring on their merged clickable semantics node. These changes are not yet compiled or CI-verified.
+- Release gaps remain: no release build/signing configuration; Flutter migration and backup/restore not validated on device; no real-device install or performance profile.
 
 
 
 ## Handover snapshot — current verified state
 
-- Current branch: `feat/native-android-rebuild`; remote HEAD is `b279ddf` (`fix(designsystem): bound scrolling dialog bodies`), clean before this execution's edits. Continue only on this branch; do not develop on `main`.
-- On `b279ddf`, Fast CI passed (`148160103299`); Full CI build/unit-test/lint also passed, but the emulator recovery test timed out waiting for the lower `darsyar_exam_configure_answer_key` control (`148160103086`, run `48262638974`, artifact `16263958657`). The 400dp body cap moved progress past the previous save-dialog failure; the checkbox is simply below the initial scroll viewport, so the test must scroll to it.
-- Earlier, `7b6f83c` failed both Fast and Full CI during Kotlin compilation (jobs `148139803628` and `148139803400`). The precise compiler diagnostic was not established here.
-- Current local changes: the recovery test scrolls the bounded dialog body to the optional answer-key checkbox and disables it for this timer-only scenario. Full CI is also being extended to execute `:app:connectedDebugAndroidTest` alongside `:macrobenchmark:connectedCheck`, with both suites' XML/log artifacts collected. `docs/TESTING.md` is updated to describe those gates. These local changes are not yet compiled or pushed.
-- Once the changes are reviewed, run Fast and Full CI. Verify the checkbox becomes reachable, the exam saves, process-death recovery passes, and the navigation smoke tests pass before claiming emulator validation.
-- Release readiness remains unproven: `android/app/build.gradle.kts` has no explicit release build type or signing configuration. CI uploads debug APKs only. Signing continuity with the Flutter production app is unknown; do not create/substitute a signing key or ship a debug APK as a production update. Legacy Flutter preference migration and end-to-end backup/restore still need real-device validation. No final release build, install test, or performance/device profile is verified.
+- Active branch: `feat/native-android-rebuild`, remote HEAD `4b8dcc1` (`ci(android): run navigation smoke and stabilize recovery flow`). Continue only on this branch; do not develop on `main`.
+- Fast CI passed on `4b8dcc1`; Full CI failed as detailed above. Earlier, `7b6f83c` failed both Fast and Full CI during Kotlin compilation (jobs `148139803628` and `148139803400`); exact compiler output was not established here.
+- The workflow now runs `:app:connectedDebugAndroidTest` followed by `:macrobenchmark:connectedCheck`, and gathers JUnit/log artifacts from both modules. The nav selector and save-button semantics changes are pending validation.
+- Before release, still require a successful Full CI run, original signing identity confirmation (do not generate/substitute a key), real-device Flutter migration and backup/restore validation, and release artifact install/performance checks. CI currently uploads debug APKs only.
