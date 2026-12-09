@@ -85,15 +85,41 @@ jobs:
           profile: pixel_2
           emulator-boot-timeout: 600
           disable-linux-hw-accel: false
-          script: gradle --no-daemon --stacktrace -p android :macrobenchmark:connectedCheck
+          script: gradle --no-daemon --console=plain -p android :macrobenchmark:connectedCheck
 
-      - name: Print emulator test failure details
+      - name: Annotate emulator test failure details
         if: failure()
         shell: bash
         run: |
-          # The result XML holds the real assertion message. Printing it here keeps
-          # the failure readable in the job log without downloading the artifact.
-          find android/macrobenchmark/build/outputs/androidTest-results -name '*.xml' -print -exec cat {} \; 2>/dev/null || true
+          # Put the actual instrumentation assertion into GitHub's check annotation,
+          # not only the job log, so it remains available through the Checks API.
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          reports = sorted(Path("android/macrobenchmark/build").rglob("*.xml"))
+          failures = []
+          for report in reports:
+              try:
+                  root = ET.parse(report).getroot()
+              except (ET.ParseError, OSError):
+                  continue
+              for case in root.iter("testcase"):
+                  for result in (*case.findall("failure"), *case.findall("error")):
+                      message = result.attrib.get("message") or " ".join((result.text or "").split())
+                      failures.append((case.attrib.get("classname", "test"), case.attrib.get("name", "unknown"), message))
+
+          def command_escape(value):
+              return value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A").replace(":", "%3A").replace(",", "%2C")
+
+          if failures:
+              for class_name, test_name, message in failures[:10]:
+                  detail = f"{class_name}#{test_name}: {message}"[:1500]
+                  print(f"::error title=Android emulator test failure::{command_escape(detail)}")
+          else:
+              print("::warning::No JUnit failure node was found; inspect the uploaded emulator diagnostics artifact for setup or instrumentation errors.")
+              print(f"JUnit XML files discovered: {len(reports)}")
+          PY
 
       - name: Upload emulator test diagnostics
         if: always()

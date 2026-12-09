@@ -150,3 +150,13 @@ For the full audited module map, dependency-boundary violations, and ordered cle
 - Dashboard summary selection is isolated in a pure domain helper with regression tests. Summary derivation is memoized against task/session data and the current date to avoid recomputing during unrelated timer ticks.
 - Verified CI: [run 47356403533](https://github.com/Mzarmehi1390/DarsYar/actions/runs/47356403533) passed architecture checks, unit tests and lint on `0b796f347c706ad61874eeb04fa81181e339f3f1`. Earlier dashboard commits also passed CI (runs 47354396001 and 47354952448).
 - Remaining release gates are unchanged: verify Flutter SharedPreferences migration against a real installed legacy app, exercise backup export/restore end-to-end on device, validate release-signing continuity, complete full UI parity and perform device/performance profiling. Do not equate passing fast CI with emulator/device validation.
+
+
+
+## Current execution update — 2026-12-09
+
+- Active branch HEAD: `0d1abf2` (`ci(android): print recovery test failure from a failure-only step`); working tree was clean before this update.
+- Fast CI run `147865723770` passed on that commit (architecture boundaries, debug APK assembly, UI-test Kotlin compilation, unit tests and lint).
+- Full CI run `147865723830` failed only at `:macrobenchmark:connectedCheck` after the build/unit-test/lint step passed. The available GitHub annotation exposes only the shell exit code; the signed-out job page does not expose its log or diagnostic artifact contents. Artifact `16224892502` was uploaded.
+- Current uncommitted diagnostic adjustment in `.github/workflows/android-native-ci.yml` removes the verbose Gradle stack trace and converts JUnit failure messages into GitHub check annotations. It does not change app behavior or tests. Run Full CI once on this workflow version before changing the recovery test based on a guessed failure.
+- No new Android build, test, emulator run, or release artifact has been verified by this execution update.

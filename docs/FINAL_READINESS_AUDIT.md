@@ -58,3 +58,12 @@ This audit records the repository state observed on the branch. Presence of a cl
 ## Scope lock
 
 The release scope remains the agreed nine groups: dashboard, planner, tasks, exams, answer sheets/scoring, study timer, statistics/history, backup/restore/migration and settings. No AI assistant, cloud sync, social features, online classes or course marketplace are introduced as part of this rebuild.
+
+
+
+## Execution update — 2026-12-09
+
+- Current remote HEAD observed: `0d1abf2` on `feat/native-android-rebuild`; worktree was clean before this update.
+- Fast CI `147865723770` passed. Full CI `147865723830` passed its build/unit-test/lint step, then failed at `:macrobenchmark:connectedCheck`; the exposed annotation contains only `/usr/bin/sh` exit code 1. Diagnostic artifact `16224892502` exists, but its contents are not available from the signed-out web view.
+- A local, uncommitted workflow-only diagnostic change now emits JUnit failure messages as GitHub check annotations and avoids Gradle's verbose stack trace. It has not yet been run; therefore the emulator failure's underlying cause remains unknown.
+- No app source was changed in this diagnostic stage. The debug APK build step passed in Fast CI, but no emulator recovery pass, final APK install test, device migration test, or release build is established by these checks.
