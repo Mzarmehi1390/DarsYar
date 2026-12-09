@@ -795,7 +795,7 @@ private fun WeeklyPlannerReport(summary: PlannerSummary) {
                 horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
             ) {
                 Icon(
-                    imageVector = Icons.Filled.List,
+                    imageVector = Icons.Filled.DateRange,
                     contentDescription = null,
                     tint = DarsYarTokens.accent,
                     modifier = Modifier.size(20.dp),
