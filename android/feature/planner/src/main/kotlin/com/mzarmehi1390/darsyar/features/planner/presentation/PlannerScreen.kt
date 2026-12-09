@@ -34,6 +34,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.EventAvailable
 import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -478,12 +479,21 @@ Scaffold(
                     }
                 }
                 if (state.tasks.isEmpty()) {
-                    item { EmptyPlannerCard("هنوز کاری ثبت نکرده‌ای. با دکمهٔ افزودن کار شروع کن.") }
+                    item {
+                        EmptyPlannerCard(
+                            title = "هنوز کاری ثبت نکرده‌ای",
+                            subtitle = "با دکمهٔ «ثبت وظیفه» اولین کارت را اضافه کن.",
+                        )
+                    }
                 } else if (visibleTasks.isEmpty()) {
                     item {
                         EmptyPlannerCard(
-                            if (taskSearchQuery.isNotBlank()) "موردی با این جست‌وجو و فیلتر پیدا نشد."
-                            else "کاری با این وضعیت پیدا نشد."
+                            title = if (taskSearchQuery.isNotBlank()) "موردی پیدا نشد" else "کاری با این وضعیت نیست",
+                            subtitle = if (taskSearchQuery.isNotBlank()) {
+                                "جست‌وجو یا فیلتر را تغییر بده."
+                            } else {
+                                "فیلتر وضعیت را عوض کن تا کارهای دیگر را ببینی."
+                            },
                         )
                     }
                 } else {
@@ -548,7 +558,12 @@ Scaffold(
                     }
                 }
                 if (selectedDaySessions.isEmpty()) {
-                    item { EmptyPlannerCard("برای این روز جلسه‌ای ثبت نشده است. از «افزودن جلسه» برنامه‌ریزی کن.") }
+                    item {
+                        EmptyPlannerCard(
+                            title = "برای این روز جلسه‌ای نداری",
+                            subtitle = "با دکمهٔ «جلسه جدید» یک زمان مطالعه اضافه کن.",
+                        )
+                    }
                 } else {
                     items(selectedDaySessions, key = { it.id }) { session ->
                         SessionCard(
@@ -928,16 +943,35 @@ private fun SessionCard(
 }
 
 @Composable
-private fun EmptyPlannerCard(message: String) {
+private fun EmptyPlannerCard(title: String, subtitle: String) {
     DarsYarSurface(
         modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
-        Text(
-            message,
+        Column(
             modifier = Modifier.fillMaxWidth().padding(DarsYarTokens.cardSpacing),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing),
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.EventAvailable,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(28.dp),
+            )
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
+            Text(
+                subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
+        }
     }
 }
 
