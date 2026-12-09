@@ -450,6 +450,46 @@ class LegacyPreferencesImporterTest {
     }
 
     @Test
+    fun skipPreservesADurableSessionInsteadOfResettingItsTimer() = runBlocking {
+        database.studyTaskDao().upsertAll(
+            listOf(
+                StudyTaskEntity(
+                    id = "native-task",
+                    title = "Native",
+                    subject = "ریاضی",
+                    isDone = false,
+                    dueDate = null,
+                ),
+            ),
+        )
+        database.appStateDao().upsert(
+            AppStateEntity(
+                activeExamId = "native-exam",
+                activeExamQuestionNumber = 4,
+                activeExamDeadlineEpochMillis = null,
+                activeExamRemainingSeconds = 1_200,
+                activeExamIsPaused = true,
+                updatedAtEpochMillis = 1L,
+            ),
+        )
+        preferences.edit()
+            .putString(
+                "flutter.darsyar.tasks",
+                """[{"id":"legacy-task","title":"Legacy"}]""",
+            )
+            .commit()
+
+        assertEquals(LegacyImportOutcome.SKIPPED_NATIVE_DATA, importer.importIfNeeded())
+
+        val state = checkNotNull(database.appStateDao().get())
+        assertEquals("native-exam", state.activeExamId)
+        assertEquals(1_200, state.activeExamRemainingSeconds)
+        assertEquals(4, state.activeExamQuestionNumber)
+        assertTrue(state.activeExamIsPaused)
+        assertTrue(state.legacyImportCompleted)
+    }
+
+    @Test
     fun recalculatesPercentageWhenLegacyValueIsMissingOrInvalid() = runBlocking {
         preferences.edit()
             .putString(

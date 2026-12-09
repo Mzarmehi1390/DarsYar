@@ -47,13 +47,28 @@ class LegacyPreferencesImporter @Inject constructor(
             database.examResultDao().count() > 0 ||
             current?.activeExamId != null
         if (hasNativeData) {
+            val skipState = current ?: AppStateEntity(
+                activeExamId = null,
+                updatedAtEpochMillis = System.currentTimeMillis(),
+            )
+            // A durable session (paused time left or a running deadline) is live
+            // state, not part of the migration: preserve it instead of resetting
+            // the timer to zero while marking the import as decided.
+            val hasDurableSession = skipState.activeExamId != null &&
+                (skipState.activeExamRemainingSeconds > 0 || skipState.activeExamDeadlineEpochMillis != null)
             database.appStateDao().upsert(
-                AppStateEntity(
-                    activeExamId = current?.activeExamId,
-                    activeExamIsPaused = true,
-                    legacyImportCompleted = true,
-                    updatedAtEpochMillis = System.currentTimeMillis(),
-                ),
+                if (hasDurableSession) {
+                    skipState.copy(
+                        legacyImportCompleted = true,
+                        updatedAtEpochMillis = System.currentTimeMillis(),
+                    )
+                } else {
+                    skipState.copy(
+                        activeExamIsPaused = true,
+                        legacyImportCompleted = true,
+                        updatedAtEpochMillis = System.currentTimeMillis(),
+                    )
+                },
             )
             return@withTransaction LegacyImportOutcome.SKIPPED_NATIVE_DATA
         }
