@@ -233,9 +233,9 @@ Scaffold(
                                     Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding),
                                     verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing),
                                 ) {
-                                    DarsYarSectionTitle("ساخت آزمون جدید")
+                                    DarsYarSectionTitle("مشخصات آزمون")
                                     Text(
-                                        "تعداد سؤال، زمان و نمرهٔ منفی را تعیین کن؛ سپس پاسخ‌برگ و کلید را آماده کن.",
+                                        "ثبت کلید پاسخ اختیاری است و می‌توانی بعد از آزمون آن را وارد کنی.",
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         style = MaterialTheme.typography.bodyMedium,
                                     )
@@ -249,7 +249,7 @@ Scaffold(
                                         modifier = Modifier.semantics {
                                             contentDescription = "darsyar_exam_create"
                                         },
-                                    ) { Text("ساخت پاسخ‌برگ") }
+                                    ) { Text("ساخت پاسخ‌برگ و شروع آزمون") }
                                 }
                             }
                         }
