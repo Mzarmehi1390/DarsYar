@@ -251,3 +251,17 @@ For the full audited module map, dependency-boundary violations, and ordered cle
 - Installable artifact: `darsyar-native-release-validation` on that run carries the new
   green/Flutter-look shell, the planner day picker and report card, and the three-section
   answer-sheet page. It is debug-key signed and unvalidated for distribution.
+
+
+## Second green verification — `0c25f84`
+
+- Both workflows passed again: Fast CI job `148385189059` and Full CI job `148385188807`.
+- What fixed the intermittent `30:00` failure was the seed order, not the timer code. The
+  legacy importer already activates the default sheet, so a test that waited for "an active
+  exam card" could open that exam before the seed landed. `EmulatorStateSeedReceiver` now
+  writes the selection and its paused timer first and the sheet last, and both emulator tests
+  wait for the seeded sheet by name.
+- Independent product fix from the same investigation: the import skip path rebuilt the
+  app-state row from defaults, which zeroed a paused exam's remaining time. It now preserves
+  a durable session (`skipPreservesADurableSessionInsteadOfResettingItsTimer`).
+- Do not reintroduce `am broadcast --ordered`; it returns no output on the emulator.
