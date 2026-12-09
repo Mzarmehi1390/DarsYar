@@ -8,7 +8,9 @@ import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -139,6 +141,7 @@ fun Modifier.darsYarAnimateContentSize(): Modifier {
     return animateContentSize(animationSpec = if (animationsEnabled) spring() else snap())
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DarsYarTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -148,7 +151,11 @@ fun DarsYarTheme(
     CompositionLocalProvider(
         LocalLayoutDirection provides LayoutDirection.Rtl,
         LocalDarsYarAnimationsEnabled provides animationsEnabled,
+        // Foundation's default indication paints a translucent rectangle over the
+        // pressed area, and Material components build their own ripple; both are
+        // silenced so a tap never looks like a browser marking a link.
         LocalIndication provides NoTapIndication,
+        LocalRippleConfiguration provides null,
     ) {
         MaterialTheme(
             colorScheme = if (darkTheme) DarkColors else LightColors,
