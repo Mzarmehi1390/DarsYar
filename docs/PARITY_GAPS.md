@@ -29,11 +29,13 @@ and page content — step by step with the Flutter version.
 
 ## Open gaps, in the order they will be closed
 
-- Planner page (in progress): the heading, the chevron week navigator and the copy
-  label now match Flutter. Still open: the «انتخاب روز» chip row, the «نمای کلی
-  هفته» section label above the day cards, Flutter's tinted «گزارش هفتگی مطالعه»
-  card, the selected-day action row («جلسه جدید» plus the copy-day menu) and the
-  «فهرست وظایف» block with «ثبت وظیفه».
+- Planner page (landed in this batch): Flutter's heading and subtitle, the chevron
+  week navigator around the week range, the «کپی این هفته به هفته بعد» label, the
+  «انتخاب روز» chip row, the «نمای کلی هفته» label above the day cards, and
+  Flutter's «جلسه جدید»، «کپی این روز» and «فهرست وظایف» wording. Still open: the
+  tinted «گزارش هفتگی مطالعه» surface, Flutter's icon-only copy-day menu, and the
+  decision on the native task search/filter row and focus-timer card, which Flutter
+  does not show on this page.
 - Exams: the Flutter answer-sheet page (setup panel, saved sheet cards, taking
   view, answer-key editor, history page and percentage calculator).
 - Statistics: port Flutter's weekly report and subject breakdown into the planner
