@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -62,6 +63,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.mzarmehi1390.darsyar.core.designsystem.darsYarAnimateContentSize
@@ -778,15 +780,32 @@ private fun PlannerQuickStat(
 @Composable
 private fun WeeklyPlannerReport(summary: PlannerSummary) {
     val progress = summary.completion.toFloat().coerceIn(0f, 1f)
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     DarsYarSurface(
         modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        cornerRadius = 24.dp,
+        containerColor = if (dark) Color(0xFF20392D) else Color(0xFFF1FAF4),
     ) {
         Column(
             Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding),
             verticalArrangement = Arrangement.spacedBy(DarsYarTokens.cardContentSpacing),
         ) {
-            DarsYarSectionTitle("گزارش هفتگی مطالعه")
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.List,
+                    contentDescription = null,
+                    tint = DarsYarTokens.accent,
+                    modifier = Modifier.size(20.dp),
+                )
+                Text(
+                    "گزارش هفتگی مطالعه",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing)) {
                 WeeklyMetric("برنامه‌ریزی‌شده", summary.plannedMinutes, Modifier.weight(1f))
                 WeeklyMetric("تکمیل‌شده", summary.completedMinutes, Modifier.weight(1f))
