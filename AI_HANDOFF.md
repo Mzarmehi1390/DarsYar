@@ -232,3 +232,22 @@ For the full audited module map, dependency-boundary violations, and ordered cle
   planner header action explicitly. Fast CI passed earlier on the ordered-broadcast fix,
   but no run has yet validated this visual batch. Do not claim the new look is verified,
   and treat the previous release-validation APK as showing the older blue shell.
+
+
+## Green verification — `1d11788`
+
+- First fully green CI of the native rebuild's emulator stage: Fast CI job `148354475911`
+  and Full CI job `148354474955` both passed on `1d11788`.
+- What that run proves: the Flutter-parity shell compiles, all unit tests and lint pass,
+  the release-validation APK builds, `:app:connectedDebugAndroidTest` passes
+  (`NativeNavigationSmokeTest` on the four Flutter tabs and both quick actions,
+  `NativeExamCreationDialogTest`, `NativeExamSessionRecoveryTest` with the paused timer
+  restored after Activity recreation) and `:macrobenchmark:connectedCheck` passes
+  (`ExamProcessRecoveryTest` restoring `20:00` after a cold process restart, plus the
+  planner frame-timing benchmark).
+- The atomic seed is what fixed it: writing the selection and its paused timer in one
+  `app_state` row means the active-exam card cannot appear before the timer is durable.
+  `am broadcast --ordered` returns no output on the emulator and must not be used.
+- Installable artifact: `darsyar-native-release-validation` on that run carries the new
+  green/Flutter-look shell, the planner day picker and report card, and the three-section
+  answer-sheet page. It is debug-key signed and unvalidated for distribution.
