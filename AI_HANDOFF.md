@@ -206,3 +206,29 @@ For the full audited module map, dependency-boundary violations, and ordered cle
 - Test updates: `ExamViewModelTest.startupKeepsActiveExamPausedUntilTheUserOpensIt` replaces the old expectation that startup starts a fresh countdown, and it also asserts that `startExam` still starts one. `NativeExamSessionRecoveryTest` and `ExamProcessRecoveryTest` now open the exam through the active-exam card instead of relying on the automatic dialog.
 - Release validation build: `:app:build.gradle.kts` now has a `release` build type signed with the debug keystore and no minification, and Fast CI uploads it as `darsyar-native-release-validation`. It exists to let the app be installed and reviewed; it is not distributable, it cannot upgrade a store-signed install, and the production signing identity is still unverified and untouched.
 - Verification state: everything above is unverified until Fast and Full CI pass on the pushed commit. Do not claim a stable or release-ready build from the code alone; CI uploads debug and debug-signed release artifacts only.
+
+
+## Current handover snapshot — Flutter visual parity batch one
+
+- Active branch: `feat/native-android-rebuild`. The product owner rejected the earlier
+  One UI direction and asked for full parity with the Flutter app: appearance, shell
+  structure and page content, closed step by step. `docs/PARITY_GAPS.md` tracks the gap.
+- Landed: Flutter's palette and geometry tokens, the ambient gradient backdrop, glass-like
+  card and header treatment (translucent fills, top sheen, hairline borders; still no
+  shader or blur), header icon wells on every primary page, Flutter's four tabs
+  (خانه، برنامه‌ریزی، پاسخ‌برگ، تنظیمات) and a dashboard rebuilt around Flutter's
+  progress hero, quick actions and pending-task list.
+- Because the statistics tab was removed, the statistics screen is currently reached from
+  a `آمار مطالعه` action in the planner header. That is temporary: Flutter shows this
+  analytics inside the planner, so the next batch ports the weekly report and subject
+  breakdown there and deletes the link.
+- Tests were updated for the new shell: the navigation smoke covers the four tabs and
+  both quick actions, and the exam UI tests plus both benchmarks use the new tab label.
+- `material-icons-core` does not ship Flutter's `grid_view`, `calendar_month`,
+  `fact_check` or `tune` glyphs, so the closest core icons are used. Moving to
+  `material-icons-extended` is a size decision that has not been made.
+- CI state: `33a0dfc` failed to compile on a duplicate `Icons` import in settings;
+  `3867efe` fixed that and replaced two risky icon/lambda usages; `2857cf2` declares the
+  planner header action explicitly. Fast CI passed earlier on the ordered-broadcast fix,
+  but no run has yet validated this visual batch. Do not claim the new look is verified,
+  and treat the previous release-validation APK as showing the older blue shell.
