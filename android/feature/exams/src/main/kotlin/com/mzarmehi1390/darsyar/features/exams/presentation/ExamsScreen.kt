@@ -17,6 +17,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.background
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
@@ -146,7 +148,7 @@ Scaffold(
         DarsYarPageHeader(
             title = "پاسخ‌برگ",
             subtitle = "برگه‌ها را مدیریت کن و نتیجهٔ آزمون‌هایت را نگه دار.",
-            icon = androidx.compose.material.icons.Icons.Filled.Check,
+            icon = Icons.Filled.Check,
         )
         state.errorMessage?.let { message ->
             DarsYarSurface(

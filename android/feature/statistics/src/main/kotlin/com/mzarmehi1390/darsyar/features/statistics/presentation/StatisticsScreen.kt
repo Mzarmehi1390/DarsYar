@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.List
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -84,7 +86,7 @@ Column(
     DarsYarPageHeader(
         title = "آمار مطالعه",
         subtitle = "گزارش عملکرد هفتهٔ جاری",
-        icon = androidx.compose.material.icons.Icons.Filled.List,
+        icon = Icons.Filled.List,
     )
     Row(horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.cardContentSpacing), modifier = Modifier.fillMaxWidth()) {
         MetricCard("زمان برنامه‌ریزی", statistics.totalPlannedMinutes.toHourMinuteLabel(), Modifier.weight(1f))
