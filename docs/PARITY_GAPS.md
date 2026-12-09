@@ -36,8 +36,11 @@ and page content — step by step with the Flutter version.
   tinted «گزارش هفتگی مطالعه» surface, Flutter's icon-only copy-day menu, and the
   decision on the native task search/filter row and focus-timer card, which Flutter
   does not show on this page.
-- Exams: the Flutter answer-sheet page (setup panel, saved sheet cards, taking
-  view, answer-key editor, history page and percentage calculator).
+- Exams: the heading, the three-segment control («ساخت آزمون جدید»، «آزمون‌های
+  من»، «محاسبه درصد») and the merged «نتایج آزمون‌ها» block inside «آزمون‌های من»
+  now follow Flutter. Still open: Flutter's setup panel fields, the saved-sheet
+  card layout, the `saved_exams_view.dart` empty-state copy, and the taking and
+  answer-key surfaces.
 - Statistics: port Flutter's weekly report and subject breakdown into the planner
   and drop the temporary header link.
 - Settings: grouping, theme/animation selectors and the backup/restore dialogs.
