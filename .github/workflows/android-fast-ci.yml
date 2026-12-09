@@ -61,7 +61,20 @@ jobs:
 
       - name: Build debug APK, compile UI tests, run unit tests and lint
         working-directory: android
-        run: gradle --no-daemon --max-workers=4 --stacktrace :app:assembleDebug :app:compileDebugAndroidTestKotlin test lint
+        run: |
+          set -o pipefail
+          gradle --no-daemon --max-workers=4 --stacktrace --console=plain \
+            :app:assembleDebug :app:compileDebugAndroidTestKotlin test lint 2>&1 | tee /tmp/gradle-build.log
+
+      - name: Print Kotlin compiler errors
+        if: failure()
+        shell: bash
+        run: |
+          # Gradle's stack trace hides the compiler's own `e: file:line` messages.
+          # Print just those lines so a compile failure is readable in the job log.
+          grep -E '^e: |^w: .*error' /tmp/gradle-build.log | head -n 80 || true
+          echo "---- end of compiler errors ----"
+
 
       - name: Upload generated Room schema snapshots for review
         if: success()
