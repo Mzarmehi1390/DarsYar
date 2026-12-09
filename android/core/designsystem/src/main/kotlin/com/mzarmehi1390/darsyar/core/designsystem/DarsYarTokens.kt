@@ -56,5 +56,6 @@ object DarsYarTokens {
     val dialogMinWidth = 280.dp
     val dialogMaxWidth = 560.dp
     val dialogMaxHeight = 640.dp
+    val dialogBodyMaxHeight = 400.dp
     val minimumTouchTarget = 48.dp
 }

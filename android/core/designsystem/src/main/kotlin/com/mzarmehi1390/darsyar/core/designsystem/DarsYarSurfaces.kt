@@ -39,7 +39,9 @@ fun DarsYarAlertDialog(
             ) {
                 title()
                 Column(
-                    modifier = Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                    modifier = Modifier.fillMaxWidth()
+                        .heightIn(max = DarsYarTokens.dialogBodyMaxHeight)
+                        .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(DarsYarTokens.dialogContentSpacing),
                 ) {
                     text()
