@@ -47,9 +47,9 @@ class ExamProcessRecoveryTest {
                 waitForText("پاسخ‌برگ")
                 openExams()
                 seedPausedExam(examName, remainingSeconds)
-                // The sheet is the receiver's last write, so its card proves the
-                // selection and its paused timer are already durable.
-                waitForDescription("darsyar_exam_saved_sheet_$examName")
+                // The sheet is the receiver's last write, so its title on the
+                // active-exam card proves the selection and timer are durable.
+                waitForText(examName)
                 waitForDescription("darsyar_active_exam_card")
                 // Opening the card proves the seeded paused snapshot round-trips
                 // through the repository before the process is killed.
@@ -62,7 +62,7 @@ class ExamProcessRecoveryTest {
                 // and its paused session snapshot from Room.
                 startActivityAndWait()
                 openExams()
-                waitForDescription("darsyar_exam_saved_sheet_$examName")
+                waitForText(examName)
                 waitForDescription("darsyar_active_exam_card")
                 clickDescription("darsyar_active_exam_resume")
                 waitForDescription("darsyar_exam_timer")

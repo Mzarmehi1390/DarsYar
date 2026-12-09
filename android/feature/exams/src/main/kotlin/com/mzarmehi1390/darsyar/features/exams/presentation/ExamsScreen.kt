@@ -90,7 +90,8 @@ fun ExamsScreen(viewModel: ExamViewModel) {
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var showAddSheet by remember { mutableStateOf(false) }
-    var selectedExamSection by remember { mutableIntStateOf(1) }
+    // Flutter opens on «ساخت آزمون جدید», where the create action lives.
+    var selectedExamSection by remember { mutableIntStateOf(0) }
     var takingSheet by remember { mutableStateOf<ExamSheet?>(null) }
     var answerKeySheet by remember { mutableStateOf<ExamSheet?>(null) }
     var historicalResult by remember { mutableStateOf<ExamResult?>(null) }
@@ -560,6 +561,8 @@ if (showAddSheet) {
                         answerKeySheet = createdSheet
                     }
                 }
+                // Show the user the sheet that was just created.
+                if (result == ExamActionResult.Success) selectedExamSection = 1
             }
             showAddSheet = false
         },
