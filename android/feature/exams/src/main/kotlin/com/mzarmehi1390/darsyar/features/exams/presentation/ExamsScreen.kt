@@ -4,12 +4,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -18,8 +20,19 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AssignmentTurnedIn
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.FactCheck
+import androidx.compose.material.icons.rounded.Key
+import androidx.compose.material.icons.rounded.MoreHoriz
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Checkbox
@@ -64,6 +77,7 @@ import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSectionTitle
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarAlertDialog
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarIconButton
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
 import com.mzarmehi1390.darsyar.core.designsystem.darsYarAnimateContentSize
 import com.mzarmehi1390.darsyar.features.exams.domain.ExamPercentageCalculator
@@ -98,6 +112,8 @@ fun ExamsScreen(viewModel: ExamViewModel) {
     var renameSheet by remember { mutableStateOf<ExamSheet?>(null) }
     var scheduleSheet by remember { mutableStateOf<ExamSheet?>(null) }
     var deleteSheet by remember { mutableStateOf<ExamSheet?>(null) }
+    // Which saved sheet has its overflow menu open, so only one is ever expanded.
+    var savedSheetMenuId by remember { mutableStateOf<String?>(null) }
     var isDeletingSheet by remember { mutableStateOf(false) }
     val historySummary = remember(state.results) { ExamHistoryAnalytics.summarize(state.results) }
     // The timer updates once per second; keep list derivations tied to their source data.
@@ -288,11 +304,101 @@ Scaffold(
                                                 style = MaterialTheme.typography.titleMedium,
                                                 fontWeight = FontWeight.SemiBold,
                                             )
-                                            TextButton(onClick = { renameSheet = sheet }) {
-                                                Text("تغییر نام")
-                                            }
-                                            TextButton(onClick = { scheduleSheet = sheet }) {
-                                                Text(if (sheet.scheduledDate == null) "زمان‌بندی" else "ویرایش تاریخ")
+                                            // One overflow menu instead of five buttons, as
+                                            // in Flutter's saved_exam_card.dart.
+                                            Box {
+                                                DarsYarIconButton(
+                                                    description = "مدیریت آزمون ${sheet.name}",
+                                                    onClick = {
+                                                        savedSheetMenuId =
+                                                            if (savedSheetMenuId == sheet.id) null else sheet.id
+                                                    },
+                                                ) {
+                                                    Icon(
+                                                        imageVector = Icons.Rounded.MoreHoriz,
+                                                        contentDescription = null,
+                                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        modifier = Modifier.size(20.dp),
+                                                    )
+                                                }
+                                                DropdownMenu(
+                                                    expanded = savedSheetMenuId == sheet.id,
+                                                    onDismissRequest = { savedSheetMenuId = null },
+                                                ) {
+                                                    DropdownMenuItem(
+                                                        text = { Text("تغییر نام") },
+                                                        leadingIcon = {
+                                                            Icon(Icons.Rounded.Edit, contentDescription = null)
+                                                        },
+                                                        onClick = {
+                                                            savedSheetMenuId = null
+                                                            renameSheet = sheet
+                                                        },
+                                                    )
+                                                    DropdownMenuItem(
+                                                        text = {
+                                                            Text(
+                                                                if (sheet.scheduledDate == null) "زمان‌بندی" else "ویرایش تاریخ",
+                                                            )
+                                                        },
+                                                        leadingIcon = {
+                                                            Icon(Icons.Rounded.Event, contentDescription = null)
+                                                        },
+                                                        onClick = {
+                                                            savedSheetMenuId = null
+                                                            scheduleSheet = sheet
+                                                        },
+                                                    )
+                                                    DropdownMenuItem(
+                                                        text = { Text("ویرایش کلید پاسخ") },
+                                                        leadingIcon = {
+                                                            Icon(Icons.Rounded.Key, contentDescription = null)
+                                                        },
+                                                        onClick = {
+                                                            savedSheetMenuId = null
+                                                            answerKeySheet = sheet
+                                                        },
+                                                    )
+                                                    if (!sheet.isCompleted) {
+                                                        DropdownMenuItem(
+                                                            text = { Text("ثبت نتیجه") },
+                                                            leadingIcon = {
+                                                                Icon(
+                                                                    Icons.Rounded.AssignmentTurnedIn,
+                                                                    contentDescription = null,
+                                                                )
+                                                            },
+                                                            onClick = {
+                                                                savedSheetMenuId = null
+                                                                viewModel.completeExam(sheet.id) { result ->
+                                                                    scope.launch {
+                                                                        snackbar.showSnackbar(result.toMessage())
+                                                                    }
+                                                                }
+                                                            },
+                                                        )
+                                                    }
+                                                    DropdownMenuItem(
+                                                        text = {
+                                                            Text(
+                                                                "حذف آزمون",
+                                                                color = MaterialTheme.colorScheme.error,
+                                                            )
+                                                        },
+                                                        enabled = state.sheets.size > 1,
+                                                        leadingIcon = {
+                                                            Icon(
+                                                                imageVector = Icons.Rounded.DeleteOutline,
+                                                                contentDescription = null,
+                                                                tint = MaterialTheme.colorScheme.error,
+                                                            )
+                                                        },
+                                                        onClick = {
+                                                            savedSheetMenuId = null
+                                                            deleteSheet = sheet
+                                                        },
+                                                    )
+                                                }
                                             }
                                         }
                                         Text(
@@ -304,54 +410,47 @@ Scaffold(
                                             Text("زمان‌بندی: ${formatScheduledExamDate(date)}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                                         }
                                         if (sheet.isCompleted) {
-                                            Text(
-                                                "آزمون پایان یافته",
-                                                style = MaterialTheme.typography.labelLarge,
-                                                color = MaterialTheme.colorScheme.primary,
-                                                fontWeight = FontWeight.SemiBold,
-                                            )
-                                        } else {
                                             Row(
                                                 modifier = Modifier.fillMaxWidth(),
-                                                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
+                                                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
+                                                verticalAlignment = Alignment.CenterVertically,
                                             ) {
-                                                Button(
-                                                    onClick = {
-                                                        viewModel.startExam(sheet.id) { result ->
-                                                            if (result == ExamActionResult.Success) {
-                                                                takingSheet = state.sheets.firstOrNull { it.id == sheet.id } ?: sheet
-                                                            } else {
-                                                                scope.launch { snackbar.showSnackbar(result.toMessage()) }
-                                                            }
-                                                        }
-                                                    },
-                                                    modifier = Modifier.weight(1f).semantics {
-                                                        contentDescription = "darsyar_exam_start"
-                                                    },
-                                                ) { Text(if (sheet.answers.isEmpty()) "شروع آزمون" else "ادامه آزمون") }
-                                                androidx.compose.material3.OutlinedButton(
-                                                    onClick = {
-                                                        viewModel.completeExam(sheet.id) { result ->
+                                                Icon(
+                                                    imageVector = Icons.Rounded.CheckCircle,
+                                                    contentDescription = null,
+                                                    tint = MaterialTheme.colorScheme.primary,
+                                                    modifier = Modifier.size(18.dp),
+                                                )
+                                                Text(
+                                                    "آزمون پایان یافته",
+                                                    style = MaterialTheme.typography.labelLarge,
+                                                    color = MaterialTheme.colorScheme.primary,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                )
+                                            }
+                                        } else {
+                                            Button(
+                                                onClick = {
+                                                    viewModel.startExam(sheet.id) { result ->
+                                                        if (result == ExamActionResult.Success) {
+                                                            takingSheet = state.sheets.firstOrNull { it.id == sheet.id } ?: sheet
+                                                        } else {
                                                             scope.launch { snackbar.showSnackbar(result.toMessage()) }
                                                         }
-                                                    },
-                                                    modifier = Modifier.weight(1f),
-                                                ) { Text("ثبت نتیجه") }
+                                                    }
+                                                },
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .semantics { contentDescription = "darsyar_exam_start" },
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Rounded.PlayArrow,
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(18.dp),
+                                                )
+                                                Spacer(Modifier.width(8.dp))
+                                                Text(if (sheet.answers.isEmpty()) "شروع آزمون" else "ادامه آزمون")
                                             }
-                                        }
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
-                                        ) {
-                                            androidx.compose.material3.OutlinedButton(
-                                                onClick = { answerKeySheet = sheet },
-                                                modifier = Modifier.weight(1f),
-                                            ) { Text("کلید پاسخ") }
-                                            TextButton(
-                                                onClick = { deleteSheet = sheet },
-                                                enabled = state.sheets.size > 1,
-                                                modifier = Modifier.weight(1f),
-                                            ) { Text("حذف", color = MaterialTheme.colorScheme.error) }
                                         }
                                     }
                                 }

@@ -18,7 +18,9 @@ and page content — closed step by step with the Flutter version.
   «کپی این روز», «فهرست وظایف» and «ثبت وظیفه».
 - Answer sheets: Flutter's heading, the three-segment control and the merged
   «نتایج آزمون‌ها» block inside «آزمون‌های من», plus the «پاسخ‌برگ‌های
-  ذخیره‌شده» heading and the Flutter empty state.
+  ذخیره‌شده» heading and the Flutter empty state. Each saved sheet now carries
+  `saved_exam_card.dart`'s layout: a name row with one `⋮` menu (rename, date,
+  answer key, record result, delete), a meta line, and a single start action.
 - Settings: «پوسته برنامه» heading, a three-part segmented theme control, an
   icon-led «ذخیره‌سازی محلی» card, Flutter's backup section with its icon wells
   and icon-led export/import buttons. The motion preference is gone on purpose:
@@ -33,9 +35,7 @@ and page content — closed step by step with the Flutter version.
 
 1. Answer sheets: port Flutter's inline `ExamSetupPanel` form (name, question
    count, duration, negative marking, schedule date, create action) instead of
-   opening the creation as a dialog, then move the saved-sheet card to
-   `saved_exam_card.dart`'s layout, including its `⋮` menu (edit, answer key,
-   delete).
+   opening the creation as a dialog.
 2. Study statistics: Flutter shows its analytics inside the planner's weekly report
    and the exam history; the native statistics screen is an extra page reached from
    the planner header today. Decide whether to fold it into the planner (full
