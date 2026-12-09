@@ -18,7 +18,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.rounded.FactCheck
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
@@ -148,7 +148,7 @@ Scaffold(
         DarsYarPageHeader(
             title = "پاسخ‌برگ آزمون",
             subtitle = "آزمون بساز، پاسخ‌ها را ثبت کن و نتیجه‌ها را بررسی کن.",
-            icon = Icons.Filled.Check,
+            icon = Icons.Rounded.FactCheck,
         )
         state.errorMessage?.let { message ->
             DarsYarSurface(
@@ -191,6 +191,9 @@ Scaffold(
             }
             LazyColumn(
                 modifier = Modifier.weight(1f).testTag("darsyar_exams_list"),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                    bottom = DarsYarTokens.pageBottomClearance,
+                ),
                 verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing),
             ) {
                 item {

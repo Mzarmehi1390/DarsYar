@@ -13,7 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -80,13 +80,13 @@ fun StatisticsScreen(
         }
     }
 Column(
-    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = DarsYarTokens.pageHorizontalPadding, vertical = DarsYarTokens.pageVerticalPadding),
+    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = DarsYarTokens.pageHorizontalPadding, vertical = DarsYarTokens.pageVerticalPadding).padding(bottom = DarsYarTokens.pageBottomClearance),
     verticalArrangement = Arrangement.spacedBy(DarsYarTokens.pageContentSpacing),
 ) {
     DarsYarPageHeader(
         title = "آمار مطالعه",
         subtitle = "گزارش عملکرد هفتهٔ جاری",
-        icon = Icons.Filled.List,
+        icon = Icons.Rounded.Insights,
     )
     Row(horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.cardContentSpacing), modifier = Modifier.fillMaxWidth()) {
         MetricCard("زمان برنامه‌ریزی", statistics.totalPlannedMinutes.toHourMinuteLabel(), Modifier.weight(1f))

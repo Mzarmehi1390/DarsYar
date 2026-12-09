@@ -23,7 +23,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.rounded.MotionPhotosOff
+import androidx.compose.material.icons.rounded.MotionPhotosOn
+import androidx.compose.material.icons.rounded.PhoneAndroid
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -62,7 +65,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
 
 @Composable
 fun BackupSettingsScreen(
@@ -176,13 +178,13 @@ fun BackupSettingsScreen(
             .padding(
                 horizontal = DarsYarTokens.pageHorizontalPadding,
                 vertical = DarsYarTokens.pageVerticalPadding,
-            ),
+            ).padding(bottom = DarsYarTokens.pageBottomClearance),
         verticalArrangement = Arrangement.spacedBy(DarsYarTokens.pageContentSpacing),
     ) {
         DarsYarPageHeader(
             title = "تنظیمات",
             subtitle = "ظاهر و نگهداری اطلاعات برنامه را مدیریت کن.",
-            icon = Icons.Filled.Settings,
+            icon = Icons.Rounded.Tune,
         )
 
         DarsYarSurface(modifier = Modifier.fillMaxWidth()) {
@@ -241,7 +243,7 @@ fun BackupSettingsScreen(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.Info,
+                        imageVector = if (preferences.animationsEnabled) Icons.Rounded.MotionPhotosOn else Icons.Rounded.MotionPhotosOff,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(21.dp),
@@ -278,7 +280,7 @@ fun BackupSettingsScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
-                    imageVector = Icons.Filled.Info,
+                    imageVector = Icons.Rounded.PhoneAndroid,
                     contentDescription = "ذخیره‌سازی محلی",
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(28.dp),

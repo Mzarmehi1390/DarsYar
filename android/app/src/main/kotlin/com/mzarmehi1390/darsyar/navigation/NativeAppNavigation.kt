@@ -5,10 +5,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.FactCheck
+import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -71,13 +71,13 @@ fun NativeAppNavigation(
         }
     }
 
-    // Flutter's shell carries four tabs; statistics stays reachable from the
-    // planner until its report cards are ported there.
+    // The four tabs and their glyphs match the Flutter shell, so a user moving
+    // from the published app recognises the same navigation.
     val destinations = listOf(
-        AppDestination("خانه", Icons.Filled.Home, currentDestination?.route == HomeRoute::class.qualifiedName) { navigateTo(HomeRoute) },
-        AppDestination("برنامه‌ریزی", Icons.Filled.DateRange, currentDestination?.route == PlannerRoute::class.qualifiedName) { navigateTo(PlannerRoute) },
-        AppDestination("پاسخ‌برگ", Icons.Filled.Check, currentDestination?.route == ExamsRoute::class.qualifiedName) { navigateTo(ExamsRoute) },
-        AppDestination("تنظیمات", Icons.Filled.Settings, currentDestination?.route == SettingsRoute::class.qualifiedName) { navigateTo(SettingsRoute) },
+        AppDestination("خانه", Icons.Rounded.GridView, currentDestination?.route == HomeRoute::class.qualifiedName) { navigateTo(HomeRoute) },
+        AppDestination("برنامه‌ریزی", Icons.Rounded.CalendarMonth, currentDestination?.route == PlannerRoute::class.qualifiedName) { navigateTo(PlannerRoute) },
+        AppDestination("پاسخ‌برگ", Icons.Rounded.FactCheck, currentDestination?.route == ExamsRoute::class.qualifiedName) { navigateTo(ExamsRoute) },
+        AppDestination("تنظیمات", Icons.Rounded.Tune, currentDestination?.route == SettingsRoute::class.qualifiedName) { navigateTo(SettingsRoute) },
     )
 
     Box(Modifier.fillMaxSize()) {

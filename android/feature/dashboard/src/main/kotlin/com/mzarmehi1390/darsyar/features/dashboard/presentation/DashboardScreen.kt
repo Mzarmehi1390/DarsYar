@@ -22,11 +22,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowForward
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.List
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.EventAvailable
+import androidx.compose.material.icons.rounded.FactCheck
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -129,7 +130,7 @@ fun DashboardScreen(
                 DarsYarPageHeader(
                     title = "درس‌یار",
                     subtitle = "برنامه‌ریزی هوشمند برای یادگیری بهتر",
-                    icon = Icons.Filled.List,
+                    icon = Icons.Rounded.AutoStories,
                 )
             }
             item {
@@ -147,7 +148,7 @@ fun DashboardScreen(
                     if (compact) {
                         Column(verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing)) {
                             DashboardQuickAction(
-                                icon = Icons.Filled.DateRange,
+                                icon = Icons.Rounded.CalendarMonth,
                                 title = "برنامه‌ریزی درسی",
                                 subtitle = "مدیریت وظایف",
                                 tint = Color(0xFFDDF5E9),
@@ -156,7 +157,7 @@ fun DashboardScreen(
                                 modifier = Modifier.fillMaxWidth(),
                             )
                             DashboardQuickAction(
-                                icon = Icons.Filled.Check,
+                                icon = Icons.Rounded.FactCheck,
                                 title = "پاسخ‌برگ آزمون",
                                 subtitle = "ثبت پاسخ‌ها",
                                 tint = Color(0xFFD5F0E8),
@@ -168,7 +169,7 @@ fun DashboardScreen(
                     } else {
                         Row(horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.cardSpacing)) {
                             DashboardQuickAction(
-                                icon = Icons.Filled.DateRange,
+                                icon = Icons.Rounded.CalendarMonth,
                                 title = "برنامه‌ریزی درسی",
                                 subtitle = "مدیریت وظایف",
                                 tint = Color(0xFFDDF5E9),
@@ -176,7 +177,7 @@ fun DashboardScreen(
                                 modifier = Modifier.weight(1f),
                             )
                             DashboardQuickAction(
-                                icon = Icons.Filled.Check,
+                                icon = Icons.Rounded.FactCheck,
                                 title = "پاسخ‌برگ آزمون",
                                 subtitle = "ثبت پاسخ‌ها",
                                 tint = Color(0xFFD5F0E8),
@@ -323,7 +324,7 @@ private fun DashboardProgressCard(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.Star,
+                        imageVector = Icons.Rounded.AutoAwesome,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(25.dp),
@@ -413,7 +414,7 @@ private fun DashboardQuickAction(
                     )
                 }
                 Icon(
-                    imageVector = Icons.Filled.ArrowForward,
+                    imageVector = Icons.Rounded.ChevronLeft,
                     contentDescription = null,
                     modifier = Modifier.size(18.dp),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -477,7 +478,7 @@ private fun DashboardEmptyTasks(title: String, subtitle: String) {
             verticalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing),
         ) {
             Icon(
-                imageVector = Icons.Filled.Star,
+                imageVector = Icons.Rounded.EventAvailable,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(28.dp),

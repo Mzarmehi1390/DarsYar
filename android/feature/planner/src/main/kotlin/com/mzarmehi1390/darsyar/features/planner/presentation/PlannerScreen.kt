@@ -31,9 +31,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowForward
-import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.ChevronLeft
+import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -171,7 +172,7 @@ Scaffold(
         DarsYarPageHeader(
             title = "برنامه‌ریزی درسی",
             subtitle = "برای هر روز، جلسه مطالعه با زمان و مدت مشخص بچین.",
-            icon = Icons.Filled.DateRange,
+            icon = Icons.Rounded.CalendarMonth,
             trailing = statisticsTrailing,
         )
         state.errorMessage?.let { message ->
@@ -191,7 +192,15 @@ Scaffold(
                 CircularProgressIndicator()
             }
         } else {
-            LazyColumn(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing)) {
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                // The bottom bar floats over the list; without this clearance the
+                // last card sits underneath it.
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                    bottom = DarsYarTokens.pageBottomClearance,
+                ),
+                verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing),
+            ) {
                 item {
                     DarsYarSurface(
                         modifier = Modifier.fillMaxWidth(),
@@ -278,7 +287,7 @@ Scaffold(
                             selectedDate = previousWeekStart
                         }) {
                             Icon(
-                                imageVector = Icons.Filled.ArrowBack,
+                                imageVector = Icons.Rounded.ChevronLeft,
                                 contentDescription = "هفتهٔ قبل",
                             )
                         }
@@ -299,7 +308,7 @@ Scaffold(
                             selectedDate = nextWeekStart
                         }) {
                             Icon(
-                                imageVector = Icons.Filled.ArrowForward,
+                                imageVector = Icons.Rounded.ChevronRight,
                                 contentDescription = "هفتهٔ بعد",
                             )
                         }
@@ -795,7 +804,7 @@ private fun WeeklyPlannerReport(summary: PlannerSummary) {
                 horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
             ) {
                 Icon(
-                    imageVector = Icons.Filled.DateRange,
+                    imageVector = Icons.Rounded.Insights,
                     contentDescription = null,
                     tint = DarsYarTokens.accent,
                     modifier = Modifier.size(20.dp),
