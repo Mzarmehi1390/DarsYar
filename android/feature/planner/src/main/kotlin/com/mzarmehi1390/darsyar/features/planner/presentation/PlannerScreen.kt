@@ -153,12 +153,10 @@ Scaffold(
             title = "برنامه‌ریزی",
             subtitle = "برنامهٔ هفتگی، کارها و جلسات مطالعه‌ات را یکجا مدیریت کن.",
             icon = Icons.Filled.DateRange,
-            trailing = if (onStatistics == null) {
-                null
-            } else {
-                {
+            trailing = onStatistics?.let { openStatistics ->
+                @Composable {
                     TextButton(
-                        onClick = onStatistics,
+                        onClick = openStatistics,
                         modifier = Modifier.semantics {
                             contentDescription = "darsyar_planner_statistics"
                         },
