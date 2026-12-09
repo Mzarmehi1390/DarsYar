@@ -253,10 +253,14 @@ Scaffold(
                     }
                     1 -> {
                         item {
-                            DarsYarSectionTitle("برگه‌های ذخیره‌شده")
+                            DarsYarSectionTitle("پاسخ‌برگ‌های ذخیره‌شده")
                         }
                         if (state.sheets.isEmpty()) {
-                            item { EmptyExamCard("هنوز برگه‌ای ثبت نشده است.") }
+                            item {
+                                EmptyExamCard(
+                                    "هنوز آزمونی نساخته‌ای — از بخش ساخت آزمون جدید، اولین پاسخ‌برگت را ایجاد کن.",
+                                )
+                            }
                         } else {
                             items(savedSheets, key = { it.id }) { sheet ->
                                 DarsYarSurface(
