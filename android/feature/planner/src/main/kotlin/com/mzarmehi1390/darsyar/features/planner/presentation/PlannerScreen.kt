@@ -159,7 +159,7 @@ Scaffold(
         Button(onClick = {
             editingTask = null
             showTaskEditor = true
-        }) { Text("افزودن کار") }
+        }) { Text("ثبت وظیفه") }
     },
 ) { contentPadding ->
     Column(
@@ -318,6 +318,37 @@ Scaffold(
                     ) { Text(if (isCopyingWeek) "در حال کپی…" else "کپی این هفته به هفته بعد") }
                 }
                 item {
+                    Text(
+                        "انتخاب روز",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+                item {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing)) {
+                        items(weekDates, key = { it.toString() }) { date ->
+                            val day = PlannerCalendar.weekdayForDate(date)
+                            val jalaliDate = JalaliDate.fromGregorian(date)
+                            val label = "${weekdayName(day)} ${PersianDigits.format(jalaliDate.day)}"
+                            FilterChip(
+                                selected = selectedDate == date,
+                                onClick = { selectedDate = date },
+                                label = { Text(label) },
+                                modifier = Modifier.semantics {
+                                    contentDescription = "انتخاب $label"
+                                },
+                            )
+                        }
+                    }
+                }
+                item {
+                    Text(
+                        "نمای کلی هفته",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+                item {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing)) {
                         items(weekDates, key = { it.toString() }) { date ->
                             val day = PlannerCalendar.weekdayForDate(date)
@@ -389,7 +420,7 @@ Scaffold(
                 item { WeeklyPlannerReport(summary = weeklySummary) }
                 item {
                     DarsYarSectionHeader(
-                        title = "کارهای من",
+                        title = "فهرست وظایف",
                         detail = "${remainingTaskCount} کار باقی‌مانده · ${visibleTasks.size} نمایش",
                     )
                 }
@@ -483,7 +514,7 @@ Scaffold(
                             TextButton(
                                 enabled = !isCopyingDay && selectedDaySessions.isNotEmpty(),
                                 onClick = { showDayCopyMenu = true },
-                            ) { Text("کپی روز") }
+                            ) { Text("کپی این روز") }
                             DropdownMenu(
                                 expanded = showDayCopyMenu,
                                 onDismissRequest = { showDayCopyMenu = false },
@@ -498,10 +529,10 @@ Scaffold(
                                     )
                                 }
                             }
-                            TextButton(onClick = {
+                            Button(onClick = {
                                 editingSession = null
                                 showSessionEditor = true
-                            }) { Text("افزودن جلسه") }
+                            }) { Text("جلسه جدید") }
                         }
                     }
                 }
