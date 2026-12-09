@@ -8,6 +8,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -31,11 +32,14 @@ class NativeExamSessionRecoveryTest {
     @Test
     fun pausedExamKeepsItsRemainingTimeAfterSaveAndExitAndRecreation() {
         openExams()
-        seedPausedExam(name = "Session-${System.currentTimeMillis()}", remainingSeconds = 20 * 60)
+        val examName = "Session-${System.currentTimeMillis()}"
+        seedPausedExam(name = examName, remainingSeconds = 20 * 60)
 
-        // The active-exam card, not an automatic dialog, is the entry point: the
-        // app must not start a countdown before the user opens the exam.
-        waitForDescription("darsyar_active_exam_card")
+        // The sheet is the receiver's last write, so seeing it proves the
+        // selection and its paused timer are already durable.
+        composeRule.waitUntil(timeoutMillis = UI_TIMEOUT_MILLIS) {
+            composeRule.onAllNodesWithText(examName).fetchSemanticsNodes().isNotEmpty()
+        }
         openActiveExam()
         assertTimerShowsPersistedRemainingTime()
 

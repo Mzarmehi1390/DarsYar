@@ -40,6 +40,20 @@ class EmulatorStateSeedReceiver : BroadcastReceiver() {
         CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
                 val sheetId = UUID.randomUUID().toString()
+                // Selection first, sheet second: a reader only sees the seeded
+                // exam as active once both the selection and its paused timer are
+                // durable, so the card cannot appear before the timer is stored.
+                database.appStateDao().upsert(
+                    AppStateEntity(
+                        activeExamId = sheetId,
+                        activeExamQuestionNumber = 1,
+                        activeExamDeadlineEpochMillis = null,
+                        activeExamRemainingSeconds = remainingSeconds,
+                        activeExamIsPaused = true,
+                        legacyImportCompleted = true,
+                        updatedAtEpochMillis = System.currentTimeMillis(),
+                    ),
+                )
                 database.examSheetDao().upsertAll(
                     listOf(
                         ExamSheetEntity(
@@ -53,19 +67,6 @@ class EmulatorStateSeedReceiver : BroadcastReceiver() {
                             answerKeyJson = "{}",
                             markedJson = "[]",
                         ),
-                    ),
-                )
-                // Selection and paused timer in one write: the active-exam card
-                // only appears once the remaining time is already durable.
-                database.appStateDao().upsert(
-                    AppStateEntity(
-                        activeExamId = sheetId,
-                        activeExamQuestionNumber = 1,
-                        activeExamDeadlineEpochMillis = null,
-                        activeExamRemainingSeconds = remainingSeconds,
-                        activeExamIsPaused = true,
-                        legacyImportCompleted = true,
-                        updatedAtEpochMillis = System.currentTimeMillis(),
                     ),
                 )
             } finally {
