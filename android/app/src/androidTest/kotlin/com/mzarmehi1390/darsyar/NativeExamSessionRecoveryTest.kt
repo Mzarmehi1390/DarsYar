@@ -8,6 +8,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -94,7 +95,11 @@ class NativeExamSessionRecoveryTest {
                 .fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNode(hasText("پاسخ‌برگ") and hasClickAction()).performClick()
-        waitForDescription("darsyar_exam_create")
+        // The list is present on every section, so it is the reliable ready
+        // signal when an active exam sits above the creation card.
+        composeRule.waitUntil(timeoutMillis = UI_TIMEOUT_MILLIS) {
+            composeRule.onAllNodesWithTag("darsyar_exams_list").fetchSemanticsNodes().isNotEmpty()
+        }
     }
 
     private fun waitForDescription(value: String) {

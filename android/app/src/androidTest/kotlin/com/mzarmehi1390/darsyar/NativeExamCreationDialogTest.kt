@@ -66,6 +66,10 @@ class NativeExamCreationDialogTest {
                 .fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNode(hasText("پاسخ‌برگ") and hasClickAction()).performClick()
+        // Creation lives inside the page, below the active-exam card.
+        composeRule.onNodeWithTag("darsyar_exams_list").performScrollToNode(
+            hasContentDescription("darsyar_exam_create"),
+        )
         waitForDescription("darsyar_exam_create")
     }
 

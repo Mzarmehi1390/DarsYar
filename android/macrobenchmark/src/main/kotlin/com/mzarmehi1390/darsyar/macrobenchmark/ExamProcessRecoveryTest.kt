@@ -92,7 +92,9 @@ class ExamProcessRecoveryTest {
         // The bottom navigation exposes its localized label as the accessible
         // text; it does not publish an internal darsyar_nav_* description.
         clickText("پاسخ‌برگ")
-        waitForDescription("darsyar_exam_create")
+        // The page heading is the stable ready signal: creation now lives inside
+        // the page and may need scrolling when an exam is already active.
+        waitForText("پاسخ‌برگ آزمون")
     }
 
     private fun MacrobenchmarkScope.visibleTexts(): List<String> =
