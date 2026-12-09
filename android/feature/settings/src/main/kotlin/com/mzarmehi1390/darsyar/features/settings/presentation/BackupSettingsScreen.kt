@@ -9,8 +9,11 @@ import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.Row
@@ -50,6 +53,7 @@ import com.mzarmehi1390.darsyar.core.datastore.DarsYarPreferences
 import com.mzarmehi1390.darsyar.core.datastore.DarsYarPreferencesRepository
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -205,45 +209,62 @@ fun BackupSettingsScreen(
                     }
                 }
 
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .toggleable(
-                            value = preferences.animationsEnabled,
-                            role = Role.Switch,
-                            onValueChange = { enabled ->
-                                scope.launch { preferencesRepository.setAnimationsEnabled(enabled) }
-                            },
-                        )
-                        .padding(vertical = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(DarsYarTokens.microContentSpacing),
-                    ) {
-                        Text("انیمیشن‌های برنامه", style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            if (preferences.animationsEnabled) {
-                                "حرکت‌ها و جابه‌جایی‌های نرم فعال هستند."
-                            } else {
-                                "حالت سبک: حرکت‌های کوتاه و کم‌جلوه اجرا می‌شوند."
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Switch(
-                        checked = preferences.animationsEnabled,
-                        onCheckedChange = null,
-                    )
-                }
-
                 Text(
                     "اطلاعات درس‌یار به‌صورت محلی روی همین دستگاه ذخیره می‌شود. فایل پشتیبان را خودتان انتخاب و مدیریت می‌کنید.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        // Motion preference as its own card with an icon well, as in Flutter.
+        DarsYarSurface(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .toggleable(
+                        value = preferences.animationsEnabled,
+                        role = Role.Switch,
+                        onValueChange = { enabled ->
+                            scope.launch { preferencesRepository.setAnimationsEnabled(enabled) }
+                        },
+                    )
+                    .padding(DarsYarTokens.compactCardContentPadding),
+                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.cardSpacing),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(42.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Info,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(21.dp),
+                    )
+                }
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(DarsYarTokens.microContentSpacing),
+                ) {
+                    Text("انیمیشن‌های برنامه", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        if (preferences.animationsEnabled) {
+                            "حرکت‌ها و جابه‌جایی‌های نرم فعال هستند."
+                        } else {
+                            "حالت سبک: حرکت‌های کوتاه و کم‌جلوه اجرا می‌شوند."
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = preferences.animationsEnabled,
+                    onCheckedChange = null,
                 )
             }
         }
