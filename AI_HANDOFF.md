@@ -167,3 +167,10 @@ For the full audited module map, dependency-boundary violations, and ordered cle
 - Full CI on `3cbe693` surfaced the real emulator failure: `ExamProcessRecoveryTest` timed out waiting for the "ذخیره و خروج" action after pausing the exam. The exam dialog's action row sat below the visible area because the whole dialog, including its actions, was one scrolling column with a 520dp body cap.
 - Fix: `DarsYarAlertDialog` now keeps the title and action row pinned and scrolls only the body. Short dialogs keep their size; long ones no longer push their actions off-screen. Shared component, so every dialog benefits.
 - Not yet verified: the Fast CI compile check and the Full CI emulator run for this change are pending on the pushed commit.
+
+
+## Current execution update — 2026-12-10
+
+- Fast CI on `5727c3a` passed: the designsystem dialog change compiles and unit tests and lint are green.
+- Full CI on `5727c3a`: the emulator recovery test now fails later than before. It fails at `darsyar_exam_creation_dialog` not disappearing after save; the visible text shows the duration hint, so the save was not accepted. Not yet confirmed whether the test's `setText` on the minutes field or the Back press for the IME is the cause. The duration logic itself (`ExamDurationOperations.toSeconds(0, 30, 0)`) is valid and unit-tested.
+- Open release gaps: no release build type or signing config in `app/build.gradle.kts`; Flutter data migration and backup/restore not validated on a device; `NativeNavigationSmokeTest` compiled but never executed.
