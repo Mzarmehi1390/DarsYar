@@ -135,6 +135,19 @@ fun PlannerScreen(
         PlannerOperations.sessionSummariesByDate(state.sessions, weekDates)
     }
 
+    // A nullable composable action keeps statistics reachable while the header
+    // stays free of an extra navigation parameter on every other screen.
+    val statisticsTrailing: (@Composable () -> Unit)? = onStatistics?.let { openStatistics ->
+        {
+            TextButton(
+                onClick = openStatistics,
+                modifier = Modifier.semantics {
+                    contentDescription = "darsyar_planner_statistics"
+                },
+            ) { Text("آمار مطالعه") }
+        }
+    }
+
 Scaffold(
     containerColor = Color.Transparent,
     snackbarHost = { SnackbarHost(snackbar) },
@@ -153,16 +166,7 @@ Scaffold(
             title = "برنامه‌ریزی",
             subtitle = "برنامهٔ هفتگی، کارها و جلسات مطالعه‌ات را یکجا مدیریت کن.",
             icon = Icons.Filled.DateRange,
-            trailing = onStatistics?.let { openStatistics ->
-                @Composable {
-                    TextButton(
-                        onClick = openStatistics,
-                        modifier = Modifier.semantics {
-                            contentDescription = "darsyar_planner_statistics"
-                        },
-                    ) { Text("آمار مطالعه") }
-                }
-            },
+            trailing = statisticsTrailing,
         )
         state.errorMessage?.let { message ->
             DarsYarSurface(
