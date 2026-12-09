@@ -1,7 +1,8 @@
-# Native theme — solid, calm, study-first
+# Native theme — One UI-inspired, calm and study-first
 
-The product owner rejected the glow/glass look: for a study companion the UI has
-to be quiet, solid and readable, not lit. This file records the direction the
+The interface keeps study content quiet, solid and readable. The floating bottom
+navigation is the one exception: it uses a restrained translucent-glass finish,
+without a costly full-screen blur or shader. This file records the direction the
 code follows, so later screens stay consistent.
 
 ## Why these choices
@@ -13,9 +14,9 @@ code follows, so later screens stay consistent.
 - **Neutral paper background.** Off-white (`#F5F6F8`) and true white surfaces
   keep the Persian text as the only strong element on the screen; colour is spent
   on meaning, not decoration.
-- **No lighting effects.** Gradients, glows, sheen and translucent fills were
-  removed. They add visual noise behind dense text, cost frames on scrolling, and
-  make a study app feel like a demo instead of a tool.
+- **Restrained glass.** Cards remain solid. Only the floating navigation pill has
+  a slightly translucent surface, a fine outline and a soft shadow; it avoids a
+  per-frame blur so scrolling and reading stay lightweight.
 - **Warm charcoal dark mode** (`#0D0F12` background, `#1A1E23` surfaces) instead
   of pure black, to cut halation when reading at night.
 - **Contrast over subtlety.** Text is `#15171C` on light and `#EAECF0` on dark, so
@@ -28,7 +29,7 @@ code follows, so later screens stay consistent.
 1. Cards: `DarsYarSurface` only. Solid fill, 1dp outline, 22dp radius. No gradient.
 2. Headings: `DarsYarPageHeader` with the tinted icon well; titles bold, subtitles muted.
 3. One accent per screen. Progress and primary actions use `colorScheme.primary`.
-4. Depth: the navigation pill may raise 10dp and dialogs 6dp; nothing else uses shadow.
+4. Depth: the navigation pill raises 8dp and dialogs 6dp; nothing else uses shadow.
 5. Spacing: use `DarsYarTokens` values; never ad-hoc dp.
 6. Motion: none by default. `DarsYarTheme` is told `animationsEnabled = false`
    from `MainActivity`, so progress bars, size changes and transitions draw
@@ -45,18 +46,20 @@ code follows, so later screens stay consistent.
 The status and navigation bars stay transparent and follow the app's resolved
 theme, not the phone's: `MainActivity` re-applies `enableEdgeToEdge` with a light
 or dark `SystemBarStyle` whenever the theme changes, so the clock, the battery
-and the notification icons stay readable in both themes. `values/styles.xml` and
-`values-night/styles.xml` give the launch window the same background colour as
-the app, so no white strip flashes before the first frame.
+and the notification icons stay readable in both themes. Navigation-bar contrast
+scrims and the divider are disabled so the app background continues behind the
+system gesture area. `values/styles.xml` and `values-night/styles.xml` give the
+launch window the same background colour as the app, so no white strip flashes
+before the first frame.
 
 ## Navigation
 
-The bottom bar is a detached pill: a `surface` fill, a 1dp `outlineVariant`
-border, a 26dp radius and 16dp side insets, floating 12dp above the system
-navigation inset. Each tab is an icon over its label inside a 19dp-radius tinted
-pill when selected, so the bar reads as one quiet control rather than four
-evenly spread hit areas. The Scaffold keeps it in `bottomBar`, so page content is
-inset by its height and never hides underneath it.
+The bottom bar is a detached pill: a mildly translucent `surface` fill, a 1dp
+`outlineVariant` border, an 8dp shadow, a 26dp radius and 16dp side insets. It
+sits 8dp above the system navigation inset, with a compact 12dp clearance after
+the final scroll item. Each tab is an icon over its label inside a 19dp-radius
+tinted pill when selected. The Scaffold keeps it in `bottomBar`, so page content
+is inset by its height and never hides underneath it.
 
 ## Token map
 

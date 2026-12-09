@@ -45,7 +45,7 @@ object DarsYarTokens {
      * The navigation pill already sits in the Scaffold's bottom padding, so this
      * only keeps the final card from touching the pill after a scroll.
      */
-    val pageBottomClearance = 24.dp
+    val pageBottomClearance = 12.dp
     val sectionSpacing = 18.dp
     /** Standard separation between page-level content sections. */
     val pageContentSpacing = 12.dp

@@ -1,5 +1,6 @@
 package com.mzarmehi1390.darsyar
 
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -44,6 +45,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        configureNavigationBar()
         setContent {
             val preferences by preferencesRepository.preferences.collectAsStateWithLifecycle(initialValue = DarsYarPreferences())
             val darkTheme = when (preferences.themeMode) {
@@ -68,6 +70,7 @@ class MainActivity : ComponentActivity() {
                     statusBarStyle = barStyle,
                     navigationBarStyle = barStyle,
                 )
+                configureNavigationBar()
             }
             // The app runs without motion: the theme is told so explicitly, and
             // the former motion switch in Settings no longer exists, so the saved
@@ -89,6 +92,17 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
+        }
+    }
+
+    private fun configureNavigationBar() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            // Keep the app background behind the gesture area instead of drawing
+            // Android's dark contrast scrim below the floating navigation pill.
+            window.isNavigationBarContrastEnforced = false
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            window.navigationBarDividerColor = android.graphics.Color.TRANSPARENT
         }
     }
 }
