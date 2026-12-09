@@ -34,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -102,7 +103,7 @@ fun DashboardScreen(
     ) { padding ->
     Box(Modifier.fillMaxSize().padding(padding)) {
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().testTag("darsyar_dashboard_scroll_container"),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(
                 horizontal = DarsYarTokens.pageHorizontalPadding,
                 vertical = DarsYarTokens.pageVerticalPadding,

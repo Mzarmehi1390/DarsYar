@@ -169,19 +169,29 @@ For the full audited module map, dependency-boundary violations, and ordered cle
 - Not yet verified: the Fast CI compile check and the Full CI emulator run for this change are pending on the pushed commit.
 
 
-## Current execution update — 2026-12-10
+## CI history — commit `4b8dcc1`
 
-- Fast CI on `4b8dcc1` passed (job `148169879698`). Full CI now executes both the app navigation smoke tests and the macrobenchmark suite.
-- Full CI on `4b8dcc1` failed in two places (job `148169879675`, run `48265540280`, diagnostics artifact `16264628679`): the navigation test's exact text selector could not find quick-action text merged into its clickable parent; the recovery flow reached Save but `darsyar_exam_creation_dialog` remained open. The duration hint in the dialog is static and does not prove invalid input.
-- The recovery test's scroll to the optional answer-key checkbox succeeded on this run; the remaining issue is Save activation. The enabled Save node is exposed, but both its accessibility activation and coordinate fallback left the dialog open. The callback hides the dialog immediately when invoked, so the activation path still needs an emulator-confirmed fix.
-- Current local changes add an explicit accessible click action to the Save button and match the dashboard quick actions by substring on their merged clickable semantics node. These changes are not yet compiled or CI-verified.
-- Release gaps remain: no release build/signing configuration; Flutter migration and backup/restore not validated on device; no real-device install or performance profile.
+- Fast CI passed (job `148169879698`). Full CI ran the app navigation smoke tests and macrobenchmark suite, but failed both the quick-action selector and exam-dialog Save flow (run `48265540280`, artifact `16264628679`).
+- The recovery scenario successfully scrolled to the optional answer-key checkbox. The dialog remained open after both accessibility activation and coordinate fallback on Save. The duration hint is static explanatory text, not evidence of invalid input.
+- Subsequent commit `02f49b8` added an explicit accessible Save click action and changed the quick-action selector to match merged clickable text. The latest CI result below shows neither issue is resolved yet.
+
+## Current handover snapshot — `02f49b8` and local follow-up
+
+- Active branch: `feat/native-android-rebuild`, remote HEAD `02f49b8` (`fix(android): make save and quick-action semantics actionable`). Continue only on this branch; do not develop on `main`.
+- Latest verified CI remains Fast CI passed (job `148192733635`) and Full CI failed (run `48272228898`, job `148192733494`, diagnostics artifact `16269330547`). `NativeNavigationSmokeTest#dashboardQuickActionsOpenPlannerAndExams` could not find the planner quick-action node for `performScrollTo()`; `ExamProcessRecoveryTest#activeExamAndTimer_areRestoredAfterColdProcessRestart` timed out with `darsyar_exam_creation_dialog` still visible after Save. The build/unit-test/lint stage completed before emulator execution. No CI result exists for the current unpushed worktree changes.
+- Dashboard smoke-test follow-up: tagged the dashboard `LazyColumn` and changed the test to locate quick actions through `performScrollToNode`, then click the merged clickable node. This addresses the uncomposed lazy item lookup hypothesis but is not yet emulator-verified.
+- Recovery-test follow-up: after the accessibility click, the test now tries the visible “ذخیره” text, refreshes the Save bounds before its coordinate fallback, and records initial/current bounds, enabled/clickable state and fallback-attempt results if the dialog remains. This is diagnostic; it does not establish that Save works or that the callback is reached.
+- Current uncommitted changes include `AI_HANDOFF.md`, `docs/FINAL_READINESS_AUDIT.md`, `DashboardScreen.kt`, `NativeNavigationSmokeTest.kt` and `ExamProcessRecoveryTest.kt`. No source changes are pushed or CI-verified. Do not claim navigation or process-recovery validation until Full CI passes.
+- Preserve duration validation; the Persian duration hint is static explanatory text. Do not alter release signing identity. Remaining release gates include real-device Flutter migration and backup/restore, release artifact installation and performance checks; CI currently uploads debug APKs only.
 
 
+## Current handover snapshot — recovery check no longer drives the creation dialog
 
-## Handover snapshot — current verified state
-
-- Active branch: `feat/native-android-rebuild`, remote HEAD `4b8dcc1` (`ci(android): run navigation smoke and stabilize recovery flow`). Continue only on this branch; do not develop on `main`.
-- Fast CI passed on `4b8dcc1`; Full CI failed as detailed above. Earlier, `7b6f83c` failed both Fast and Full CI during Kotlin compilation (jobs `148139803628` and `148139803400`); exact compiler output was not established here.
-- The workflow now runs `:app:connectedDebugAndroidTest` followed by `:macrobenchmark:connectedCheck`, and gathers JUnit/log artifacts from both modules. The nav selector and save-button semantics changes are pending validation.
-- Before release, still require a successful Full CI run, original signing identity confirmation (do not generate/substitute a key), real-device Flutter migration and backup/restore validation, and release artifact install/performance checks. CI currently uploads debug APKs only.
+- Active branch: `feat/native-android-rebuild`. Latest verified remote commit remains `02f49b8`; the changes below are local and unverified until Fast and Full CI run on them.
+- Diagnosis limit from `02f49b8`: three Save activations in the creation dialog (accessibility click, the visible `ذخیره` text, and a coordinate tap on freshly queried bounds) all left `darsyar_exam_creation_dialog` visible, while the exam name and duration fields had already been accepted and the Save action reported enabled. A tap inside that dialog window should have activated either Save or the outside-dismiss area, so the tap most likely never reached the dialog window. Whether that is IME occlusion, window z-order or something else is not established. Do not record it as a product bug or as fixed.
+- Recovery check redesigned around durable state: `ExamProcessRecoveryTest` no longer opens the creation dialog. It clears app data, launches `MainActivity`, seeds an exam sheet plus a paused session snapshot (`remainingSeconds = 1200`) through the debug-only `EmulatorStateSeedReceiver`, and asserts after `StartupMode.COLD` that the active-exam card is back and the timer shows the persisted `20:00`. The seeding receiver writes only through the app's own repository API, exists only in debug builds and never ships.
+- The exams screen reopens an active exam automatically, so the recovery scenario waits for the restored timer and only falls back to the `darsyar_active_exam_resume` button if the dialog does not open on its own. That button and the exams content list now carry `darsyar_active_exam_resume` and `darsyar_exams_list` identifiers, matching the existing `darsyar_*` convention.
+- New in-process dialog coverage: `NativeExamCreationDialogTest` opens the creation dialog through the app's own Compose tree, asserts Save is disabled for a blank name, types a unique sheet name, switches off the optional answer-key step, activates Save and asserts the dialog closes and the sheet is listed. It activates Save through the semantics click action, so it does not settle the raw-touch question above.
+- Navigation smoke follow-up: the dashboard `LazyColumn` is tagged `darsyar_dashboard_scroll_container` and the quick-action test scrolls it with `performScrollToNode` before clicking the merged clickable node. The earlier `performScrollTo` could never find an uncomposed lazy item.
+- Fast CI now also builds the macrobenchmark APK (`:macrobenchmark:assembleDebug`), so a benchmark compile error fails the short job instead of the emulator job.
+- Do not claim navigation smoke or process-recovery validation until Full CI passes on the pushed commit. No release-signing identity change was made.

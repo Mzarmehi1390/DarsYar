@@ -1,6 +1,6 @@
 # Native Android Testing Strategy
 
-> وضعیت مشاهده‌شده در شاخهٔ `feat/native-android-rebuild`: ۳۵ فایل تست Kotlin واحد در ماژول‌های app/core/feature و دو سناریوی Macrobenchmark وجود دارد. تست Compose UI مستقل فعلاً وجود ندارد؛ پوشش domain و persistence از پوشش کامل تعاملات صفحه‌ای بیشتر است.
+> وضعیت مشاهده‌شده در شاخهٔ `feat/native-android-rebuild`: ۳۵ فایل تست Kotlin واحد در ماژول‌های app/core/feature، دو تست Compose UI در ماژول `:app` و دو سناریوی Macrobenchmark وجود دارد. پوشش domain و persistence از پوشش کامل تعاملات صفحه‌ای بیشتر است.
 
 ## Test layers
 
@@ -32,9 +32,11 @@
 - Legacy preference migration does not overwrite an explicit native preference.
 
 ### Compose UI instrumentation coverage
-- `NativeNavigationSmokeTest` exercises selection and rendered titles for the five primary destinations, plus dashboard quick actions to Planner and Exams. It is run by Full CI on an API 35 emulator.
-- `ExamProcessRecoveryTest` verifies an active exam timer survives a cold process restart; `PlannerFrameTimingBenchmark` runs in the macrobenchmark suite on the same emulator.
-- Remaining screen-level coverage: RTL semantics and focus behavior; task/session creation, edit, completion and deletion; week/day selection and copy confirmations; exam creation, answer entry, review marks, timer pause/resume and finish; answer-key editing/history recalculation; backup validation/replacement/error paths; theme/reduced-motion; compact viewport and enlarged font scale.
+- `NativeNavigationSmokeTest` exercises selection and rendered titles for the five primary destinations, plus dashboard quick actions to Planner and Exams. Quick-action lookup scrolls the tagged dashboard list with `performScrollToNode`, because a lazy item that is not composed cannot be found by `performScrollTo`. It is run by Full CI on an API 35 emulator.
+- `NativeExamCreationDialogTest` opens the exam creation dialog in the app process, checks that Save stays disabled until the name is valid, saves with the answer-key step switched off, and asserts the new sheet is listed from durable state.
+- `ExamProcessRecoveryTest` seeds an exam sheet plus a paused session snapshot with the debug-only `EmulatorStateSeedReceiver`, then verifies after a cold process restart that the sheet is active again and the timer shows the persisted remaining time (`20:00`). Seeding replaces driving the creation dialog through UiAutomator, which made the recovery check depend on IME and dialog touch delivery instead of on durable state.
+- `EmulatorStateSeedReceiver` writes only through the app's own repository API, is compiled into debug builds only, and is not part of the shipped application.
+- Remaining screen-level coverage: RTL semantics and focus behavior; task/session creation, edit, completion and deletion; week/day selection and copy confirmations; exam answer entry, review marks, timer pause/resume and finish; answer-key editing and history recalculation; backup validation/replacement/error paths; theme and reduced-motion; compact viewport and enlarged font scale.
 
 ### Performance tests
 - Macrobenchmark cold/warm startup.
@@ -46,7 +48,7 @@
 
 ## CI gates
 
-Fast CI runs the feature-boundary check, `:app:assembleDebug`, UI-test Kotlin compilation, unit tests and Lint. Full CI additionally runs `:app:connectedDebugAndroidTest` and `:macrobenchmark:connectedCheck` on an API 35 emulator, then verifies the committed Room schema and uploads the debug APK. Emulator/UI validation is counted only after the Full CI job passes; a green debug build alone is not feature-complete validation.
+Fast CI runs the feature-boundary check, `:app:assembleDebug`, UI-test Kotlin compilation, the macrobenchmark APK build, unit tests and Lint; compiling the benchmark module there keeps a compile error out of the emulator job. Full CI additionally runs `:app:connectedDebugAndroidTest` and `:macrobenchmark:connectedCheck` on an API 35 emulator, then verifies the committed Room schema and uploads the debug APK. Emulator/UI validation is counted only after the Full CI job passes; a green debug build alone is not feature-complete validation.
 
 ## Test data policy
 

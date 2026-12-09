@@ -6,9 +6,9 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
 import org.junit.Test
@@ -48,14 +48,16 @@ class NativeNavigationSmokeTest {
     fun dashboardQuickActionsOpenPlannerAndExams() {
         waitForNavigation()
 
+        composeRule.onNodeWithTag("darsyar_dashboard_scroll_container")
+            .performScrollToNode(hasText("رفتن به برنامه‌ریز ←", substring = true))
         composeRule.onNode(hasText("رفتن به برنامه‌ریز ←", substring = true) and hasClickAction())
-            .performScrollTo()
             .performClick()
         composeRule.onAllNodesWithText("برنامه‌ریز").assertCountEquals(2)
 
         composeRule.onNode(hasText("خانه") and hasClickAction()).performClick()
+        composeRule.onNodeWithTag("darsyar_dashboard_scroll_container")
+            .performScrollToNode(hasText("رفتن به آزمون‌ها ←", substring = true))
         composeRule.onNode(hasText("رفتن به آزمون‌ها ←", substring = true) and hasClickAction())
-            .performScrollTo()
             .performClick()
         composeRule.onAllNodesWithText("آزمون‌ها").assertCountEquals(2)
     }

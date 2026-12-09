@@ -59,12 +59,16 @@ jobs:
       - name: Enforce feature module dependency boundaries
         run: bash scripts/check-feature-dependencies.sh
 
-      - name: Build debug APK, compile UI tests, run unit tests and lint
+      - name: Build debug APK, compile UI and macrobenchmark tests, run unit tests and lint
         working-directory: android
         run: |
           set -o pipefail
+          # The macrobenchmark APK is compiled here as well: its sources otherwise
+          # only build inside the emulator job, where a compile error surfaces
+          # after the whole device run has already been paid for.
           gradle --no-daemon --max-workers=4 --stacktrace --console=plain \
-            :app:assembleDebug :app:compileDebugAndroidTestKotlin test lint 2>&1 | tee /tmp/gradle-build.log
+            :app:assembleDebug :app:compileDebugAndroidTestKotlin :macrobenchmark:assembleDebug \
+            test lint 2>&1 | tee /tmp/gradle-build.log
 
       - name: Print Kotlin compiler errors
         if: failure()

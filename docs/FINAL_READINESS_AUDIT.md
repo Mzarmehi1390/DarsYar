@@ -30,8 +30,8 @@ This audit records the repository state observed on the branch. Presence of a cl
 
 ### P1 — Product and UI validation
 
-1. A Compose navigation smoke test verifies selection and rendered screen titles for all five primary destinations. Matching page titles that duplicate bottom-navigation labels are asserted as a pair to avoid ambiguous single-node selectors. The test also exercises both dashboard quick actions (planner and exams); it has compiled successfully but still needs execution on an emulator.
-2. The Macrobenchmark module contains an active-exam cold-process recovery scenario and a planner frame-timing scenario. These must pass on the final HEAD; source presence alone is not validation.
+1. A Compose navigation smoke test covers selection and rendered screen titles for all five primary destinations, plus both dashboard quick actions. On HEAD `02f49b8`, the emulator run failed before opening the planner quick action: `performScrollTo()` could not find the clickable text node in the `LazyColumn`. The dashboard list is now tagged and the test scrolls it with `performScrollToNode`; this is unverified until Full CI passes.
+2. The Macrobenchmark module contains an active-exam cold-process recovery scenario and a planner frame-timing scenario. On HEAD `02f49b8`, the recovery scenario failed because the exam-creation dialog remained visible after three separate Save activations. The recovery check no longer drives that dialog: it seeds a paused exam through a debug-only receiver and asserts the persisted timer after a cold restart. The creation dialog is now covered by `NativeExamCreationDialogTest` in the app module. Neither emulator scenario is passing as of the last verified run.
 3. A full Flutter-to-Native interaction-by-interaction parity pass remains necessary for planner/task/session flows, exam lifecycle, answer-key/result recalculation, statistics, preferences and backup/restore.
 4. The One UI 9 direction is lightweight and standard Compose. Old documents that still prescribe Liquid Glass, AGSL or shader work must not override this product decision.
 
@@ -50,7 +50,7 @@ This audit records the repository state observed on the branch. Presence of a cl
 
 ## Execution order
 
-1. Finish the active Full CI run and resolve any build, unit-test, lint, emulator or schema-check failures.
+1. Diagnose the unpassing quick-action selector and exam Save activation on `feat/native-android-rebuild`, then rerun Fast and Full CI; require both emulator tests to pass before claiming navigation or recovery validation.
 2. Complete Flutter-vs-Native parity review and real-device legacy migration + backup/restore checks.
 3. Profile startup, planner/exam interactions, memory and background timer behavior; optimize only measured bottlenecks.
 4. Verify signing continuity, build release artifacts and install-test them before calling the native rebuild release-ready.
@@ -61,9 +61,24 @@ The release scope remains the agreed nine groups: dashboard, planner, tasks, exa
 
 
 
-## Execution update — 2026-12-09
+## Historical execution update — `0d1abf2`
 
-- Current remote HEAD observed: `0d1abf2` on `feat/native-android-rebuild`; worktree was clean before this update.
-- Fast CI `147865723770` passed. Full CI `147865723830` passed its build/unit-test/lint step, then failed at `:macrobenchmark:connectedCheck`; the exposed annotation contains only `/usr/bin/sh` exit code 1. Diagnostic artifact `16224892502` exists, but its contents are not available from the signed-out web view.
-- A local, uncommitted workflow-only diagnostic change now emits JUnit failure messages as GitHub check annotations and avoids Gradle's verbose stack trace. It has not yet been run; therefore the emulator failure's underlying cause remains unknown.
-- No app source was changed in this diagnostic stage. The debug APK build step passed in Fast CI, but no emulator recovery pass, final APK install test, device migration test, or release build is established by these checks.
+- Fast CI `147865723770` passed. Full CI `147865723830` passed its build/unit-test/lint step, then failed at `:macrobenchmark:connectedCheck`; at that point the exposed annotation contained only `/usr/bin/sh` exit code 1. Diagnostic artifact `16224892502` was uploaded.
+- The workflow was subsequently updated to emit JUnit failure messages as GitHub check annotations and retain emulator diagnostics. Later runs identified the failing test cases; see the latest status below.
+
+## Latest execution status — `02f49b8`
+
+- Branch HEAD: `02f49b8` (`fix(android): make save and quick-action semantics actionable`), on `feat/native-android-rebuild`; working tree was clean before this documentation update.
+- Fast CI passed (job `148192733635`). Full CI (run `48272228898`, job `148192733494`) completed the build/unit-test/lint stage but failed two emulator tests; diagnostics artifact `16269330547` was uploaded.
+- `NativeNavigationSmokeTest#dashboardQuickActionsOpenPlannerAndExams` failed because `performScrollTo()` could not find the clickable planner quick-action text node. The quick actions are in a `LazyColumn`, so the target may not be composed at lookup time. Navigation smoke coverage has run but is not passing.
+- `ExamProcessRecoveryTest#activeExamAndTimer_areRestoredAfterColdProcessRestart` failed because the exam-creation dialog remained visible after Save. The enabled Save control was attempted through accessibility and coordinate clicks; the added explicit Compose semantics action did not resolve it. The duration hint shown in the dialog is static explanatory text, not evidence of invalid input. Do not change validation based on that hint; instrument the click bounds/path and determine whether the Save callback runs.
+- Consequently, emulator navigation and cold-process recovery are not verified. The remaining device migration, backup/restore, signing continuity, release installation and performance gates listed above remain open. Continue only on `feat/native-android-rebuild`; do not alter or replace the production signing identity.
+
+
+
+## Local follow-up — pending validation
+
+- Remote branch HEAD remains `02f49b8`. The local change set removes the recovery check's dependence on the creation dialog, adds in-process coverage for that dialog, tags the exams content list, and compiles the macrobenchmark module in Fast CI.
+- `ExamProcessRecoveryTest` now seeds one exam sheet plus a paused session snapshot (`remainingSeconds = 1200`) through the debug-only `EmulatorStateSeedReceiver` and asserts that the cold restart restores the active-exam card and shows `20:00`. Only exam creation is seeded; the snapshot is written through the app's own repository API.
+- `NativeExamCreationDialogTest` covers the dialog in the app process: Save disabled for a blank name, unique name entry, answer-key step switched off, Save activation, dialog closure and the sheet appearing in the tagged exams list. It activates Save through the semantics click action, so raw coordinate taps inside a dialog window remain uncovered.
+- The last verified outcome for these two emulator tests is still the `02f49b8` failure. Keep that as the recorded status until Full CI passes on the pushed commit; do not infer success from the test edits.

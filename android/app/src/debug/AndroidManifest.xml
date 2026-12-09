@@ -4,4 +4,13 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <application>
+        <!-- Seeding entry point used by the emulator process-recovery checks.
+             Debug builds only: it writes an active exam snapshot from a shell
+             broadcast so the recovery check does not depend on the creation
+             dialog's IME and touch delivery. -->
+        <receiver
+            android:name="com.mzarmehi1390.darsyar.debug.EmulatorStateSeedReceiver"
+            android:exported="true"/>
+    </application>
 </manifest>

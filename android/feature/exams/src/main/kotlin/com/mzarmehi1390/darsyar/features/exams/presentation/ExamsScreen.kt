@@ -46,6 +46,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
@@ -196,7 +197,7 @@ Scaffold(
                 }
             }
             LazyColumn(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).testTag("darsyar_exams_list"),
                 verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing),
             ) {
                 item {
@@ -211,7 +212,12 @@ Scaffold(
                                     Text("آزمون فعال", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
                                     Text(activeSheet.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer, fontWeight = FontWeight.Bold)
                                     Text("پاسخ‌های ثبت‌شده محفوظ‌اند؛ می‌توانی ادامه بدهی.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                                    Button(onClick = { takingSheet = activeSheet }) { Text("بازگشت به آزمون") }
+                                    Button(
+                                        onClick = { takingSheet = activeSheet },
+                                        modifier = Modifier.semantics {
+                                            contentDescription = "darsyar_active_exam_resume"
+                                        },
+                                    ) { Text("بازگشت به آزمون") }
                                 }
                             }
                         }
