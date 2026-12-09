@@ -246,7 +246,7 @@ Scaffold(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         style = MaterialTheme.typography.bodySmall,
                                     )
-                                    Button(onClick = { showAddSheet = true }) { Text("ایجاد پاسخ‌برگ") }
+                                    Button(onClick = { showAddSheet = true }) { Text("ساخت پاسخ‌برگ") }
                                 }
                             }
                         }
