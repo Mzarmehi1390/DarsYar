@@ -24,7 +24,7 @@ class NativeNavigationSmokeTest {
         // The native shell mirrors Flutter's four tabs and labels.
         val destinations = listOf(
             "خانه" to "درس‌یار",
-            "برنامه‌ریزی" to "برنامه‌ریزی",
+            "برنامه‌ریزی" to "برنامه‌ریزی درسی",
             "پاسخ‌برگ" to "پاسخ‌برگ",
             "تنظیمات" to "تنظیمات",
         )
@@ -51,7 +51,7 @@ class NativeNavigationSmokeTest {
         composeRule.onNodeWithTag("darsyar_dashboard_scroll_container")
             .performScrollToNode(hasText("برنامه‌ریزی درسی"))
         composeRule.onNode(hasText("برنامه‌ریزی درسی") and hasClickAction()).performClick()
-        composeRule.onAllNodesWithText("برنامه‌ریزی").assertCountEquals(2)
+        composeRule.onAllNodesWithText("برنامه‌ریزی درسی").assertCountEquals(1)
 
         composeRule.onNode(hasText("خانه") and hasClickAction()).performClick()
         composeRule.onNodeWithTag("darsyar_dashboard_scroll_container")
