@@ -46,7 +46,7 @@ class NativeExamCreationPanelTest {
             composeRule.onAllNodesWithContentDescription("darsyar_exam_saved_sheet_$examName")
                 .fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithTag("darsyar_exams_list").performScrollToNode(
+        composeRule.onNodeWithTag("darsyar_exams_list", useUnmergedTree = true).performScrollToNode(
             hasContentDescription("darsyar_exam_saved_sheet_$examName"),
         )
         composeRule.onAllNodesWithContentDescription("darsyar_exam_saved_sheet_$examName")
@@ -59,7 +59,7 @@ class NativeExamCreationPanelTest {
                 .fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNode(hasText("پاسخ‌برگ") and hasClickAction()).performClick()
-        composeRule.onNodeWithTag("darsyar_exams_list").performScrollToNode(
+        composeRule.onNodeWithTag("darsyar_exams_list", useUnmergedTree = true).performScrollToNode(
             hasContentDescription("darsyar_exam_creation_form"),
         )
         composeRule.waitUntil(timeoutMillis = UI_TIMEOUT_MILLIS) {
