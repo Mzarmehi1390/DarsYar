@@ -17,9 +17,9 @@ import kotlinx.coroutines.launch
 /**
  * Debug-only seeding entry point for emulator instrumentation runs.
  *
- * Process-recovery checks need an already-active exam, and recreating one through
- * the creation dialog made those checks depend on IME and dialog touch delivery
- * instead of on durable state. The exam sheet and the selected paused session are
+ * Process-recovery checks need an already-active exam. Creating one through the
+ * setup UI would couple those checks to text input and touch delivery instead of
+ * durable state. The exam sheet and the selected paused session are
  * written directly, and the selection plus its timer live in one app-state row,
  * so a reader can never observe a half-seeded exam. It is compiled into debug
  * builds only and never ships.

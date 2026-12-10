@@ -1,9 +1,10 @@
-# Native theme — One UI-inspired, calm and study-first
+# Native theme — Calm study-first glassmorphism
 
-The interface keeps study content quiet, solid and readable. The floating bottom
-navigation is a compact raised pill with a fine border and soft shadow. Its surface
-is fully opaque: no backdrop blur or translucent wash is applied to content behind
-it. This file records the direction the code follows, so later screens stay consistent.
+The native interface uses lightweight, theme-tinted glass surfaces over a softly
+layered ambient background. Cards use restrained translucency and fine edges;
+page headers, icon wells and the floating bottom navigation add a static top sheen.
+There is no real-time backdrop blur, refraction or custom shader, keeping scrolling
+and battery use predictable while maintaining clear text contrast.
 
 ## Why these choices
 
@@ -11,35 +12,37 @@ it. This file records the direction the code follows, so later screens stay cons
   reads as calm progress rather than competition or urgency. Indigo
   (`#4A5B8C`) is reserved for selection, because cool blues support sustained
   attention without raising alertness.
-- **Neutral paper background.** Off-white (`#F5F6F8`) and true white surfaces
-  keep the Persian text as the only strong element on the screen; colour is spent
-  on meaning, not decoration.
-- **Quiet navigation.** Cards and the floating navigation pill use solid surfaces.
-  The pill's fine outline and soft shadow distinguish it without fading or blurring
-  the scrolling content behind it.
+- **Layered paper background.** Off-white (`#F5F6F8`) and charcoal (`#0D0F12`)
+  backdrops receive faint theme-colored ambient glows. The static color layers give
+  translucent surfaces depth without per-frame effects.
+- **Readable glass surfaces.** Cards use a mostly opaque theme surface with a
+  restrained highlight and border, so the background adds atmosphere without
+  reducing text or icon contrast.
 - **Warm charcoal dark mode** (`#0D0F12` background, `#1A1E23` surfaces) instead
   of pure black, to cut halation when reading at night.
 - **Contrast over subtlety.** Text is `#15171C` on light and `#EAECF0` on dark, so
   long lists of tasks and answers stay legible at arm's length.
 - **Premium through restraint**: one accent, one border weight, one radius family,
-  tight bold headings and generous spacing. No extra ornament.
+  tight bold headings and generous spacing. Glass is a material treatment, not a
+  reason to decorate every control.
 
 ## Rules for new screens
 
-1. Cards: `DarsYarSurface` only. Solid fill, 1dp outline, 22dp radius. No gradient.
-2. Headings: `DarsYarPageHeader` with the tinted icon well; titles bold, subtitles muted.
+1. Cards: use `DarsYarSurface` with the shared translucent fill, 1dp outline and
+   22dp radius. Keep dense study content readable; avoid nested glass renderers.
+2. Headings: use `DarsYarPageHeader` with its theme-tinted glass icon well; titles
+   bold, subtitles muted.
 3. One accent per screen. Progress and primary actions use `colorScheme.primary`.
-4. Depth: the navigation pill raises 8dp and dialogs 6dp; nothing else uses shadow.
+4. Depth: the navigation pill raises 8dp and dialogs 8dp; avoid extra shadows.
 5. Spacing: use `DarsYarTokens` values; never ad-hoc dp.
-6. Motion: none by default. `DarsYarTheme` is told `animationsEnabled = false`
-   from `MainActivity`, so progress bars, size changes and transitions draw
-   their final frame at once. The old motion switch and its preference key are
-   gone from Settings; the key is only read so older backups still restore.
-7. Feedback: no ripple and no tap highlight. `DarsYarTheme` provides an empty
-   `LocalIndication` and every custom `clickable` passes `indication = null`, so
-   tapping a card or a tab never washes a translucent rectangle over it the way a
-   browser marks a link. Selected, disabled and completed states still change
-   the control's own colour.
+6. Motion: use short, spring-based transitions for meaningful state changes,
+   navigation and progress. Android Compose applies the system animator-duration
+   scale, so a zero-duration system scale settles motion immediately. Avoid
+   decorative loops.
+7. Feedback: custom controls keep the app's quiet no-ripple treatment; selected,
+   disabled and completed states still change their own color and shape.
+8. Performance: keep the ambient backdrop static and prefer bounded gradients over
+   blur, backdrop sampling, custom shaders or continuously animated effects.
 
 ## System bars
 
@@ -54,12 +57,14 @@ before the first frame.
 
 ## Navigation
 
-The bottom bar is a detached pill: an opaque `surface` fill, a 1dp
-`outlineVariant` border, an 8dp shadow, a 26dp radius and 16dp side insets. It
-sits 8dp above the system navigation inset, with a compact 12dp clearance after
-the final scroll item. Each tab is an icon over its label inside a 19dp-radius
-tinted pill when selected. The Scaffold keeps it in `bottomBar`, so page content
-is inset by its height and never hides underneath it.
+The shell has three primary destinations; Settings is opened from the header action
+on study pages, not from the bottom navigation. The bottom bar is a detached glass
+pill with a translucent theme surface, static sheen, 1dp outline, 8dp shadow,
+26dp radius and 16dp side insets. It respects the transparent system gesture area
+while overlaying full-height route content. Scrollable pages have enough trailing
+range to move their final items fully above the pill. Each tab is an icon over its
+label; the selected icon receives an animated, theme-tinted glass well and selected
+state. The original icon artwork remains unchanged.
 
 ## Token map
 

@@ -7,8 +7,9 @@ import androidx.compose.ui.unit.dp
  * Centralized geometry and color tokens.
  *
  * The palette is chosen for a study companion: low-arousal colours that keep the
- * user calm and focused, solid surfaces with one accent, and high text contrast
- * for long reading sessions. Nothing glows, blurs or shimmers.
+ * user calm and focused, with lightweight translucent surfaces, one accent and
+ * high text contrast for long reading sessions. Glass effects use static gradients;
+ * no real-time blur, backdrop capture or custom shader work is required.
  */
 object DarsYarTokens {
     /** Calm deep green: the single brand accent, used for actions and progress. */
@@ -40,12 +41,10 @@ object DarsYarTokens {
     val pageHorizontalPadding = 16.dp
     val pageVerticalPadding = 14.dp
     /**
-     * Breathing room after the last card in a scrolling page.
-     *
-     * The navigation pill already sits in the Scaffold's bottom padding, so this
-     * only keeps the final card from touching the pill after a scroll.
+     * Scroll range after the final card, so it can move fully above the overlaid
+     * navigation pill when the user reaches the end of a page.
      */
-    val pageBottomClearance = 12.dp
+    val pageBottomClearance = 88.dp
     val sectionSpacing = 18.dp
     /** Standard separation between page-level content sections. */
     val pageContentSpacing = 12.dp

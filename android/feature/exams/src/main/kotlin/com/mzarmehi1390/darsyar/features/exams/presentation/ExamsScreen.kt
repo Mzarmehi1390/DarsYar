@@ -76,6 +76,7 @@ import com.mzarmehi1390.darsyar.core.common.PersianDigits
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSectionTitle
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSettingsAction
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarAlertDialog
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarIconButton
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
@@ -98,12 +99,11 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 @Composable
-fun ExamsScreen(viewModel: ExamViewModel) {
+fun ExamsScreen(viewModel: ExamViewModel, onSettings: (() -> Unit)? = null) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val lifecycleOwner = LocalLifecycleOwner.current
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    var showAddSheet by remember { mutableStateOf(false) }
     // Flutter opens on «ساخت آزمون جدید», where the create action lives.
     var selectedExamSection by remember { mutableIntStateOf(0) }
     var takingSheet by remember { mutableStateOf<ExamSheet?>(null) }
@@ -141,11 +141,47 @@ fun ExamsScreen(viewModel: ExamViewModel) {
 
     LaunchedEffect(state.activeExamId, state.takingState.examId, takingSheet?.id) {
         // Timer expiry completes the attempt in the ViewModel without going through
-        // the dialog's manual-finish callback. Close the taking dialog once the
-        // repository has cleared the active exam and the ViewModel has reset its session.
+        // the finish confirmation. Leave the taking screen once the session resets.
         if (takingSheet != null && state.activeExamId == null && state.takingState.examId == null) {
             takingSheet = null
         }
+    }
+
+    takingSheet?.let { sheet ->
+        Scaffold(
+            containerColor = Color.Transparent,
+            snackbarHost = { SnackbarHost(snackbar) },
+        ) { contentPadding ->
+            ExamTakingScreen(
+                sheet = sheet,
+                takingState = state.takingState,
+                onPause = viewModel::pauseExam,
+                onResume = viewModel::resumeExam,
+                onBeginFinish = viewModel::beginFinish,
+                onCancelFinish = viewModel::cancelFinish,
+                onQuestionSelected = viewModel::selectQuestion,
+                onDismiss = {
+                    viewModel.cancelFinish()
+                    viewModel.pauseExam()
+                    takingSheet = null
+                },
+                onDraftChanged = { updated -> viewModel.saveSheet(updated) },
+                onFinish = { updated ->
+                    viewModel.saveSheet(updated) { saveResult ->
+                        if (saveResult == ExamActionResult.Success) {
+                            viewModel.completeExam(updated.id) { result ->
+                                scope.launch { snackbar.showSnackbar(result.toMessage()) }
+                                if (result is ExamActionResult.Completed) takingSheet = null
+                            }
+                        } else {
+                            scope.launch { snackbar.showSnackbar(saveResult.toMessage()) }
+                        }
+                    }
+                },
+                modifier = Modifier.fillMaxSize().padding(contentPadding),
+            )
+        }
+        return
     }
 
 Scaffold(
@@ -160,6 +196,7 @@ Scaffold(
             title = "پاسخ‌برگ آزمون",
             subtitle = "آزمون بساز، پاسخ‌ها را ثبت کن و نتیجه‌ها را بررسی کن.",
             icon = Icons.Rounded.FactCheck,
+            trailing = onSettings?.let { action -> { DarsYarSettingsAction(action) } },
         )
         state.errorMessage?.let { message ->
             DarsYarSurface(
@@ -241,33 +278,27 @@ Scaffold(
                 when (selectedExamSection) {
                     0 -> {
                         item {
-                            DarsYarSurface(
-            modifier = Modifier.fillMaxWidth(),
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        ) {
-                                Column(
-                                    Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding),
-                                    verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing),
-                                ) {
-                                    DarsYarSectionTitle("مشخصات آزمون")
-                                    Text(
-                                        "ثبت کلید پاسخ اختیاری است و می‌توانی بعد از آزمون آن را وارد کنی.",
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        style = MaterialTheme.typography.bodyMedium,
+                            AddExamSheetPanel(
+                                onSave = { name, count, durationSeconds, negativeMarking, configureAnswerKey, scheduledDate ->
+                                    val createdSheet = ExamSheet(
+                                        id = UUID.randomUUID().toString(),
+                                        name = name.trim(),
+                                        questionCount = count,
+                                        durationSeconds = durationSeconds,
+                                        negativeMarking = negativeMarking,
+                                        scheduledDate = scheduledDate,
                                     )
-                                    Text(
-                                        "${PersianDigits.format(state.sheets.size)} پاسخ‌برگ ذخیره‌شده در حساب تو وجود دارد.",
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        style = MaterialTheme.typography.bodySmall,
-                                    )
-                                    Button(
-                                        onClick = { showAddSheet = true },
-                                        modifier = Modifier.semantics {
-                                            contentDescription = "darsyar_exam_create"
-                                        },
-                                    ) { Text("ساخت پاسخ‌برگ و شروع آزمون") }
-                                }
-                            }
+                                    viewModel.saveSheet(createdSheet) { result ->
+                                        scope.launch {
+                                            snackbar.showSnackbar(result.toMessage())
+                                            if (result == ExamActionResult.Success && configureAnswerKey) {
+                                                answerKeySheet = createdSheet
+                                            }
+                                        }
+                                        if (result == ExamActionResult.Success) selectedExamSection = 1
+                                    }
+                                },
+                            )
                         }
                     }
                     1 -> {
@@ -564,41 +595,7 @@ historicalResult?.let { result ->
     )
 }
 
-takingSheet?.let { sheet ->
-    ExamTakingDialog(
-        sheet = sheet,
-        takingState = state.takingState,
-        onPause = viewModel::pauseExam,
-        onResume = viewModel::resumeExam,
-        onBeginFinish = { viewModel.beginFinish() },
-        onCancelFinish = viewModel::cancelFinish,
-        onQuestionSelected = viewModel::selectQuestion,
-        onDismiss = {
-            // Leaving the taking dialog must pause and persist the deadline.
-            // The Activity can remain RESUMED, so lifecycle callbacks alone
-            // would otherwise leave an invisible exam running without timer ticks.
-            viewModel.cancelFinish()
-            viewModel.pauseExam()
-            takingSheet = null
-        },
-        onDraftChanged = { updated -> viewModel.saveSheet(updated) },
-        onFinish = { updated ->
-            viewModel.saveSheet(updated) { saveResult ->
-                if (saveResult == ExamActionResult.Success) {
-                    viewModel.completeExam(updated.id) { result ->
-                        scope.launch { snackbar.showSnackbar(result.toMessage()) }
-                        if (result is ExamActionResult.Completed) {
-                            takingSheet = null
-                        }
-                    }
-                } else {
-                    scope.launch { snackbar.showSnackbar(saveResult.toMessage()) }
-                }
-            }
-        },
-    )
-}
-
+// Active exams render inline in the early return above, not as a dialog.
 renameSheet?.let { sheet ->
     RenameExamDialog(
         sheet = sheet,
@@ -640,33 +637,6 @@ scheduleSheet?.let { sheet ->
     )
 }
 
-
-if (showAddSheet) {
-    AddExamSheetDialog(
-        onDismiss = { showAddSheet = false },
-        onSave = { name, count, durationSeconds, negativeMarking, configureAnswerKey, scheduledDate ->
-            val createdSheet = ExamSheet(
-                id = UUID.randomUUID().toString(),
-                name = name.trim(),
-                questionCount = count,
-                durationSeconds = durationSeconds,
-                negativeMarking = negativeMarking,
-                scheduledDate = scheduledDate,
-            )
-            viewModel.saveSheet(createdSheet) { result ->
-                scope.launch {
-                    snackbar.showSnackbar(result.toMessage())
-                    if (result == ExamActionResult.Success && configureAnswerKey) {
-                        answerKeySheet = createdSheet
-                    }
-                }
-                // Show the user the sheet that was just created.
-                if (result == ExamActionResult.Success) selectedExamSection = 1
-            }
-            showAddSheet = false
-        },
-    )
-}
 
 }
 
@@ -714,7 +684,7 @@ private fun EditExamScheduleDialog(
     )
 }
 
-private fun formatScheduledExamDate(value: String): String = runCatching {
+internal fun formatScheduledExamDate(value: String): String = runCatching {
     JalaliDate.fromGregorian(LocalDate.parse(value)).toDisplayString()
 }.getOrDefault(value).let(PersianDigits::toPersianDigits)
 

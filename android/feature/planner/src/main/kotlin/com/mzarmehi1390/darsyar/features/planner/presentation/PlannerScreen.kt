@@ -4,6 +4,7 @@ import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSectionTitle
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSectionHeader
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSettingsAction
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarAlertDialog
 
@@ -86,6 +87,7 @@ import java.util.UUID
 fun PlannerScreen(
     viewModel: PlannerViewModel,
     onStatistics: (() -> Unit)? = null,
+    onSettings: (() -> Unit)? = null,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val isFocusTimerInProgress = state.timer.hasStarted
@@ -168,7 +170,17 @@ Scaffold(
             title = "برنامه‌ریزی درسی",
             subtitle = "برای هر روز، جلسه مطالعه با زمان و مدت مشخص بچین.",
             icon = Icons.Rounded.CalendarMonth,
-            trailing = statisticsTrailing,
+            trailing = if (statisticsTrailing != null || onSettings != null) {
+                {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing),
+                    ) {
+                        statisticsTrailing?.invoke()
+                        onSettings?.let { DarsYarSettingsAction(it) }
+                    }
+                }
+            } else null,
         )
         state.errorMessage?.let { message ->
             DarsYarSurface(

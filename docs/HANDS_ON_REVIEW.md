@@ -27,16 +27,18 @@ below that is marked as unverified has not been demonstrated on a device.
 3. **Planner.** Task and study-session creation, editing, completion, deletion,
    the seven-day overview, week navigation, day/week copy, and the study focus
    timer.
-4. **Exams.** Create a sheet (name, 1–200 questions, duration, optional negative
-   marking, optional schedule date), start it, answer and mark questions, pause and
-   resume, save and exit, then reopen it and confirm the remaining time is what
-   you left. Finish it to see the history, percentage and trend.
+4. **Exams.** Create a sheet from the inline form (name, 1–200 questions,
+   duration, optional negative marking and schedule date), start it, answer and
+   mark questions, pause and resume, then return to the answer sheet and reopen it
+   to confirm the remaining time is preserved. Finish it to see history and score.
 5. **Statistics.** Study minutes, task and session counts, exam average and the
    recent-result trend.
-6. **Settings.** Theme mode, the local-storage note, and backup export/import. The
-   app plays no motion by default, so there is no animation switch to try.
-7. **Bottom bar.** The detached pill should float above the content on every tab,
-   tint the selected tab, and label all four tabs.
+6. **Settings and motion.** Theme mode, the local-storage note, and backup
+   export/import. Check the spring-based tab, route and progress transitions; Android's
+   system animator-duration scale should collapse them when set to zero. There is no
+   app-level animation switch.
+7. **Navigation.** The detached pill should overlay page content, tint the selected
+   one of three primary tabs and keep Settings available from the page header.
 8. **Process death.** With an exam open and paused, swipe the app away from
    recents, reopen it, then tap `بازگشت به آزمون` on the exams tab: the timer must
    come back where you left it.

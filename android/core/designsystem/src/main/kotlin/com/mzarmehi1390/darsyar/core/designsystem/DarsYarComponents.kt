@@ -1,9 +1,11 @@
 package com.mzarmehi1390.darsyar.core.designsystem
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -16,6 +18,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -24,9 +28,9 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -43,11 +47,46 @@ import androidx.compose.ui.unit.dp
 private fun isDarkPalette(): Boolean = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
 /**
- * Content card: a solid surface with one hairline border.
- *
- * Earlier revisions layered a translucent fill, a top sheen and a bright gradient
- * border to imitate glass. Behind study content that reads as decoration, so the
- * card is now flat and calm: solid fill, 1dp outline, no gradient anywhere.
+ * Adds a lightweight glass finish using translucent theme fills and a static sheen.
+ * It avoids backdrop blur and animated shader effects to keep scrolling fast.
+ */
+@Composable
+fun Modifier.darsYarGlassBackground(
+    shape: Shape,
+    containerColor: Color = MaterialTheme.colorScheme.surface,
+    borderColor: Color? = null,
+    showSheen: Boolean = true,
+): Modifier {
+    val dark = isDarkPalette()
+    val primary = MaterialTheme.colorScheme.primary
+    val resolvedBorder = borderColor ?: MaterialTheme.colorScheme.outlineVariant
+    val sheen = remember(containerColor, primary, dark, showSheen) {
+        if (showSheen) {
+            Brush.verticalGradient(
+                colorStops = arrayOf(
+                    0f to Color.White.copy(alpha = if (dark) 0.13f else 0.42f),
+                    0.16f to primary.copy(alpha = if (dark) 0.035f else 0.045f),
+                    1f to Color.Transparent,
+                ),
+            )
+        } else {
+            null
+        }
+    }
+    val glassFill = containerColor.copy(alpha = if (dark) 0.76f else 0.78f)
+    return this
+        .clip(shape)
+        .background(glassFill)
+        .then(sheen?.let { Modifier.background(it) } ?: Modifier)
+        .border(
+            width = 1.dp,
+            color = resolvedBorder.copy(alpha = resolvedBorder.alpha * if (dark) 0.76f else 0.68f),
+            shape = shape,
+        )
+}
+
+/**
+ * Content card with a translucent, theme-tinted glass surface.
  */
 @Composable
 fun DarsYarSurface(
@@ -58,14 +97,11 @@ fun DarsYarSurface(
 ) {
     val shape = RoundedCornerShape(cornerRadius)
     Box(
-        modifier = modifier
-            .clip(shape)
-            .background(containerColor)
-            .border(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant,
-                shape = shape,
-            ),
+        modifier = modifier.darsYarGlassBackground(
+            shape = shape,
+            containerColor = containerColor,
+            showSheen = false,
+        ),
     ) {
         Box(Modifier.fillMaxWidth(), content = content)
     }
@@ -74,8 +110,8 @@ fun DarsYarSurface(
 /**
  * Page heading for every primary destination.
  *
- * A solid card with a tinted icon well, a bold title and a muted subtitle: the
- * same hierarchy as before, without the specular highlights.
+ * A translucent glass panel with a theme-tinted icon well, a bold title and a
+ * muted subtitle.
  */
 @Composable
 fun DarsYarPageHeader(
@@ -90,9 +126,11 @@ fun DarsYarPageHeader(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surface)
-            .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant, shape = shape),
+            .darsYarGlassBackground(
+                shape = shape,
+                containerColor = MaterialTheme.colorScheme.surface,
+                borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.22f),
+            ),
     ) {
         Row(
             modifier = Modifier
@@ -104,10 +142,11 @@ fun DarsYarPageHeader(
                 Box(
                     modifier = Modifier
                         .size(46.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(
-                            MaterialTheme.colorScheme.primary
-                                .copy(alpha = if (dark) 0.22f else 0.12f),
+                        .darsYarGlassBackground(
+                            shape = RoundedCornerShape(16.dp),
+                            containerColor = MaterialTheme.colorScheme.primary
+                                .copy(alpha = if (dark) 0.24f else 0.14f),
+                            borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.32f),
                         ),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -185,8 +224,10 @@ fun DarsYarIconButton(
     Box(
         modifier = modifier
             .defaultMinSize(minWidth = DarsYarTokens.minimumTouchTarget, minHeight = DarsYarTokens.minimumTouchTarget)
-            .clip(RoundedCornerShape(DarsYarTokens.controlCornerRadius))
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .darsYarGlassBackground(
+                shape = RoundedCornerShape(DarsYarTokens.controlCornerRadius),
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            )
             .semantics { contentDescription = description }
             .clickable(
                 enabled = enabled,
@@ -200,17 +241,32 @@ fun DarsYarIconButton(
 }
 
 @Composable
+fun DarsYarSettingsAction(onClick: () -> Unit) {
+    DarsYarIconButton(description = "تنظیمات", onClick = onClick) {
+        Icon(
+            imageVector = Icons.Rounded.Tune,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(20.dp),
+        )
+    }
+}
+
+@Composable
 fun DarsYarDialogSurface(
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
 ) {
+    val shape = RoundedCornerShape(DarsYarTokens.dialogCornerRadius)
     Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(DarsYarTokens.dialogCornerRadius),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = modifier.darsYarGlassBackground(
+            shape = shape,
+            containerColor = MaterialTheme.colorScheme.surface,
+        ),
+        shape = shape,
+        color = Color.Transparent,
         tonalElevation = 0.dp,
-        shadowElevation = 6.dp,
+        shadowElevation = 8.dp,
     ) {
         Box(Modifier.fillMaxWidth(), content = content)
     }

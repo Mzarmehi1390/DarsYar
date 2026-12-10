@@ -1,5 +1,6 @@
 package com.mzarmehi1390.darsyar
 
+import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
@@ -7,6 +8,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNode
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -17,42 +19,34 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/**
- * Covers the exam-creation dialog inside the app process: the validation gate
- * keeps Save disabled until the form is valid, activating it closes the dialog,
- * and the saved sheet is listed from durable state.
- */
+/** Covers validation and durable creation through the inline exam setup panel. */
 @RunWith(AndroidJUnit4::class)
-class NativeExamCreationDialogTest {
+class NativeExamCreationPanelTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun creationDialogValidatesEnablesAndPersistsTheSheet() {
-        val examName = "Dialog-${System.currentTimeMillis()}"
+    fun creationPanelValidatesAndPersistsTheSheet() {
+        val examName = "Panel-${System.currentTimeMillis()}"
         openExams()
 
-        composeRule.onNode(hasContentDescription("darsyar_exam_create")).performClick()
-        waitForDescription("darsyar_exam_creation_dialog")
-
-        // A blank name must not be submittable.
         composeRule.onNode(hasContentDescription("darsyar_exam_save")).assertIsNotEnabled()
-
         composeRule.onNode(hasContentDescription("darsyar_exam_name")).performTextInput(examName)
         composeRule.onNode(hasContentDescription("darsyar_exam_save")).assertIsEnabled()
 
-        // This scenario validates saving, not the answer-key handoff, so the
-        // optional answer-key step is switched off first.
+        // This scenario validates saving, not the answer-key handoff, so switch
+        // that optional follow-up off first.
         composeRule.onNode(hasContentDescription("darsyar_exam_configure_answer_key"))
             .performScrollTo()
             .performClick()
-        composeRule.onNode(hasContentDescription("darsyar_exam_save")).performClick()
+        composeRule.onNode(hasContentDescription("darsyar_exam_save"))
+            .performScrollTo()
+            .performClick()
 
         composeRule.waitUntil(timeoutMillis = UI_TIMEOUT_MILLIS) {
-            composeRule.onAllNodesWithContentDescription("darsyar_exam_creation_dialog")
+            composeRule.onAllNodesWithContentDescription("darsyar_exam_creation_form")
                 .fetchSemanticsNodes().isEmpty()
         }
-        // The sheet must be listed from durable state, not from dialog state.
         composeRule.onNodeWithTag("darsyar_exams_list").performScrollToNode(
             hasContentDescription("darsyar_exam_saved_sheet_$examName"),
         )
@@ -66,16 +60,12 @@ class NativeExamCreationDialogTest {
                 .fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNode(hasText("پاسخ‌برگ") and hasClickAction()).performClick()
-        // Creation lives inside the page, below the active-exam card.
         composeRule.onNodeWithTag("darsyar_exams_list").performScrollToNode(
-            hasContentDescription("darsyar_exam_create"),
+            hasContentDescription("darsyar_exam_creation_form"),
         )
-        waitForDescription("darsyar_exam_create")
-    }
-
-    private fun waitForDescription(value: String) {
         composeRule.waitUntil(timeoutMillis = UI_TIMEOUT_MILLIS) {
-            composeRule.onAllNodesWithContentDescription(value).fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithContentDescription("darsyar_exam_creation_form")
+                .fetchSemanticsNodes().isNotEmpty()
         }
     }
 

@@ -18,12 +18,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Covers the active-exam dialog and its durable paused snapshot inside the app
- * process: the paused timer is shown, "save and exit" keeps the exam active with
- * its remaining time, and recreating the Activity renders the same timer again.
+ * Covers the inline exam-taking screen and its durable paused snapshot inside
+ * the app process: returning to the answer sheet keeps the remaining time, and
+ * recreating the Activity renders that same timer again.
  *
  * The exam is seeded through the debug-only EmulatorStateSeedReceiver because
- * the creation dialog's IME and touch path is not what this test is about.
+ * form-entry behavior is outside this timer-persistence test.
  */
 @RunWith(AndroidJUnit4::class)
 class NativeExamSessionRecoveryTest {
@@ -31,7 +31,7 @@ class NativeExamSessionRecoveryTest {
     val composeRule = createAndroidComposeRule<MainActivity>()
 
     @Test
-    fun pausedExamKeepsItsRemainingTimeAfterSaveAndExitAndRecreation() {
+    fun pausedExamKeepsItsRemainingTimeAfterReturningAndRecreation() {
         openExams()
         val examName = "Session-${System.currentTimeMillis()}"
         seedPausedExam(name = examName, remainingSeconds = 20 * 60)
@@ -44,13 +44,14 @@ class NativeExamSessionRecoveryTest {
         openActiveExam()
         assertTimerShowsPersistedRemainingTime()
 
-        composeRule.onNode(hasText("ذخیره و خروج") and hasClickAction()).performClick()
+        composeRule.onNode(hasContentDescription("بازگشت به پاسخ‌برگ")).performClick()
         composeRule.waitUntil(timeoutMillis = UI_TIMEOUT_MILLIS) {
             composeRule.onAllNodesWithContentDescription("darsyar_exam_timer")
                 .fetchSemanticsNodes().isEmpty()
         }
 
-        // Recreating the Activity rebuilds the ViewModel from persisted Room state.
+        // The back action pauses the timer and preserves the exam in Room.
+        // Recreating the Activity rebuilds the ViewModel from persisted state.
         composeRule.activityRule.scenario.recreate()
 
         openExams()

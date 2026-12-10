@@ -3,9 +3,11 @@ package com.mzarmehi1390.darsyar
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNode
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
@@ -21,12 +23,10 @@ class NativeNavigationSmokeTest {
 
     @Test
     fun allPrimaryDestinationsCanBeSelected() {
-        // The native shell mirrors Flutter's four tabs and labels.
         val destinations = listOf(
             "خانه" to "درس‌یار",
             "برنامه‌ریزی" to "برنامه‌ریزی درسی",
             "پاسخ‌برگ" to "پاسخ‌برگ آزمون",
-            "تنظیمات" to "تنظیمات",
         )
 
         waitForNavigation()
@@ -35,13 +35,20 @@ class NativeNavigationSmokeTest {
             val navigationItem = composeRule.onNode(hasText(label) and hasClickAction())
             navigationItem.performClick()
             navigationItem.assertIsSelected()
-
-            // A page title that matches its tab label produces two semantic text
-            // nodes; the dashboard title differs from its tab label.
             composeRule.onAllNodesWithText(screenTitle).assertCountEquals(
                 expectedSize = if (label == screenTitle) 2 else 1,
             )
         }
+    }
+
+    @Test
+    fun settingsOpensFromThePageHeaderInsteadOfTheBottomNavigation() {
+        waitForNavigation()
+
+        // The settings action is an accessible header button, not a fourth tab.
+        composeRule.onAllNodesWithText("تنظیمات").assertCountEquals(0)
+        composeRule.onNode(hasContentDescription("تنظیمات")).performClick()
+        composeRule.onAllNodesWithText("تنظیمات").assertCountEquals(1)
     }
 
     @Test

@@ -110,7 +110,7 @@ Implement and verify complete user journeys against `docs/FEATURE_INVENTORY.md`:
 
 ### Stage C — Visual system
 
-Implement the Liquid Glass renderer in `:core:graphics` as a measured, explicit-backdrop prototype first. Then integrate only bounded chrome and focal surfaces. Keep study content on readable solid surfaces and provide a non-refraction fallback.
+Implement and measure the lightweight Compose glass theme in `docs/THEME.md`: static ambient gradients, bounded translucent surfaces and purposeful spring transitions. Do not build a refractive renderer or add real-time backdrop sampling, heavy blur or custom AGSL; keep study content readable.
 
 ### Stage D — Release readiness
 

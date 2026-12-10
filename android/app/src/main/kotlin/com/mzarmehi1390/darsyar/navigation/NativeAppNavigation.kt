@@ -1,17 +1,31 @@
 package com.mzarmehi1390.darsyar.navigation
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,10 +33,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.FactCheck
 import androidx.compose.material.icons.rounded.GridView
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,6 +44,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -48,6 +62,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mzarmehi1390.darsyar.data.AppBackupSettingsGateway
 import com.mzarmehi1390.darsyar.core.datastore.DarsYarPreferencesRepository
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarBackdrop
+import com.mzarmehi1390.darsyar.core.designsystem.LocalDarsYarAnimationsEnabled
+import com.mzarmehi1390.darsyar.core.designsystem.darsYarGlassBackground
 import com.mzarmehi1390.darsyar.features.dashboard.presentation.DashboardActionResult
 import com.mzarmehi1390.darsyar.features.dashboard.presentation.DashboardScreen
 import com.mzarmehi1390.darsyar.features.dashboard.presentation.DashboardUiState
@@ -84,117 +100,181 @@ fun NativeAppNavigation(
         }
     }
 
-    // The four tabs and their glyphs match the Flutter shell, so a user moving
-    // from the published app recognises the same navigation. The selected tab is
-    // resolved from the route type, not from a class-name string, so it keeps
-    // working in the minified release build.
+    fun navigateToSettings() {
+        navController.navigate(SettingsRoute) { launchSingleTop = true }
+    }
+
+    // The three primary tabs match Flutter's main study destinations. Settings
+    // is a header action instead of a bottom-tab destination.
     val destinations = listOf(
         AppDestination("خانه", Icons.Rounded.GridView, currentDestination?.hasRoute(HomeRoute::class) == true) { navigateTo(HomeRoute) },
         AppDestination("برنامه‌ریزی", Icons.Rounded.CalendarMonth, currentDestination?.hasRoute(PlannerRoute::class) == true) { navigateTo(PlannerRoute) },
         AppDestination("پاسخ‌برگ", Icons.Rounded.FactCheck, currentDestination?.hasRoute(ExamsRoute::class) == true) { navigateTo(ExamsRoute) },
-        AppDestination("تنظیمات", Icons.Rounded.Tune, currentDestination?.hasRoute(SettingsRoute::class) == true) { navigateTo(SettingsRoute) },
     )
+
+    val animationsEnabled = LocalDarsYarAnimationsEnabled.current
 
     Box(Modifier.fillMaxSize()) {
         // The backdrop paints once behind the whole shell, like Flutter's
         // GlassAmbientBackground.
         DarsYarBackdrop()
-        Scaffold(
-            containerColor = Color.Transparent,
-            // One detached pill replaces the full-width bar, so the shell does
-            // not run an opaque strip across the bottom of every screen.
-            bottomBar = { DarsYarNavigationPill(destinations) },
-        ) { padding ->
-            NavHost(
-                navController,
-                startDestination = HomeRoute,
-                modifier = Modifier
-                    .padding(padding)
-                    .background(Color.Transparent),
-            ) {
-                composable<HomeRoute> {
-                    val plannerViewModel: PlannerViewModel = hiltViewModel()
-                    val plannerState by plannerViewModel.uiState.collectAsStateWithLifecycle()
-                    DashboardScreen(
-                        state = DashboardUiState(
-                            tasks = plannerState.tasks,
-                            isLoading = plannerState.isLoading,
-                            errorMessage = plannerState.errorMessage,
-                        ),
-                        onPlanner = { navigateTo(PlannerRoute) },
-                        onExams = { navigateTo(ExamsRoute) },
-                        onToggleTask = plannerViewModel::toggleTask,
-                        onSaveTask = { task, callback ->
-                            plannerViewModel.saveTask(task) { callback(it.toDashboardActionResult()) }
-                        },
-                        onDeleteTask = { id, callback ->
-                            plannerViewModel.deleteTask(id) { callback(it.toDashboardActionResult()) }
-                        },
-                    )
+        // Let route content extend behind the pill. Consume the bottom system inset
+        // instead of reserving it above the overlay; scroll pages add their own end clearance.
+        NavHost(
+            navController,
+            startDestination = HomeRoute,
+            modifier = Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.statusBars)
+                .consumeWindowInsets(WindowInsets.navigationBars)
+                .background(Color.Transparent),
+            enterTransition = {
+                if (animationsEnabled) {
+                    fadeIn(animationSpec = spring(stiffness = Spring.StiffnessMediumLow)) +
+                        slideInVertically(
+                            initialOffsetY = { height -> height / 24 },
+                            animationSpec = spring(
+                                dampingRatio = Spring.DampingRatioNoBouncy,
+                                stiffness = Spring.StiffnessMediumLow,
+                            ),
+                        )
+                } else {
+                    EnterTransition.None
                 }
-                composable<PlannerRoute> {
-                    val viewModel: PlannerViewModel = hiltViewModel()
-                    PlannerScreen(viewModel, onStatistics = { navigateTo(StatisticsRoute) })
+            },
+            exitTransition = {
+                if (animationsEnabled) {
+                    fadeOut(animationSpec = tween(durationMillis = 120)) +
+                        slideOutVertically(
+                            targetOffsetY = { height -> -height / 48 },
+                            animationSpec = tween(durationMillis = 140, easing = FastOutLinearInEasing),
+                        )
+                } else {
+                    ExitTransition.None
                 }
-                composable<ExamsRoute> {
-                    val viewModel: ExamViewModel = hiltViewModel()
-                    ExamsScreen(viewModel)
+            },
+            popEnterTransition = {
+                if (animationsEnabled) {
+                    fadeIn(animationSpec = tween(durationMillis = 150)) +
+                        slideInVertically(
+                            initialOffsetY = { height -> -height / 32 },
+                            animationSpec = spring(
+                                dampingRatio = Spring.DampingRatioNoBouncy,
+                                stiffness = Spring.StiffnessMediumLow,
+                            ),
+                        )
+                } else {
+                    EnterTransition.None
                 }
-                composable<StatisticsRoute> {
-                    val plannerViewModel: PlannerViewModel = hiltViewModel()
-                    val plannerState by plannerViewModel.uiState.collectAsStateWithLifecycle()
-                    val examViewModel: ExamViewModel = hiltViewModel()
-                    val examState by examViewModel.uiState.collectAsStateWithLifecycle()
-                    val examPerformance = remember(examState.results) {
-                        examState.results.map { ExamPerformanceRecord(it.percentage) }
-                    }
-                    StatisticsScreen(
-                        sessions = plannerState.sessions,
+            },
+            popExitTransition = {
+                if (animationsEnabled) {
+                    fadeOut(animationSpec = tween(durationMillis = 110)) +
+                        slideOutVertically(
+                            targetOffsetY = { height -> height / 48 },
+                            animationSpec = tween(durationMillis = 120, easing = FastOutLinearInEasing),
+                        )
+                } else {
+                    ExitTransition.None
+                }
+            },
+        ) {
+            composable<HomeRoute> {
+                val plannerViewModel: PlannerViewModel = hiltViewModel()
+                val plannerState by plannerViewModel.uiState.collectAsStateWithLifecycle()
+                DashboardScreen(
+                    state = DashboardUiState(
                         tasks = plannerState.tasks,
-                        examResults = examPerformance,
-                        studyRecords = plannerState.studyRecords.map {
-                            StudyRecordSummary(
-                                dateKey = it.dateKey,
-                                subject = it.subject,
-                                durationSeconds = it.durationSeconds,
-                                id = it.id,
-                                startedAtEpochMillis = it.startedAtEpochMillis,
-                            )
-                        },
-                    )
+                        isLoading = plannerState.isLoading,
+                        errorMessage = plannerState.errorMessage,
+                    ),
+                    onPlanner = { navigateTo(PlannerRoute) },
+                    onExams = { navigateTo(ExamsRoute) },
+                    onToggleTask = plannerViewModel::toggleTask,
+                    onSaveTask = { task, callback ->
+                        plannerViewModel.saveTask(task) { callback(it.toDashboardActionResult()) }
+                    },
+                    onDeleteTask = { id, callback ->
+                        plannerViewModel.deleteTask(id) { callback(it.toDashboardActionResult()) }
+                    },
+                    onSettings = ::navigateToSettings,
+                )
+            }
+            composable<PlannerRoute> {
+                val viewModel: PlannerViewModel = hiltViewModel()
+                PlannerScreen(
+                    viewModel,
+                    onStatistics = { navigateTo(StatisticsRoute) },
+                    onSettings = ::navigateToSettings,
+                )
+            }
+            composable<ExamsRoute> {
+                val viewModel: ExamViewModel = hiltViewModel()
+                ExamsScreen(viewModel, onSettings = ::navigateToSettings)
+            }
+            composable<StatisticsRoute> {
+                val plannerViewModel: PlannerViewModel = hiltViewModel()
+                val plannerState by plannerViewModel.uiState.collectAsStateWithLifecycle()
+                val examViewModel: ExamViewModel = hiltViewModel()
+                val examState by examViewModel.uiState.collectAsStateWithLifecycle()
+                val examPerformance = remember(examState.results) {
+                    examState.results.map { ExamPerformanceRecord(it.percentage) }
                 }
-                composable<SettingsRoute> {
-                    BackupSettingsScreen(backupSettingsGateway, preferencesRepository)
-                }
+                StatisticsScreen(
+                    sessions = plannerState.sessions,
+                    tasks = plannerState.tasks,
+                    examResults = examPerformance,
+                    studyRecords = plannerState.studyRecords.map {
+                        StudyRecordSummary(
+                            dateKey = it.dateKey,
+                            subject = it.subject,
+                            durationSeconds = it.durationSeconds,
+                            id = it.id,
+                            startedAtEpochMillis = it.startedAtEpochMillis,
+                        )
+                    },
+                    onSettings = ::navigateToSettings,
+                )
+            }
+            composable<SettingsRoute> {
+                BackupSettingsScreen(backupSettingsGateway, preferencesRepository)
             }
         }
+        DarsYarNavigationPill(destinations, Modifier.align(Alignment.BottomCenter))
     }
 }
 
 /**
  * Detached, rounded tab bar.
  *
- * Each tab is an icon over its label inside a tinted selected pill, so the four
- * destinations read as one quiet control instead of an opaque strip. The shell
- * keeps Flutter's labels, and every tab exposes its text plus a selected state
+ * Each tab is an icon over its label inside a tinted selected pill, so the three
+ * primary destinations read as one quiet control instead of an opaque strip.
+ * Every tab exposes its text plus a selected state
  * that the navigation smoke test asserts.
  */
 @Composable
-private fun DarsYarNavigationPill(destinations: List<AppDestination>) {
+private fun DarsYarNavigationPill(
+    destinations: List<AppDestination>,
+    modifier: Modifier = Modifier,
+) {
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
+            .padding(start = 16.dp, top = 8.dp, end = 16.dp)
             .windowInsetsPadding(WindowInsets.navigationBars)
-            .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 8.dp),
+            .padding(bottom = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
+        val pillShape = RoundedCornerShape(26.dp)
         Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(26.dp),
-            // Keep the material confined to the pill; do not wash out scroll content behind it.
-            color = MaterialTheme.colorScheme.surface,
+            modifier = Modifier.fillMaxWidth().darsYarGlassBackground(
+                shape = pillShape,
+                containerColor = MaterialTheme.colorScheme.surface,
+            ),
+            shape = pillShape,
+            color = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onSurface,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.75f)),
+            tonalElevation = 0.dp,
             shadowElevation = 8.dp,
         ) {
             Row(
@@ -214,16 +294,47 @@ private fun DarsYarNavigationPill(destinations: List<AppDestination>) {
 
 @Composable
 private fun DestinationTab(destination: AppDestination, modifier: Modifier = Modifier) {
-    val contentColor = if (destination.selected) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    val tabBackground = if (destination.selected) {
-        MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-    } else {
-        Color.Transparent
-    }
+    val animationsEnabled = LocalDarsYarAnimationsEnabled.current
+    val primary = MaterialTheme.colorScheme.primary
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val contentColor by animateColorAsState(
+        targetValue = if (destination.selected) primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        animationSpec = if (animationsEnabled) {
+            spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)
+        } else {
+            snap()
+        },
+        label = "navigation-tab-tint",
+    )
+    val tabBackground by animateColorAsState(
+        targetValue = if (destination.selected) primary.copy(alpha = 0.12f) else Color.Transparent,
+        animationSpec = if (animationsEnabled) {
+            spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)
+        } else {
+            snap()
+        },
+        label = "navigation-tab-background",
+    )
+    val iconScale by animateFloatAsState(
+        targetValue = if (destination.selected) 1.06f else 1f,
+        animationSpec = if (animationsEnabled) {
+            spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)
+        } else {
+            snap()
+        },
+        label = "navigation-tab-icon-scale",
+    )
+    val iconWellAlpha by animateFloatAsState(
+        targetValue = if (destination.selected) 1f else 0f,
+        animationSpec = if (animationsEnabled) {
+            spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)
+        } else {
+            snap()
+        },
+        label = "navigation-tab-icon-well",
+    )
+    val iconWellShape = RoundedCornerShape(13.dp)
+
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(19.dp))
@@ -237,12 +348,34 @@ private fun DestinationTab(destination: AppDestination, modifier: Modifier = Mod
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
-        Icon(
-            imageVector = destination.icon,
-            contentDescription = null,
-            tint = contentColor,
-            modifier = Modifier.size(22.dp),
-        )
+        Box(
+            modifier = Modifier.size(34.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(34.dp)
+                    .graphicsLayer {
+                        alpha = iconWellAlpha
+                        scaleX = iconScale
+                        scaleY = iconScale
+                    }
+                    .darsYarGlassBackground(
+                        shape = iconWellShape,
+                        containerColor = primary.copy(alpha = if (dark) 0.22f else 0.16f),
+                        borderColor = primary.copy(alpha = 0.32f),
+                    ),
+            )
+            Icon(
+                imageVector = destination.icon,
+                contentDescription = null,
+                tint = contentColor,
+                modifier = Modifier.size(22.dp).graphicsLayer {
+                    scaleX = iconScale
+                    scaleY = iconScale
+                },
+            )
+        }
         Text(
             text = destination.label,
             color = contentColor,

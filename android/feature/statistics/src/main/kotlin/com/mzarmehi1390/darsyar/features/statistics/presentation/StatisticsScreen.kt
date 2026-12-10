@@ -37,6 +37,7 @@ import com.mzarmehi1390.darsyar.core.common.JalaliDate
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSectionTitle
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSettingsAction
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
 import com.mzarmehi1390.darsyar.core.common.models.StudySession
 import com.mzarmehi1390.darsyar.core.common.models.StudyTask
@@ -58,6 +59,7 @@ fun StatisticsScreen(
     examResults: List<ExamPerformanceRecord> = emptyList(),
     studyRecords: List<StudyRecordSummary> = emptyList(),
     today: LocalDate = LocalDate.now(),
+    onSettings: (() -> Unit)? = null,
 ) {
     val statistics = remember(sessions, tasks, studyRecords, today) {
         StudyStatistics.calculate(sessions, tasks, today, studyRecords)
@@ -91,6 +93,7 @@ Column(
         title = "آمار مطالعه",
         subtitle = "گزارش عملکرد هفتهٔ جاری",
         icon = Icons.Rounded.Insights,
+        trailing = onSettings?.let { action -> { DarsYarSettingsAction(action) } },
     )
     Row(horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.cardContentSpacing), modifier = Modifier.fillMaxWidth()) {
         MetricCard("زمان برنامه‌ریزی", statistics.totalPlannedMinutes.toHourMinuteLabel(), Icons.Rounded.Schedule, Modifier.weight(1f))

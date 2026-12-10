@@ -8,7 +8,7 @@
 - Keep business work and disk operations off the main thread.
 - Keep frequently changing state local to the smallest possible Compose subtree.
 - Use immutable UI state and stable list keys.
-- Follow the lightweight One UI 9-style native design: solid readable surfaces, standard Compose components and restrained transitions; no shader, refraction or heavy blur engine.
+- Follow the current calm glassmorphism direction: standard Compose components, readable translucent surfaces, static gradients and restrained spring transitions; no custom shader, refraction or heavy blur engine.
 - Do not reduce quality or disable animation solely to make a benchmark pass.
 
 ## Release build
@@ -29,16 +29,15 @@
 ## Graphics budget
 
 Measure:
-- AGSL shader compile/prewarm time.
-- Backdrop acquisition and invalidation cost.
+- Static ambient-gradient draw and invalidation cost.
 - GPU overdraw and offscreen render passes.
-- Shader texture reads and memory bandwidth.
-- Layer/bitmap allocation and cache retention.
+- Layer allocation and repeated navigation cost.
 - 60/90/120 Hz frame pacing where supported.
 - Scroll jank with long task/session and question collections.
+- Route and tab transitions at normal and zero system animator scales.
 - Battery impact of repeated invalidation.
 
-No unbounded bitmap cache. No full-screen blur by default. No per-frame shader recompilation. No recursive backdrop capture.
+No unbounded bitmap cache. Do not add full-screen blur, refraction, backdrop capture or custom AGSL.
 
 ## Benchmark scenarios
 
@@ -49,9 +48,9 @@ No unbounded bitmap cache. No full-screen blur by default. No per-frame shader r
 5. Open an exam with 200 questions and move through the question navigator.
 6. Toggle answers and review marks.
 7. Open/close sheets and dialogs with the keyboard visible.
-8. Render one focal glass surface over the ambient backdrop.
-9. Animate selected glass controls.
-10. Run fallback renderer on a device/API without AGSL.
+8. Render and scroll translucent surfaces over the static ambient backdrop in light and dark themes.
+9. Exercise selected-tab and route transitions at normal and zero system animator scales.
+10. Repeat navigation and scrolling to check for redraw, frame-time or memory regressions.
 
 ## Reporting format
 

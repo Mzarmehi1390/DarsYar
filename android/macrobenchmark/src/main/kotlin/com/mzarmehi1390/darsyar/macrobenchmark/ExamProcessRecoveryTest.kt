@@ -16,9 +16,9 @@ import org.junit.runner.RunWith
  * durable Room state on the next cold start, including its paused timer.
  *
  * The exam is seeded through the debug-only EmulatorStateSeedReceiver with the
- * same snapshot the app writes when a user pauses a running exam. Creating it
- * through the creation dialog made this check depend on IME and dialog touch
- * delivery; that dialog is covered by NativeExamCreationDialogTest instead.
+ * same snapshot the app writes when a user pauses a running exam. Driving form
+ * entry here would couple recovery validation to UI input instead of durable state;
+ * the inline setup panel is covered by NativeExamCreationPanelTest.
  */
 @RunWith(AndroidJUnit4::class)
 class ExamProcessRecoveryTest {

@@ -1,7 +1,9 @@
 package com.mzarmehi1390.darsyar.features.dashboard.presentation
 
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -56,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarAlertDialog
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSettingsAction
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSectionTitle
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
@@ -97,6 +100,7 @@ fun DashboardScreen(
     onToggleTask: (StudyTask) -> Unit,
     onSaveTask: (StudyTask, (DashboardActionResult) -> Unit) -> Unit,
     onDeleteTask: (String, (DashboardActionResult) -> Unit) -> Unit,
+    onSettings: (() -> Unit)? = null,
 ) {
     val tasks = state.tasks
     val errorMessage = state.errorMessage
@@ -131,6 +135,7 @@ fun DashboardScreen(
                     title = "درس‌یار",
                     subtitle = "برنامه‌ریزی هوشمند برای یادگیری بهتر",
                     icon = Icons.Rounded.AutoStories,
+                    trailing = onSettings?.let { action -> { DarsYarSettingsAction(action) } },
                 )
             }
             item {
@@ -290,7 +295,11 @@ private fun DashboardProgressCard(
     val animationsEnabled = LocalDarsYarAnimationsEnabled.current
     val animatedProgress by animateFloatAsState(
         targetValue = progress,
-        animationSpec = if (animationsEnabled) tween(durationMillis = 220) else tween(durationMillis = 0),
+        animationSpec = if (animationsEnabled) {
+            spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)
+        } else {
+            snap()
+        },
         label = "dashboard-progress",
     )
     DarsYarSurface(

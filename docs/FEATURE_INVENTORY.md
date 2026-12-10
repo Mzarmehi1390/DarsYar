@@ -167,16 +167,14 @@ Relevant implementation:
 
 ### 6. Flutter visual reference and native visual direction
 
-- Flutter's existing Liquid Glass visuals remain a historical behavior/reference source only; they are not the target native design. The user's 2026-12-03 decision explicitly replaces that direction.
-- Native UI should follow Samsung One UI 9-style app patterns: clear hierarchy, restrained rounded surfaces, consistent spacing, native navigation, accessible controls and short purposeful transitions.
-- Implement with standard Jetpack Compose and Android APIs, with compatibility fallbacks across supported Android versions.
-- Keep dense study data high-contrast and legible, with correct Persian RTL, typography and numerals.
-- Prioritize low CPU/GPU/RAM/battery use. Do not introduce custom graphics engines, AGSL shaders, refraction, backdrop sampling, heavy blur or glass customization controls.
-- Theme modes and reduced-motion behavior remain product preferences; do not add system-like environment customization.
+- The latest native direction is calm, study-first glassmorphism: translucent theme surfaces, subtle static sheen and ambient color, spring-based state transitions, and theme-tinted icon wells. This supersedes the earlier no-glass/no-motion direction.
+- Keep dense study data high-contrast and legible, with correct Persian RTL, typography and numerals; preserve the approved icon artwork.
+- Implement with standard Jetpack Compose and Android APIs. Prioritize low CPU/GPU/RAM/battery use: no custom graphics engine, AGSL shaders, refraction, backdrop sampling, heavy blur or glass customization controls.
+- Android's system animator-duration scale governs motion; animations settle immediately when the scale is zero.
 
-Historical Flutter package: `liquid_glass_widgets 1.16.1`. It must not be carried into the native app. The Flutter design files may be inspected for content and interaction parity, not copied as the native visual specification.
+Historical Flutter package: `liquid_glass_widgets 1.16.1`. It is not carried into the native app. The Flutter design files may be inspected for content and interaction parity, not copied as the native rendering implementation.
 
-Relevant historical implementation: `lib/design_system/` and `docs/LIQUID_GLASS_DESIGN_SYSTEM.md`.
+Relevant visual references: `lib/design_system/` and `docs/LIQUID_GLASS_DESIGN_SYSTEM.md`.
 
 ### 7. Branding, assets, localization, and platform behavior
 
