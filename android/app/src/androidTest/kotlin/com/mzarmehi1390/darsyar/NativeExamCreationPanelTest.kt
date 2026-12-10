@@ -43,14 +43,16 @@ class NativeExamCreationPanelTest {
             .performClick()
 
         composeRule.waitUntil(timeoutMillis = UI_TIMEOUT_MILLIS) {
-            composeRule.onAllNodesWithContentDescription("darsyar_exam_saved_sheet_$examName")
+            composeRule.onAllNodesWithText("عملیات با موفقیت انجام شد")
                 .fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithTag("darsyar_exams_list", useUnmergedTree = true).performScrollToNode(
             hasContentDescription("darsyar_exam_saved_sheet_$examName"),
         )
-        composeRule.onAllNodesWithContentDescription("darsyar_exam_saved_sheet_$examName")
-            .assertCountEquals(1)
+        composeRule.onAllNodesWithContentDescription(
+            "darsyar_exam_saved_sheet_$examName",
+            useUnmergedTree = true,
+        ).assertCountEquals(1)
     }
 
     private fun openExams() {
