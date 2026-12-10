@@ -1,5 +1,7 @@
 package com.mzarmehi1390.darsyar
 
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -8,7 +10,6 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -44,8 +45,11 @@ class NativeExamCreationPanelTest {
             .performClick()
 
         composeRule.waitUntil(timeoutMillis = UI_TIMEOUT_MILLIS) {
-            composeRule.onAllNodesWithText("عملیات با موفقیت انجام شد")
-                .fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithContentDescription("darsyar_exam_section_1")
+                .fetchSemanticsNodes()
+                .singleOrNull()
+                ?.config
+                ?.getOrNull(SemanticsProperties.Selected) == true
         }
         composeRule.onNodeWithTag("darsyar_exams_list", useUnmergedTree = true).performScrollToNode(
             hasContentDescription("darsyar_exam_saved_sheet_$examName"),
