@@ -122,6 +122,7 @@ internal fun ExamTakingScreen(
                 .fillMaxWidth()
                 .weight(1f),
         ) {
+            val navigatorWidth = (maxWidth * 0.34f).coerceIn(112.dp, 190.dp)
             Row(
                 modifier = Modifier.fillMaxSize(),
                 horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
@@ -132,7 +133,7 @@ internal fun ExamTakingScreen(
                         currentQuestion = currentQuestion,
                         onQuestionSelected = ::selectQuestion,
                         modifier = Modifier
-                            .width((maxWidth * 0.34f).coerceIn(112.dp, 190.dp))
+                            .width(navigatorWidth)
                             .fillMaxHeight(),
                     )
                 }
