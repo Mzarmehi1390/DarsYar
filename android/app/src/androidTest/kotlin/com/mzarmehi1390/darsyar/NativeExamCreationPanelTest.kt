@@ -43,8 +43,8 @@ class NativeExamCreationPanelTest {
             .performClick()
 
         composeRule.waitUntil(timeoutMillis = UI_TIMEOUT_MILLIS) {
-            composeRule.onAllNodesWithContentDescription("darsyar_exam_creation_form")
-                .fetchSemanticsNodes().isEmpty()
+            composeRule.onAllNodesWithContentDescription("darsyar_exam_saved_sheet_$examName")
+                .fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithTag("darsyar_exams_list").performScrollToNode(
             hasContentDescription("darsyar_exam_saved_sheet_$examName"),
