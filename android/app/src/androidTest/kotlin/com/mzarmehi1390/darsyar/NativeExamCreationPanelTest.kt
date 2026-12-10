@@ -45,7 +45,7 @@ class NativeExamCreationPanelTest {
             .performClick()
 
         composeRule.waitUntil(timeoutMillis = UI_TIMEOUT_MILLIS) {
-            composeRule.onAllNodesWithContentDescription("darsyar_exam_section_1")
+            composeRule.onAllNodes(hasText("آزمون‌های من") and hasClickAction())
                 .fetchSemanticsNodes()
                 .singleOrNull()
                 ?.config
