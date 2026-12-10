@@ -1,6 +1,6 @@
 package com.mzarmehi1390.darsyar
 
-import androidx.compose.ui.test.assertExists
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
@@ -8,7 +8,6 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
-import androidx.compose.ui.test.onNode
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -50,8 +49,8 @@ class NativeExamCreationPanelTest {
         composeRule.onNodeWithTag("darsyar_exams_list").performScrollToNode(
             hasContentDescription("darsyar_exam_saved_sheet_$examName"),
         )
-        composeRule.onNode(hasContentDescription("darsyar_exam_saved_sheet_$examName"))
-            .assertExists()
+        composeRule.onAllNodesWithContentDescription("darsyar_exam_saved_sheet_$examName")
+            .assertCountEquals(1)
     }
 
     private fun openExams() {
