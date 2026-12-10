@@ -17,6 +17,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.compose.ui.test.onAllNodesWithTag
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -72,6 +73,11 @@ class NativeExamCreationPanelTest {
                 .fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNode(hasText("پاسخ‌برگ") and hasClickAction()).performClick()
+        // The screen still shows its loading spinner right after the click, so
+        // the list can lag one frame behind; wait for it before scrolling.
+        composeRule.waitUntil(timeoutMillis = UI_TIMEOUT_MILLIS) {
+            composeRule.onAllNodesWithTag("darsyar_exams_list").fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithTag("darsyar_exams_list", useUnmergedTree = true).performScrollToNode(
             hasContentDescription("darsyar_exam_creation_form"),
         )
