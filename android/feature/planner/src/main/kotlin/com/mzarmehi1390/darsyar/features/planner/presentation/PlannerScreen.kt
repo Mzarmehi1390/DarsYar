@@ -89,7 +89,6 @@ import java.util.UUID
 @Composable
 fun PlannerScreen(
     viewModel: PlannerViewModel,
-    onStatistics: (() -> Unit)? = null,
     onSettings: (() -> Unit)? = null,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -148,25 +147,9 @@ fun PlannerScreen(
         PlannerOperations.sessionSummariesByDate(state.sessions, weekDates)
     }
 
-    // A nullable composable action keeps statistics reachable while the header
-    // stays free of an extra navigation parameter on every other screen.
-    val statisticsTrailing: (@Composable () -> Unit)? = onStatistics?.let { openStatistics ->
-        {
-            DarsYarIconButton(
-                description = "آمار مطالعه",
-                onClick = openStatistics,
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Insights,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-        }
-    }
-
-Scaffold(
+    // Like Flutter, the weekly report card lives inline in the planner; the
+    // header only carries the settings action.
+    Scaffold(
     containerColor = Color.Transparent,
     // The floating pill covers the bottom of the screen, so the snackbar is
     // lifted above it instead of appearing underneath.
@@ -180,17 +163,7 @@ Scaffold(
             title = "برنامه‌ریزی درسی",
             subtitle = "برای هر روز، جلسه مطالعه با زمان و مدت مشخص بچین.",
             icon = Icons.Rounded.CalendarMonth,
-            trailing = if (statisticsTrailing != null || onSettings != null) {
-                {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing),
-                    ) {
-                        statisticsTrailing?.invoke()
-                        onSettings?.let { DarsYarSettingsAction(it) }
-                    }
-                }
-            } else null,
+            trailing = onSettings?.let { { DarsYarSettingsAction(it) } },
         )
         state.errorMessage?.let { message ->
             DarsYarSurface(

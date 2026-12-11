@@ -80,15 +80,18 @@ and page content — closed step by step with the Flutter version.
 
 ## Next, in order
 
-1. Decide whether to fold the native statistics route into the planner's weekly
-   report, as Flutter does, or keep it as a deliberate native addition.
-2. Continue screen-by-screen checks of type scale, icon sizing, compact widths,
+1. Continue screen-by-screen checks of type scale, icon sizing, compact widths,
    RTL and accessibility against Flutter.
 
-The exam-taking workspace answer chips now follow `exam_question_workspace.dart`:
-selected chips take the review-marker palette instead of the primary tint, labels
-read «گزینه N» at 13sp bold, and the finish action is centered. These updates sit
-in the working tree and are not yet CI-validated.
+## Decided
+
+- The product owner chose full folding, like Flutter: the standalone statistics
+  route is gone. `StatisticsScreen`, `StudyStatistics` and
+  `ExamPerformanceAnalytics` were removed with the `:feature:statistics` module,
+  the planner header no longer opens a statistics page, and study performance
+  lives only in the planner's inline tinted «گزارش هفتگی مطالعه» card plus the
+  exam history summary in the answer-sheet section. Study-timer history and
+  subject breakdowns left the UI with the route, exactly as in Flutter.
 
 These changes are not considered validated until Fast and Full CI pass on a commit
 containing them. The current working-tree changes have not been compiled or run.

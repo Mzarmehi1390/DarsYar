@@ -82,15 +82,11 @@ import com.mzarmehi1390.darsyar.features.exams.presentation.ExamsScreen
 import com.mzarmehi1390.darsyar.features.planner.presentation.PlannerScreen
 import com.mzarmehi1390.darsyar.features.planner.presentation.PlannerViewModel
 import com.mzarmehi1390.darsyar.features.settings.presentation.BackupSettingsScreen
-import com.mzarmehi1390.darsyar.features.statistics.domain.ExamPerformanceRecord
-import com.mzarmehi1390.darsyar.features.statistics.domain.StudyRecordSummary
-import com.mzarmehi1390.darsyar.features.statistics.presentation.StatisticsScreen
 import kotlinx.serialization.Serializable
 
 @Serializable private data object HomeRoute
 @Serializable private data object PlannerRoute
 @Serializable private data object ExamsRoute
-@Serializable private data object StatisticsRoute
 @Serializable private data object SettingsRoute
 
 @Composable
@@ -224,38 +220,12 @@ fun NativeAppNavigation(
                 val viewModel: PlannerViewModel = hiltViewModel()
                 PlannerScreen(
                     viewModel,
-                    onStatistics = { navController.navigate(StatisticsRoute) { launchSingleTop = true } },
                     onSettings = ::navigateToSettings,
                 )
             }
             composable<ExamsRoute> {
                 val viewModel: ExamViewModel = hiltViewModel()
                 ExamsScreen(viewModel, onSettings = ::navigateToSettings)
-            }
-            composable<StatisticsRoute> {
-                val plannerViewModel: PlannerViewModel = hiltViewModel()
-                val plannerState by plannerViewModel.uiState.collectAsStateWithLifecycle()
-                val examViewModel: ExamViewModel = hiltViewModel()
-                val examState by examViewModel.uiState.collectAsStateWithLifecycle()
-                val examPerformance = remember(examState.results) {
-                    examState.results.map { ExamPerformanceRecord(it.percentage) }
-                }
-                StatisticsScreen(
-                    onBack = { navController.popBackStack() },
-                    sessions = plannerState.sessions,
-                    tasks = plannerState.tasks,
-                    examResults = examPerformance,
-                    studyRecords = plannerState.studyRecords.map {
-                        StudyRecordSummary(
-                            dateKey = it.dateKey,
-                            subject = it.subject,
-                            durationSeconds = it.durationSeconds,
-                            id = it.id,
-                            startedAtEpochMillis = it.startedAtEpochMillis,
-                        )
-                    },
-                    onSettings = ::navigateToSettings,
-                )
             }
             composable<SettingsRoute> {
                 BackupSettingsScreen(
