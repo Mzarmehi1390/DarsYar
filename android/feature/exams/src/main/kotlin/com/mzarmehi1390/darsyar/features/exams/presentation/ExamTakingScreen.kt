@@ -3,6 +3,7 @@ package com.mzarmehi1390.darsyar.features.exams.presentation
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -24,11 +25,14 @@ import androidx.compose.material.icons.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.FormatListNumbered
+import androidx.compose.material.icons.rounded.OutlinedFlag
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Quiz
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -44,12 +48,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarAlertDialog
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarIconButton
@@ -252,7 +260,13 @@ private fun ExamTakingHeader(
                         text = "%02d:%02d".format(minutes, seconds),
                         modifier = Modifier.semantics { contentDescription = "darsyar_exam_timer" },
                         color = if (totalSeconds <= 60) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold,
+                        // Flutter's badge uses tabular figures, so the clock
+                        // keeps one width while the seconds change.
+                        style = TextStyle(
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontFeatureSettings = "tnum",
+                        ),
                     )
                 }
             }
@@ -307,6 +321,20 @@ private fun ExamTakingHeader(
     }
 }
 
+/**
+ * Flutter's review-marker palette, shared by the question navigator and the
+ * workspace so a marked question reads the same in both places.
+ */
+@Composable
+private fun examMarkerColors(): Pair<Color, Color> {
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    return if (dark) {
+        Color(0xFF244D39) to DarsYarTokens.accentLight
+    } else {
+        Color(0xFFB8EBD2) to Color(0xFF155C3D)
+    }
+}
+
 @Composable
 private fun QuestionNavigator(
     sheet: ExamSheet,
@@ -314,6 +342,8 @@ private fun QuestionNavigator(
     onQuestionSelected: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val (markerBackground, markerForeground) = examMarkerColors()
     DarsYarSurface(
         modifier = modifier,
         cornerRadius = 18.dp,
@@ -330,8 +360,8 @@ private fun QuestionNavigator(
                 val isMarked = number in sheet.marked
                 val isAnswered = number in sheet.answers
                 val background = when {
-                    isMarked -> MaterialTheme.colorScheme.tertiaryContainer
-                    isCurrent -> MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+                    isMarked -> markerBackground
+                    isCurrent -> MaterialTheme.colorScheme.primary.copy(alpha = if (dark) 0.22f else 0.13f)
                     isAnswered -> MaterialTheme.colorScheme.surfaceContainerHighest
                     else -> MaterialTheme.colorScheme.surface
                 }
@@ -349,9 +379,10 @@ private fun QuestionNavigator(
                         modifier = Modifier.weight(1f),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = if (isCurrent || isMarked) FontWeight.Bold else FontWeight.Normal,
+                        color = if (isMarked) markerForeground else MaterialTheme.colorScheme.onSurface,
                     )
                     if (isMarked) {
-                        Icon(Icons.Rounded.Flag, contentDescription = "علامت‌دار", modifier = Modifier.size(15.dp), tint = MaterialTheme.colorScheme.tertiary)
+                        Icon(Icons.Rounded.Flag, contentDescription = "علامت‌دار", modifier = Modifier.size(15.dp), tint = markerForeground)
                     } else if (isAnswered) {
                         Icon(Icons.Rounded.CheckCircle, contentDescription = "پاسخ‌داده‌شده", modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.primary)
                     }
@@ -377,6 +408,8 @@ private fun QuestionWorkspace(
 ) {
     val selectedAnswer = sheet.answers[currentQuestion]
     val isMarked = currentQuestion in sheet.marked
+    val (_, markerForeground) = examMarkerColors()
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
     LazyColumn(
         modifier = modifier.testTag("darsyar_exam_taking_workspace"),
@@ -394,13 +427,37 @@ private fun QuestionWorkspace(
                     verticalArrangement = Arrangement.spacedBy(DarsYarTokens.cardContentSpacing),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        // Flutter puts a 38dp tinted icon well beside the title.
+                        Box(
+                            modifier = Modifier
+                                .size(DarsYarTokens.headerIconWellSize)
+                                .clip(RoundedCornerShape(13.dp))
+                                .background(
+                                    MaterialTheme.colorScheme.primary.copy(
+                                        alpha = if (dark) 0.22f else 0.12f,
+                                    ),
+                                ),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                Icons.Rounded.Quiz,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(19.dp),
+                            )
+                        }
+                        Spacer(Modifier.width(10.dp))
                         Text(
                             "سؤال ${PersianDigits.format(currentQuestion)}",
                             modifier = Modifier.weight(1f),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
+                            style = TextStyle(
+                                fontSize = 21.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                            ),
                         )
-                        if (isMarked) Icon(Icons.Rounded.Flag, contentDescription = "علامت مرور", tint = MaterialTheme.colorScheme.tertiary)
+                        if (isMarked) {
+                            Icon(Icons.Rounded.Flag, contentDescription = "علامت مرور", tint = markerForeground)
+                        }
                     }
                     Text("گزینه پاسخ را انتخاب کن", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     FlowRow(
@@ -420,7 +477,12 @@ private fun QuestionWorkspace(
                         }
                     }
                     TextButton(onClick = onToggleMarked, enabled = !isSavingResult) {
-                        Icon(if (isMarked) Icons.Rounded.Flag else Icons.Rounded.Flag, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(
+                            imageVector = if (isMarked) Icons.Rounded.Flag else Icons.Rounded.OutlinedFlag,
+                            contentDescription = null,
+                            tint = if (isMarked) markerForeground else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp),
+                        )
                         Spacer(Modifier.width(6.dp))
                         Text(if (isMarked) "حذف علامت مرور" else "علامت برای مرور")
                     }
@@ -428,20 +490,43 @@ private fun QuestionWorkspace(
             }
         }
         item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
-            ) {
-                TextButton(
-                    onClick = onPrevious,
-                    enabled = currentQuestion > 1 && !isSavingResult,
-                    modifier = Modifier.weight(1f),
-                ) { Text("قبلی") }
-                Button(
-                    onClick = onNext,
-                    enabled = !isSavingResult,
-                    modifier = Modifier.weight(1f),
-                ) { Text(if (currentQuestion == sheet.questionCount) "پایان آزمون" else "بعدی") }
+            // Flutter stacks the previous/next pair once the question pane is
+            // too narrow for two side-by-side buttons.
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val stacked = maxWidth < 340.dp
+                if (stacked) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
+                    ) {
+                        FilledTonalButton(
+                            onClick = onPrevious,
+                            enabled = currentQuestion > 1 && !isSavingResult,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text("قبلی") }
+                        Button(
+                            onClick = onNext,
+                            enabled = !isSavingResult,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { Text(if (currentQuestion == sheet.questionCount) "پایان آزمون" else "بعدی") }
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
+                    ) {
+                        FilledTonalButton(
+                            onClick = onPrevious,
+                            enabled = currentQuestion > 1 && !isSavingResult,
+                            modifier = Modifier.weight(1f),
+                        ) { Text("قبلی") }
+                        Button(
+                            onClick = onNext,
+                            enabled = !isSavingResult,
+                            modifier = Modifier.weight(1f),
+                        ) { Text(if (currentQuestion == sheet.questionCount) "پایان آزمون" else "بعدی") }
+                    }
+                }
             }
         }
         item {

@@ -43,6 +43,12 @@ and page content — closed step by step with the Flutter version.
 - Settings has Flutter's motion switch («انیمیشن‌های برنامه»), and `MainActivity`
   now passes the stored preference to `DarsYarTheme`, so the app's own motion
   switch actually disables springs and transitions.
+- Exam-taking follows `exam_taking_header.dart`, `exam_question_navigator.dart` and
+  `exam_question_workspace.dart`: the timer badge uses 17sp extra-bold tabular
+  figures, the flagged question uses Flutter's marker palette, the question card
+  opens with a 38dp tinted question icon well beside a 21sp title, the review
+  toggle switches between the outlined and filled flag, and the previous/next pair
+  stacks once the question pane is narrower than 340dp.
 
 ## Next, in order
 
