@@ -50,13 +50,22 @@ and page content — closed step by step with the Flutter version.
   toggle switches between the outlined and filled flag, and the previous/next pair
   stacks once the question pane is narrower than 340dp.
 
+- Saved exam cards follow `saved_exam_card.dart`: the name is 15sp extra-bold over
+  two lines with ellipsis, the metadata line reads «N سؤال • duration • N پاسخ»,
+  the completed state is a 17dp accent check row, and the start/continue action is
+  a compact 142×44 filled button at the trailing edge instead of a full-width bar.
+- The answer-key editor follows `answer_key_editor_sheet.dart`: each question is a
+  dense rounded row with a 64dp «سؤال N» column and toggleable الف/ب/ج/د chips
+  (tapping the selected chip clears it), the counter reads «N از M سؤال دارای کلید
+  پاسخ است.», and the progress bar is a 5dp rounded accent track. The negative
+  marking switch stays as a deliberate native addition because results recompute
+  from it.
+
 ## Next, in order
 
-1. Compare the answer-key editor and exam-taking details with
-   `answer_key_editor_sheet.dart` and `exam_taking_view.dart`.
-2. Decide whether to fold the native statistics route into the planner's weekly
+1. Decide whether to fold the native statistics route into the planner's weekly
    report, as Flutter does, or keep it as a deliberate native addition.
-3. Continue screen-by-screen checks of type scale, icon sizing, compact widths,
+2. Continue screen-by-screen checks of type scale, icon sizing, compact widths,
    RTL and accessibility against Flutter.
 
 These changes are not considered validated until Fast and Full CI pass on a commit

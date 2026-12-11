@@ -13,10 +13,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -28,14 +31,12 @@ import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.FactCheck
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.MoreHoriz
-import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -65,9 +66,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import com.mzarmehi1390.darsyar.core.common.JalaliDate
@@ -327,8 +330,11 @@ Scaffold(
                                                 modifier = Modifier.weight(1f).semantics {
                                                     contentDescription = "darsyar_exam_saved_sheet_${sheet.name}"
                                                 },
+                                                maxLines = 2,
+                                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                                                 style = MaterialTheme.typography.titleMedium,
-                                                fontWeight = FontWeight.SemiBold,
+                                                fontWeight = FontWeight.ExtraBold,
+                                                fontSize = 15.sp,
                                             )
                                             // One overflow menu instead of five buttons, as
                                             // in Flutter's saved_exam_card.dart.
@@ -428,7 +434,7 @@ Scaffold(
                                             }
                                         }
                                         Text(
-                                            "${PersianDigits.format(sheet.questionCount)} سؤال · ${formatExamDuration(sheet.durationSeconds)} · ${PersianDigits.format(sheet.answers.size)} پاسخ ثبت‌شده · ${PersianDigits.format(sheet.marked.size)} سؤال علامت‌دار",
+                                            "${PersianDigits.format(sheet.questionCount)} سؤال  •  ${formatExamDuration(sheet.durationSeconds)}  •  ${PersianDigits.format(sheet.answers.size)} پاسخ",
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
@@ -437,7 +443,6 @@ Scaffold(
                                         }
                                         if (sheet.isCompleted) {
                                             Row(
-                                                modifier = Modifier.fillMaxWidth(),
                                                 horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
                                                 verticalAlignment = Alignment.CenterVertically,
                                             ) {
@@ -445,16 +450,19 @@ Scaffold(
                                                     imageVector = Icons.Rounded.CheckCircle,
                                                     contentDescription = null,
                                                     tint = MaterialTheme.colorScheme.primary,
-                                                    modifier = Modifier.size(18.dp),
+                                                    modifier = Modifier.size(17.dp),
                                                 )
                                                 Text(
                                                     "آزمون پایان یافته",
-                                                    style = MaterialTheme.typography.labelLarge,
+                                                    style = MaterialTheme.typography.labelMedium,
                                                     color = MaterialTheme.colorScheme.primary,
-                                                    fontWeight = FontWeight.SemiBold,
+                                                    fontWeight = FontWeight.Bold,
                                                 )
                                             }
                                         } else {
+                                            // Flutter's saved card uses a compact
+                                            // 142x44 filled button at the trailing
+                                            // edge, not a full-width bar.
                                             Button(
                                                 onClick = {
                                                     viewModel.startExam(sheet.id) { result ->
@@ -466,16 +474,15 @@ Scaffold(
                                                     }
                                                 },
                                                 modifier = Modifier
-                                                    .fillMaxWidth()
+                                                    .width(142.dp)
+                                                    .height(44.dp)
+                                                    .align(Alignment.End)
                                                     .semantics { contentDescription = "darsyar_exam_start" },
                                             ) {
-                                                Icon(
-                                                    imageVector = Icons.Rounded.PlayArrow,
-                                                    contentDescription = null,
-                                                    modifier = Modifier.size(18.dp),
+                                                Text(
+                                                    if (sheet.answers.isEmpty()) "شروع آزمون" else "ادامه آزمون",
+                                                    fontWeight = FontWeight.Bold,
                                                 )
-                                                Spacer(Modifier.width(8.dp))
-                                                Text(if (sheet.answers.isEmpty()) "شروع آزمون" else "ادامه آزمون")
                                             }
                                         }
                                     }
@@ -1365,7 +1372,7 @@ private fun AnswerKeyDialog(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        "${PersianDigits.format(answerKey.size)} پاسخ از ${PersianDigits.format(sheet.questionCount)} سؤال کلیدگذاری شده",
+                        "${PersianDigits.format(answerKey.size)} از ${PersianDigits.format(sheet.questionCount)} سؤال دارای کلید پاسخ است.",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -1382,55 +1389,75 @@ private fun AnswerKeyDialog(
                 }
                 androidx.compose.material3.LinearProgressIndicator(
                     progress = { answerKey.size.toFloat() / sheet.questionCount.coerceAtLeast(1) },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(8.dp)),
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
                 )
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing)) {
                     items(sheet.questionCount) { index ->
                         val question = index + 1
-                        DarsYarSurface(
-                            modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                        // Flutter's answer_key_editor_sheet.dart renders every
+                        // question as a dense rounded row whose الف/ب/ج/د
+                        // chips toggle: tapping the selected chip clears it.
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.24f))
+                                .border(
+                                    0.8.dp,
+                                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.34f),
+                                    RoundedCornerShape(14.dp),
+                                )
+                                .padding(horizontal = 10.dp, vertical = 9.dp),
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp)) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Text("سؤال ${PersianDigits.format(question)}", fontWeight = FontWeight.SemiBold)
-                                    TextButton(
-                                        onClick = {
-                                            answerKey = ExamSheetOperations.setAnswerKeyOption(
-                                                sheet.copy(answerKey = answerKey),
-                                                question,
-                                                null,
-                                            ).answerKey
-                                        },
-                                    ) {
-                                        Text("بدون کلید")
-                                    }
-                                }
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceEvenly,
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    (0..3).forEach { option ->
-                                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                            RadioButton(
-                                                selected = answerKey[question] == option,
-                                                enabled = !isSaving,
-                                                onClick = {
-                                                    answerKey = ExamSheetOperations.setAnswerKeyOption(
-                                                        sheet.copy(answerKey = answerKey),
-                                                        question,
-                                                        option,
-                                                    ).answerKey
-                                                },
+                            Text(
+                                "سؤال ${PersianDigits.format(question)}",
+                                modifier = Modifier.width(64.dp),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Row(
+                                modifier = Modifier.weight(1f),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                (0..3).forEach { option ->
+                                    val selected = answerKey[question] == option
+                                    Text(
+                                        listOf("الف", "ب", "ج", "د")[option],
+                                        modifier = Modifier
+                                            .widthIn(min = 38.dp)
+                                            .height(36.dp)
+                                            .clip(RoundedCornerShape(11.dp))
+                                            .background(
+                                                if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+                                                else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.48f),
                                             )
-                                            Text(listOf("۱", "۲", "۳", "۴")[option], style = MaterialTheme.typography.labelSmall)
-                                        }
-                                    }
+                                            .border(
+                                                if (selected) 1.3.dp else 0.8.dp,
+                                                if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.72f)
+                                                else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.62f),
+                                                RoundedCornerShape(11.dp),
+                                            )
+                                            .clickable(enabled = !isSaving) {
+                                                answerKey = ExamSheetOperations.setAnswerKeyOption(
+                                                    sheet.copy(answerKey = answerKey),
+                                                    question,
+                                                    if (selected) null else option,
+                                                ).answerKey
+                                            }
+                                            .semantics {
+                                                contentDescription = "سؤال ${PersianDigits.format(question)}، گزینه ${listOf("الف", "ب", "ج", "د")[option]}"
+                                                role = Role.Button
+                                                if (selected) this.selected = true
+                                            }
+                                            .padding(horizontal = 10.dp),
+                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        fontSize = 12.sp,
+                                    )
                                 }
                             }
                         }
