@@ -37,6 +37,12 @@ and page content — closed step by step with the Flutter version.
 - The page header and the pill follow Flutter's measurements: the heading title is
   20 with a 38 dp icon well, the pill uses a 28 dp icon well with 20 dp icons and
   a 10 sp label, and cards use a 12 dp content inset.
+- Exam sections and the Settings theme choice use one shared
+  `DarsYarSegmentedControl`, matching Flutter's `glass_selector.dart`: a single
+  track with a sliding tinted indicator and per-segment accessibility labels.
+- Settings has Flutter's motion switch («انیمیشن‌های برنامه»), and `MainActivity`
+  now passes the stored preference to `DarsYarTheme`, so the app's own motion
+  switch actually disables springs and transitions.
 
 ## Next, in order
 

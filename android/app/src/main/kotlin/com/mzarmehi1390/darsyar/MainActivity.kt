@@ -73,8 +73,12 @@ class MainActivity : ComponentActivity() {
                 configureNavigationBar()
             }
             // Compose's window recomposer applies Android's animator-duration scale,
-            // so spring transitions settle immediately when that scale is zero.
-            DarsYarTheme(darkTheme = darkTheme, animationsEnabled = true) {
+            // so spring transitions settle immediately when that scale is zero. The
+            // app's own switch is honoured here as well, like Flutter's theme.
+            DarsYarTheme(
+                darkTheme = darkTheme,
+                animationsEnabled = preferences.animationsEnabled,
+            ) {
                 val startupState by startupCoordinator.state.collectAsStateWithLifecycle()
                 var retryAttempt by remember { mutableStateOf(0) }
                 LaunchedEffect(startupCoordinator, retryAttempt) { startupCoordinator.ensureReady() }

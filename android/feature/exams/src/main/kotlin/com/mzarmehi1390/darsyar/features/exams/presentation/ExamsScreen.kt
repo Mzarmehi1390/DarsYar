@@ -34,7 +34,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.MaterialTheme
@@ -74,6 +73,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import com.mzarmehi1390.darsyar.core.common.JalaliDate
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSectionTitle
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSegmentedControl
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSettingsAction
@@ -220,28 +220,18 @@ Scaffold(
                 CircularProgressIndicator()
             }
         } else {
-            LazyRow(
+            DarsYarSegmentedControl(
+                labels = listOf("ساخت آزمون جدید", "آزمون‌های من", "محاسبه درصد"),
+                semanticLabels = listOf("ساخت آزمون جدید", "آزمون‌های من", "ماشین‌حساب درصد آزمون"),
+                tags = listOf(
+                    "darsyar_exam_section_0",
+                    "darsyar_exam_section_1",
+                    "darsyar_exam_section_2",
+                ),
+                selectedIndex = selectedExamSection,
+                onSelect = { selectedExamSection = it },
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
-            ) {
-                items(
-                    listOf(
-                        0 to "ساخت آزمون جدید",
-                        1 to "آزمون‌های من",
-                        2 to "محاسبه درصد",
-                    ),
-                    key = { it.first },
-                ) { (index, label) ->
-                    FilterChip(
-                        selected = selectedExamSection == index,
-                        onClick = { selectedExamSection = index },
-                        label = { Text(label) },
-                        modifier = Modifier.semantics {
-                            contentDescription = "darsyar_exam_section_$index"
-                        },
-                    )
-                }
-            }
+            )
             LazyColumn(
                 modifier = Modifier.weight(1f).testTag("darsyar_exams_list"),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(

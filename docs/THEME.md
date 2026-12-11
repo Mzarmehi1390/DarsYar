@@ -60,11 +60,21 @@ before the first frame.
 The shell has three primary destinations; Settings is opened from the header action
 on study pages, not from the bottom navigation. The bottom bar is a detached glass
 pill with a translucent theme surface, static sheen, 1dp outline, 8dp shadow,
-26dp radius and 16dp side insets. It respects the transparent system gesture area
-while overlaying full-height route content. Scrollable pages have enough trailing
-range to move their final items fully above the pill. Each tab is an icon over its
+22dp radius and 14dp side insets, holding 28dp icon wells with 20dp icons and a
+10sp label. It respects the transparent system gesture area while overlaying
+full-height route content. The shell measures the pill plus that gesture strip and
+publishes the height through `LocalDarsYarPageBottomClearance`, so scrollable
+pages and their snackbars always end above the pill. Each tab is an icon over its
 label; the selected icon receives an animated, theme-tinted glass well and selected
 state. The original icon artwork remains unchanged.
+
+## Segmented controls
+
+`DarsYarSegmentedControl` is the one selector for top-level sections and
+preferences: a 44dp translucent track with a 4dp inset, a 14dp tinted indicator
+that slides under the active segment and 12sp labels (extra-bold when selected).
+It exposes each segment's selected state and accessibility label, so the exam
+sections, the theme choice and any future preference read the same way.
 
 ## Token map
 

@@ -4,6 +4,7 @@ import com.mzarmehi1390.darsyar.core.designsystem.DarsYarAlertDialog
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarBackAction
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSectionTitle
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSegmentedControl
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
 import com.mzarmehi1390.darsyar.core.designsystem.darsYarPageBottomClearance
@@ -27,6 +28,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.MotionPhotosOff
+import androidx.compose.material.icons.rounded.MotionPhotosOn
 import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Tune
@@ -35,9 +38,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -197,24 +198,80 @@ fun BackupSettingsScreen(
                 DarsYarSectionTitle("پوسته برنامه")
                 // Matches Flutter's three-part segmented control instead of
                 // three independent buttons.
-                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                    val modes = listOf("system" to "سیستم", "light" to "روشن", "dark" to "تیره")
-                    modes.forEachIndexed { index, (mode, label) ->
-                        SegmentedButton(
-                            selected = preferences.themeMode == mode,
-                            onClick = {
-                                scope.launch { preferencesRepository.setThemeMode(mode) }
-                            },
-                            shape = SegmentedButtonDefaults.itemShape(index = index, count = modes.size),
-                            label = { Text(label) },
-                        )
-                    }
-                }
+                DarsYarSegmentedControl(
+                    labels = listOf("سیستم", "روشن", "تیره"),
+                    semanticLabels = listOf("مطابق دستگاه", "پوسته روشن", "پوسته تیره"),
+                    selectedIndex = when (preferences.themeMode) {
+                        "light" -> 1
+                        "dark" -> 2
+                        else -> 0
+                    },
+                    onSelect = { index ->
+                        val mode = listOf("system", "light", "dark")[index]
+                        scope.launch { preferencesRepository.setThemeMode(mode) }
+                    },
+                )
 
                 Text(
                     "اطلاعات درس‌یار به‌صورت محلی روی همین دستگاه ذخیره می‌شود. فایل پشتیبان را خودتان انتخاب و مدیریت می‌کنید.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        // Flutter keeps the motion preference as a switch row right under the
+        // theme control; the shell reads it and disables transitions.
+        DarsYarSurface(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(DarsYarTokens.cardContentPadding),
+                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.cardContentSpacing),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(RoundedCornerShape(13.dp))
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = if (preferences.animationsEnabled) {
+                            Icons.Rounded.MotionPhotosOn
+                        } else {
+                            Icons.Rounded.MotionPhotosOff
+                        },
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(21.dp),
+                    )
+                }
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(DarsYarTokens.microContentSpacing),
+                ) {
+                    Text(
+                        "انیمیشن‌های برنامه",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        if (preferences.animationsEnabled) {
+                            "حرکت‌ها و جابه‌جایی‌های نرم فعال هستند."
+                        } else {
+                            "حالت سبک: حرکت‌های کوتاه و کم‌جلوه اجرا می‌شوند."
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = preferences.animationsEnabled,
+                    onCheckedChange = { enabled ->
+                        scope.launch { preferencesRepository.setAnimationsEnabled(enabled) }
+                    },
                 )
             }
         }

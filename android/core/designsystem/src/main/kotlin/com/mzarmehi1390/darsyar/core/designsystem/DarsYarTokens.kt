@@ -81,6 +81,11 @@ object DarsYarTokens {
     /** Icon well inside the page heading. */
     val headerIconWellSize = 38.dp
     val headerIconSize = 20.dp
+    /** Segmented selector geometry, kept close to Flutter's 46 dp control. */
+    val segmentedControlHeight = 44.dp
+    val segmentedControlCornerRadius = 18.dp
+    val segmentedControlIndicatorRadius = 14.dp
+    val segmentedControlInset = 4.dp
     /** Floating navigation pill geometry, kept compact like Flutter's tab bar. */
     val navigationPillHorizontalInset = 14.dp
     val navigationPillVerticalMargin = 6.dp
