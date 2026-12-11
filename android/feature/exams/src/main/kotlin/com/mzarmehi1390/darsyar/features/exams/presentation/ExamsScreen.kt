@@ -285,7 +285,7 @@ Scaffold(
                     0 -> {
                         item {
                             AddExamSheetPanel(
-                                onSave = { name, count, durationSeconds, negativeMarking, configureAnswerKey, scheduledDate ->
+                                onSave = { name, count, durationSeconds, negativeMarking, scheduledDate, answerKey ->
                                     val createdSheet = ExamSheet(
                                         id = UUID.randomUUID().toString(),
                                         name = name.trim(),
@@ -293,13 +293,11 @@ Scaffold(
                                         durationSeconds = durationSeconds,
                                         negativeMarking = negativeMarking,
                                         scheduledDate = scheduledDate,
+                                        answerKey = answerKey,
                                     )
                                     viewModel.saveSheet(createdSheet) { result ->
                                         scope.launch {
                                             snackbar.showSnackbar(result.toMessage())
-                                            if (result == ExamActionResult.Success && configureAnswerKey) {
-                                                answerKeySheet = createdSheet
-                                            }
                                         }
                                         if (result == ExamActionResult.Success) selectedExamSection = 1
                                     }

@@ -20,6 +20,13 @@ and page content — closed step by step with the Flutter version.
 - Answer-sheet setup is an inline form, not a creation dialog. It includes the
   exam name, question count, duration, negative marking, optional schedule date
   and create action, and retains field state while scrolling.
+- Exam setup follows `exam_setup_panel.dart` and `exam_duration_dialog.dart`: a
+  compact duration card with a 44dp timer well and a 22sp `HH:MM:SS` read-out
+  edited through a small «تغییر زمان» dialog with preset chips, an optional
+  pre-entry answer key («کلید پاسخ اختیاری» / «ورود کلید» opening the shared
+  editor), a negative-marking switch row, a 52dp create action and the same
+  footnote. The optional exam date stays as a deliberate native addition, and the
+  answer key now travels with the created sheet instead of reopening afterwards.
 - Exam-taking now renders as a full-page inline screen with Flutter-like timer,
   progress, question navigator, answer workspace, review marks and previous/next
   controls. The finish-confirmation dialog remains intentional.

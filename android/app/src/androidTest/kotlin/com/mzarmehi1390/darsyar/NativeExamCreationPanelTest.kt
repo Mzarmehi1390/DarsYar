@@ -9,6 +9,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
@@ -35,12 +36,16 @@ class NativeExamCreationPanelTest {
         composeRule.onNode(hasContentDescription("darsyar_exam_name")).performTextInput(examName)
         composeRule.onNode(hasContentDescription("darsyar_exam_save")).assertIsEnabled()
 
-        // The save button sits at the end of the scrollable form. A minimal
-        // scroll can leave it under the floating navigation pill, so touch
-        // injections would hit the pill instead; the semantics click targets
-        // the button's own action directly.
-        composeRule.onNode(hasContentDescription("darsyar_exam_configure_answer_key"))
+        // The optional answer-key editor opens over the panel; open it and
+        // dismiss it so the scenario exercises the same pre-entry flow users
+        // see, then save.
+        composeRule.onNode(hasContentDescription("darsyar_exam_answer_key_entry"))
             .performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.waitUntil(timeoutMillis = UI_TIMEOUT_MILLIS) {
+            composeRule.onAllNodesWithText("کلید پاسخ")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNode(hasText("انصراف") and hasClickAction()).performClick()
         composeRule.onNode(hasContentDescription("darsyar_exam_save"))
             .performSemanticsAction(SemanticsActions.OnClick)
 
