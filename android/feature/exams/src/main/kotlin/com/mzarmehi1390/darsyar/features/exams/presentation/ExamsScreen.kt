@@ -1426,7 +1426,7 @@ private fun ExamTakingDialog(
 
 
 @Composable
-private fun AnswerKeyDialog(
+internal fun AnswerKeyDialog(
     sheet: ExamSheet,
     onDismiss: () -> Unit,
     onSave: (ExamSheet, (Boolean) -> Unit) -> Unit,
