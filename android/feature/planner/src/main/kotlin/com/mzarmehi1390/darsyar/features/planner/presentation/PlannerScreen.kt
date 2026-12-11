@@ -4,6 +4,7 @@ import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSectionTitle
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSectionHeader
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarIconButton
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSettingsAction
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarAlertDialog
@@ -35,6 +36,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.EventAvailable
 import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material3.Button
@@ -149,12 +151,17 @@ fun PlannerScreen(
     // stays free of an extra navigation parameter on every other screen.
     val statisticsTrailing: (@Composable () -> Unit)? = onStatistics?.let { openStatistics ->
         {
-            TextButton(
+            DarsYarIconButton(
+                description = "آمار مطالعه",
                 onClick = openStatistics,
-                modifier = Modifier.semantics {
-                    contentDescription = "darsyar_planner_statistics"
-                },
-            ) { Text("آمار مطالعه") }
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Insights,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
         }
     }
 
@@ -562,10 +569,18 @@ Scaffold(
                             )
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            TextButton(
+                            DarsYarIconButton(
+                                description = "کپی برنامه این روز",
                                 enabled = !isCopyingDay && selectedDaySessions.isNotEmpty(),
                                 onClick = { showDayCopyMenu = true },
-                            ) { Text("کپی این روز") }
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.ContentCopy,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            }
                             DropdownMenu(
                                 expanded = showDayCopyMenu,
                                 onDismissRequest = { showDayCopyMenu = false },
