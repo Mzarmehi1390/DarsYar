@@ -40,6 +40,7 @@ import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSettingsAction
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
+import com.mzarmehi1390.darsyar.core.designsystem.darsYarPageBottomClearance
 import com.mzarmehi1390.darsyar.core.common.models.StudySession
 import com.mzarmehi1390.darsyar.core.common.models.StudyTask
 import com.mzarmehi1390.darsyar.features.statistics.domain.DailyStudyTotal
@@ -88,7 +89,7 @@ fun StatisticsScreen(
         }
     }
 Column(
-    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = DarsYarTokens.pageHorizontalPadding, vertical = DarsYarTokens.pageVerticalPadding).padding(bottom = DarsYarTokens.pageBottomClearance),
+    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = DarsYarTokens.pageHorizontalPadding, vertical = DarsYarTokens.pageVerticalPadding).padding(bottom = darsYarPageBottomClearance()),
     verticalArrangement = Arrangement.spacedBy(DarsYarTokens.pageContentSpacing),
 ) {
     DarsYarPageHeader(

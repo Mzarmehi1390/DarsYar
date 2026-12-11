@@ -6,6 +6,7 @@ import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSectionTitle
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
+import com.mzarmehi1390.darsyar.core.designsystem.darsYarPageBottomClearance
 
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -176,7 +177,7 @@ fun BackupSettingsScreen(
             .padding(
                 horizontal = DarsYarTokens.pageHorizontalPadding,
                 vertical = DarsYarTokens.pageVerticalPadding,
-            ).padding(bottom = DarsYarTokens.pageBottomClearance),
+            ).padding(bottom = darsYarPageBottomClearance()),
         verticalArrangement = Arrangement.spacedBy(DarsYarTokens.pageContentSpacing),
     ) {
         DarsYarPageHeader(

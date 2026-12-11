@@ -55,6 +55,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarAlertDialog
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
@@ -62,6 +63,7 @@ import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSettingsAction
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSectionTitle
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
+import com.mzarmehi1390.darsyar.core.designsystem.darsYarPageBottomClearance
 import com.mzarmehi1390.darsyar.core.designsystem.LocalDarsYarAnimationsEnabled
 import com.mzarmehi1390.darsyar.core.designsystem.PlannerTaskCard
 import com.mzarmehi1390.darsyar.core.designsystem.TaskEditorDialog
@@ -115,7 +117,9 @@ fun DashboardScreen(
 
     Scaffold(
         containerColor = Color.Transparent,
-        snackbarHost = { SnackbarHost(snackbar) },
+        // The floating pill covers the bottom of the screen, so the snackbar is
+        // lifted above it instead of appearing underneath.
+        snackbarHost = { SnackbarHost(snackbar, modifier = Modifier.padding(bottom = darsYarPageBottomClearance())) },
     ) { padding ->
         LazyColumn(
             modifier = Modifier
@@ -126,7 +130,7 @@ fun DashboardScreen(
                 start = DarsYarTokens.pageHorizontalPadding,
                 end = DarsYarTokens.pageHorizontalPadding,
                 top = DarsYarTokens.pageVerticalPadding,
-                bottom = DarsYarTokens.pageBottomClearance,
+                bottom = darsYarPageBottomClearance(),
             ),
             verticalArrangement = Arrangement.spacedBy(DarsYarTokens.sectionSpacing),
         ) {
@@ -201,7 +205,7 @@ fun DashboardScreen(
                     Text(
                         text = "وظایف پیش رو",
                         modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.titleLarge,
+                        style = MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp),
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
@@ -316,7 +320,8 @@ private fun DashboardProgressCard(
                 Text(
                     text = "هر روز، یک قدم به هدفت نزدیک‌تر",
                     modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.titleLarge,
+                    // Flutter sets the hero headline at 20 with a tight line height.
+                    style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, lineHeight = 27.sp),
                     fontWeight = FontWeight.ExtraBold,
                 )
                 Spacer(Modifier.width(DarsYarTokens.cardSpacing))

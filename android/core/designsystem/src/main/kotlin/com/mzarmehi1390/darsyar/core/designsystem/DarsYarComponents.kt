@@ -38,10 +38,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /** True when the active palette is the dark one. */
 @Composable
@@ -109,10 +111,8 @@ fun DarsYarSurface(
 }
 
 /**
- * Page heading for every primary destination.
- *
  * A translucent glass panel with a theme-tinted icon well, a bold title and a
- * muted subtitle.
+ * muted subtitle. The card stays compact so page content starts high on screen.
  */
 @Composable
 fun DarsYarPageHeader(
@@ -137,7 +137,7 @@ fun DarsYarPageHeader(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 15.dp),
+                .padding(horizontal = 14.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             leading?.let {
@@ -147,9 +147,9 @@ fun DarsYarPageHeader(
             if (icon != null) {
                 Box(
                     modifier = Modifier
-                        .size(46.dp)
+                        .size(DarsYarTokens.headerIconWellSize)
                         .darsYarGlassBackground(
-                            shape = RoundedCornerShape(16.dp),
+                            shape = RoundedCornerShape(12.dp),
                             containerColor = MaterialTheme.colorScheme.primary
                                 .copy(alpha = if (dark) 0.24f else 0.14f),
                             borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.32f),
@@ -160,27 +160,35 @@ fun DarsYarPageHeader(
                         imageVector = icon,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(24.dp),
+                        modifier = Modifier.size(DarsYarTokens.headerIconSize),
                     )
                 }
-                Spacer(Modifier.width(14.dp))
+                Spacer(Modifier.width(10.dp))
             }
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(3.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
                     text = title,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.headlineMedium,
+                    style = TextStyle(
+                        fontSize = 20.sp,
+                        lineHeight = 25.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = (-0.2).sp,
+                    ),
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
                     text = subtitle,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = TextStyle(
+                        fontSize = 11.5.sp,
+                        lineHeight = 16.sp,
+                    ),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -191,6 +199,13 @@ fun DarsYarPageHeader(
         }
     }
 }
+
+/**
+ * Live bottom clearance so the last card of a scrolling page rests above the
+ * floating navigation pill instead of sliding under it.
+ */
+@Composable
+fun darsYarPageBottomClearance(): Dp = LocalDarsYarPageBottomClearance.current
 
 @Composable
 fun DarsYarActionButton(
@@ -305,7 +320,9 @@ fun DarsYarSectionHeader(
         Text(
             text = title,
             modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.titleLarge,
+            // Flutter renders section headings at 18 with a bold weight.
+            style = MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp),
+            fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -329,7 +346,8 @@ fun DarsYarSectionTitle(
     Text(
         text = title,
         modifier = modifier,
-        style = MaterialTheme.typography.titleLarge,
+        style = MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp),
+        fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.onSurface,
     )
 }

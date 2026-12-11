@@ -29,8 +29,14 @@ and page content — closed step by step with the Flutter version.
   backup/restore section and icon-led export/import buttons. Purposeful spring motion
   is enabled by default and follows Android's system animator-duration scale.
 - The bottom navigation is a detached translucent glass pill over full-height page
-  content. Tab selection and route changes animate; scrollable pages have trailing
-  clearance so their last items can move above it.
+  content. Tab selection and route changes animate. The shell measures the pill and
+  the gesture-bar strip, publishes the height through
+  `LocalDarsYarPageBottomClearance`, and every scrolling page ends with that
+  clearance plus `pageBottomGap`, so its last card always rests above the pill.
+  Snackbars are lifted by the same value instead of appearing underneath it.
+- The page header and the pill follow Flutter's measurements: the heading title is
+  20 with a 38 dp icon well, the pill uses a 28 dp icon well with 20 dp icons and
+  a 10 sp label, and cards use a 12 dp content inset.
 
 ## Next, in order
 

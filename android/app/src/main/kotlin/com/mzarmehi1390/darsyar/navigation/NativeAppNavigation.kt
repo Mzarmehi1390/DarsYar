@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -40,8 +41,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,6 +53,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -64,7 +70,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mzarmehi1390.darsyar.data.AppBackupSettingsGateway
 import com.mzarmehi1390.darsyar.core.datastore.DarsYarPreferencesRepository
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarBackdrop
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
 import com.mzarmehi1390.darsyar.core.designsystem.LocalDarsYarAnimationsEnabled
+import com.mzarmehi1390.darsyar.core.designsystem.LocalDarsYarPageBottomClearance
 import com.mzarmehi1390.darsyar.core.designsystem.darsYarGlassBackground
 import com.mzarmehi1390.darsyar.features.dashboard.presentation.DashboardActionResult
 import com.mzarmehi1390.darsyar.features.dashboard.presentation.DashboardScreen
@@ -115,72 +123,82 @@ fun NativeAppNavigation(
     )
 
     val animationsEnabled = LocalDarsYarAnimationsEnabled.current
+    // The pill floats over the scrolling pages, so the shell measures it and
+    // hands every page the exact height its content must leave free at the end.
+    val density = LocalDensity.current
+    var pillOverlayHeight by remember { mutableStateOf(0.dp) }
+    val pageBottomClearance = if (pillOverlayHeight > 0.dp) {
+        pillOverlayHeight + DarsYarTokens.pageBottomGap
+    } else {
+        DarsYarTokens.pageBottomClearance
+    }
 
-    Box(Modifier.fillMaxSize()) {
-        // The backdrop paints once behind the whole shell, like Flutter's
-        // GlassAmbientBackground.
-        DarsYarBackdrop()
-        // Let route content extend behind the pill. Consume the bottom system inset
-        // instead of reserving it above the overlay; scroll pages add their own end clearance.
-        NavHost(
-            navController,
-            startDestination = HomeRoute,
-            modifier = Modifier
-                .fillMaxSize()
-                .windowInsetsPadding(WindowInsets.statusBars)
-                .consumeWindowInsets(WindowInsets.navigationBars)
-                .background(Color.Transparent),
-            enterTransition = {
-                if (animationsEnabled) {
-                    fadeIn(animationSpec = spring(stiffness = Spring.StiffnessMediumLow)) +
-                        slideInVertically(
-                            initialOffsetY = { height -> height / 24 },
-                            animationSpec = spring(
-                                dampingRatio = Spring.DampingRatioNoBouncy,
-                                stiffness = Spring.StiffnessMediumLow,
-                            ),
-                        )
-                } else {
-                    EnterTransition.None
-                }
-            },
-            exitTransition = {
-                if (animationsEnabled) {
-                    fadeOut(animationSpec = tween(durationMillis = 120)) +
-                        slideOutVertically(
-                            targetOffsetY = { height -> -height / 48 },
-                            animationSpec = tween(durationMillis = 140, easing = FastOutLinearInEasing),
-                        )
-                } else {
-                    ExitTransition.None
-                }
-            },
-            popEnterTransition = {
-                if (animationsEnabled) {
-                    fadeIn(animationSpec = tween(durationMillis = 150)) +
-                        slideInVertically(
-                            initialOffsetY = { height -> -height / 32 },
-                            animationSpec = spring(
-                                dampingRatio = Spring.DampingRatioNoBouncy,
-                                stiffness = Spring.StiffnessMediumLow,
-                            ),
-                        )
-                } else {
-                    EnterTransition.None
-                }
-            },
-            popExitTransition = {
-                if (animationsEnabled) {
-                    fadeOut(animationSpec = tween(durationMillis = 110)) +
-                        slideOutVertically(
-                            targetOffsetY = { height -> height / 48 },
-                            animationSpec = tween(durationMillis = 120, easing = FastOutLinearInEasing),
-                        )
-                } else {
-                    ExitTransition.None
-                }
-            },
-        ) {
+    CompositionLocalProvider(LocalDarsYarPageBottomClearance provides pageBottomClearance) {
+        Box(Modifier.fillMaxSize()) {
+            // The backdrop paints once behind the whole shell, like Flutter's
+            // GlassAmbientBackground.
+            DarsYarBackdrop()
+            // Let route content extend behind the pill. Consume the bottom system inset
+            // instead of reserving it above the overlay; scroll pages add their own end clearance.
+            NavHost(
+                navController,
+                startDestination = HomeRoute,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .windowInsetsPadding(WindowInsets.statusBars)
+                    .consumeWindowInsets(WindowInsets.navigationBars)
+                    .background(Color.Transparent),
+                enterTransition = {
+                    if (animationsEnabled) {
+                        fadeIn(animationSpec = spring(stiffness = Spring.StiffnessMediumLow)) +
+                            slideInVertically(
+                                initialOffsetY = { height -> height / 24 },
+                                animationSpec = spring(
+                                    dampingRatio = Spring.DampingRatioNoBouncy,
+                                    stiffness = Spring.StiffnessMediumLow,
+                                ),
+                            )
+                    } else {
+                        EnterTransition.None
+                    }
+                },
+                exitTransition = {
+                    if (animationsEnabled) {
+                        fadeOut(animationSpec = tween(durationMillis = 120)) +
+                            slideOutVertically(
+                                targetOffsetY = { height -> -height / 48 },
+                                animationSpec = tween(durationMillis = 140, easing = FastOutLinearInEasing),
+                            )
+                    } else {
+                        ExitTransition.None
+                    }
+                },
+                popEnterTransition = {
+                    if (animationsEnabled) {
+                        fadeIn(animationSpec = tween(durationMillis = 150)) +
+                            slideInVertically(
+                                initialOffsetY = { height -> -height / 32 },
+                                animationSpec = spring(
+                                    dampingRatio = Spring.DampingRatioNoBouncy,
+                                    stiffness = Spring.StiffnessMediumLow,
+                                ),
+                            )
+                    } else {
+                        EnterTransition.None
+                    }
+                },
+                popExitTransition = {
+                    if (animationsEnabled) {
+                        fadeOut(animationSpec = tween(durationMillis = 110)) +
+                            slideOutVertically(
+                                targetOffsetY = { height -> height / 48 },
+                                animationSpec = tween(durationMillis = 120, easing = FastOutLinearInEasing),
+                            )
+                    } else {
+                        ExitTransition.None
+                    }
+                },
+            ) {
             composable<HomeRoute> {
                 val plannerViewModel: PlannerViewModel = hiltViewModel()
                 val plannerState by plannerViewModel.uiState.collectAsStateWithLifecycle()
@@ -247,7 +265,17 @@ fun NativeAppNavigation(
                 )
             }
         }
-        DarsYarNavigationPill(destinations, Modifier.align(Alignment.BottomCenter))
+            DarsYarNavigationPill(
+                destinations,
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .onSizeChanged { size ->
+                        // Includes the pill, its margins and the gesture-bar strip
+                        // below it, which is what the pages have to clear.
+                        pillOverlayHeight = with(density) { size.height.toDp() }
+                    },
+            )
+        }
     }
 }
 
@@ -268,10 +296,15 @@ private fun DarsYarNavigationPill(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 8.dp),
+                .padding(
+                    start = DarsYarTokens.navigationPillHorizontalInset,
+                    top = DarsYarTokens.navigationPillVerticalMargin,
+                    end = DarsYarTokens.navigationPillHorizontalInset,
+                    bottom = 0.dp,
+                ),
             contentAlignment = Alignment.Center,
         ) {
-            val pillShape = RoundedCornerShape(26.dp)
+            val pillShape = RoundedCornerShape(DarsYarTokens.navigationPillCornerRadius)
             Surface(
                 modifier = Modifier.fillMaxWidth().darsYarGlassBackground(
                     shape = pillShape,
@@ -286,7 +319,10 @@ private fun DarsYarNavigationPill(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 6.dp, vertical = 7.dp),
+                        .padding(
+                            horizontal = DarsYarTokens.navigationPillContentPadding,
+                            vertical = DarsYarTokens.navigationPillTabVerticalPadding,
+                        ),
                     horizontalArrangement = Arrangement.spacedBy(2.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -296,8 +332,14 @@ private fun DarsYarNavigationPill(
                 }
             }
         }
-        // The gesture-bar area below the pill is solid, so scrolled content stops
-        // at the pill's edge instead of showing as a strip underneath it.
+        // The gap under the pill and the gesture-bar area are solid, so scrolled
+        // content never shows as a strip between the pill and the system bar.
+        Spacer(
+            Modifier
+                .fillMaxWidth()
+                .height(DarsYarTokens.navigationPillVerticalMargin)
+                .background(MaterialTheme.colorScheme.background),
+        )
         Spacer(
             Modifier
                 .fillMaxWidth()
@@ -348,28 +390,28 @@ private fun DestinationTab(destination: AppDestination, modifier: Modifier = Mod
         },
         label = "navigation-tab-icon-well",
     )
-    val iconWellShape = RoundedCornerShape(13.dp)
+    val iconWellShape = RoundedCornerShape(DarsYarTokens.navigationPillIconWellCornerRadius)
 
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(19.dp))
+            .clip(RoundedCornerShape(DarsYarTokens.navigationPillTabCornerRadius))
             .background(tabBackground)
             .selectable(
                 selected = destination.selected,
                 role = Role.Tab,
                 onClick = destination.onClick,
             )
-            .padding(vertical = 7.dp),
+            .padding(vertical = DarsYarTokens.navigationPillTabVerticalPadding),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(3.dp),
+        verticalArrangement = Arrangement.spacedBy(1.dp),
     ) {
         Box(
-            modifier = Modifier.size(34.dp),
+            modifier = Modifier.size(DarsYarTokens.navigationPillIconWellSize),
             contentAlignment = Alignment.Center,
         ) {
             Box(
                 modifier = Modifier
-                    .size(34.dp)
+                    .size(DarsYarTokens.navigationPillIconWellSize)
                     .graphicsLayer {
                         alpha = iconWellAlpha
                         scaleX = iconScale
@@ -385,7 +427,7 @@ private fun DestinationTab(destination: AppDestination, modifier: Modifier = Mod
                 imageVector = destination.icon,
                 contentDescription = null,
                 tint = contentColor,
-                modifier = Modifier.size(22.dp).graphicsLayer {
+                modifier = Modifier.size(DarsYarTokens.navigationPillIconSize).graphicsLayer {
                     scaleX = iconScale
                     scaleY = iconScale
                 },
@@ -394,7 +436,8 @@ private fun DestinationTab(destination: AppDestination, modifier: Modifier = Mod
         Text(
             text = destination.label,
             color = contentColor,
-            fontSize = 10.5.sp,
+            fontSize = DarsYarTokens.navigationPillLabelSize,
+            lineHeight = 13.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             style = MaterialTheme.typography.labelSmall,

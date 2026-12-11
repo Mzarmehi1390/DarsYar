@@ -112,6 +112,15 @@ private val DarsYarTypography = Typography().let { base ->
 val LocalDarsYarAnimationsEnabled = compositionLocalOf { true }
 
 /**
+ * Bottom padding a scrolling page reserves after its last card.
+ *
+ * The navigation shell measures the floating pill and the gesture-bar inset and
+ * provides the live value, so no page has to guess how tall the overlay is.
+ * The token keeps the value usable when a screen is composed on its own.
+ */
+val LocalDarsYarPageBottomClearance = compositionLocalOf { DarsYarTokens.pageBottomClearance }
+
+/**
  * App-wide indication that paints nothing.
  *
  * This is an app, not a web page: tapping a card or a tab must not wash a

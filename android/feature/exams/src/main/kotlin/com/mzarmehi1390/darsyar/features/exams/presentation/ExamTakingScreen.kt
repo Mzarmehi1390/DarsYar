@@ -55,6 +55,7 @@ import com.mzarmehi1390.darsyar.core.designsystem.DarsYarAlertDialog
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarIconButton
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
+import com.mzarmehi1390.darsyar.core.designsystem.darsYarPageBottomClearance
 import com.mzarmehi1390.darsyar.features.exams.domain.ExamTakingState
 import com.mzarmehi1390.darsyar.features.exams.domain.ExamSheetOperations
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamSheet
@@ -320,7 +321,7 @@ private fun QuestionNavigator(
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(8.dp, 8.dp, 8.dp, DarsYarTokens.pageBottomClearance),
+            contentPadding = PaddingValues(8.dp, 8.dp, 8.dp, darsYarPageBottomClearance()),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             items(sheet.questionCount) { index ->
@@ -379,7 +380,7 @@ private fun QuestionWorkspace(
 
     LazyColumn(
         modifier = modifier.testTag("darsyar_exam_taking_workspace"),
-        contentPadding = PaddingValues(start = 2.dp, top = 8.dp, end = 2.dp, bottom = DarsYarTokens.pageBottomClearance),
+        contentPadding = PaddingValues(start = 2.dp, top = 8.dp, end = 2.dp, bottom = darsYarPageBottomClearance()),
         verticalArrangement = Arrangement.spacedBy(DarsYarTokens.pageContentSpacing),
     ) {
         item {

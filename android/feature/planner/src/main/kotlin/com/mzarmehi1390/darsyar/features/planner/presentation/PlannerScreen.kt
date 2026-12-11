@@ -7,6 +7,7 @@ import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarIconButton
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSettingsAction
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
+import com.mzarmehi1390.darsyar.core.designsystem.darsYarPageBottomClearance
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarAlertDialog
 
 import com.mzarmehi1390.darsyar.core.designsystem.JalaliDatePickerDialog
@@ -167,7 +168,9 @@ fun PlannerScreen(
 
 Scaffold(
     containerColor = Color.Transparent,
-    snackbarHost = { SnackbarHost(snackbar) },
+    // The floating pill covers the bottom of the screen, so the snackbar is
+    // lifted above it instead of appearing underneath.
+    snackbarHost = { SnackbarHost(snackbar, modifier = Modifier.padding(bottom = darsYarPageBottomClearance())) },
 ) { contentPadding ->
     Column(
         modifier = Modifier.fillMaxSize().padding(contentPadding).padding(horizontal = DarsYarTokens.pageHorizontalPadding, vertical = DarsYarTokens.pageVerticalPadding),
@@ -211,7 +214,7 @@ Scaffold(
                 // The bottom bar floats over the list; without this clearance the
                 // last card sits underneath it.
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                    bottom = DarsYarTokens.pageBottomClearance,
+                    bottom = darsYarPageBottomClearance(),
                 ),
                 verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing),
             ) {

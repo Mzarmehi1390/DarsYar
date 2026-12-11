@@ -2,6 +2,7 @@ package com.mzarmehi1390.darsyar.core.designsystem
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /**
  * Centralized geometry and color tokens.
@@ -41,10 +42,14 @@ object DarsYarTokens {
     val pageHorizontalPadding = 16.dp
     val pageVerticalPadding = 14.dp
     /**
-     * Scroll range after the final card, so it can move fully above the overlaid
-     * navigation pill when the user reaches the end of a page.
+     * Room a scrolling page keeps after its last card, on top of the measured
+     * navigation overlay, so the page ends with the same breathing space
+     * Flutter's list padding reserves. The shell measures the floating pill and
+     * provides the live total through `darsYarPageBottomClearance()`.
      */
-    val pageBottomClearance = 88.dp
+    val pageBottomGap = 32.dp
+    /** Fallback total for previews and screens composed without the shell. */
+    val pageBottomClearance = 132.dp
     val sectionSpacing = 18.dp
     /** Standard separation between page-level content sections. */
     val pageContentSpacing = 12.dp
@@ -64,15 +69,29 @@ object DarsYarTokens {
     val formFieldSpacing = 12.dp
     val cardSpacing = 10.dp
     /** Standard inset for primary feature cards. */
-    val cardContentPadding = 14.dp
+    val cardContentPadding = 12.dp
     /** Tighter inset for dense, repeated cards such as planner day tiles. */
     val compactCardContentPadding = 10.dp
     val cardCornerRadius = 22.dp
     val compactCardCornerRadius = 18.dp
     val controlCornerRadius = 18.dp
     val dialogCornerRadius = 28.dp
-    /** Page heading card. */
-    val headerCornerRadius = 25.dp
+    /** Page heading card: the radius Flutter's heading uses. */
+    val headerCornerRadius = 22.dp
+    /** Icon well inside the page heading. */
+    val headerIconWellSize = 38.dp
+    val headerIconSize = 20.dp
+    /** Floating navigation pill geometry, kept compact like Flutter's tab bar. */
+    val navigationPillHorizontalInset = 14.dp
+    val navigationPillVerticalMargin = 6.dp
+    val navigationPillContentPadding = 5.dp
+    val navigationPillTabVerticalPadding = 4.dp
+    val navigationPillIconWellSize = 28.dp
+    val navigationPillIconSize = 20.dp
+    val navigationPillCornerRadius = 22.dp
+    val navigationPillTabCornerRadius = 14.dp
+    val navigationPillIconWellCornerRadius = 11.dp
+    val navigationPillLabelSize = 10.sp
     /** Shared dialog content and action layout metrics. */
     val dialogContentPadding = 24.dp
     val dialogContentSpacing = 16.dp
