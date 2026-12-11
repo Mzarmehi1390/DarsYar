@@ -34,6 +34,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -460,18 +461,33 @@ private fun QuestionWorkspace(
                         }
                     }
                     Text("گزینه پاسخ را انتخاب کن", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    val (markerBackground, markerText) = examMarkerColors()
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
                         verticalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
                     ) {
                         (0..3).forEach { option ->
+                            // Flutter's DarsYarGlassChoiceChip takes the review
+                            // marker palette when selected, not the primary tint.
                             FilterChip(
                                 selected = selectedAnswer == option,
                                 onClick = { onAnswerSelected(option) },
-                                label = { Text("گزینهٔ ${PersianDigits.format(option + 1)}") },
+                                label = {
+                                    Text(
+                                        "گزینه ${PersianDigits.format(option + 1)}",
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Bold,
+                                    )
+                                },
                                 enabled = !isSavingResult,
+                                colors = FilterChipDefaults.filterChipColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.48f),
+                                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    selectedContainerColor = markerBackground,
+                                    selectedLabelColor = markerText,
+                                ),
                                 modifier = Modifier.semantics {
-                                    contentDescription = "سؤال ${PersianDigits.format(currentQuestion)}، گزینهٔ ${PersianDigits.format(option + 1)}${if (selectedAnswer == option) "، انتخاب‌شده" else ""}"
+                                    contentDescription = "سؤال ${PersianDigits.format(currentQuestion)}، گزینه ${PersianDigits.format(option + 1)}${if (selectedAnswer == option) "، انتخاب‌شده" else ""}"
                                 },
                             )
                         }
@@ -530,11 +546,13 @@ private fun QuestionWorkspace(
             }
         }
         item {
-            TextButton(
-                onClick = onFinish,
-                enabled = !isSavingResult,
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text("ثبت پایان آزمون") }
+            // Flutter centers the transparent finish button.
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                TextButton(
+                    onClick = onFinish,
+                    enabled = !isSavingResult,
+                ) { Text("ثبت پایان آزمون") }
+            }
         }
         if (isSavingResult) {
             item {

@@ -85,5 +85,10 @@ and page content — closed step by step with the Flutter version.
 2. Continue screen-by-screen checks of type scale, icon sizing, compact widths,
    RTL and accessibility against Flutter.
 
+The exam-taking workspace answer chips now follow `exam_question_workspace.dart`:
+selected chips take the review-marker palette instead of the primary tint, labels
+read «گزینه N» at 13sp bold, and the finish action is centered. These updates sit
+in the working tree and are not yet CI-validated.
+
 These changes are not considered validated until Fast and Full CI pass on a commit
 containing them. The current working-tree changes have not been compiled or run.
