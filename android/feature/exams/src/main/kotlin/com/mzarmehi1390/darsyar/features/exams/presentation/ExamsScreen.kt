@@ -24,13 +24,19 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AssignmentTurnedIn
+import androidx.compose.material.icons.rounded.Calculate
+import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.CheckCircleOutline
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.FactCheck
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.MoreHoriz
+import androidx.compose.material.icons.rounded.Quiz
+import androidx.compose.material.icons.rounded.RemoveCircleOutline
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -72,7 +78,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.input.KeyboardType
+import kotlin.math.roundToInt
 import com.mzarmehi1390.darsyar.core.common.JalaliDate
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSectionTitle
@@ -752,58 +760,138 @@ private fun ExamHistoryResultCard(
 ) {
     val hasScore = result.percentage != null
     DarsYarSurface(
-            modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        ) {
+        modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding),
-            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing),
+            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            // Header follows exam_result_card.dart: a 42dp tinted icon well,
+            // the exam name, and a rounded percentage badge.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(42.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
+                        .border(
+                            1.dp,
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                            RoundedCornerShape(14.dp),
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.AssignmentTurnedIn,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
+                Spacer(Modifier.width(10.dp))
                 Text(
                     result.examName,
                     modifier = Modifier.weight(1f),
+                    maxLines = 2,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.ExtraBold,
                 )
+                Spacer(Modifier.width(8.dp))
                 Text(
-                    result.percentage?.let { PersianDigits.toPersianDigits("%.1f٪".format(it)) } ?: "بدون کلید",
-                    color = if (hasScore) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontWeight = FontWeight.Bold,
+                    result.percentage
+                        ?.let { PersianDigits.toPersianDigits("${it.roundToInt()}٪") }
+                        ?: "بدون کلید",
+                    modifier = Modifier
+                        .widthIn(min = 64.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(
+                            if (hasScore) MaterialTheme.colorScheme.primary.copy(alpha = 0.13f)
+                            else MaterialTheme.colorScheme.surfaceContainerHighest,
+                        )
+                        .border(
+                            1.dp,
+                            if (hasScore) MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
+                            else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
+                            RoundedCornerShape(12.dp),
+                        )
+                        .padding(horizontal = 10.dp, vertical = 7.dp),
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Black,
+                    color = if (hasScore) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Text(
-                formatHistoryDate(result.completedAt),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing)) {
-                HistoryMetric("تعداد سؤال", result.questionCount.toString(), Modifier.weight(1f))
-                HistoryMetric("کلیدگذاری‌شده", "${result.keyedQuestions}/${result.questionCount}", Modifier.weight(1f))
-                HistoryMetric("نمره منفی", if (result.negativeMarking) "فعال" else "خاموش", Modifier.weight(1f))
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
-            ) {
-                HistoryMetric("درست", result.correct.toString(), Modifier.weight(1f))
-                HistoryMetric("غلط", result.wrong.toString(), Modifier.weight(1f))
-                HistoryMetric("بی‌پاسخ", result.unanswered.toString(), Modifier.weight(1f))
-            }
-            TextButton(
-                onClick = onEditAnswerKey,
-                modifier = Modifier.align(Alignment.Start),
-            ) {
-                Text(
-                    if (hasScore) "ویرایش کلید و محاسبهٔ مجدد"
-                    else "ثبت کلید و محاسبهٔ درصد",
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                HistoryMetaPill(Icons.Rounded.CalendarToday, formatHistoryDate(result.completedAt))
+                HistoryMetaPill(
+                    Icons.Rounded.Quiz,
+                    "${PersianDigits.format(result.questionCount)} سؤال",
                 )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                HistoryMetaPill(
+                    Icons.Rounded.CheckCircleOutline,
+                    "درست: ${PersianDigits.format(result.correct)}",
+                )
+                HistoryMetaPill(
+                    Icons.Rounded.Close,
+                    "غلط: ${PersianDigits.format(result.wrong)}",
+                )
+                HistoryMetaPill(
+                    Icons.Rounded.RemoveCircleOutline,
+                    "بی‌پاسخ: ${PersianDigits.format(result.unanswered)}",
+                )
+            }
+            // Flutter only offers key entry for results without a score.
+            if (!hasScore) {
+                TextButton(
+                    onClick = onEditAnswerKey,
+                    modifier = Modifier.align(Alignment.Start),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Key,
+                        contentDescription = null,
+                        modifier = Modifier.size(17.dp),
+                    )
+                    Spacer(Modifier.width(7.dp))
+                    Text("ثبت کلید و محاسبه درصد")
+                }
             }
         }
+    }
+}
+
+/** Compact icon-led metadata pill from exam_result_card.dart's _MetaPill. */
+@Composable
+private fun HistoryMetaPill(icon: ImageVector, label: String) {
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(10.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.72f))
+            .border(
+                1.dp,
+                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
+                RoundedCornerShape(10.dp),
+            )
+            .padding(horizontal = 9.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(13.dp),
+        )
+        Spacer(Modifier.width(5.dp))
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -1517,68 +1605,101 @@ private fun ExamPercentageCalculatorCard() {
     val valid = result.withoutPenalty != null
 
     DarsYarSurface(
-            modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        ) {
+        modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding),
-            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing),
+            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
         ) {
-            Text("ماشین‌حساب درصد آزمون", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            // Header, hint, compact 88dp fields and icon-led result rows all
+            // follow lib/exam_percentage_calculator.dart.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Rounded.Calculate,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    "ماشین‌حساب درصد آزمون",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 16.sp,
+                    modifier = Modifier.weight(1f),
+                )
+            }
             Text(
-                "تعداد پاسخ‌های درست، غلط و بی‌پاسخ را وارد کن؛ مجموع باید بین ۱ تا ۲۰۰ باشد.",
+                "تعداد پاسخ‌های درست، غلط و بی‌پاسخ را وارد کن؛ مجموع باید حداکثر ۲۰۰ باشد.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Column(verticalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing)) {
-                OutlinedTextField(
-                    value = correct,
-                    onValueChange = { correct = sanitize(it) },
-                    modifier = Modifier.fillMaxWidth(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    label = { Text("درست") },
-                    singleLine = true,
-                )
-                OutlinedTextField(
-                    value = wrong,
-                    onValueChange = { wrong = sanitize(it) },
-                    modifier = Modifier.fillMaxWidth(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    label = { Text("غلط") },
-                    singleLine = true,
-                )
-                OutlinedTextField(
-                    value = unanswered,
-                    onValueChange = { unanswered = sanitize(it) },
-                    modifier = Modifier.fillMaxWidth(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    label = { Text("بی‌پاسخ") },
-                    singleLine = true,
-                )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                PercentageCountField("درست", correct, { correct = sanitize(it) }, Modifier.width(88.dp))
+                PercentageCountField("غلط", wrong, { wrong = sanitize(it) }, Modifier.width(88.dp))
+                PercentageCountField("بی‌پاسخ", unanswered, { unanswered = sanitize(it) }, Modifier.width(88.dp))
             }
             if (!valid) {
                 Text(
-                    "مجموع تعدادها باید حداقل ۱ و حداکثر ۲۰۰ باشد.",
+                    "برای محاسبه، تعدادها را طوری وارد کن که مجموع بین ۱ تا ۲۰۰ باشد.",
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("بدون نمرهٔ منفی", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                Text(
-                    result.withoutPenalty?.let { PersianDigits.toPersianDigits("%.1f٪".format(it)) } ?: "—",
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold,
-                )
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("با نمرهٔ منفی (هر ۳ غلط = ۱ درست)", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                Text(
-                    result.withPenalty?.let { PersianDigits.toPersianDigits("%.1f٪".format(it)) } ?: "—",
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold,
-                )
-            }
+            PercentageResultRow(
+                label = "بدون نمره منفی",
+                value = result.withoutPenalty?.let { PersianDigits.toPersianDigits("%.1f٪".format(it)) } ?: "—",
+                icon = Icons.Rounded.CheckCircleOutline,
+            )
+            PercentageResultRow(
+                label = "با نمره منفی (هر ۳ غلط = ۱ درست)",
+                value = result.withPenalty?.let { PersianDigits.toPersianDigits("%.1f٪".format(it)) } ?: "—",
+                icon = Icons.Rounded.RemoveCircleOutline,
+            )
         }
+    }
+}
+
+@Composable
+private fun PercentageCountField(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        label = { Text(label) },
+        singleLine = true,
+    )
+}
+
+@Composable
+private fun PercentageResultRow(label: String, value: String, icon: ImageVector) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(18.dp),
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            label,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.SemiBold,
+        )
+        Text(
+            value,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.ExtraBold,
+        )
     }
 }

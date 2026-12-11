@@ -61,6 +61,16 @@ and page content — closed step by step with the Flutter version.
   marking switch stays as a deliberate native addition because results recompute
   from it.
 
+- Exam history follows `exam_result_card.dart` and `exam_history_page.dart`: each
+  result card opens with a 42dp tinted assignment icon well beside the name and a
+  rounded percentage badge (rounded, not one-decimal), then two icon-led pill rows
+  (date + question count, then درست/غلط/بی‌پاسخ). Key entry is offered only for
+  results without a score, exactly like Flutter; `updateHistoricalAnswerKey`
+  remains in the ViewModel for future parity additions.
+- The percentage calculator follows `lib/exam_percentage_calculator.dart`: a
+  calculate icon beside the 16sp title, the «حداکثر ۲۰۰» hint, three compact 88dp
+  fields in one row, and icon-led result rows instead of bare label/value pairs.
+
 ## Next, in order
 
 1. Decide whether to fold the native statistics route into the planner's weekly
