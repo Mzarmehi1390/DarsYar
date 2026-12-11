@@ -60,6 +60,7 @@ import com.mzarmehi1390.darsyar.core.common.PersianDigits
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarAlertDialog
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSettingsAction
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSkeletonCard
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSectionTitle
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
@@ -214,10 +215,7 @@ fun DashboardScreen(
             }
             when {
                 state.isLoading -> item {
-                    Text(
-                        "در حال بارگذاری کارها…",
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    DarsYarSkeletonCard(height = 88.dp)
                 }
                 errorMessage != null -> item {
                     Text(
@@ -402,7 +400,7 @@ private fun DashboardQuickAction(
 ) {
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val iconBackground = if (dark) tint.copy(alpha = 0.18f) else tint
-    val iconColor = if (dark) DarsYarTokens.accentLight else Color(0xFF12664A)
+    val iconColor = if (dark) DarsYarTokens.accentLight else Color(0xFF1448B8)
     DarsYarSurface(
         modifier = modifier
             .height(if (compact) 96.dp else 136.dp)

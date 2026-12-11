@@ -13,31 +13,31 @@ import androidx.compose.ui.unit.sp
  * no real-time blur, backdrop capture or custom shader work is required.
  */
 object DarsYarTokens {
-    /** Calm deep green: the single brand accent, used for actions and progress. */
-    val accent = Color(0xFF14795B)
-    /** Lighter accent for dark surfaces, where the deep green loses contrast. */
-    val accentLight = Color(0xFF63C79E)
-    /** Indigo secondary, used for selection states and quiet emphasis. */
-    val secondaryBlue = Color(0xFF4A5B8C)
-    val tertiaryViolet = Color(0xFF6B5CA5)
+    /** Vivid study blue: the single brand accent, used for actions and progress. */
+    val accent = Color(0xFF1E5AEF)
+    /** Lighter accent for dark surfaces, where the deep blue loses contrast. */
+    val accentLight = Color(0xFF5B9BFF)
+    /** Cyan secondary, used for selection states and quiet emphasis. */
+    val secondaryBlue = Color(0xFF17A6E3)
+    val tertiaryViolet = Color(0xFF8B5CF6)
 
-    /** Light: neutral paper tones so content, not colour, carries the screen. */
-    val lightBackground = Color(0xFFF5F6F8)
-    val lightCanvas = Color(0xFFFAFBFC)
+    /** Light: cool paper tones so content, not colour, carries the screen. */
+    val lightBackground = Color(0xFFF3F6FC)
+    val lightCanvas = Color(0xFFF8FAFF)
     val lightSurface = Color(0xFFFFFFFF)
-    val lightSurfaceRaised = Color(0xFFEDEFF3)
-    val lightOutline = Color(0xFFDCE0E6)
-    val lightText = Color(0xFF15171C)
-    val lightMuted = Color(0xFF616875)
+    val lightSurfaceRaised = Color(0xFFE9EEF8)
+    val lightOutline = Color(0xFFD8DFEE)
+    val lightText = Color(0xFF121724)
+    val lightMuted = Color(0xFF5B6579)
 
-    /** Dark: soft charcoal instead of pure black to reduce eye strain at night. */
-    val darkBackground = Color(0xFF0D0F12)
-    val darkCanvas = Color(0xFF14171B)
-    val darkSurface = Color(0xFF1A1E23)
-    val darkSurfaceRaised = Color(0xFF232830)
-    val darkOutline = Color(0xFF2C323A)
-    val darkText = Color(0xFFEAECF0)
-    val darkMuted = Color(0xFFA5ABB6)
+    /** Dark: deep navy instead of pure black to reduce eye strain at night. */
+    val darkBackground = Color(0xFF0A0E1A)
+    val darkCanvas = Color(0xFF111729)
+    val darkSurface = Color(0xFF151E33)
+    val darkSurfaceRaised = Color(0xFF1E2942)
+    val darkOutline = Color(0xFF27324D)
+    val darkText = Color(0xFFE9EDF8)
+    val darkMuted = Color(0xFF9DABC6)
 
     /**
      * Neo-glass edges: the neumorphic half of the hybrid finish. Surfaces keep a
@@ -46,9 +46,9 @@ object DarsYarTokens {
      * gradient paints only — no blur, capture or shader work.
      */
     val lightEdgeLight = Color(0xFFFFFFFF)
-    val lightEdgeShadow = Color(0xFF97A0B0)
-    val darkEdgeLight = Color(0xFFB7C3D2)
-    val darkEdgeShadow = Color(0xFF04060A)
+    val lightEdgeShadow = Color(0xFF8E9BB5)
+    val darkEdgeLight = Color(0xFFA9BEE8)
+    val darkEdgeShadow = Color(0xFF03040A)
 
     val pageHorizontalPadding = 16.dp
     val pageVerticalPadding = 14.dp

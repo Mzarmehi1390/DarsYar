@@ -20,19 +20,19 @@ Scrolling, battery and accessibility checks stay as cheap as a flat background.
 
 ## Why these choices
 
-- **Low-arousal colour.** The single accent is a deep green (`#14795B`), which
-  reads as calm progress rather than competition or urgency. Indigo
-  (`#4A5B8C`) is reserved for selection, because cool blues support sustained
-  attention without raising alertness.
-- **Layered paper background.** Off-white (`#F5F6F8`) and charcoal (`#0D0F12`)
-  backdrops receive faint theme-colored ambient glows. The static color layers give
-  translucent surfaces depth without per-frame effects.
+- **Vivid study blue.** The single accent is a saturated blue (`#1E5AEF`) chosen
+  to match the new app icon artwork (blue rounded square, cyan glow, violet
+  glow). Cyan (`#17A6E3`) is reserved for selection and violet (`#8B5CF6`) for
+  quiet tertiary emphasis, mirroring the icon's three glows.
+- **Cool layered background.** Ice-white (`#F3F6FC`) and deep navy (`#0A0E1A`)
+  backdrops receive faint theme-colored ambient glows plus a diagonal light
+  wash that matches the surface edge highlights.
 - **Readable glass surfaces.** Cards use a mostly opaque theme surface with a
   restrained highlight and border, so the background adds atmosphere without
   reducing text or icon contrast.
-- **Warm charcoal dark mode** (`#0D0F12` background, `#1A1E23` surfaces) instead
-  of pure black, to cut halation when reading at night.
-- **Contrast over subtlety.** Text is `#15171C` on light and `#EAECF0` on dark, so
+- **Deep navy dark mode** (`#0A0E1A` background, `#151E33` surfaces) instead of
+  pure black, to cut halation when reading at night.
+- **Contrast over subtlety.** Text is `#121724` on light and `#E9EDF8` on dark, so
   long lists of tasks and answers stay legible at arm's length.
 - **Premium through restraint**: one accent, one border weight, one radius family,
   tight bold headings and generous spacing. Glass is a material treatment, not a
@@ -92,13 +92,13 @@ sections, the theme choice and any future preference read the same way.
 
 | Token | Light | Dark |
 |---|---|---|
-| background | `#F5F6F8` | `#0D0F12` |
-| surface | `#FFFFFF` | `#1A1E23` |
-| surface raised | `#EDEFF3` | `#232830` |
-| outline | `#DCE0E6` | `#2C323A` |
-| text | `#15171C` | `#EAECF0` |
-| muted text | `#616875` | `#A5ABB6` |
-| accent | `#14795B` | `#63C79E` |
-| secondary | `#4A5B8C` | `#A9B9DC` |
-| neumorphic edge light | `#FFFFFF` | `#B7C3D2` |
-| neumorphic edge shadow | `#97A0B0` | `#04060A` |
+| background | `#F3F6FC` | `#0A0E1A` |
+| surface | `#FFFFFF` | `#151E33` |
+| surface raised | `#E9EEF8` | `#1E2942` |
+| outline | `#D8DFEE` | `#27324D` |
+| text | `#121724` | `#E9EDF8` |
+| muted text | `#5B6579` | `#9DABC6` |
+| accent | `#1E5AEF` | `#5B9BFF` |
+| secondary | `#17A6E3` | `#8FD4F5` |
+| neumorphic edge light | `#FFFFFF` | `#A9BEE8` |
+| neumorphic edge shadow | `#8E9BB5` | `#03040A` |

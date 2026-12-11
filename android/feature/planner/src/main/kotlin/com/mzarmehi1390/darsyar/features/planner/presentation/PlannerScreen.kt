@@ -178,9 +178,7 @@ fun PlannerScreen(
             }
         }
         if (state.isLoading) {
-            Column(Modifier.fillMaxWidth().weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                CircularProgressIndicator()
-            }
+            DarsYarLoadingPanel(Modifier.fillMaxWidth().weight(1f))
         } else {
             LazyColumn(
                 modifier = Modifier.weight(1f),
@@ -829,7 +827,7 @@ private fun WeeklyPlannerReport(summary: PlannerSummary) {
     DarsYarSurface(
         modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
         cornerRadius = 24.dp,
-        containerColor = if (dark) Color(0xFF20392D) else Color(0xFFF1FAF4),
+        containerColor = if (dark) Color(0xFF13244A) else Color(0xFFEAF2FF),
     ) {
         Column(
             Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding),

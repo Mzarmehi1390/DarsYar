@@ -1,5 +1,11 @@
 package com.mzarmehi1390.darsyar.core.designsystem
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -14,6 +20,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -23,16 +30,19 @@ import androidx.compose.material.icons.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
@@ -50,6 +60,71 @@ import androidx.compose.ui.unit.sp
 private fun isDarkPalette(): Boolean = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
 /**
+ * Branded loading state for the pages' first data read: a pulsing glass icon
+ * well with a small progress ring, over two quiet skeleton cards. One animated
+ * alpha drives everything, so the wait screen costs no more than a spinner
+ * while still reading as the app's own material instead of a bare spinner.
+ */
+@Composable
+fun DarsYarLoadingPanel(modifier: Modifier = Modifier) {
+    val animationsEnabled = LocalDarsYarAnimationsEnabled.current
+    val pulse = if (animationsEnabled) {
+        rememberInfiniteTransition(label = "darsyar-loading")
+            .animateFloat(
+                initialValue = 0.55f,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(700, easing = FastOutSlowInEasing),
+                    repeatMode = RepeatMode.Reverse,
+                ),
+                label = "darsyar-loading-pulse",
+            )
+    } else {
+        remember { mutableFloatStateOf(1f) }
+    }
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(56.dp)
+                .darsYarGlassBackground(
+                    shape = RoundedCornerShape(18.dp),
+                    containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
+                    borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.26f),
+                )
+                .graphicsLayer { alpha = pulse.value },
+            contentAlignment = Alignment.Center,
+        ) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(24.dp),
+                strokeWidth = 2.5.dp,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+        DarsYarSkeletonCard(height = 84.dp)
+        DarsYarSkeletonCard(height = 56.dp)
+    }
+}
+
+/** Quiet skeleton placeholder card for inline loading rows. */
+@Composable
+fun DarsYarSkeletonCard(height: Dp) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(height)
+            .graphicsLayer { alpha = 0.55f }
+            .darsYarGlassBackground(
+                shape = RoundedCornerShape(DarsYarTokens.compactCardCornerRadius),
+                showSheen = false,
+            ),
+    )
+}
+
+/**
  * The single app-wide surface finish: a glassmorphism/neumorphism hybrid.
  *
  * Glass half: a translucent theme fill, a static top sheen and a thin outline —
@@ -65,13 +140,15 @@ fun Modifier.darsYarGlassBackground(
     containerColor: Color = MaterialTheme.colorScheme.surface,
     borderColor: Color? = null,
     showSheen: Boolean = true,
+    fillAlpha: Float? = null,
 ): Modifier {
     val dark = isDarkPalette()
     val scheme = MaterialTheme.colorScheme
     val primary = scheme.primary
     val resolvedBorder = borderColor ?: scheme.outlineVariant
     val glassFill = remember(containerColor, dark) {
-        containerColor.copy(alpha = if (dark) 0.74f else 0.80f)
+        val base = if (dark) 0.74f else 0.80f
+        containerColor.copy(alpha = fillAlpha ?: base)
     }
     val sheen = remember(containerColor, primary, dark, showSheen) {
         if (showSheen) {

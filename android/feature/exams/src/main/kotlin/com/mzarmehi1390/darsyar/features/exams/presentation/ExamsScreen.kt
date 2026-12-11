@@ -227,9 +227,7 @@ Scaffold(
             }
         }
         if (state.isLoading) {
-            Column(Modifier.fillMaxWidth().weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                CircularProgressIndicator()
-            }
+            DarsYarLoadingPanel(Modifier.fillMaxWidth().weight(1f))
         } else {
             DarsYarSegmentedControl(
                 labels = listOf("ساخت آزمون جدید", "آزمون‌های من", "محاسبه درصد"),

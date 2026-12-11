@@ -323,18 +323,13 @@ private fun ExamTakingHeader(
 }
 
 /**
- * Flutter's review-marker palette, shared by the question navigator and the
- * workspace so a marked question reads the same in both places.
+ * The review-marker palette, shared by the question navigator and the workspace
+ * so a marked question reads the same in both places. Theme-driven (the blue
+ * container pair) so it stays consistent with the brand palette in both modes.
  */
 @Composable
-private fun examMarkerColors(): Pair<Color, Color> {
-    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    return if (dark) {
-        Color(0xFF244D39) to DarsYarTokens.accentLight
-    } else {
-        Color(0xFFB8EBD2) to Color(0xFF155C3D)
-    }
-}
+private fun examMarkerColors(): Pair<Color, Color> =
+    MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
 
 @Composable
 private fun QuestionNavigator(

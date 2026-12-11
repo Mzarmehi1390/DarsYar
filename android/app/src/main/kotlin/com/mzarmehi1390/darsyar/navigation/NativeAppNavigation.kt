@@ -275,10 +275,14 @@ private fun DarsYarNavigationPill(
             contentAlignment = Alignment.Center,
         ) {
             val pillShape = RoundedCornerShape(DarsYarTokens.navigationPillCornerRadius)
+            val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
             Surface(
                 modifier = Modifier.fillMaxWidth().darsYarGlassBackground(
                     shape = pillShape,
                     containerColor = MaterialTheme.colorScheme.surface,
+                    // Frost: a far lighter fill than content cards, so the
+                    // ambient backdrop reads through the pill like a blur.
+                    fillAlpha = if (dark) 0.44f else 0.38f,
                 ),
                 shape = pillShape,
                 color = Color.Transparent,
@@ -302,19 +306,18 @@ private fun DarsYarNavigationPill(
                 }
             }
         }
-        // The gap under the pill and the gesture-bar area are solid, so scrolled
-        // content never shows as a strip between the pill and the system bar.
+        // The strips stay in the layout so the measured clearance keeps the
+        // last card above the pill, but they are fully transparent: content
+        // continues behind the pill and through the gesture-bar area.
         Spacer(
             Modifier
                 .fillMaxWidth()
-                .height(DarsYarTokens.navigationPillVerticalMargin)
-                .background(MaterialTheme.colorScheme.background),
+                .height(DarsYarTokens.navigationPillVerticalMargin),
         )
         Spacer(
             Modifier
                 .fillMaxWidth()
-                .windowInsetsBottomHeight(WindowInsets.navigationBars)
-                .background(MaterialTheme.colorScheme.background),
+                .windowInsetsBottomHeight(WindowInsets.navigationBars),
         )
     }
 }
