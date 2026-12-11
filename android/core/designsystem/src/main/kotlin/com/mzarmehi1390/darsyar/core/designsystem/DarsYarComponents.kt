@@ -50,8 +50,14 @@ import androidx.compose.ui.unit.sp
 private fun isDarkPalette(): Boolean = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
 /**
- * Adds a lightweight glass finish using translucent theme fills and a static sheen.
- * It avoids backdrop blur and animated shader effects to keep scrolling fast.
+ * The single app-wide surface finish: a glassmorphism/neumorphism hybrid.
+ *
+ * Glass half: a translucent theme fill, a static top sheen and a thin outline —
+ * content behind the surface still reads through it. Neumorphic half: a soft
+ * top-start light edge and an end-bottom shaded edge make the surface look
+ * gently extruded from the backdrop. Every layer is a plain gradient paint, so
+ * the finish costs the same as a background colour — no blur, no backdrop
+ * capture, no shader — and scrolling stays fast.
  */
 @Composable
 fun Modifier.darsYarGlassBackground(
@@ -61,8 +67,12 @@ fun Modifier.darsYarGlassBackground(
     showSheen: Boolean = true,
 ): Modifier {
     val dark = isDarkPalette()
-    val primary = MaterialTheme.colorScheme.primary
-    val resolvedBorder = borderColor ?: MaterialTheme.colorScheme.outlineVariant
+    val scheme = MaterialTheme.colorScheme
+    val primary = scheme.primary
+    val resolvedBorder = borderColor ?: scheme.outlineVariant
+    val glassFill = remember(containerColor, dark) {
+        containerColor.copy(alpha = if (dark) 0.74f else 0.80f)
+    }
     val sheen = remember(containerColor, primary, dark, showSheen) {
         if (showSheen) {
             Brush.verticalGradient(
@@ -76,11 +86,29 @@ fun Modifier.darsYarGlassBackground(
             null
         }
     }
-    val glassFill = containerColor.copy(alpha = if (dark) 0.76f else 0.78f)
+    // Neumorphic dual edge: light from the top-start, shade towards the end-bottom.
+    val edgeBrush = remember(dark, scheme.background) {
+        Brush.linearGradient(
+            colorStops = if (dark) {
+                arrayOf(
+                    0f to DarsYarTokens.darkEdgeLight.copy(alpha = 0.16f),
+                    0.55f to Color.Transparent,
+                    1f to DarsYarTokens.darkEdgeShadow.copy(alpha = 0.55f),
+                )
+            } else {
+                arrayOf(
+                    0f to DarsYarTokens.lightEdgeLight.copy(alpha = 0.95f),
+                    0.55f to Color.Transparent,
+                    1f to DarsYarTokens.lightEdgeShadow.copy(alpha = 0.34f),
+                )
+            },
+        )
+    }
     return this
         .clip(shape)
         .background(glassFill)
-        .then(sheen?.let { Modifier.background(it) } ?: Modifier)
+        .then(sheen?.let { Modifier.background(it, shape) } ?: Modifier)
+        .background(edgeBrush, shape)
         .border(
             width = 1.dp,
             color = resolvedBorder.copy(alpha = resolvedBorder.alpha * if (dark) 0.76f else 0.68f),

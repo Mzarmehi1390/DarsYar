@@ -1,10 +1,22 @@
-# Native theme — Calm study-first glassmorphism
+# Native theme — Neo-glassmorphism (neumorphism × glass)
 
-The native interface uses lightweight, theme-tinted glass surfaces over a softly
-layered ambient background. Cards use restrained translucency and fine edges;
-page headers, icon wells and the floating bottom navigation add a static top sheen.
-There is no real-time backdrop blur, refraction or custom shader, keeping scrolling
-and battery use predictable while maintaining clear text contrast.
+The native interface uses a single hybrid surface finish implemented once in
+`darsYarGlassBackground`, so every card, header, dialog, control and the floating
+navigation pill inherit it without duplicated styling code.
+
+**Glass half (glassmorphism).** A translucent theme fill (≈80% opaque in light,
+≈74% in dark), a static top sheen and a 1dp outline keep the ambient backdrop
+reading through the surface while text contrast stays untouched.
+
+**Neumorphic half.** A soft top-start light edge and an end-bottom shaded edge —
+white against the light palette, a cool blue-grey against the dark one — make
+surfaces look gently extruded from the backdrop, as if carved from the same
+material. The backdrop adds a matching diagonal light wash so all edges share one
+light source.
+
+**Cost.** Every layer is a plain gradient paint drawn once per surface: no
+real-time backdrop blur, no capture, no shader, no continuously animated paint.
+Scrolling, battery and accessibility checks stay as cheap as a flat background.
 
 ## Why these choices
 
@@ -88,3 +100,5 @@ sections, the theme choice and any future preference read the same way.
 | muted text | `#616875` | `#A5ABB6` |
 | accent | `#14795B` | `#63C79E` |
 | secondary | `#4A5B8C` | `#A9B9DC` |
+| neumorphic edge light | `#FFFFFF` | `#B7C3D2` |
+| neumorphic edge shadow | `#97A0B0` | `#04060A` |

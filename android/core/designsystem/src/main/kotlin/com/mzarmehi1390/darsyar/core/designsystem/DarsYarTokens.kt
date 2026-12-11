@@ -39,6 +39,17 @@ object DarsYarTokens {
     val darkText = Color(0xFFEAECF0)
     val darkMuted = Color(0xFFA5ABB6)
 
+    /**
+     * Neo-glass edges: the neumorphic half of the hybrid finish. Surfaces keep a
+     * translucent glass fill and a thin outline, then read as softly extruded
+     * thanks to a top-start light edge and an end-bottom shaded edge. Static
+     * gradient paints only — no blur, capture or shader work.
+     */
+    val lightEdgeLight = Color(0xFFFFFFFF)
+    val lightEdgeShadow = Color(0xFF97A0B0)
+    val darkEdgeLight = Color(0xFFB7C3D2)
+    val darkEdgeShadow = Color(0xFF04060A)
+
     val pageHorizontalPadding = 16.dp
     val pageVerticalPadding = 14.dp
     /**
