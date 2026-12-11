@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
 import com.mzarmehi1390.darsyar.core.common.JalaliDate
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarBackAction
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSectionTitle
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
@@ -59,6 +60,7 @@ fun StatisticsScreen(
     examResults: List<ExamPerformanceRecord> = emptyList(),
     studyRecords: List<StudyRecordSummary> = emptyList(),
     today: LocalDate = LocalDate.now(),
+    onBack: () -> Unit = {},
     onSettings: (() -> Unit)? = null,
 ) {
     val statistics = remember(sessions, tasks, studyRecords, today) {
@@ -93,6 +95,7 @@ Column(
         title = "آمار مطالعه",
         subtitle = "گزارش عملکرد هفتهٔ جاری",
         icon = Icons.Rounded.Insights,
+        leading = { DarsYarBackAction(onBack) },
         trailing = onSettings?.let { action -> { DarsYarSettingsAction(action) } },
     )
     Row(horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.cardContentSpacing), modifier = Modifier.fillMaxWidth()) {

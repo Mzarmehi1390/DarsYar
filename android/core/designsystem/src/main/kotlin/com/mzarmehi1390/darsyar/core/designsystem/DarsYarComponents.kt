@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -119,6 +120,7 @@ fun DarsYarPageHeader(
     subtitle: String,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
+    leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val dark = isDarkPalette()
@@ -138,6 +140,10 @@ fun DarsYarPageHeader(
                 .padding(horizontal = 16.dp, vertical = 15.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            leading?.let {
+                it()
+                Spacer(Modifier.width(8.dp))
+            }
             if (icon != null) {
                 Box(
                     modifier = Modifier
@@ -245,6 +251,18 @@ fun DarsYarSettingsAction(onClick: () -> Unit) {
     DarsYarIconButton(description = "تنظیمات", onClick = onClick) {
         Icon(
             imageVector = Icons.Rounded.Tune,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(20.dp),
+        )
+    }
+}
+
+@Composable
+fun DarsYarBackAction(onClick: () -> Unit) {
+    DarsYarIconButton(description = "بازگشت", onClick = onClick) {
+        Icon(
+            imageVector = Icons.Rounded.ArrowForward,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(20.dp),

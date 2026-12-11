@@ -1,6 +1,7 @@
 package com.mzarmehi1390.darsyar.features.settings.presentation
 
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarAlertDialog
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarBackAction
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSectionTitle
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
@@ -66,6 +67,7 @@ import androidx.compose.material.icons.Icons
 fun BackupSettingsScreen(
     gateway: BackupSettingsGateway,
     preferencesRepository: DarsYarPreferencesRepository,
+    onBack: () -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -181,6 +183,7 @@ fun BackupSettingsScreen(
             title = "تنظیمات",
             subtitle = "ظاهر و نگهداری اطلاعات برنامه را مدیریت کن.",
             icon = Icons.Rounded.Tune,
+            leading = { DarsYarBackAction(onBack) },
         )
 
         DarsYarSurface(modifier = Modifier.fillMaxWidth()) {
