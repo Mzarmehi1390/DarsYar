@@ -1,18 +1,20 @@
-# Native theme — Neo-glassmorphism (neumorphism × glass)
+# Native theme — solid neumorphism
 
-The native interface uses a single hybrid surface finish implemented once in
+The native interface uses one opaque surface finish implemented once in
 `darsYarGlassBackground`, so every card, header, dialog, control and the floating
 navigation pill inherit it without duplicated styling code.
 
-**Glass half (glassmorphism).** A translucent theme fill (≈80% opaque in light,
-≈74% in dark), a static top sheen and a 1dp outline keep the ambient backdrop
-reading through the surface while text contrast stays untouched.
+**Solid, no glass.** Surfaces share the backdrop's tone (light `#F3F6FC`, dark
+`#0C1120`) and are fully opaque: nothing shows through, no white plate appears
+behind cards, and text, icons and modal content keep full contrast. The
+backdrop is a single flat colour — earlier gradients behind cards hurt the
+readability of the navigation icons and modals.
 
-**Neumorphic half.** A soft top-start light edge and an end-bottom shaded edge —
-white against the light palette, a cool blue-grey against the dark one — make
-surfaces look gently extruded from the backdrop, as if carved from the same
-material. The backdrop adds a matching diagonal light wash so all edges share one
-light source.
+**Soft neumorphic carving.** Each surface carries two gradient edges — a light
+edge from the top-start and a shaded edge towards the end-bottom — so cards,
+headers and controls look gently extruded from the same material: soft, jelly
+and quietly three-dimensional. Heights stay low (dialogs 3dp, the pill 4dp);
+no heavy drop shadows and no thick borders.
 
 **Cost.** Every layer is a plain gradient paint drawn once per surface: no
 real-time backdrop blur, no capture, no shader, no continuously animated paint.
@@ -93,8 +95,8 @@ sections, the theme choice and any future preference read the same way.
 | Token | Light | Dark |
 |---|---|---|
 | background | `#F3F6FC` | `#0A0E1A` |
-| surface | `#FFFFFF` | `#151E33` |
-| surface raised | `#E9EEF8` | `#1E2942` |
+| surface (same tone as backdrop) | `#F3F6FC` | `#0C1120` |
+| surface raised | `#EDF1F9` | `#151C30` |
 | outline | `#D8DFEE` | `#27324D` |
 | text | `#121724` | `#E9EDF8` |
 | muted text | `#5B6579` | `#9DABC6` |

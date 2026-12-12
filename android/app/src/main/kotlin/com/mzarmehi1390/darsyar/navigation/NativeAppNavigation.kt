@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.getBottom
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -41,6 +42,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -235,6 +237,12 @@ fun NativeAppNavigation(
                 )
             }
         }
+        // Settings is a pushed page, not a tab: like Flutter, it shows without
+        // the bottom tab bar and its content clears only the gesture area.
+        val showPill = currentDestination?.hasRoute(HomeRoute::class) == true ||
+            currentDestination?.hasRoute(PlannerRoute::class) == true ||
+            currentDestination?.hasRoute(ExamsRoute::class) == true
+        if (showPill) {
             DarsYarNavigationPill(
                 destinations,
                 Modifier
@@ -245,6 +253,12 @@ fun NativeAppNavigation(
                         pillOverlayHeight = with(density) { size.height.toDp() }
                     },
             )
+        } else {
+            SideEffect {
+                pillOverlayHeight = with(density) {
+                    WindowInsets.navigationBars.getBottom(density).toDp()
+                }
+            }
         }
     }
 }
@@ -280,15 +294,12 @@ private fun DarsYarNavigationPill(
                 modifier = Modifier.fillMaxWidth().darsYarGlassBackground(
                     shape = pillShape,
                     containerColor = MaterialTheme.colorScheme.surface,
-                    // Frost: a far lighter fill than content cards, so the
-                    // ambient backdrop reads through the pill like a blur.
-                    fillAlpha = if (dark) 0.44f else 0.38f,
                 ),
                 shape = pillShape,
                 color = Color.Transparent,
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 tonalElevation = 0.dp,
-                shadowElevation = 8.dp,
+                shadowElevation = 4.dp,
             ) {
                 Row(
                     modifier = Modifier

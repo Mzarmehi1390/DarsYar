@@ -125,14 +125,14 @@ fun DarsYarSkeletonCard(height: Dp) {
 }
 
 /**
- * The single app-wide surface finish: a glassmorphism/neumorphism hybrid.
+ * The single app-wide surface finish: solid neumorphism.
  *
- * Glass half: a translucent theme fill, a static top sheen and a thin outline —
- * content behind the surface still reads through it. Neumorphic half: a soft
- * top-start light edge and an end-bottom shaded edge make the surface look
- * gently extruded from the backdrop. Every layer is a plain gradient paint, so
- * the finish costs the same as a background colour — no blur, no backdrop
- * capture, no shader — and scrolling stays fast.
+ * Every surface is opaque — no translucency, no backdrop show-through — and
+ * reads as softly extruded thanks to two gradient edges: a light edge from the
+ * top-start and a shaded edge towards the end-bottom, carved from the same
+ * material as the backdrop. The optional sheen adds the soft top highlight that
+ * gives controls their gel feel. All paints are static gradients computed once
+ * per palette; no blur, capture or shader work is involved.
  */
 @Composable
 fun Modifier.darsYarGlassBackground(
@@ -146,16 +146,16 @@ fun Modifier.darsYarGlassBackground(
     val scheme = MaterialTheme.colorScheme
     val primary = scheme.primary
     val resolvedBorder = borderColor ?: scheme.outlineVariant
-    val glassFill = remember(containerColor, dark) {
-        val base = if (dark) 0.74f else 0.80f
+    val fill = remember(containerColor, fillAlpha, dark) {
+        val base = if (dark) 1f else 1f
         containerColor.copy(alpha = fillAlpha ?: base)
     }
     val sheen = remember(containerColor, primary, dark, showSheen) {
         if (showSheen) {
             Brush.verticalGradient(
                 colorStops = arrayOf(
-                    0f to Color.White.copy(alpha = if (dark) 0.13f else 0.42f),
-                    0.16f to primary.copy(alpha = if (dark) 0.035f else 0.045f),
+                    0f to Color.White.copy(alpha = if (dark) 0.07f else 0.55f),
+                    0.18f to primary.copy(alpha = if (dark) 0.02f else 0.03f),
                     1f to Color.Transparent,
                 ),
             )
@@ -168,27 +168,27 @@ fun Modifier.darsYarGlassBackground(
         Brush.linearGradient(
             colorStops = if (dark) {
                 arrayOf(
-                    0f to DarsYarTokens.darkEdgeLight.copy(alpha = 0.16f),
-                    0.55f to Color.Transparent,
-                    1f to DarsYarTokens.darkEdgeShadow.copy(alpha = 0.55f),
+                    0f to DarsYarTokens.darkEdgeLight.copy(alpha = 0.09f),
+                    0.6f to Color.Transparent,
+                    1f to DarsYarTokens.darkEdgeShadow.copy(alpha = 0.30f),
                 )
             } else {
                 arrayOf(
                     0f to DarsYarTokens.lightEdgeLight.copy(alpha = 0.95f),
-                    0.55f to Color.Transparent,
-                    1f to DarsYarTokens.lightEdgeShadow.copy(alpha = 0.34f),
+                    0.6f to Color.Transparent,
+                    1f to DarsYarTokens.lightEdgeShadow.copy(alpha = 0.20f),
                 )
             },
         )
     }
     return this
         .clip(shape)
-        .background(glassFill)
+        .background(fill)
         .then(sheen?.let { Modifier.background(it, shape) } ?: Modifier)
         .background(edgeBrush, shape)
         .border(
-            width = 1.dp,
-            color = resolvedBorder.copy(alpha = resolvedBorder.alpha * if (dark) 0.76f else 0.68f),
+            width = 0.8.dp,
+            color = resolvedBorder.copy(alpha = resolvedBorder.alpha * 0.9f),
             shape = shape,
         )
 }
@@ -404,7 +404,7 @@ fun DarsYarDialogSurface(
         shape = shape,
         color = Color.Transparent,
         tonalElevation = 0.dp,
-        shadowElevation = 8.dp,
+        shadowElevation = 3.dp,
     ) {
         Box(Modifier.fillMaxWidth(), content = content)
     }

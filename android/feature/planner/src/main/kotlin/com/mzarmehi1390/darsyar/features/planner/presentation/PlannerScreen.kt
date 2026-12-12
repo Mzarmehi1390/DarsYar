@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -39,6 +40,7 @@ import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Event
 import androidx.compose.material.icons.rounded.EventAvailable
 import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material3.Button
@@ -104,8 +106,10 @@ fun PlannerScreen(
     var taskSearchQuery by remember { mutableStateOf("") }
     var focusSubject by remember { mutableStateOf("") }
     var focusDurationMinutes by remember { mutableStateOf(25) }
+    var customFocusMinutes by remember { mutableStateOf("") }
     var taskStatusFilter by remember { mutableStateOf(TaskStatusFilter.ALL) }
     var showSessionEditor by remember { mutableStateOf(false) }
+    var showWeekPicker by remember { mutableStateOf(false) }
     var showWeekCopyConfirmation by remember { mutableStateOf(false) }
     var showDayCopyMenu by remember { mutableStateOf(false) }
     var dayCopyTarget by remember { mutableStateOf<LocalDate?>(null) }
@@ -235,6 +239,35 @@ fun PlannerScreen(
                                     )
                                 }
                             }
+                            // Custom duration, as in Flutter's session editor:
+                            // any value between 1 and 600 minutes is allowed and
+                            // deselects the presets once it differs from them.
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
+                            ) {
+                                OutlinedTextField(
+                                    value = customFocusMinutes,
+                                    onValueChange = { raw ->
+                                        val digits = PersianDigits.toLatinDigits(raw).filter(Char::isDigit).take(3)
+                                        customFocusMinutes = PersianDigits.toPersianDigits(digits)
+                                        digits.toIntOrNull()?.let { minutes ->
+                                            if (minutes in 1..600) focusDurationMinutes = minutes
+                                        }
+                                    },
+                                    modifier = Modifier.width(110.dp),
+                                    enabled = !isFocusTimerInProgress,
+                                    singleLine = true,
+                                    label = { Text("زمان دلخواه") },
+                                    suffix = { Text("دقیقه") },
+                                )
+                                Text(
+                                    "مجموع انتخابی: ${PersianDigits.format(focusDurationMinutes)} دقیقه",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
@@ -280,15 +313,31 @@ fun PlannerScreen(
                                 contentDescription = "هفتهٔ قبل",
                             )
                         }
+                        // The whole week header is one pressable control: it
+                        // opens the Jalali calendar, so picking any date lands
+                        // on that week — no stepping through weeks one by one.
                         Column(
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier
+                                .weight(1f)
+                                .clickable { showWeekPicker = true }
+                                .padding(vertical = 6.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            Text("هفته برنامه‌ریزی", fontWeight = FontWeight.Bold)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Event,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(15.dp),
+                                )
+                                Spacer(Modifier.width(5.dp))
+                                Text("هفته برنامه‌ریزی", fontWeight = FontWeight.Bold)
+                            }
                             Text(
                                 "${formatDueDate(weekStart.toString())} تا ${formatDueDate(weekStart.plusDays(6).toString())}",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.SemiBold,
                             )
                         }
                         IconButton(onClick = {
@@ -757,6 +806,22 @@ if (showSessionEditor) {
                 scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
                 if (result is PlannerActionResult.Success) showSessionEditor = false
             }
+        },
+    )
+}
+
+if (showWeekPicker) {
+    // Picking any date in the Jalali calendar selects that whole week; the
+    // day selection jumps to the tapped date so the planner lands visibly.
+    JalaliDatePickerDialog(
+        initialIsoDate = weekStart.toString(),
+        onDismiss = { showWeekPicker = false },
+        onDateSelected = { isoDate ->
+            runCatching { LocalDate.parse(isoDate) }.getOrNull()?.let { date ->
+                weekStart = PlannerCalendar.startOfWeek(date)
+                selectedDate = date
+            }
+            showWeekPicker = false
         },
     )
 }

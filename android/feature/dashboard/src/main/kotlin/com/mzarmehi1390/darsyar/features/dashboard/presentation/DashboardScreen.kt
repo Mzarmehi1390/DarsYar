@@ -161,7 +161,8 @@ fun DashboardScreen(
                                 icon = Icons.Rounded.CalendarMonth,
                                 title = "برنامه‌ریزی درسی",
                                 subtitle = "مدیریت وظایف",
-                                tint = Color(0xFFDDF5E9),
+                                tint = Color(0xFFDCE7FF),
+                                iconTint = Color(0xFF0B2E73),
                                 compact = true,
                                 onClick = onPlanner,
                                 modifier = Modifier.fillMaxWidth(),
@@ -170,7 +171,8 @@ fun DashboardScreen(
                                 icon = Icons.Rounded.FactCheck,
                                 title = "پاسخ‌برگ آزمون",
                                 subtitle = "ثبت پاسخ‌ها",
-                                tint = Color(0xFFD5F0E8),
+                                tint = Color(0xFFDCF3FE),
+                                iconTint = Color(0xFF08344A),
                                 compact = true,
                                 onClick = onExams,
                                 modifier = Modifier.fillMaxWidth(),
@@ -182,7 +184,8 @@ fun DashboardScreen(
                                 icon = Icons.Rounded.CalendarMonth,
                                 title = "برنامه‌ریزی درسی",
                                 subtitle = "مدیریت وظایف",
-                                tint = Color(0xFFDDF5E9),
+                                tint = Color(0xFFDCE7FF),
+                                iconTint = Color(0xFF0B2E73),
                                 onClick = onPlanner,
                                 modifier = Modifier.weight(1f),
                             )
@@ -190,7 +193,8 @@ fun DashboardScreen(
                                 icon = Icons.Rounded.FactCheck,
                                 title = "پاسخ‌برگ آزمون",
                                 subtitle = "ثبت پاسخ‌ها",
-                                tint = Color(0xFFD5F0E8),
+                                tint = Color(0xFFDCF3FE),
+                                iconTint = Color(0xFF08344A),
                                 onClick = onExams,
                                 modifier = Modifier.weight(1f),
                             )
@@ -387,20 +391,21 @@ private fun DashboardProgressCard(
     }
 }
 
-/** Two large pressable cards, using Flutter's tinted icon wells. */
+/** Two large pressable cards with a tinted icon well matching each section. */
 @Composable
 private fun DashboardQuickAction(
     icon: ImageVector,
     title: String,
     subtitle: String,
     tint: Color,
+    iconTint: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     compact: Boolean = false,
 ) {
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val iconBackground = if (dark) tint.copy(alpha = 0.18f) else tint
-    val iconColor = if (dark) DarsYarTokens.accentLight else Color(0xFF1448B8)
+    val iconBackground = if (dark) tint.copy(alpha = 0.22f) else tint
+    val iconColor = if (dark) DarsYarTokens.accentLight else iconTint
     DarsYarSurface(
         modifier = modifier
             .height(if (compact) 96.dp else 136.dp)

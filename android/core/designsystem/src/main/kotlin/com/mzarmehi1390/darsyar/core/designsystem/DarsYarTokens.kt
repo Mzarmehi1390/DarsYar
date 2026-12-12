@@ -23,18 +23,18 @@ object DarsYarTokens {
 
     /** Light: cool paper tones so content, not colour, carries the screen. */
     val lightBackground = Color(0xFFF3F6FC)
-    val lightCanvas = Color(0xFFF8FAFF)
-    val lightSurface = Color(0xFFFFFFFF)
-    val lightSurfaceRaised = Color(0xFFE9EEF8)
+    val lightCanvas = Color(0xFFF6F8FD)
+    val lightSurface = Color(0xFFF3F6FC)
+    val lightSurfaceRaised = Color(0xFFEDF1F9)
     val lightOutline = Color(0xFFD8DFEE)
     val lightText = Color(0xFF121724)
     val lightMuted = Color(0xFF5B6579)
 
     /** Dark: deep navy instead of pure black to reduce eye strain at night. */
     val darkBackground = Color(0xFF0A0E1A)
-    val darkCanvas = Color(0xFF111729)
-    val darkSurface = Color(0xFF151E33)
-    val darkSurfaceRaised = Color(0xFF1E2942)
+    val darkCanvas = Color(0xFF0E1322)
+    val darkSurface = Color(0xFF0C1120)
+    val darkSurfaceRaised = Color(0xFF151C30)
     val darkOutline = Color(0xFF27324D)
     val darkText = Color(0xFFE9EDF8)
     val darkMuted = Color(0xFF9DABC6)
