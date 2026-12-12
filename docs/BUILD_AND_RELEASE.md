@@ -104,6 +104,12 @@ the passwords from the secrets, so neither the file nor a password lives in the
 project. `DARSHYAR_KEYSTORE_BASE64` is only needed when the keystore is supplied
 as a secret instead of the draft release.
 
+The first step of the run, **Check the signing secrets**, names exactly which of
+the three values it did not receive and stops there instead of quietly building
+with the debug key. When it reports a missing value, check that it was added on
+the **Secrets** tab, not the **Variables** tab, and that the name matches in
+capital letters with underscores.
+
 ## Signing and in-place upgrade risk
 
 The application ID remains unchanged, but Android only permits an in-place update when the new APK is signed with the same signing identity as the installed app (and version code is higher). The original release keystore is not assumed available in CI.

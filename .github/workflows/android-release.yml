@@ -58,6 +58,32 @@ jobs:
           set -o pipefail
           "$SDKMANAGER" --install "platforms;android-37.0" "build-tools;37.0.0" "platform-tools"
 
+      - name: Check the signing secrets
+        shell: bash
+        env:
+          STORE_PASSWORD: ${{ secrets.DARSHYAR_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.DARSHYAR_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.DARSHYAR_KEY_PASSWORD }}
+          STORE_PASSWORD_VARIABLE: ${{ vars.DARSHYAR_KEYSTORE_PASSWORD }}
+          KEY_ALIAS_VARIABLE: ${{ vars.DARSHYAR_KEY_ALIAS }}
+          KEY_PASSWORD_VARIABLE: ${{ vars.DARSHYAR_KEY_PASSWORD }}
+        run: |
+          missing=""
+          if [ -z "$STORE_PASSWORD" ]; then missing="$missing DARSHYAR_KEYSTORE_PASSWORD"; fi
+          if [ -z "$KEY_ALIAS" ]; then missing="$missing DARSHYAR_KEY_ALIAS"; fi
+          if [ -z "$KEY_PASSWORD" ]; then missing="$missing DARSHYAR_KEY_PASSWORD"; fi
+          if [ -z "$missing" ]; then
+            echo "All three signing secrets are available."
+            exit 0
+          fi
+          # A value created on the Variables tab never reaches a secret.
+          if [ -n "$STORE_PASSWORD_VARIABLE$KEY_ALIAS_VARIABLE$KEY_PASSWORD_VARIABLE" ]; then
+            echo "::error title=Signing values are on the Variables tab::This build reads secrets, but the values were found as repository variables. Open Settings → Secrets and variables → Actions → Secrets and add$missing there, then run again."
+          else
+            echo "::error title=Signing secrets are missing::GitHub did not give this run:$missing. Open the Mzarmehi1390/DarsYar repository → Settings → Secrets and variables → Actions → Secrets → New repository secret, use exactly those names in capital letters with underscores, then run again."
+          fi
+          exit 1
+
       - name: Prepare the release signing identity
         shell: bash
         env:
@@ -116,17 +142,17 @@ jobs:
             echo "DARSHYAR_KEY_PASSWORD=$KEY_PASSWORD"
           } >> "$GITHUB_ENV"
 
-      - name: Upload the new keystore
-        if: env.DARSHYAR_KEYSTORE_CREATED == '1'
+      - name: Upload the signing keystore
         uses: actions/upload-artifact@v4
         with:
           # Download it once and keep it somewhere safe yourself: if the draft
           # release or a secret is ever lost, only that copy can still sign the
-          # next update.
+          # next update. On later runs the same keystore is downloaded from the
+          # draft release, so uploading it again is harmless.
           name: darshyar-signing-key
           path: ${{ runner.temp }}/darshyar-release.keystore
           retention-days: 1
-          if-no-files-found: error
+          if-no-files-found: ignore
 
       - name: Build the release APK and AAB
         working-directory: android
