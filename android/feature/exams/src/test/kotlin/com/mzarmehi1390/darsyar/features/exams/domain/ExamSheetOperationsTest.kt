@@ -149,4 +149,27 @@ class ExamSheetOperationsTest {
         assertEquals(original, ExamSheetOperations.setAnswerKeyOption(original, 0, 1))
         assertEquals(original, ExamSheetOperations.setAnswerKeyOption(original, 2, 4))
     }
+
+    @Test
+    fun restartClearsTheFinishedAttemptAndKeepsTheSheetSettings() {
+        val finished = sheet().copy(
+            isCompleted = true,
+            negativeMarking = true,
+            scheduledDate = "2026-11-20",
+        )
+
+        val restarted = ExamSheetOperations.restart(finished)
+
+        assertFalse(restarted.isCompleted)
+        assertTrue(restarted.answers.isEmpty())
+        assertTrue(restarted.marked.isEmpty())
+        assertEquals(finished.answerKey, restarted.answerKey)
+        assertEquals(finished.questionCount, restarted.questionCount)
+        assertEquals(finished.durationSeconds, restarted.durationSeconds)
+        assertEquals(finished.negativeMarking, restarted.negativeMarking)
+        assertEquals(finished.scheduledDate, restarted.scheduledDate)
+        // The finished attempt itself stays untouched, so a caller keeps its snapshot.
+        assertTrue(finished.isCompleted)
+        assertEquals(mapOf(1 to 2, 4 to 1, 5 to 3), finished.answers)
+    }
 }

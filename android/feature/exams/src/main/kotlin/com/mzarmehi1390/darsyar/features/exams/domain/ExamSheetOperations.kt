@@ -78,6 +78,17 @@ object ExamSheetOperations {
     fun clearAnswerKey(sheet: ExamSheet): ExamSheet =
         sheet.copy(answerKey = emptyMap())
 
+    /**
+     * Clears a finished attempt so the same sheet can be taken again. The answer
+     * key, duration and marking rules stay, so the retake is scored like the
+     * first attempt.
+     */
+    fun restart(sheet: ExamSheet): ExamSheet = sheet.copy(
+        isCompleted = false,
+        answers = emptyMap(),
+        marked = emptySet(),
+    )
+
     private fun validAnswers(values: Map<Int, Int>, questionCount: Int): Map<Int, Int> =
         values.filter { (question, answer) ->
             question in 1..questionCount && answer in 0..3

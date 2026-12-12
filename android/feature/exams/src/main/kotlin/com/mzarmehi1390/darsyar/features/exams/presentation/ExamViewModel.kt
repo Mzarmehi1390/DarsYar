@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.mzarmehi1390.darsyar.features.exams.domain.ExamRepository
 import com.mzarmehi1390.darsyar.features.exams.domain.ExamResultOperations
 import com.mzarmehi1390.darsyar.features.exams.domain.ExamSessionSnapshot
+import com.mzarmehi1390.darsyar.features.exams.domain.ExamSheetOperations
 import com.mzarmehi1390.darsyar.features.exams.domain.ExamTakingOperations
 import com.mzarmehi1390.darsyar.features.exams.domain.ExamTakingState
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamResult
@@ -141,6 +142,26 @@ class ExamViewModel @Inject constructor(
             } catch (failure: Throwable) {
                 actionError.update { failure.message ?: "شروع آزمون با خطا روبه‌رو شد" }
                 onResult(ExamActionResult.Failure(failure))
+            }
+        }
+    }
+
+    /**
+     * Clears a finished attempt and starts the same sheet again.
+     *
+     * The stored sheet is updated first, so the new session, its countdown and any
+     * scoring read the cleared answers rather than the finished attempt.
+     */
+    fun restartExam(sheet: ExamSheet, onResult: (ExamActionResult) -> Unit = {}) {
+        if (sheet.id.isBlank()) {
+            onResult(ExamActionResult.Invalid("شناسهٔ آزمون معتبر نیست"))
+            return
+        }
+        saveSheet(ExamSheetOperations.restart(sheet)) { saved ->
+            if (saved == ExamActionResult.Success) {
+                startExam(sheet.id, onResult)
+            } else {
+                onResult(saved)
             }
         }
     }

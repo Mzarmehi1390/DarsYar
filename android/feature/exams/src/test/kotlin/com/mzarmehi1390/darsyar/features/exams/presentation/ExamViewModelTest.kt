@@ -391,6 +391,37 @@ class ExamViewModelTest {
     }
 
     @Test
+    fun restartExam_clearsTheFinishedAttemptAndStartsTheSameSheetAgain() = runTest(mainDispatcher) {
+        val finished = ExamSheet(
+            id = "exam-1",
+            name = "آزمون ریاضی",
+            questionCount = 3,
+            durationSeconds = 900,
+            isCompleted = true,
+            answers = mapOf(1 to 0, 2 to 1),
+            answerKey = mapOf(1 to 0, 2 to 2),
+            marked = setOf(3),
+        )
+        val repository = FakeExamRepository(initialSheets = listOf(finished))
+        val viewModel = ExamViewModel(repository)
+        viewModel.nowEpochMillis = { 5_000L }
+        var result: ExamActionResult? = null
+
+        viewModel.restartExam(finished) { result = it }
+        advanceUntilIdle()
+
+        assertEquals(ExamActionResult.Success, result)
+        val restarted = repository.savedSheets.single()
+        assertEquals(false, restarted.isCompleted)
+        assertTrue(restarted.answers.isEmpty())
+        assertTrue(restarted.marked.isEmpty())
+        assertEquals(finished.answerKey, restarted.answerKey)
+        assertEquals(finished.durationSeconds, restarted.durationSeconds)
+        assertEquals("exam-1", repository.activeExam.value)
+        assertTrue(repository.examSession.value != null)
+    }
+
+    @Test
     fun completeExam_ignoresConcurrentDuplicateSubmission() = runTest(mainDispatcher) {
         val expected = ExamResult(
             id = "result-1",

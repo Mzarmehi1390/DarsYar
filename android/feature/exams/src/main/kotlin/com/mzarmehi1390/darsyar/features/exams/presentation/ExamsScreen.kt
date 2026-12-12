@@ -37,6 +37,8 @@ import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.Quiz
 import androidx.compose.material.icons.rounded.RemoveCircleOutline
+import androidx.compose.material.icons.rounded.Replay
+import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -44,6 +46,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -100,6 +103,7 @@ import com.mzarmehi1390.darsyar.features.exams.domain.ExamSheetOperations
 import com.mzarmehi1390.darsyar.features.exams.domain.ExamHistoryAnalytics
 import com.mzarmehi1390.darsyar.features.exams.domain.ExamHistoryDateTime
 import com.mzarmehi1390.darsyar.features.exams.domain.ExamHistorySummary
+import com.mzarmehi1390.darsyar.features.exams.domain.ExamReviewOperations
 import com.mzarmehi1390.darsyar.features.exams.domain.ExamTakingState
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamResult
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamSheet
@@ -125,6 +129,9 @@ fun ExamsScreen(viewModel: ExamViewModel, onSettings: (() -> Unit)? = null) {
     var renameSheet by remember { mutableStateOf<ExamSheet?>(null) }
     var scheduleSheet by remember { mutableStateOf<ExamSheet?>(null) }
     var deleteSheet by remember { mutableStateOf<ExamSheet?>(null) }
+    // A finished attempt can be read back or taken again from the same card.
+    var reviewingSheet by remember { mutableStateOf<ExamSheet?>(null) }
+    var reviewingResult by remember { mutableStateOf<ExamResult?>(null) }
     // Which saved sheet has its overflow menu open, so only one is ever expanded.
     var savedSheetMenuId by remember { mutableStateOf<String?>(null) }
     var isDeletingSheet by remember { mutableStateOf(false) }
@@ -137,6 +144,19 @@ fun ExamsScreen(viewModel: ExamViewModel, onSettings: (() -> Unit)? = null) {
         state.sheets.firstOrNull { it.id == state.activeExamId }
     }
     val savedSheets = remember(state.sheets) { state.sheets.asReversed() }
+
+    // Retaking clears the finished attempt, then opens the same sheet again with
+    // its key, duration and marking rules intact.
+    val restartExam: (ExamSheet) -> Unit = { sheet ->
+        viewModel.restartExam(sheet) { result ->
+            if (result == ExamActionResult.Success) {
+                selectedExamSection = 1
+                takingSheet = ExamSheetOperations.restart(sheet)
+            } else {
+                scope.launch { snackbar.showSnackbar(result.toMessage()) }
+            }
+        }
+    }
 
     // The persisted deadline remains authoritative in the background. Refresh only
     // while the screen is resumed, avoiding a needless per-second coroutine wakeup.
@@ -372,20 +392,24 @@ Scaffold(
                                                             renameSheet = sheet
                                                         },
                                                     )
-                                                    DropdownMenuItem(
-                                                        text = {
-                                                            Text(
-                                                                if (sheet.scheduledDate == null) "زمان‌بندی" else "ویرایش تاریخ",
-                                                            )
-                                                        },
-                                                        leadingIcon = {
-                                                            Icon(Icons.Rounded.Event, contentDescription = null)
-                                                        },
-                                                        onClick = {
-                                                            savedSheetMenuId = null
-                                                            scheduleSheet = sheet
-                                                        },
-                                                    )
+                                                    // A finished exam is not scheduled again; it is
+                                                    // reviewed or taken again instead.
+                                                    if (!sheet.isCompleted) {
+                                                        DropdownMenuItem(
+                                                            text = {
+                                                                Text(
+                                                                    if (sheet.scheduledDate == null) "زمان‌بندی" else "ویرایش تاریخ",
+                                                                )
+                                                            },
+                                                            leadingIcon = {
+                                                                Icon(Icons.Rounded.Event, contentDescription = null)
+                                                            },
+                                                            onClick = {
+                                                                savedSheetMenuId = null
+                                                                scheduleSheet = sheet
+                                                            },
+                                                        )
+                                                    }
                                                     DropdownMenuItem(
                                                         text = { Text("ویرایش کلید پاسخ") },
                                                         leadingIcon = {
@@ -443,10 +467,14 @@ Scaffold(
                                             style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
-                                        sheet.scheduledDate?.let { date ->
-                                            Text("زمان‌بندی: ${formatScheduledExamDate(date)}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                                        // A finished attempt shows its result instead of a schedule.
+                                        if (!sheet.isCompleted) {
+                                            sheet.scheduledDate?.let { date ->
+                                                Text("زمان‌بندی: ${formatScheduledExamDate(date)}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                                            }
                                         }
                                         if (sheet.isCompleted) {
+                                            val latestResult = orderedResults.firstOrNull { it.examId == sheet.id }
                                             Row(
                                                 horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
                                                 verticalAlignment = Alignment.CenterVertically,
@@ -463,6 +491,52 @@ Scaffold(
                                                     color = MaterialTheme.colorScheme.primary,
                                                     fontWeight = FontWeight.Bold,
                                                 )
+                                                latestResult?.percentage?.let { percentage ->
+                                                    Text(
+                                                        "آخرین نتیجه ${PersianDigits.toPersianDigits("${percentage.roundToInt()}٪")}",
+                                                        style = MaterialTheme.typography.labelMedium,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        fontWeight = FontWeight.Bold,
+                                                        maxLines = 1,
+                                                    )
+                                                }
+                                            }
+                                            // A finished exam can be read back question by
+                                            // question, or taken again with the same key.
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
+                                            ) {
+                                                Button(
+                                                    onClick = { reviewingSheet = sheet },
+                                                    modifier = Modifier
+                                                        .weight(1f)
+                                                        .height(44.dp)
+                                                        .semantics { contentDescription = "darsyar_exam_review_${sheet.id}" },
+                                                ) {
+                                                    Icon(
+                                                        imageVector = Icons.Rounded.Visibility,
+                                                        contentDescription = null,
+                                                        modifier = Modifier.size(17.dp),
+                                                    )
+                                                    Spacer(Modifier.width(6.dp))
+                                                    Text("بازبینی", fontWeight = FontWeight.Bold, maxLines = 1)
+                                                }
+                                                OutlinedButton(
+                                                    onClick = { restartExam(sheet) },
+                                                    modifier = Modifier
+                                                        .weight(1f)
+                                                        .height(44.dp)
+                                                        .semantics { contentDescription = "darsyar_exam_retake_${sheet.id}" },
+                                                ) {
+                                                    Icon(
+                                                        imageVector = Icons.Rounded.Replay,
+                                                        contentDescription = null,
+                                                        modifier = Modifier.size(17.dp),
+                                                    )
+                                                    Spacer(Modifier.width(6.dp))
+                                                    Text("آزمون دوباره", fontWeight = FontWeight.Bold, maxLines = 1)
+                                                }
                                             }
                                         } else {
                                             // Flutter's saved card uses a compact
@@ -510,6 +584,7 @@ Scaffold(
                             items(orderedResults, key = { it.id }) { result ->
                                 ExamHistoryResultCard(
                                     result = result,
+                                    onReview = { reviewingResult = result },
                                     onEditAnswerKey = { historicalResult = result },
                                 )
                             }
@@ -644,6 +719,37 @@ scheduleSheet?.let { sheet ->
     )
 }
 
+reviewingSheet?.let { sheet ->
+    ExamReviewDialog(
+        review = remember(sheet.id, sheet.answers, sheet.answerKey) {
+            ExamReviewOperations.from(sheet)
+        },
+        onDismiss = { reviewingSheet = null },
+        onRetake = {
+            reviewingSheet = null
+            restartExam(sheet)
+        },
+    )
+}
+
+reviewingResult?.let { result ->
+    // History rows keep their own answer and key snapshots, so they are reviewed
+    // from the result itself; a retake needs the sheet that produced them.
+    val linkedSheet = state.sheets.firstOrNull { it.id == result.examId }
+    ExamReviewDialog(
+        review = remember(result.id, result.answers, result.answerKey) {
+            ExamReviewOperations.from(result)
+        },
+        onDismiss = { reviewingResult = null },
+        onRetake = linkedSheet?.let { sheet ->
+            {
+                reviewingResult = null
+                restartExam(sheet)
+            }
+        },
+    )
+}
+
 
 }
 
@@ -709,7 +815,7 @@ private fun formatExamDuration(durationSeconds: Int): String {
 private fun historyTimestamp(value: String): Long =
     ExamHistoryDateTime.parseInstant(value)?.toEpochMilli() ?: 0L
 
-private fun formatHistoryDate(value: String): String {
+internal fun formatHistoryDate(value: String): String {
     val localDateTime = ExamHistoryDateTime.parseInstant(value)
         ?.atZone(ZoneId.systemDefault())
         ?: return value
@@ -753,6 +859,7 @@ private fun RenameExamDialog(
 @Composable
 private fun ExamHistoryResultCard(
     result: ExamResult,
+    onReview: () -> Unit,
     onEditAnswerKey: () -> Unit,
 ) {
     val hasScore = result.percentage != null
@@ -842,6 +949,20 @@ private fun ExamHistoryResultCard(
                     Icons.Rounded.RemoveCircleOutline,
                     "بی‌پاسخ: ${PersianDigits.format(result.unanswered)}",
                 )
+            }
+            TextButton(
+                onClick = onReview,
+                modifier = Modifier
+                    .align(Alignment.Start)
+                    .semantics { contentDescription = "darsyar_exam_review_result_${result.id}" },
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Visibility,
+                    contentDescription = null,
+                    modifier = Modifier.size(17.dp),
+                )
+                Spacer(Modifier.width(7.dp))
+                Text("بازبینی پاسخ‌ها")
             }
             // Flutter only offers key entry for results without a score.
             if (!hasScore) {
