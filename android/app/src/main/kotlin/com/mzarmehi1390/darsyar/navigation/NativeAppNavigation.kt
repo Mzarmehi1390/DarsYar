@@ -120,6 +120,10 @@ fun NativeAppNavigation(
     // hands every page the exact height its content must leave free at the end.
     val density = LocalDensity.current
     var pillOverlayHeight by remember { mutableStateOf(0.dp) }
+    // Read once in composition: SideEffect cannot touch composable insets.
+    val navBarInsetDp = with(density) {
+        WindowInsets.navigationBars.getBottom(density).toDp()
+    }
     val pageBottomClearance = if (pillOverlayHeight > 0.dp) {
         pillOverlayHeight + DarsYarTokens.pageBottomGap
     } else {
@@ -243,11 +247,9 @@ fun NativeAppNavigation(
                     },
             )
         } else {
-            SideEffect {
-                pillOverlayHeight = with(density) {
-                    WindowInsets.navigationBars.getBottom(density).toDp()
-                }
-            }
+            // WindowInsets.navigationBars is a composable property, so it is
+            // read here in composition and only the assignment runs in the effect.
+            SideEffect { pillOverlayHeight = navBarInsetDp }
         }
     }
 }
