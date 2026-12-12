@@ -33,7 +33,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableFloatStateOf
@@ -125,22 +124,44 @@ fun DarsYarSkeletonCard(height: Dp) {
 /**
  * Solid shared surface background. The supplied color is painted as-is,
  * including intentional tint alpha; there are no gradients, blur or sheen.
+ *
+ * Inside a modal every surface tone is flattened to the modal's own tone, so a
+ * nested card can never paint a second, lighter panel in the dialog.
  */
 @Composable
 fun Modifier.darsYarSurfaceBackground(
     shape: Shape,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+    containerColor: Color? = null,
     borderColor: Color? = null,
 ): Modifier {
     val resolvedBorder = borderColor ?: MaterialTheme.colorScheme.outlineVariant
+    val resolvedContainer = resolveSurfaceContainerColor(containerColor)
     return this
         .clip(shape)
-        .background(containerColor)
+        .background(resolvedContainer)
         .border(
             width = 0.8.dp,
             color = resolvedBorder.copy(alpha = resolvedBorder.alpha * 0.9f),
             shape = shape,
         )
+}
+
+/** The tone a surface paints with, flattened to the modal's tone inside a modal. */
+@Composable
+private fun resolveSurfaceContainerColor(requested: Color?): Color {
+    val scheme = MaterialTheme.colorScheme
+    val color = requested ?: scheme.surfaceContainerLow
+    val modalColor = LocalDarsYarModalSurfaceColor.current ?: return color
+    val surfaceTones = listOf(
+        scheme.surface,
+        scheme.surfaceVariant,
+        scheme.surfaceContainerLowest,
+        scheme.surfaceContainerLow,
+        scheme.surfaceContainer,
+        scheme.surfaceContainerHigh,
+        scheme.surfaceContainerHighest,
+    )
+    return if (surfaceTones.any { it == color }) modalColor else color
 }
 
 /**
@@ -336,27 +357,6 @@ fun DarsYarBackAction(onClick: () -> Unit) {
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(20.dp),
         )
-    }
-}
-
-@Composable
-fun DarsYarDialogSurface(
-    modifier: Modifier = Modifier,
-    content: @Composable BoxScope.() -> Unit,
-) {
-    val shape = RoundedCornerShape(DarsYarTokens.dialogCornerRadius)
-    Surface(
-        modifier = modifier.darsYarSurfaceBackground(
-            shape = shape,
-            // One muted, opaque tone across the whole modal—never a white inner panel.
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        ),
-        shape = shape,
-        color = Color.Transparent,
-        tonalElevation = 0.dp,
-        shadowElevation = 8.dp,
-    ) {
-        Box(Modifier.fillMaxWidth(), content = content)
     }
 }
 

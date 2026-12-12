@@ -9,9 +9,11 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -66,6 +68,20 @@ class NativeNavigationSmokeTest {
             .performScrollToNode(hasText("پاسخ‌برگ آزمون"))
         composeRule.onNode(hasText("پاسخ‌برگ آزمون") and hasClickAction()).performClick()
         composeRule.onAllNodesWithText("پاسخ‌برگ آزمون").assertCountEquals(1)
+    }
+
+    @Test
+    fun bottomBarSitsOnTheScreenEdgesAsOneSolidBar() {
+        waitForNavigation()
+
+        val bar = composeRule.onNodeWithTag("darsyar_bottom_navigation").fetchSemanticsNode()
+        val root = composeRule.onRoot().fetchSemanticsNode()
+
+        // Edge to edge: the bar covers the full width, so no page content shows
+        // beside it, and it reaches the bottom edge, so nothing shows beneath it.
+        assertEquals(root.size.width.toFloat(), bar.size.width.toFloat(), 1f)
+        assertEquals(0f, bar.positionInRoot.left, 1f)
+        assertEquals(root.size.height.toFloat(), bar.positionInRoot.bottom, 1f)
     }
 
     private fun waitForNavigation() {

@@ -43,7 +43,7 @@ object DarsYarTokens {
     /**
      * Room a scrolling page keeps after its last card, on top of the measured
      * navigation overlay, so the page ends with the same breathing space
-     * Flutter's list padding reserves. The shell measures the floating pill and
+     * Flutter's list padding reserves. The shell measures the bottom bar and
      * provides the live total through `darsYarPageBottomClearance()`.
      */
     val pageBottomGap = 32.dp
@@ -85,18 +85,19 @@ object DarsYarTokens {
     val segmentedControlCornerRadius = 18.dp
     val segmentedControlIndicatorRadius = 14.dp
     val segmentedControlInset = 4.dp
-    /** Floating navigation pill geometry, kept compact like Flutter's tab bar. */
-    val navigationPillHorizontalInset = 14.dp
-    val navigationPillVerticalMargin = 6.dp
-    val navigationPillContentPadding = 5.dp
-    val navigationPillTabVerticalPadding = 4.dp
-    val navigationPillIconWellSize = 28.dp
-    val navigationPillIconSize = 20.dp
-    val navigationPillCornerRadius = 22.dp
-    val navigationPillTabCornerRadius = 14.dp
-    val navigationPillIconWellCornerRadius = 11.dp
-    val navigationPillLabelSize = 10.sp
+    /** Bottom navigation bar: one solid bar attached to the bottom edge. */
+    val bottomBarHorizontalPadding = 6.dp
+    val bottomBarVerticalPadding = 4.dp
+    val bottomBarItemSpacing = 2.dp
+    val bottomBarItemCornerRadius = 16.dp
+    val bottomBarItemVerticalPadding = 6.dp
+    val bottomBarIconSize = 22.dp
+    val bottomBarLabelSize = 11.sp
+    val bottomBarLabelLineHeight = 13.sp
     /** Shared dialog content and action layout metrics. */
+    val dialogScreenMargin = 20.dp
+    val dialogScreenVerticalMargin = 16.dp
+    val dialogElevation = 10.dp
     val dialogContentPadding = 24.dp
     val dialogContentSpacing = 16.dp
     val dialogActionSpacing = 8.dp

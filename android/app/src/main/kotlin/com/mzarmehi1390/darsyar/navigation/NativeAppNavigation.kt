@@ -2,73 +2,54 @@ package com.mzarmehi1390.darsyar.navigation
 
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.FactCheck
 import androidx.compose.material.icons.rounded.GridView
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mzarmehi1390.darsyar.data.AppBackupSettingsGateway
 import com.mzarmehi1390.darsyar.core.datastore.DarsYarPreferencesRepository
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarBackdrop
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarBottomBar
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarBottomBarItem
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarMotion
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
 import com.mzarmehi1390.darsyar.core.designsystem.LocalDarsYarAnimationsEnabled
 import com.mzarmehi1390.darsyar.core.designsystem.LocalDarsYarPageBottomClearance
-import com.mzarmehi1390.darsyar.core.designsystem.darsYarSurfaceBackground
 import com.mzarmehi1390.darsyar.features.dashboard.presentation.DashboardActionResult
 import com.mzarmehi1390.darsyar.features.dashboard.presentation.DashboardScreen
 import com.mzarmehi1390.darsyar.features.dashboard.presentation.DashboardUiState
@@ -106,7 +87,7 @@ fun NativeAppNavigation(
     }
 
     // The three primary tabs match Flutter's main study destinations. Settings
-    // is a header action instead of a bottom-tab destination.
+    // is a header action instead of a bottom-bar destination.
     val destinations = listOf(
         AppDestination("خانه", Icons.Rounded.GridView, currentDestination?.hasRoute(HomeRoute::class) == true) { navigateTo(HomeRoute) },
         AppDestination("برنامه‌ریزی", Icons.Rounded.CalendarMonth, currentDestination?.hasRoute(PlannerRoute::class) == true) { navigateTo(PlannerRoute) },
@@ -114,16 +95,16 @@ fun NativeAppNavigation(
     )
 
     val animationsEnabled = LocalDarsYarAnimationsEnabled.current
-    // The pill floats over the scrolling pages, so the shell measures it and
-    // hands every page the exact height its content must leave free at the end.
+    // The bar is opaque and owns the gesture area below it, so the shell
+    // measures it and hands every page the exact height to leave free at the end.
     val density = LocalDensity.current
-    var pillOverlayHeight by remember { mutableStateOf(0.dp) }
+    var barHeight by remember { mutableStateOf(0.dp) }
     // Read once in composition: SideEffect cannot touch composable insets.
     val navBarInsetDp = with(density) {
         WindowInsets.navigationBars.getBottom(density).toDp()
     }
-    val pageBottomClearance = if (pillOverlayHeight > 0.dp) {
-        pillOverlayHeight + DarsYarTokens.pageBottomGap
+    val pageBottomClearance = if (barHeight > 0.dp) {
+        barHeight + DarsYarTokens.pageBottomGap
     } else {
         DarsYarTokens.pageBottomClearance
     }
@@ -133,8 +114,9 @@ fun NativeAppNavigation(
             // The backdrop paints once behind the whole shell, like Flutter's
             // GlassAmbientBackground.
             DarsYarBackdrop()
-            // Let route content extend behind the pill. Consume the bottom system inset
-            // instead of reserving it above the overlay; scroll pages add their own end clearance.
+            // Let route content extend behind the bar. The bottom system inset is
+            // consumed here because the bar fills it; scroll pages add their own
+            // end clearance.
             NavHost(
                 navController,
                 startDestination = HomeRoute,
@@ -188,201 +170,77 @@ fun NativeAppNavigation(
                     }
                 },
             ) {
-            composable<HomeRoute> {
-                val plannerViewModel: PlannerViewModel = hiltViewModel()
-                val plannerState by plannerViewModel.uiState.collectAsStateWithLifecycle()
-                DashboardScreen(
-                    state = DashboardUiState(
-                        tasks = plannerState.tasks,
-                        isLoading = plannerState.isLoading,
-                        errorMessage = plannerState.errorMessage,
-                    ),
-                    onPlanner = { navigateTo(PlannerRoute) },
-                    onExams = { navigateTo(ExamsRoute) },
-                    onToggleTask = plannerViewModel::toggleTask,
-                    onSaveTask = { task, callback ->
-                        plannerViewModel.saveTask(task) { callback(it.toDashboardActionResult()) }
-                    },
-                    onDeleteTask = { id, callback ->
-                        plannerViewModel.deleteTask(id) { callback(it.toDashboardActionResult()) }
-                    },
-                    onSettings = ::navigateToSettings,
-                )
-            }
-            composable<PlannerRoute> {
-                val viewModel: PlannerViewModel = hiltViewModel()
-                PlannerScreen(
-                    viewModel,
-                    onSettings = ::navigateToSettings,
-                )
-            }
-            composable<ExamsRoute> {
-                val viewModel: ExamViewModel = hiltViewModel()
-                ExamsScreen(viewModel, onSettings = ::navigateToSettings)
-            }
-            composable<SettingsRoute> {
-                BackupSettingsScreen(
-                    gateway = backupSettingsGateway,
-                    preferencesRepository = preferencesRepository,
-                    onBack = { navController.popBackStack() },
-                )
-            }
-        }
-        // Settings is a pushed page, not a tab: like Flutter, it shows without
-        // the bottom tab bar and its content clears only the gesture area.
-        val showPill = currentDestination?.hasRoute(HomeRoute::class) == true ||
-            currentDestination?.hasRoute(PlannerRoute::class) == true ||
-            currentDestination?.hasRoute(ExamsRoute::class) == true
-        if (showPill) {
-            DarsYarNavigationPill(
-                destinations,
-                Modifier
-                    .align(Alignment.BottomCenter)
-                    .onSizeChanged { size ->
-                        // Includes the pill, its margins and the gesture-bar strip
-                        // below it, which is what the pages have to clear.
-                        pillOverlayHeight = with(density) { size.height.toDp() }
-                    },
-            )
-        } else {
-            // WindowInsets.navigationBars is a composable property, so it is
-            // read here in composition and only the assignment runs in the effect.
-            SideEffect { pillOverlayHeight = navBarInsetDp }
-        }
-    }
-}
-}
-
-/**
- * Detached, rounded tab bar — one solid neumorphic card, nothing layered behind
- * it: the column reserves the gesture-bar inset and a bottom margin inside its
- * own measured height, so pages end above the whole block and no content ever
- * peeks through a gap under the pill.
- */
-@Composable
-private fun DarsYarNavigationPill(
-    destinations: List<AppDestination>,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .windowInsetsPadding(WindowInsets.navigationBars)
-            .padding(
-                start = DarsYarTokens.navigationPillHorizontalInset,
-                end = DarsYarTokens.navigationPillHorizontalInset,
-                bottom = DarsYarTokens.navigationPillVerticalMargin,
-            ),
-    ) {
-        val pillShape = RoundedCornerShape(DarsYarTokens.navigationPillCornerRadius)
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag("darsyar_bottom_navigation")
-                .darsYarSurfaceBackground(
-                    shape = pillShape,
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                ),
-            shape = pillShape,
-            color = Color.Transparent,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-            tonalElevation = 0.dp,
-            shadowElevation = 3.dp,
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(
-                        horizontal = DarsYarTokens.navigationPillContentPadding,
-                        vertical = DarsYarTokens.navigationPillTabVerticalPadding,
-                    ),
-                horizontalArrangement = Arrangement.spacedBy(2.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                destinations.forEach { destination ->
-                    DestinationTab(destination, Modifier.weight(1f))
+                composable<HomeRoute> {
+                    val plannerViewModel: PlannerViewModel = hiltViewModel()
+                    val plannerState by plannerViewModel.uiState.collectAsStateWithLifecycle()
+                    DashboardScreen(
+                        state = DashboardUiState(
+                            tasks = plannerState.tasks,
+                            isLoading = plannerState.isLoading,
+                            errorMessage = plannerState.errorMessage,
+                        ),
+                        onPlanner = { navigateTo(PlannerRoute) },
+                        onExams = { navigateTo(ExamsRoute) },
+                        onToggleTask = plannerViewModel::toggleTask,
+                        onSaveTask = { task, callback ->
+                            plannerViewModel.saveTask(task) { callback(it.toDashboardActionResult()) }
+                        },
+                        onDeleteTask = { id, callback ->
+                            plannerViewModel.deleteTask(id) { callback(it.toDashboardActionResult()) }
+                        },
+                        onSettings = ::navigateToSettings,
+                    )
+                }
+                composable<PlannerRoute> {
+                    val viewModel: PlannerViewModel = hiltViewModel()
+                    PlannerScreen(
+                        viewModel,
+                        onSettings = ::navigateToSettings,
+                    )
+                }
+                composable<ExamsRoute> {
+                    val viewModel: ExamViewModel = hiltViewModel()
+                    ExamsScreen(viewModel, onSettings = ::navigateToSettings)
+                }
+                composable<SettingsRoute> {
+                    BackupSettingsScreen(
+                        gateway = backupSettingsGateway,
+                        preferencesRepository = preferencesRepository,
+                        onBack = { navController.popBackStack() },
+                    )
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun DestinationTab(destination: AppDestination, modifier: Modifier = Modifier) {
-    val primary = MaterialTheme.colorScheme.primary
-    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val contentColor by animateColorAsState(
-        targetValue = if (destination.selected) primary else MaterialTheme.colorScheme.onSurfaceVariant,
-        animationSpec = DarsYarMotion.springSpec(),
-        label = "navigation-tab-tint",
-    )
-    val tabBackground by animateColorAsState(
-        targetValue = if (destination.selected) primary.copy(alpha = 0.12f) else Color.Transparent,
-        animationSpec = DarsYarMotion.springSpec(),
-        label = "navigation-tab-background",
-    )
-    val iconScale by animateFloatAsState(
-        targetValue = if (destination.selected) 1.06f else 1f,
-        animationSpec = DarsYarMotion.springSpec(),
-        label = "navigation-tab-icon-scale",
-    )
-    val iconWellAlpha by animateFloatAsState(
-        targetValue = if (destination.selected) 1f else 0f,
-        animationSpec = DarsYarMotion.springSpec(),
-        label = "navigation-tab-icon-well",
-    )
-    val iconWellShape = RoundedCornerShape(DarsYarTokens.navigationPillIconWellCornerRadius)
-
-    Column(
-        modifier = modifier
-            .clip(RoundedCornerShape(DarsYarTokens.navigationPillTabCornerRadius))
-            .background(tabBackground)
-            .selectable(
-                selected = destination.selected,
-                role = Role.Tab,
-                onClick = destination.onClick,
-            )
-            .padding(vertical = DarsYarTokens.navigationPillTabVerticalPadding),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(1.dp),
-    ) {
-        Box(
-            modifier = Modifier.size(DarsYarTokens.navigationPillIconWellSize),
-            contentAlignment = Alignment.Center,
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(DarsYarTokens.navigationPillIconWellSize)
-                    .graphicsLayer {
-                        alpha = iconWellAlpha
-                        scaleX = iconScale
-                        scaleY = iconScale
+            // Settings is a pushed page, not a tab: like Flutter, it shows without
+            // the bottom bar and its content clears only the gesture area.
+            val showBar = currentDestination?.hasRoute(HomeRoute::class) == true ||
+                currentDestination?.hasRoute(PlannerRoute::class) == true ||
+                currentDestination?.hasRoute(ExamsRoute::class) == true
+            if (showBar) {
+                DarsYarBottomBar(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .testTag("darsyar_bottom_navigation")
+                        .onSizeChanged { size ->
+                            // Includes the gesture-bar strip the bar fills itself,
+                            // which is exactly what the pages have to clear.
+                            barHeight = with(density) { size.height.toDp() }
+                        },
+                ) {
+                    destinations.forEach { destination ->
+                        DarsYarBottomBarItem(
+                            label = destination.label,
+                            icon = destination.icon,
+                            selected = destination.selected,
+                            onClick = destination.onClick,
+                        )
                     }
-                    .darsYarSurfaceBackground(
-                        shape = iconWellShape,
-                        containerColor = primary.copy(alpha = if (dark) 0.22f else 0.16f),
-                        borderColor = primary.copy(alpha = 0.32f),
-                    ),
-            )
-            Icon(
-                imageVector = destination.icon,
-                contentDescription = null,
-                tint = contentColor,
-                modifier = Modifier.size(DarsYarTokens.navigationPillIconSize).graphicsLayer {
-                    scaleX = iconScale
-                    scaleY = iconScale
-                },
-            )
+                }
+            } else {
+                // WindowInsets.navigationBars is a composable property, so it is
+                // read in composition and only the assignment runs in the effect.
+                SideEffect { barHeight = navBarInsetDp }
+            }
         }
-        Text(
-            text = destination.label,
-            color = contentColor,
-            fontSize = DarsYarTokens.navigationPillLabelSize,
-            lineHeight = 13.sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.labelSmall,
-        )
     }
 }
 
