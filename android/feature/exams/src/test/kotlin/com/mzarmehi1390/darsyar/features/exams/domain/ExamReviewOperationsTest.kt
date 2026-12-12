@@ -41,7 +41,8 @@ class ExamReviewOperationsTest {
         assertEquals(1, review.score.wrong)
         assertEquals(2, review.score.unanswered)
         assertEquals(3, review.score.keyedQuestions)
-        assertEquals(0.0, review.score.percentage ?: -1.0, 0.001)
+        // One correct answer out of three keyed questions.
+        assertEquals(100.0 / 3.0, review.score.percentage ?: -1.0, 0.001)
     }
 
     @Test
@@ -92,7 +93,8 @@ class ExamReviewOperationsTest {
         assertNull(review.score.percentage)
         assertEquals(0, review.score.keyedQuestions)
         assertTrue(review.questions.all { it.status == ExamReviewStatus.AwaitingKey })
-        assertEquals(2, review.score.unanswered)
+        assertEquals(0, review.score.unanswered)
+        assertEquals(2, review.questions.count { it.answer != null })
     }
 
     @Test
