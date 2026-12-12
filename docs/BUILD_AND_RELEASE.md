@@ -15,8 +15,8 @@ The native Android Gradle project is rooted at `android/`. The legacy Flutter so
 | minSdk | 23 (Android 6.0) |
 | compileSdk | 37 |
 | targetSdk | 36 |
-| versionCode | 2 |
-| versionName | 1.1.0 |
+| versionCode | 3 |
+| versionName | 1.2.0 |
 | JDK | 17 |
 | Gradle | 9.6.0 |
 | Android Gradle Plugin | 9.5.0 |
@@ -47,9 +47,29 @@ Two workflows gate this branch:
 
 `.github/workflows/android-fast-ci.yml` runs the feature-boundary script, `:app:assembleDebug`, `:app:assembleRelease`, `:app:compileDebugAndroidTestKotlin`, `:macrobenchmark:assembleDebug`, all unit tests and Lint. The release build there is a validation artifact signed with the debug keystore and unminified; it is uploaded as `darsyar-native-release-validation` for hands-on review and is not distributable.
 
-`.github/workflows/android-native-ci.yml` (Full CI) repeats the build, unit tests and Lint, then enables KVM and runs `:app:connectedDebugAndroidTest` and `:macrobenchmark:connectedCheck` on an API 35 emulator, annotates JUnit failures, uploads emulator diagnostics, verifies the committed Room schema snapshots and uploads the debug APK.
+`.github/workflows/android-native-ci.yml` (Full CI) repeats the build, unit tests and Lint, then enables KVM and runs `:app:connectedDebugAndroidTest` and `:macrobenchmark:connectedCheck` on an API 35 emulator, annotates JUnit failures, uploads emulator diagnostics, verifies the committed Room schema snapshots and uploads the debug APK. It builds the release APK and AAB too, so a green run always leaves the release artifact `darsyar-native-release`.
+
+`.github/workflows/android-release.yml` builds the installable release on demand or for a `v*` tag and publishes a GitHub release when a tag is given; it retries only dependency downloads. See Release build below.
 
 The old Flutter CI remains on main and is not evidence of native build health.
+
+## Release build (APK and AAB)
+
+`.github/workflows/android-release.yml` produces the installable native release.
+
+1. In the repository's Actions tab select **Native Android Release** and press
+   **Run workflow**. Enter a tag such as `v1.2.0` to also publish a GitHub
+   release with the files attached; leave it empty to only upload the artifacts.
+   Pushing a `v*` tag builds and publishes the release as well.
+2. The run uploads one artifact, `darsyar-native-release`, holding
+   `app-release.apk`, `app-release.aab` and `mapping.txt`. Keep the mapping file:
+   the release build is shrunk with R8, and a crash report can only be read back
+   with it.
+3. Download the artifact, unzip it on the phone and open the APK to install it.
+
+The workflow retries only dependency downloads, because Maven Central and Google
+Maven answer `429 Too Many Requests` on busy days; a compile, test, lint or
+shrink failure stops the run instead of being retried.
 
 ## Signing and in-place upgrade risk
 
@@ -65,11 +85,21 @@ variables and creates a `release` signing config only when all of them are prese
 | `DARSHYAR_KEY_ALIAS` | key alias inside the keystore |
 | `DARSHYAR_KEY_PASSWORD` | key password |
 
-With them set, `gradle :app:assembleRelease` and `gradle :app:bundleRelease`
+For the release workflow the same identity is supplied as repository secrets:
+`DARSHYAR_KEYSTORE_BASE64` (the keystore itself, base64 encoded),
+`DARSHYAR_KEYSTORE_PASSWORD`, `DARSHYAR_KEY_ALIAS` and `DARSHYAR_KEY_PASSWORD`.
+Without them the workflow still builds and uploads the APK, but it is signed with
+the debug key and the run prints a warning, so it can only be installed after the
+old app is removed.
+
+When the release APK has a different signing identity than the installed Flutter
+build, Android refuses the update. Keep the data: in the installed app open
+«تنظیمات» → «ساخت نسخهٔ پشتیبان», copy the JSON somewhere safe, uninstall the
+app, install the release APK and restore the JSON from «بازیابی از فایل».
+
+With all of them set, `gradle :app:assembleRelease` and `gradle :app:bundleRelease`
 produce a build that can replace the published app in place, provided
-`versionCode` is above the published one. Without them the same tasks still run
-and produce the debug-signed validation artifact, which cannot replace a
-store-signed install. Never commit the keystore or its passwords.
+`versionCode` is above the published one.
 
 ## Release checklist
 

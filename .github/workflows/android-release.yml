@@ -1,0 +1,136 @@
+name: Native Android Release
+
+# Builds the installable native (Kotlin) release: an APK for direct install and
+# an AAB for store uploads. Run it from Actions → Native Android Release → Run
+# workflow, or push a v* tag. See docs/BUILD_AND_RELEASE.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "GitHub release tag, for example v1.2.0. Leave empty to build and upload the artifacts only."
+        required: false
+        default: ""
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build the release APK and AAB
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle 9.6
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.6.0"
+
+      - name: Install Android SDK packages
+        shell: bash
+        run: |
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          test -x "$SDKMANAGER"
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses
+          set -o pipefail
+          "$SDKMANAGER" --install "platforms;android-37.0" "build-tools;37.0.0" "platform-tools"
+
+      - name: Prepare the release signing identity
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.DARSHYAR_KEYSTORE_BASE64 }}
+        run: |
+          # The keystore itself is never committed. With this secret plus the
+          # three signing secrets the build reproduces the published app's signing
+          # identity and can replace it in place; without it the release build
+          # falls back to the debug key and is only for testing.
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::warning title=Testing-only release APK::DARSHYAR_KEYSTORE_BASE64 is not set, so this build is signed with the Android debug key and cannot replace an installed release app. See docs/BUILD_AND_RELEASE.md."
+            exit 0
+          fi
+          KEYSTORE="$RUNNER_TEMP/darshyar-release.keystore"
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE"
+          {
+            echo "DARSHYAR_KEYSTORE_PATH=$KEYSTORE"
+            echo "DARSHYAR_KEYSTORE_PASSWORD=${{ secrets.DARSHYAR_KEYSTORE_PASSWORD }}"
+            echo "DARSHYAR_KEY_ALIAS=${{ secrets.DARSHYAR_KEY_ALIAS }}"
+            echo "DARSHYAR_KEY_PASSWORD=${{ secrets.DARSHYAR_KEY_PASSWORD }}"
+          } >> "$GITHUB_ENV"
+
+      - name: Build the release APK and AAB
+        working-directory: android
+        shell: bash
+        run: |
+          set -o pipefail
+          # Maven Central and Google Maven sometimes answer 429 during a release
+          # run; only dependency-download failures are retried, never a real
+          # compile, test, lint or shrink failure.
+          for attempt in 1 2 3; do
+            if gradle --no-daemon --max-workers=4 --stacktrace --console=plain \
+                :app:assembleRelease :app:bundleRelease 2>&1 | tee /tmp/gradle-release.log; then
+              exit 0
+            fi
+            if ! grep -Eq 'Could not (resolve|GET|download)|429|Read timed out|Connection reset' /tmp/gradle-release.log; then
+              echo "The release build failed for a reason other than a dependency download."
+              exit 1
+            fi
+            echo "Dependency download failed on attempt ${attempt}; retrying in 20 seconds."
+            sleep 20
+          done
+          echo "Dependency downloads kept failing; see /tmp/gradle-release.log."
+          exit 1
+
+      - name: Report the signing identity
+        shell: bash
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          test -f "$APK"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          CERTIFICATE="$("$APKSIGNER" verify --print-certs "$APK" | grep -m1 'certificate DN' || true)"
+          echo "$CERTIFICATE"
+          if echo "$CERTIFICATE" | grep -qi 'Android Debug'; then
+            echo "::warning title=Debug-signed APK::This release APK is signed with the Android debug key. Add the DARSHYAR_KEYSTORE_BASE64 and signing secrets to build the installable release."
+          fi
+          ls -lh "$APK" android/app/build/outputs/bundle/release/app-release.aab
+
+      - name: Upload the release APK and AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: darsyar-native-release
+          path: |
+            android/app/build/outputs/apk/release/app-release.apk
+            android/app/build/outputs/bundle/release/app-release.aab
+            android/app/build/outputs/mapping/release/mapping.txt
+          if-no-files-found: error
+
+      - name: Publish the GitHub release
+        if: startsWith(github.ref, 'refs/tags/') || inputs.tag != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ inputs.tag }}"
+          if [ -z "$TAG" ]; then
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          VERSION="$(grep -m1 'versionName' android/app/build.gradle.kts | cut -d'"' -f2)"
+          gh release create "$TAG" \
+            "android/app/build/outputs/apk/release/app-release.apk#DarsYar-${TAG}-release.apk" \
+            "android/app/build/outputs/bundle/release/app-release.aab#DarsYar-${TAG}-release.aab" \
+            --title "درس‌یار ${TAG}" \
+            --notes "نسخهٔ نیتیو کاتلین درس‌یار ${TAG} (versionName ${VERSION})."
