@@ -81,14 +81,14 @@ a chat. Only three repository secrets are needed:
 
 1. In the repository open **Settings → Secrets and variables → Actions → New
    repository secret** and add the three values yourself, in the browser. Both name
-   styles are accepted, so a secret created without the `DARSHYAR_` prefix keeps
+   styles are accepted, so a secret created without the `DARSYAR_` prefix keeps
    working:
 
    | Value | Accepted secret names | Example |
    |---|---|---|
-   | store password | `DARSHYAR_KEYSTORE_PASSWORD`, `KEYSTORE_PASSWORD` | a strong new password, at least 6 characters |
-   | key alias | `DARSHYAR_KEY_ALIAS`, `KEY_ALIAS` | `darsyar` |
-   | key password | `DARSHYAR_KEY_PASSWORD`, `KEY_PASSWORD` | usually the same as the store password |
+   | store password | `DARSYAR_KEYSTORE_PASSWORD`, `DARSHYAR_KEYSTORE_PASSWORD`, `KEYSTORE_PASSWORD` | a strong new password, at least 6 characters |
+   | key alias | `DARSYAR_KEY_ALIAS`, `DARSHYAR_KEY_ALIAS`, `KEY_ALIAS` | `darsyar` |
+   | key password | `DARSYAR_KEY_PASSWORD`, `DARSHYAR_KEY_PASSWORD`, `KEY_PASSWORD` | usually the same as the store password |
 
 2. Start a release build (see Release build below). On its first run with those
    three secrets it creates `darshyar-release.keystore`, prints only its
@@ -101,8 +101,9 @@ a chat. Only three repository secrets are needed:
 
 Every later release run downloads the keystore from the draft release and reads
 the passwords from the secrets, so neither the file nor a password lives in the
-project. `DARSHYAR_KEYSTORE_BASE64` or `KEYSTORE_BASE64` is only needed when the
-keystore is supplied as a secret instead of the draft release.
+project. `DARSYAR_KEYSTORE_BASE64`, `DARSHYAR_KEYSTORE_BASE64` or
+`KEYSTORE_BASE64` is only needed when the keystore is supplied as a secret
+instead of the draft release.
 
 The first step of the run, **Check the signing secrets**, names exactly which of
 the three values it did not receive and stops there instead of quietly building
@@ -118,17 +119,18 @@ variables and creates a `release` signing config only when all of them are prese
 
 | Variable | Value |
 |---|---|
-| `DARSHYAR_KEYSTORE_PATH` | keystore file, relative to `android/` or absolute |
-| `DARSHYAR_KEYSTORE_PASSWORD` | store password |
-| `DARSHYAR_KEY_ALIAS` | key alias inside the keystore |
-| `DARSHYAR_KEY_PASSWORD` | key password |
+| `DARSYAR_KEYSTORE_PATH` | keystore file, relative to `android/` or absolute |
+| `DARSYAR_KEYSTORE_PASSWORD` | store password |
+| `DARSYAR_KEY_ALIAS` | key alias inside the keystore |
+| `DARSYAR_KEY_PASSWORD` | key password |
+
+The `DARSHYAR_` spelling of each name is still read as a fallback.
 
 For the release workflow the same identity is supplied as repository secrets:
-`DARSHYAR_KEYSTORE_BASE64` (the keystore itself, base64 encoded),
-`DARSHYAR_KEYSTORE_PASSWORD`, `DARSHYAR_KEY_ALIAS` and `DARSHYAR_KEY_PASSWORD`.
-Without them the workflow still builds and uploads the APK, but it is signed with
-the debug key and the run prints a warning, so it can only be installed after the
-old app is removed.
+`DARSYAR_KEYSTORE_PASSWORD`, `DARSYAR_KEY_ALIAS` and `DARSYAR_KEY_PASSWORD`,
+or `DARSHYAR_KEYSTORE_PASSWORD`, `DARSHYAR_KEY_ALIAS` and
+`DARSHYAR_KEY_PASSWORD`. Without them the run stops at its first step and names
+the value it did not receive, instead of quietly signing with the debug key.
 
 When the release APK has a different signing identity than the installed Flutter
 build, Android refuses the update. Keep the data: in the installed app open

@@ -61,32 +61,33 @@ jobs:
       - name: Check the signing secrets
         shell: bash
         env:
-          # The DARSHYAR_ names and the plain names are both accepted, so the
-          # secrets already created without the prefix keep working.
-          STORE_DARSHYAR: ${{ secrets.DARSHYAR_KEYSTORE_PASSWORD }}
+          # DARSYAR_ is the app's own spelling; DARSHYAR_ and the plain names
+          # are kept as synonyms so an earlier secret name still works.
+          STORE_DARSYAR: ${{ secrets.DARSYAR_KEYSTORE_PASSWORD }}
+          STORE_DARSHYAR_ALT: ${{ secrets.DARSHYAR_KEYSTORE_PASSWORD }}
           STORE_KEYSTORE: ${{ secrets.KEYSTORE_PASSWORD }}
-          STORE_PLAIN: ${{ secrets.STORE_PASSWORD }}
-          ALIAS_DARSHYAR: ${{ secrets.DARSHYAR_KEY_ALIAS }}
+          ALIAS_DARSYAR: ${{ secrets.DARSYAR_KEY_ALIAS }}
+          ALIAS_DARSHYAR_ALT: ${{ secrets.DARSHYAR_KEY_ALIAS }}
           ALIAS_PLAIN: ${{ secrets.KEY_ALIAS }}
-          ALIAS_SHORT: ${{ secrets.ALIAS }}
-          KEY_DARSHYAR: ${{ secrets.DARSHYAR_KEY_PASSWORD }}
+          KEY_DARSYAR: ${{ secrets.DARSYAR_KEY_PASSWORD }}
+          KEY_DARSHYAR_ALT: ${{ secrets.DARSHYAR_KEY_PASSWORD }}
           KEY_PLAIN: ${{ secrets.KEY_PASSWORD }}
-          STORE_VARIABLE: ${{ vars.DARSHYAR_KEYSTORE_PASSWORD }}
-          ALIAS_VARIABLE: ${{ vars.DARSHYAR_KEY_ALIAS }}
-          KEY_VARIABLE: ${{ vars.DARSHYAR_KEY_PASSWORD }}
+          STORE_VARIABLE: ${{ vars.DARSYAR_KEYSTORE_PASSWORD }}
+          ALIAS_VARIABLE: ${{ vars.DARSYAR_KEY_ALIAS }}
+          KEY_VARIABLE: ${{ vars.DARSYAR_KEY_PASSWORD }}
         run: |
-          STORE_PASSWORD="${STORE_DARSHYAR:-${STORE_KEYSTORE:-$STORE_PLAIN}}"
-          KEY_ALIAS="${ALIAS_DARSHYAR:-${ALIAS_PLAIN:-$ALIAS_SHORT}}"
-          KEY_PASSWORD="${KEY_DARSHYAR:-$KEY_PLAIN}"
+          STORE_PASSWORD="${STORE_DARSYAR:-${STORE_DARSHYAR_ALT:-${STORE_KEYSTORE:-$STORE_PLAIN}}}"
+          KEY_ALIAS="${ALIAS_DARSYAR:-${ALIAS_DARSHYAR_ALT:-${ALIAS_PLAIN}}}"
+          KEY_PASSWORD="${KEY_DARSYAR:-${KEY_DARSHYAR_ALT:-$KEY_PLAIN}}"
           missing=""
           if [ -z "$STORE_PASSWORD" ]; then
-            missing="$missing DARSHYAR_KEYSTORE_PASSWORD (or KEYSTORE_PASSWORD)"
+            missing="$missing DARSYAR_KEYSTORE_PASSWORD"
           fi
           if [ -z "$KEY_ALIAS" ]; then
-            missing="$missing DARSHYAR_KEY_ALIAS (or KEY_ALIAS)"
+            missing="$missing DARSYAR_KEY_ALIAS"
           fi
           if [ -z "$KEY_PASSWORD" ]; then
-            missing="$missing DARSHYAR_KEY_PASSWORD (or KEY_PASSWORD)"
+            missing="$missing DARSYAR_KEY_PASSWORD"
           fi
           if [ -n "$missing" ]; then
             # A value created on the Variables tab never reaches a secret.
@@ -100,14 +101,15 @@ jobs:
           echo "The signing secrets are available."
           # The later steps read the canonical names from the environment.
           {
-            echo "DARSHYAR_KEYSTORE_PASSWORD=$STORE_PASSWORD"
-            echo "DARSHYAR_KEY_ALIAS=$KEY_ALIAS"
-            echo "DARSHYAR_KEY_PASSWORD=$KEY_PASSWORD"
+            echo "DARSYAR_KEYSTORE_PASSWORD=$STORE_PASSWORD"
+            echo "DARSYAR_KEY_ALIAS=$KEY_ALIAS"
+            echo "DARSYAR_KEY_PASSWORD=$KEY_PASSWORD"
           } >> "$GITHUB_ENV"
 
       - name: Prepare the release signing identity
         shell: bash
         env:
+          KEYSTORE_BASE64_DARSYAR: ${{ secrets.DARSYAR_KEYSTORE_BASE64 }}
           KEYSTORE_BASE64_DARSHYAR: ${{ secrets.DARSHYAR_KEYSTORE_BASE64 }}
           KEYSTORE_BASE64_PLAIN: ${{ secrets.KEYSTORE_BASE64 }}
           GH_TOKEN: ${{ github.token }}
@@ -115,10 +117,10 @@ jobs:
           # The keystore is never committed. It is read from a repository secret
           # when one was pasted, otherwise from the draft release it is kept in,
           # and on the very first run it is created from the signing secrets.
-          KEYSTORE_BASE64="${KEYSTORE_BASE64_DARSHYAR:-$KEYSTORE_BASE64_PLAIN}"
-          STORE_PASSWORD="$DARSHYAR_KEYSTORE_PASSWORD"
-          KEY_ALIAS="$DARSHYAR_KEY_ALIAS"
-          KEY_PASSWORD="$DARSHYAR_KEY_PASSWORD"
+          KEYSTORE_BASE64="${KEYSTORE_BASE64_DARSYAR:-${KEYSTORE_BASE64_DARSHYAR:-$KEYSTORE_BASE64_PLAIN}}"
+          STORE_PASSWORD="$DARSYAR_KEYSTORE_PASSWORD"
+          KEY_ALIAS="$DARSYAR_KEY_ALIAS"
+          KEY_PASSWORD="$DARSYAR_KEY_PASSWORD"
           KEYSTORE="$RUNNER_TEMP/darshyar-release.keystore"
           if [ -n "$KEYSTORE_BASE64" ]; then
             printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE"
@@ -158,10 +160,10 @@ jobs:
               grep -E 'Alias name|Valid from|SHA256:' || true
           fi
           {
-            echo "DARSHYAR_KEYSTORE_PATH=$KEYSTORE"
-            echo "DARSHYAR_KEYSTORE_PASSWORD=$STORE_PASSWORD"
-            echo "DARSHYAR_KEY_ALIAS=$KEY_ALIAS"
-            echo "DARSHYAR_KEY_PASSWORD=$KEY_PASSWORD"
+            echo "DARSYAR_KEYSTORE_PATH=$KEYSTORE"
+            echo "DARSYAR_KEYSTORE_PASSWORD=$STORE_PASSWORD"
+            echo "DARSYAR_KEY_ALIAS=$KEY_ALIAS"
+            echo "DARSYAR_KEY_PASSWORD=$KEY_PASSWORD"
           } >> "$GITHUB_ENV"
 
       - name: Upload the signing keystore

@@ -26,12 +26,15 @@ android {
     signingConfigs {
         // Real release signing is supplied from the environment so that no
         // keystore or password is ever committed. With all four values present
-        // this config reproduces the published Flutter app's identity; without
-        // them the validation build keeps falling back to the debug key.
-        val keystorePath = System.getenv("DARSHYAR_KEYSTORE_PATH")
-        val keystorePassword = System.getenv("DARSHYAR_KEYSTORE_PASSWORD")
-        val keyAlias = System.getenv("DARSHYAR_KEY_ALIAS")
-        val keyPassword = System.getenv("DARSHYAR_KEY_PASSWORD")
+        // this config reproduces the published app's identity; without them the
+        // validation build keeps falling back to the debug key.
+        fun signingValue(name: String): String? =
+            System.getenv("DARSYAR_$name")?.takeIf { it.isNotBlank() }
+                ?: System.getenv("DARSHYAR_$name")?.takeIf { it.isNotBlank() }
+        val keystorePath = signingValue("KEYSTORE_PATH")
+        val keystorePassword = signingValue("KEYSTORE_PASSWORD")
+        val keyAlias = signingValue("KEY_ALIAS")
+        val keyPassword = signingValue("KEY_PASSWORD")
         if (keystorePath != null && keystorePassword != null && keyAlias != null && keyPassword != null) {
             create("release") {
                 storeFile = rootProject.file(keystorePath)
