@@ -54,22 +54,36 @@ jobs:
         shell: bash
         env:
           KEYSTORE_BASE64: ${{ secrets.DARSHYAR_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.DARSHYAR_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.DARSHYAR_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.DARSHYAR_KEY_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          # The keystore itself is never committed. With this secret plus the
-          # three signing secrets the build reproduces the published app's signing
-          # identity and can replace it in place; without it the release build
-          # falls back to the debug key and is only for testing.
-          if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "::warning title=Testing-only release APK::DARSHYAR_KEYSTORE_BASE64 is not set, so this build is signed with the Android debug key and cannot replace an installed release app. See docs/BUILD_AND_RELEASE.md."
+          # The keystore is never committed. It comes from the repository secret
+          # when one was pasted, otherwise from the draft release the signing key
+          # workflow keeps it in. With the keystore and the three signing secrets
+          # the build reproduces the published identity and can replace an
+          # installed app in place; without them it is only for testing.
+          KEYSTORE="$RUNNER_TEMP/darshyar-release.keystore"
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE"
+          else
+            gh release download darshyar-signing-key \
+              --pattern darshyar-release.keystore --dir "$RUNNER_TEMP" || true
+          fi
+          if [ ! -s "$KEYSTORE" ]; then
+            echo "::warning title=Testing-only release APK::No signing keystore was found. Run the «Native Android Signing Key» workflow once, or add DARSHYAR_KEYSTORE_BASE64. This build is signed with the Android debug key and cannot replace an installed release app."
             exit 0
           fi
-          KEYSTORE="$RUNNER_TEMP/darshyar-release.keystore"
-          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE"
+          if [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::warning title=Testing-only release APK::The keystore exists but DARSHYAR_KEYSTORE_PASSWORD, DARSHYAR_KEY_ALIAS or DARSHYAR_KEY_PASSWORD is missing, so this build falls back to the Android debug key."
+            exit 0
+          fi
           {
             echo "DARSHYAR_KEYSTORE_PATH=$KEYSTORE"
-            echo "DARSHYAR_KEYSTORE_PASSWORD=${{ secrets.DARSHYAR_KEYSTORE_PASSWORD }}"
-            echo "DARSHYAR_KEY_ALIAS=${{ secrets.DARSHYAR_KEY_ALIAS }}"
-            echo "DARSHYAR_KEY_PASSWORD=${{ secrets.DARSHYAR_KEY_PASSWORD }}"
+            echo "DARSHYAR_KEYSTORE_PASSWORD=$STORE_PASSWORD"
+            echo "DARSHYAR_KEY_ALIAS=$KEY_ALIAS"
+            echo "DARSHYAR_KEY_PASSWORD=$KEY_PASSWORD"
           } >> "$GITHUB_ENV"
 
       - name: Build the release APK and AAB

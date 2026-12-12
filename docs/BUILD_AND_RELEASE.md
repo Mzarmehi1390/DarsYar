@@ -47,9 +47,11 @@ Two workflows gate this branch:
 
 `.github/workflows/android-fast-ci.yml` runs the feature-boundary script, `:app:assembleDebug`, `:app:assembleRelease`, `:app:compileDebugAndroidTestKotlin`, `:macrobenchmark:assembleDebug`, all unit tests and Lint. The release build there is a validation artifact signed with the debug keystore and unminified; it is uploaded as `darsyar-native-release-validation` for hands-on review and is not distributable.
 
-`.github/workflows/android-native-ci.yml` (Full CI) repeats the build, unit tests and Lint, then enables KVM and runs `:app:connectedDebugAndroidTest` and `:macrobenchmark:connectedCheck` on an API 35 emulator, annotates JUnit failures, uploads emulator diagnostics, verifies the committed Room schema snapshots and uploads the debug APK. It builds the release APK and AAB too, so a green run always leaves the release artifact `darsyar-native-release`.
+`.github/workflows/android-native-ci.yml` (Full CI) repeats the build, unit tests and Lint, then enables KVM and runs `:app:connectedDebugAndroidTest` and `:macrobenchmark:connectedCheck` on an API 35 emulator, annotates JUnit failures, uploads emulator diagnostics, verifies the committed Room schema snapshots and uploads the debug APK. It builds the release APK and AAB too, so a green run always leaves the debug-signed validation artifact `darsyar-native-release-validation`.
 
 `.github/workflows/android-release.yml` builds the installable release on demand or for a `v*` tag and publishes a GitHub release when a tag is given; it retries only dependency downloads. See Release build below.
+
+`.github/workflows/android-signing-key.yml` creates the release keystore once from the signing secrets and keeps it in a draft release; see Create the signing key below.
 
 The old Flutter CI remains on main and is not evidence of native build health.
 
@@ -70,6 +72,33 @@ The old Flutter CI remains on main and is not evidence of native build health.
 The workflow retries only dependency downloads, because Maven Central and Google
 Maven answer `429 Too Many Requests` on busy days; a compile, test, lint or
 shrink failure stops the run instead of being retried.
+
+## Create the signing key (once)
+
+The keystore is never committed, and its passwords never enter the repository or
+a chat. Everything is created from repository secrets:
+
+1. In the repository open **Settings → Secrets and variables → Actions → New
+   repository secret** and add the three values yourself, in the browser:
+
+   | Secret | Value |
+   |---|---|
+   | `DARSHYAR_KEYSTORE_PASSWORD` | a strong new password, at least 6 characters |
+   | `DARSHYAR_KEY_ALIAS` | an alias for the key, for example `darsyar` |
+   | `DARSHYAR_KEY_PASSWORD` | the key password, usually the same as the store password |
+
+2. In **Actions** select **Native Android Signing Key** and press **Run
+   workflow**. It generates `darshyar-release.keystore`, prints only its
+   fingerprints, and attaches it to a draft GitHub release named
+   `darshyar-signing-key`, which only the repository owner can see.
+3. Download the artifact once and keep the keystore somewhere safe yourself. If
+   the draft release or a secret is ever lost, only that copy can still sign the
+   next update.
+
+Every following **Native Android Release** run downloads the keystore from that
+draft release and reads the passwords from the secrets, so neither the file nor a
+password lives in the project. `DARSHYAR_KEYSTORE_BASE64` is only needed when
+the keystore is supplied as a secret instead of the draft release.
 
 ## Signing and in-place upgrade risk
 
@@ -107,7 +136,7 @@ produce a build that can replace the published app in place, provided
 - [ ] Room v5 schema export is committed and matches generated output.
 - [ ] Fast CI and manually dispatched Full CI both pass on the final commit.
 - [ ] minSdk/targetSdk support policy confirmed.
-- [ ] Original release signing identity verified.
+- [ ] Signing key generated with «Native Android Signing Key» and a copy kept outside GitHub.
 - [ ] Migration from the last Flutter release tested on a device.
 - [ ] Backup export and restore tested end-to-end on a real Android device.
 - [ ] Release APK and AAB built and install-tested on supported Android versions.

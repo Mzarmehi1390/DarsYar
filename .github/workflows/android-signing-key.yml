@@ -1,0 +1,91 @@
+name: Native Android Signing Key
+
+# Creates the release signing keystore once and keeps it out of the repository.
+#
+# The passwords never pass through the repository, the build files or the chat:
+# this run reads them from repository secrets. The generated keystore is attached
+# to a draft release, which only the repository owner can see, and the release
+# workflow downloads it from there for every build.
+#
+# See docs/BUILD_AND_RELEASE.md.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    name: Generate and publish the release keystore
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Generate the release keystore
+        shell: bash
+        env:
+          STORE_PASSWORD: ${{ secrets.DARSHYAR_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.DARSHYAR_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.DARSHYAR_KEY_PASSWORD }}
+        run: |
+          set -o pipefail
+          if [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error title=Signing secrets are missing::Open Settings → Secrets and variables → Actions and add DARSHYAR_KEYSTORE_PASSWORD, DARSHYAR_KEY_ALIAS and DARSHYAR_KEY_PASSWORD first."
+            exit 1
+          fi
+          if [ ${#STORE_PASSWORD} -lt 6 ]; then
+            echo "::error title=Keystore password is too short::DARSHYAR_KEYSTORE_PASSWORD must be at least 6 characters."
+            exit 1
+          fi
+          KEYSTORE="$RUNNER_TEMP/darshyar-release.keystore"
+          KEYTOOL="$JAVA_HOME/bin/keytool"
+          test -x "$KEYTOOL"
+          "$KEYTOOL" -genkeypair -v \
+            -keystore "$KEYSTORE" \
+            -storetype JKS \
+            -storepass "$STORE_PASSWORD" \
+            -alias "$KEY_ALIAS" \
+            -keypass "$KEY_PASSWORD" \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=DarsYar, OU=DarsYar, O=DarsYar, L=Tehran, ST=Tehran, C=IR"
+          test -s "$KEYSTORE"
+          # Fingerprints identify this key without exposing it; compare them when a
+          # build has to be traced back to the keystore that signed it.
+          "$KEYTOOL" -list -v -keystore "$KEYSTORE" -storepass "$STORE_PASSWORD" |
+            grep -E 'Alias name|Valid from|SHA256:' || true
+
+      - name: Keep the keystore in a draft release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A draft release is invisible in the public release list, and the release
+          # workflow downloads the asset from it with the Actions token.
+          gh release delete darshyar-signing-key --yes --cleanup-tag || true
+          gh release create darshyar-signing-key \
+            "$RUNNER_TEMP/darshyar-release.keystore#darshyar-release.keystore" \
+            --draft \
+            --title "DarsYar signing key" \
+            --notes "Release signing keystore for درس‌یار. Keep this release as a draft: the Native Android Release workflow downloads the asset from here, and the passwords live in repository secrets."
+
+      - name: Upload the keystore as an artifact
+        uses: actions/upload-artifact@v4
+        with:
+          # Download it once and keep it somewhere safe yourself too: this artifact
+          # expires, and losing the key means the next build cannot replace the
+          # installed app.
+          name: darshyar-signing-key
+          path: ${{ runner.temp }}/darshyar-release.keystore
+          retention-days: 1
+          if-no-files-found: error

@@ -181,8 +181,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           # This build is signed with the debug key unless the release signing
-          # environment is supplied; see docs/BUILD_AND_RELEASE.md.
-          name: darsyar-native-release
+          # environment is supplied; the installable release comes from
+          # .github/workflows/android-release.yml.
+          name: darsyar-native-release-validation
           path: |
             android/app/build/outputs/apk/release/app-release.apk
             android/app/build/outputs/bundle/release/app-release.aab
