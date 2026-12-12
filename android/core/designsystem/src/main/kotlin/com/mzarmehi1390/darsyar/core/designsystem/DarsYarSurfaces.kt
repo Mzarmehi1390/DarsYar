@@ -26,13 +26,15 @@ fun DarsYarAlertDialog(
     confirmButton: @Composable () -> Unit,
     dismissButton: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    scrollBodyContent: Boolean = true,
 ) {
+    val bodyScrollState = rememberScrollState()
     BasicAlertDialog(onDismissRequest = onDismissRequest) {
         DarsYarDialogSurface(
             modifier = modifier.fillMaxWidth().widthIn(min = DarsYarTokens.dialogMinWidth, max = DarsYarTokens.dialogMaxWidth).heightIn(max = DarsYarTokens.dialogMaxHeight),
         ) {
-            // The title and actions stay visible; only the body scrolls, so long
-            // content can never push the dismiss and confirm buttons off-screen.
+            // The title and actions stay visible. Long text scrolls here by default;
+            // content with its own list can opt out to avoid nested scroll areas.
             Column(
                 modifier = Modifier.fillMaxWidth().padding(DarsYarTokens.dialogContentPadding),
                 verticalArrangement = Arrangement.spacedBy(DarsYarTokens.dialogContentSpacing),
@@ -41,7 +43,9 @@ fun DarsYarAlertDialog(
                 Column(
                     modifier = Modifier.fillMaxWidth()
                         .heightIn(max = DarsYarTokens.dialogBodyMaxHeight)
-                        .verticalScroll(rememberScrollState()),
+                        .then(
+                            if (scrollBodyContent) Modifier.verticalScroll(bodyScrollState) else Modifier,
+                        ),
                     verticalArrangement = Arrangement.spacedBy(DarsYarTokens.dialogContentSpacing),
                 ) {
                     text()

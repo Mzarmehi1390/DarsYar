@@ -36,10 +36,9 @@ import androidx.compose.ui.unit.sp
 /**
  * Segmented selector for top-level sections and preferences.
  *
- * One translucent track holds every choice, and a single tinted indicator slides
- * under the active segment, mirroring Flutter's `DarsYarGlassSegmentedControl`
- * instead of three independent buttons. Each segment exposes its own selected
- * state to accessibility and to instrumented tests.
+ * One solid track holds every choice, and a tinted indicator slides under the
+ * active segment instead of presenting three independent buttons. Each segment
+ * exposes its selected state to accessibility and instrumented tests.
  */
 @Composable
 fun DarsYarSegmentedControl(
@@ -79,9 +78,9 @@ fun DarsYarSegmentedControl(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(height)
-                .darsYarGlassBackground(
+                .darsYarSurfaceBackground(
                     shape = shape,
-                    containerColor = MaterialTheme.colorScheme.surface,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 ),
         ) {
             Box(Modifier.fillMaxSize().padding(inset)) {
@@ -90,10 +89,9 @@ fun DarsYarSegmentedControl(
                         .offset(x = indicatorOffset)
                         .width(segmentWidth)
                         .fillMaxHeight()
-                        .darsYarGlassBackground(
+                        .darsYarSurfaceBackground(
                             shape = indicatorShape,
                             containerColor = primary.copy(alpha = 0.12f),
-                            showSheen = false,
                         ),
                 )
                 Row(Modifier.fillMaxSize()) {

@@ -1436,6 +1436,8 @@ internal fun AnswerKeyDialog(
 
     DarsYarAlertDialog(
         onDismissRequest = { if (!isSaving) onDismiss() },
+        modifier = Modifier.testTag("darsyar_answer_key_dialog"),
+        scrollBodyContent = false,
         title = {
             Column(verticalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing)) {
                 Text("کلید پاسخ")

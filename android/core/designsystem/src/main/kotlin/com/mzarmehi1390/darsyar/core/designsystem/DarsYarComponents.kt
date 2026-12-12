@@ -10,7 +10,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -60,7 +59,7 @@ import androidx.compose.ui.unit.sp
 private fun isDarkPalette(): Boolean = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
 /**
- * Branded loading state for the pages' first data read: a pulsing glass icon
+ * Branded loading state for the pages' first data read: a pulsing accent icon
  * well with a small progress ring, over two quiet skeleton cards. One animated
  * alpha drives everything, so the wait screen costs no more than a spinner
  * while still reading as the app's own material instead of a bare spinner.
@@ -90,7 +89,7 @@ fun DarsYarLoadingPanel(modifier: Modifier = Modifier) {
         Box(
             modifier = Modifier
                 .size(56.dp)
-                .darsYarGlassBackground(
+                .darsYarSurfaceBackground(
                     shape = RoundedCornerShape(18.dp),
                     containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
                     borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.26f),
@@ -117,75 +116,26 @@ fun DarsYarSkeletonCard(height: Dp) {
             .fillMaxWidth()
             .height(height)
             .graphicsLayer { alpha = 0.55f }
-            .darsYarGlassBackground(
+            .darsYarSurfaceBackground(
                 shape = RoundedCornerShape(DarsYarTokens.compactCardCornerRadius),
-                showSheen = false,
             ),
     )
 }
 
 /**
- * The single app-wide surface finish: solid neumorphism.
- *
- * Every surface is opaque — no translucency, no backdrop show-through — and
- * reads as softly extruded thanks to two gradient edges: a light edge from the
- * top-start and a shaded edge towards the end-bottom, carved from the same
- * material as the backdrop. The optional sheen adds the soft top highlight that
- * gives controls their gel feel. All paints are static gradients computed once
- * per palette; no blur, capture or shader work is involved.
+ * Solid shared surface background. The supplied color is painted as-is,
+ * including intentional tint alpha; there are no gradients, blur or sheen.
  */
 @Composable
-fun Modifier.darsYarGlassBackground(
+fun Modifier.darsYarSurfaceBackground(
     shape: Shape,
-    containerColor: Color = MaterialTheme.colorScheme.surface,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
     borderColor: Color? = null,
-    showSheen: Boolean = true,
-    fillAlpha: Float? = null,
 ): Modifier {
-    val dark = isDarkPalette()
-    val scheme = MaterialTheme.colorScheme
-    val primary = scheme.primary
-    val resolvedBorder = borderColor ?: scheme.outlineVariant
-    val fill = remember(containerColor, fillAlpha, dark) {
-        val base = if (dark) 1f else 1f
-        containerColor.copy(alpha = fillAlpha ?: base)
-    }
-    val sheen = remember(containerColor, primary, dark, showSheen) {
-        if (showSheen) {
-            Brush.verticalGradient(
-                colorStops = arrayOf(
-                    0f to Color.White.copy(alpha = if (dark) 0.07f else 0.55f),
-                    0.18f to primary.copy(alpha = if (dark) 0.02f else 0.03f),
-                    1f to Color.Transparent,
-                ),
-            )
-        } else {
-            null
-        }
-    }
-    // Neumorphic dual edge: light from the top-start, shade towards the end-bottom.
-    val edgeBrush = remember(dark, scheme.background) {
-        Brush.linearGradient(
-            colorStops = if (dark) {
-                arrayOf(
-                    0f to DarsYarTokens.darkEdgeLight.copy(alpha = 0.09f),
-                    0.6f to Color.Transparent,
-                    1f to DarsYarTokens.darkEdgeShadow.copy(alpha = 0.30f),
-                )
-            } else {
-                arrayOf(
-                    0f to DarsYarTokens.lightEdgeLight.copy(alpha = 0.95f),
-                    0.6f to Color.Transparent,
-                    1f to DarsYarTokens.lightEdgeShadow.copy(alpha = 0.20f),
-                )
-            },
-        )
-    }
+    val resolvedBorder = borderColor ?: MaterialTheme.colorScheme.outlineVariant
     return this
         .clip(shape)
-        .background(fill)
-        .then(sheen?.let { Modifier.background(it, shape) } ?: Modifier)
-        .background(edgeBrush, shape)
+        .background(containerColor)
         .border(
             width = 0.8.dp,
             color = resolvedBorder.copy(alpha = resolvedBorder.alpha * 0.9f),
@@ -194,21 +144,20 @@ fun Modifier.darsYarGlassBackground(
 }
 
 /**
- * Content card with a translucent, theme-tinted glass surface.
+ * Content card with a solid, theme-tinted surface.
  */
 @Composable
 fun DarsYarSurface(
     modifier: Modifier = Modifier,
     cornerRadius: Dp = DarsYarTokens.cardCornerRadius,
-    containerColor: Color = MaterialTheme.colorScheme.surface,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(cornerRadius)
     Box(
-        modifier = modifier.darsYarGlassBackground(
+        modifier = modifier.darsYarSurfaceBackground(
             shape = shape,
             containerColor = containerColor,
-            showSheen = false,
         ),
     ) {
         Box(Modifier.fillMaxWidth(), content = content)
@@ -216,7 +165,7 @@ fun DarsYarSurface(
 }
 
 /**
- * A translucent glass panel with a theme-tinted icon well, a bold title and a
+ * A solid panel with a theme-tinted icon well, a bold title and a
  * muted subtitle. The card stays compact so page content starts high on screen.
  */
 @Composable
@@ -233,9 +182,9 @@ fun DarsYarPageHeader(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .darsYarGlassBackground(
+            .darsYarSurfaceBackground(
                 shape = shape,
-                containerColor = MaterialTheme.colorScheme.surface,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                 borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.22f),
             ),
     ) {
@@ -253,7 +202,7 @@ fun DarsYarPageHeader(
                 Box(
                     modifier = Modifier
                         .size(DarsYarTokens.headerIconWellSize)
-                        .darsYarGlassBackground(
+                        .darsYarSurfaceBackground(
                             shape = RoundedCornerShape(12.dp),
                             containerColor = MaterialTheme.colorScheme.primary
                                 .copy(alpha = if (dark) 0.24f else 0.14f),
@@ -350,7 +299,7 @@ fun DarsYarIconButton(
     Box(
         modifier = modifier
             .defaultMinSize(minWidth = DarsYarTokens.minimumTouchTarget, minHeight = DarsYarTokens.minimumTouchTarget)
-            .darsYarGlassBackground(
+            .darsYarSurfaceBackground(
                 shape = RoundedCornerShape(DarsYarTokens.controlCornerRadius),
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             )
@@ -397,16 +346,15 @@ fun DarsYarDialogSurface(
 ) {
     val shape = RoundedCornerShape(DarsYarTokens.dialogCornerRadius)
     Surface(
-        modifier = modifier.darsYarGlassBackground(
+        modifier = modifier.darsYarSurfaceBackground(
             shape = shape,
-            // The brightest surface tone in the palette: a modal must pop off
-            // the dimmed backdrop and keep its text at full contrast.
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            // One muted, opaque tone across the whole modal—never a white inner panel.
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         ),
         shape = shape,
         color = Color.Transparent,
         tonalElevation = 0.dp,
-        shadowElevation = 3.dp,
+        shadowElevation = 8.dp,
     ) {
         Box(Modifier.fillMaxWidth(), content = content)
     }

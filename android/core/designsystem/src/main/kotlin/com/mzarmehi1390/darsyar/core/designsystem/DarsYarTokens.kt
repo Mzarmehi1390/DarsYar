@@ -8,9 +8,8 @@ import androidx.compose.ui.unit.sp
  * Centralized geometry and color tokens.
  *
  * The palette is chosen for a study companion: low-arousal colours that keep the
- * user calm and focused, with lightweight translucent surfaces, one accent and
- * high text contrast for long reading sessions. Glass effects use static gradients;
- * no real-time blur, backdrop capture or custom shader work is required.
+ * user calm and focused, with solid surfaces, one accent and high text contrast
+ * for long reading sessions.
  */
 object DarsYarTokens {
     /** Vivid study blue: the single brand accent, used for actions and progress. */
@@ -38,17 +37,6 @@ object DarsYarTokens {
     val darkOutline = Color(0xFF27324D)
     val darkText = Color(0xFFE9EDF8)
     val darkMuted = Color(0xFF9DABC6)
-
-    /**
-     * Neo-glass edges: the neumorphic half of the hybrid finish. Surfaces keep a
-     * translucent glass fill and a thin outline, then read as softly extruded
-     * thanks to a top-start light edge and an end-bottom shaded edge. Static
-     * gradient paints only — no blur, capture or shader work.
-     */
-    val lightEdgeLight = Color(0xFFFFFFFF)
-    val lightEdgeShadow = Color(0xFF8E9BB5)
-    val darkEdgeLight = Color(0xFFA9BEE8)
-    val darkEdgeShadow = Color(0xFF03040A)
 
     val pageHorizontalPadding = 16.dp
     val pageVerticalPadding = 14.dp

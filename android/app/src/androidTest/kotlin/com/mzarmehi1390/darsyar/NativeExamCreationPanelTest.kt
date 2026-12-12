@@ -2,6 +2,8 @@ package com.mzarmehi1390.darsyar
 
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertExists
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
@@ -36,15 +38,18 @@ class NativeExamCreationPanelTest {
         composeRule.onNode(hasContentDescription("darsyar_exam_name")).performTextInput(examName)
         composeRule.onNode(hasContentDescription("darsyar_exam_save")).assertIsEnabled()
 
-        // The optional answer-key editor opens over the panel; open it and
-        // dismiss it so the scenario exercises the same pre-entry flow users
-        // see, then save.
+        // Exercise the optional answer-key editor, select one option, and
+        // dismiss without saving the draft before creating the exam.
         composeRule.onNode(hasContentDescription("darsyar_exam_answer_key_entry"))
             .performSemanticsAction(SemanticsActions.OnClick)
         composeRule.waitUntil(timeoutMillis = UI_TIMEOUT_MILLIS) {
             composeRule.onAllNodesWithText("کلید پاسخ")
                 .fetchSemanticsNodes().isNotEmpty()
         }
+        composeRule.onNodeWithTag("darsyar_answer_key_dialog").assertExists()
+        val firstAnswerOption = composeRule.onNode(hasContentDescription("سؤال ۱، گزینه الف"))
+        firstAnswerOption.performClick()
+        firstAnswerOption.assertIsSelected()
         composeRule.onNode(hasText("انصراف") and hasClickAction()).performClick()
         composeRule.onNode(hasContentDescription("darsyar_exam_save"))
             .performSemanticsAction(SemanticsActions.OnClick)

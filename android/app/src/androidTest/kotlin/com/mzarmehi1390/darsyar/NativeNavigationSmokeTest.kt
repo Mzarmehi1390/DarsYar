@@ -1,6 +1,7 @@
 package com.mzarmehi1390.darsyar
 
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -29,6 +30,7 @@ class NativeNavigationSmokeTest {
         )
 
         waitForNavigation()
+        composeRule.onNodeWithTag("darsyar_bottom_navigation").assertExists()
 
         destinations.forEach { (label, screenTitle) ->
             val navigationItem = composeRule.onNode(hasText(label) and hasClickAction())

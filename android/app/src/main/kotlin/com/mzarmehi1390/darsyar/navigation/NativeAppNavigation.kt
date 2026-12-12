@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -67,7 +68,7 @@ import com.mzarmehi1390.darsyar.core.designsystem.DarsYarMotion
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
 import com.mzarmehi1390.darsyar.core.designsystem.LocalDarsYarAnimationsEnabled
 import com.mzarmehi1390.darsyar.core.designsystem.LocalDarsYarPageBottomClearance
-import com.mzarmehi1390.darsyar.core.designsystem.darsYarGlassBackground
+import com.mzarmehi1390.darsyar.core.designsystem.darsYarSurfaceBackground
 import com.mzarmehi1390.darsyar.features.dashboard.presentation.DashboardActionResult
 import com.mzarmehi1390.darsyar.features.dashboard.presentation.DashboardScreen
 import com.mzarmehi1390.darsyar.features.dashboard.presentation.DashboardUiState
@@ -275,10 +276,13 @@ private fun DarsYarNavigationPill(
     ) {
         val pillShape = RoundedCornerShape(DarsYarTokens.navigationPillCornerRadius)
         Surface(
-            modifier = Modifier.fillMaxWidth().darsYarGlassBackground(
-                shape = pillShape,
-                containerColor = MaterialTheme.colorScheme.surface,
-            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("darsyar_bottom_navigation")
+                .darsYarSurfaceBackground(
+                    shape = pillShape,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                ),
             shape = pillShape,
             color = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onSurface,
@@ -354,7 +358,7 @@ private fun DestinationTab(destination: AppDestination, modifier: Modifier = Mod
                         scaleX = iconScale
                         scaleY = iconScale
                     }
-                    .darsYarGlassBackground(
+                    .darsYarSurfaceBackground(
                         shape = iconWellShape,
                         containerColor = primary.copy(alpha = if (dark) 0.22f else 0.16f),
                         borderColor = primary.copy(alpha = 0.32f),
