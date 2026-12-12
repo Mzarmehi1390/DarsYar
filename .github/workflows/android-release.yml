@@ -1,19 +1,27 @@
 name: Native Android Release
 
 # Builds the installable native (Kotlin) release: an APK for direct install and
-# an AAB for store uploads. Run it from Actions → Native Android Release → Run
-# workflow, or push a v* tag. See docs/BUILD_AND_RELEASE.md.
+# an AAB for store uploads.
+#
+# It runs when .github/release-trigger changes, for a v* tag, or by hand from
+# Actions. The signing keystore is created on the first run from the repository
+# secrets and then kept in a draft release, so the key never lives in the
+# repository; see docs/BUILD_AND_RELEASE.md.
 
 on:
+  push:
+    branches:
+      - feat/native-android-rebuild
+    paths:
+      - ".github/release-trigger"
+    tags:
+      - "v*"
   workflow_dispatch:
     inputs:
       tag:
         description: "GitHub release tag, for example v1.2.0. Leave empty to build and upload the artifacts only."
         required: false
         default: ""
-  push:
-    tags:
-      - "v*"
 
 permissions:
   contents: write
@@ -59,25 +67,47 @@ jobs:
           KEY_PASSWORD: ${{ secrets.DARSHYAR_KEY_PASSWORD }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          # The keystore is never committed. It comes from the repository secret
-          # when one was pasted, otherwise from the draft release the signing key
-          # workflow keeps it in. With the keystore and the three signing secrets
-          # the build reproduces the published identity and can replace an
-          # installed app in place; without them it is only for testing.
+          # The keystore is never committed. It is read from a repository secret
+          # when one was pasted, otherwise from the draft release it is kept in,
+          # and on the very first run it is created from the signing secrets.
           KEYSTORE="$RUNNER_TEMP/darshyar-release.keystore"
           if [ -n "$KEYSTORE_BASE64" ]; then
             printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE"
-          else
+          fi
+          if [ ! -s "$KEYSTORE" ]; then
             gh release download darshyar-signing-key \
               --pattern darshyar-release.keystore --dir "$RUNNER_TEMP" || true
           fi
           if [ ! -s "$KEYSTORE" ]; then
-            echo "::warning title=Testing-only release APK::No signing keystore was found. Run the «Native Android Signing Key» workflow once, or add DARSHYAR_KEYSTORE_BASE64. This build is signed with the Android debug key and cannot replace an installed release app."
-            exit 0
-          fi
-          if [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
-            echo "::warning title=Testing-only release APK::The keystore exists but DARSHYAR_KEYSTORE_PASSWORD, DARSHYAR_KEY_ALIAS or DARSHYAR_KEY_PASSWORD is missing, so this build falls back to the Android debug key."
-            exit 0
+            if [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+              echo "::warning title=Testing-only release APK::No signing keystore was found and DARSHYAR_KEYSTORE_PASSWORD, DARSHYAR_KEY_ALIAS or DARSHYAR_KEY_PASSWORD is missing. Add the three secrets and run again to create the key; this build is signed with the Android debug key."
+              exit 0
+            fi
+            KEYTOOL="$JAVA_HOME/bin/keytool"
+            test -x "$KEYTOOL"
+            "$KEYTOOL" -genkeypair -v \
+              -keystore "$KEYSTORE" \
+              -storetype JKS \
+              -storepass "$STORE_PASSWORD" \
+              -alias "$KEY_ALIAS" \
+              -keypass "$KEY_PASSWORD" \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=DarsYar, OU=DarsYar, O=DarsYar, L=Tehran, ST=Tehran, C=IR"
+            test -s "$KEYSTORE"
+            echo "DARSHYAR_KEYSTORE_CREATED=1" >> "$GITHUB_ENV"
+            # Keep it where later runs find it: a draft release is invisible in
+            # the public release list, and only the owner can download from it.
+            gh release view darshyar-signing-key >/dev/null 2>&1 ||
+              gh release create darshyar-signing-key --draft \
+                --title "DarsYar signing key" \
+                --notes "Release signing keystore for درس‌یار. Keep this release as a draft: the Native Android Release workflow reads the key from here and the passwords live in repository secrets."
+            gh release upload darshyar-signing-key \
+              "$KEYSTORE#darshyar-release.keystore" --clobber
+            echo "::notice title=Signing key created::The release keystore was created from the signing secrets and kept in the draft release «darshyar-signing-key». Download the darshyar-signing-key artifact and keep a copy somewhere safe."
+            "$KEYTOOL" -list -v -keystore "$KEYSTORE" -storepass "$STORE_PASSWORD" |
+              grep -E 'Alias name|Valid from|SHA256:' || true
           fi
           {
             echo "DARSHYAR_KEYSTORE_PATH=$KEYSTORE"
@@ -85,6 +115,18 @@ jobs:
             echo "DARSHYAR_KEY_ALIAS=$KEY_ALIAS"
             echo "DARSHYAR_KEY_PASSWORD=$KEY_PASSWORD"
           } >> "$GITHUB_ENV"
+
+      - name: Upload the new keystore
+        if: env.DARSHYAR_KEYSTORE_CREATED == '1'
+        uses: actions/upload-artifact@v4
+        with:
+          # Download it once and keep it somewhere safe yourself: if the draft
+          # release or a secret is ever lost, only that copy can still sign the
+          # next update.
+          name: darshyar-signing-key
+          path: ${{ runner.temp }}/darshyar-release.keystore
+          retention-days: 1
+          if-no-files-found: error
 
       - name: Build the release APK and AAB
         working-directory: android
@@ -118,7 +160,7 @@ jobs:
           CERTIFICATE="$("$APKSIGNER" verify --print-certs "$APK" | grep -m1 'certificate DN' || true)"
           echo "$CERTIFICATE"
           if echo "$CERTIFICATE" | grep -qi 'Android Debug'; then
-            echo "::warning title=Debug-signed APK::This release APK is signed with the Android debug key. Add the DARSHYAR_KEYSTORE_BASE64 and signing secrets to build the installable release."
+            echo "::warning title=Debug-signed APK::This release APK is signed with the Android debug key. Add DARSHYAR_KEYSTORE_PASSWORD, DARSHYAR_KEY_ALIAS and DARSHYAR_KEY_PASSWORD and run again to sign it with the app key."
           fi
           ls -lh "$APK" android/app/build/outputs/bundle/release/app-release.aab
 

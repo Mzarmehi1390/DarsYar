@@ -58,11 +58,14 @@ The old Flutter CI remains on main and is not evidence of native build health.
 ## Release build (APK and AAB)
 
 `.github/workflows/android-release.yml` produces the installable native release.
+The workflow file is not on the default branch yet, so GitHub does not show its
+**Run workflow** button; a push that changes `.github/release-trigger` starts the
+same run instead.
 
-1. In the repository's Actions tab select **Native Android Release** and press
-   **Run workflow**. Enter a tag such as `v1.2.0` to also publish a GitHub
-   release with the files attached; leave it empty to only upload the artifacts.
-   Pushing a `v*` tag builds and publishes the release as well.
+1. Change the number in `.github/release-trigger`, or ask the assistant to. A
+   `v*` tag, or **Run workflow** once the workflow is merged into the default
+   branch, starts it too. Entering a tag publishes a GitHub release with the files
+   attached; without one the run only uploads the artifacts.
 2. The run uploads one artifact, `darsyar-native-release`, holding
    `app-release.apk`, `app-release.aab` and `mapping.txt`. Keep the mapping file:
    the release build is shrunk with R8, and a crash report can only be read back
@@ -76,7 +79,7 @@ shrink failure stops the run instead of being retried.
 ## Create the signing key (once)
 
 The keystore is never committed, and its passwords never enter the repository or
-a chat. Everything is created from repository secrets:
+a chat. Only three repository secrets are needed:
 
 1. In the repository open **Settings → Secrets and variables → Actions → New
    repository secret** and add the three values yourself, in the browser:
@@ -87,18 +90,19 @@ a chat. Everything is created from repository secrets:
    | `DARSHYAR_KEY_ALIAS` | an alias for the key, for example `darsyar` |
    | `DARSHYAR_KEY_PASSWORD` | the key password, usually the same as the store password |
 
-2. In **Actions** select **Native Android Signing Key** and press **Run
-   workflow**. It generates `darshyar-release.keystore`, prints only its
-   fingerprints, and attaches it to a draft GitHub release named
-   `darshyar-signing-key`, which only the repository owner can see.
-3. Download the artifact once and keep the keystore somewhere safe yourself. If
+2. Start a release build (see Release build below). On its first run with those
+   three secrets it creates `darshyar-release.keystore`, prints only its
+   fingerprints, keeps it in the draft release `darshyar-signing-key`, and uploads
+   it as the `darshyar-signing-key` artifact.
+3. Download that artifact once and keep the keystore somewhere safe yourself. If
    the draft release or a secret is ever lost, only that copy can still sign the
-   next update.
+   next update. The «Native Android Signing Key» workflow only exists to create a
+   brand new key, for example after a loss.
 
-Every following **Native Android Release** run downloads the keystore from that
-draft release and reads the passwords from the secrets, so neither the file nor a
-password lives in the project. `DARSHYAR_KEYSTORE_BASE64` is only needed when
-the keystore is supplied as a secret instead of the draft release.
+Every later release run downloads the keystore from the draft release and reads
+the passwords from the secrets, so neither the file nor a password lives in the
+project. `DARSHYAR_KEYSTORE_BASE64` is only needed when the keystore is supplied
+as a secret instead of the draft release.
 
 ## Signing and in-place upgrade risk
 

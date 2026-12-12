@@ -37,9 +37,9 @@
 
 ## نسخهٔ نیتیو اندروید (Kotlin)
 
-این اپ در پوشهٔ `android` با Kotlin و Jetpack Compose بازنویسی شده و همان شناسهٔ برنامه (`com.mzarmehi1390.darsyar`) و آیکون قبلی را نگه داشته است. برای گرفتن فایل نصب، در GitHub به تب Actions برو، «Native Android Release» را انتخاب کن و Run workflow را بزن؛ فایل‌های APK و AAB در artifact با نام `darsyar-native-release` آماده می‌شوند.
+این اپ در پوشهٔ `android` با Kotlin و Jetpack Compose بازنویسی شده و همان شناسهٔ برنامه (`com.mzarmehi1390.darsyar`) و آیکون قبلی را نگه داشته است. برای گرفتن فایل نصب، کافی است عدد داخل `.github/release-trigger` عوض شود (یا به من بگو) تا workflow «Native Android Release» اجرا شود؛ فایل‌های APK و AAB در artifact با نام `darsyar-native-release` آماده می‌شوند.
 
-برای ساختن کلید امضا یک بار این کارها را انجام بده: در Settings → Secrets and variables → Actions سه secret با نام‌های `DARSHYAR_KEYSTORE_PASSWORD` (دست‌کم ۶ نویسه)، `DARSHYAR_KEY_ALIAS` و `DARSHYAR_KEY_PASSWORD` بساز، بعد در Actions گزینهٔ «Native Android Signing Key» را یک بار اجرا کن. کلید ساخته‌شده فقط در یک draft release خصوصی نگه داشته می‌شود و workflow نسخه هر بار از همان‌جا برمی‌داردش؛ یک نسخه از فایل کلید را هم جای امنی برای خودت نگه دار. رمزها و فایل کلید را هرگز در چت یا فایل‌های پروژه نگذار.
+برای ساختن کلید امضا یک بار این سه secret را در Settings → Secrets and variables → Actions بساز: `DARSHYAR_KEYSTORE_PASSWORD` (دست‌کم ۶ نویسه)، `DARSHYAR_KEY_ALIAS` (مثلاً `darsyar`) و `DARSHYAR_KEY_PASSWORD` (می‌تواند همان رمز اول باشد). اولین اجرای release با این سه مقدار، خودش کلید را می‌سازد، در یک draft release خصوصی نگه می‌دارد و به‌صورت artifact با نام `darshyar-signing-key` هم می‌دهد؛ یک نسخه از آن فایل را جای امنی برای خودت نگه دار. رمزها و فایل کلید را هرگز در چت یا فایل‌های پروژه نگذار.
 
 با کلید ساخته‌شده، نسخهٔ تازه روی برنامهٔ نصب‌شده به‌روزرسانی می‌شود. اگر نسخهٔ قبلی با کلید دیگری امضا شده باشد، باید برنامهٔ قبلی حذف شود؛ پیش از حذف از بخش تنظیمات نسخهٔ پشتیبان JSON بساز و پس از نصب نسخهٔ نیتیو، همان را بازیابی کن.
 
