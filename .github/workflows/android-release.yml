@@ -11,7 +11,7 @@ name: Native Android Release
 on:
   push:
     branches:
-      - feat/native-android-rebuild
+      - main
     paths:
       - ".github/release-trigger"
     tags:

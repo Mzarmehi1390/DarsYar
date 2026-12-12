@@ -43,7 +43,7 @@ The repository currently contains Gradle wrapper properties but does not yet tra
 
 ## CI
 
-Two workflows gate this branch:
+Two workflows gate `main`, where the native app lives:
 
 `.github/workflows/android-fast-ci.yml` runs the feature-boundary script, `:app:assembleDebug`, `:app:assembleRelease`, `:app:compileDebugAndroidTestKotlin`, `:macrobenchmark:assembleDebug`, all unit tests and Lint. The release build there is a validation artifact signed with the debug keystore and unminified; it is uploaded as `darsyar-native-release-validation` for hands-on review and is not distributable.
 
@@ -51,19 +51,15 @@ Two workflows gate this branch:
 
 `.github/workflows/android-release.yml` builds the installable release on demand, for a `v*` tag, or when `.github/release-trigger` changes; it publishes a GitHub release when a tag is given, creates the signing key on its first run, and retries only dependency downloads. See Release build and Create the signing key below.
 
-The old Flutter CI remains on main and is not evidence of native build health.
+The Flutter version lives on the `flutter` branch with its own CI and is kept as the behavioural reference; it is not evidence of native build health.
 
 ## Release build (APK and AAB)
 
 `.github/workflows/android-release.yml` produces the installable native release.
-The workflow file is not on the default branch yet, so GitHub does not show its
-**Run workflow** button; a push that changes `.github/release-trigger` starts the
-same run instead.
 
-1. Change the number in `.github/release-trigger`, or ask the assistant to. A
-   `v*` tag, or **Run workflow** once the workflow is merged into the default
-   branch, starts it too. Entering a tag publishes a GitHub release with the files
-   attached; without one the run only uploads the artifacts.
+1. Run it from **Actions → Native Android Release → Run workflow**, or change the
+   number in `.github/release-trigger`. Entering a tag publishes a GitHub release
+   with the files attached; without one the run only uploads the artifacts.
 2. The run uploads one artifact, `darsyar-native-release`, holding
    `app-release.apk`, `app-release.aab` and `mapping.txt`. Keep the mapping file:
    the release build is shrunk with R8, and a crash report can only be read back

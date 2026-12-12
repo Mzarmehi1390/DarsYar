@@ -4,11 +4,11 @@ concurrency:
   group: native-android-full-${{ github.ref }}
   cancel-in-progress: true
 
-# Run on the native rebuild branch and keep manual dispatch available.
+# Run on the native main branch and keep manual dispatch available.
 on:
   push:
     branches:
-      - feat/native-android-rebuild
+      - main
     paths:
       - "android/**"
       - ".github/workflows/android-native-ci.yml"

@@ -34,7 +34,7 @@
 
 ## نسخهٔ نیتیو اندروید (Kotlin)
 
-این شاخه نسخهٔ نیتیو است و کد آن در پوشهٔ `android` قرار دارد. برای گرفتن فایل نصب، کافی است عدد داخل `.github/release-trigger` عوض شود (یا به من بگو) تا workflow «Native Android Release» اجرا شود؛ فایل‌های APK و AAB در artifact با نام `darsyar-native-release` آماده می‌شوند.
+این شاخه نسخهٔ نیتیو است و کد آن در پوشهٔ `android` قرار دارد. برای گرفتن فایل نصب، در GitHub به Actions برو، «Native Android Release» را انتخاب کن و Run workflow را بزن (یا عدد داخل `.github/release-trigger` عوض شود)؛ فایل‌های APK و AAB در artifact با نام `darsyar-native-release` آماده می‌شوند.
 
 برای ساختن کلید امضا یک بار این سه مقدار را در Settings → Secrets and variables → Actions → Secrets بساز: `DARSYAR_KEYSTORE_PASSWORD` (دست‌کم ۶ نویسه)، `DARSYAR_KEY_ALIAS` (مثلاً `darsyar`) و `DARSYAR_KEY_PASSWORD` (می‌تواند همان رمز اول باشد). نام‌های `DARSHYAR_...` یا `KEYSTORE_PASSWORD` و `KEY_ALIAS` و `KEY_PASSWORD` هم قبول است. اولین اجرای release با این سه مقدار، خودش کلید را می‌سازد، در یک draft release خصوصی نگه می‌دارد و به‌صورت artifact با نام `darshyar-signing-key` هم می‌دهد؛ یک نسخه از آن فایل را جای امنی برای خودت نگه دار. رمزها و فایل کلید را هرگز در چت یا فایل‌های پروژه نگذار.
 

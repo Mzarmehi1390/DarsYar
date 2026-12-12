@@ -7,7 +7,7 @@ concurrency:
 on:
   push:
     branches:
-      - feat/native-android-rebuild
+      - main
     paths:
       - 'android/**'
       - 'scripts/**'
@@ -16,7 +16,6 @@ on:
   pull_request:
     branches:
       - main
-      - feat/native-android-rebuild
     paths:
       - 'android/**'
       - 'scripts/**'
