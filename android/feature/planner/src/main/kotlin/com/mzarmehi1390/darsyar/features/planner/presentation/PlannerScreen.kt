@@ -166,7 +166,7 @@ fun PlannerScreen(
     ) {
         DarsYarPageHeader(
             title = "برنامه‌ریزی درسی",
-            subtitle = "برای هر روز، جلسه مطالعه با زمان و مدت مشخص بچین.",
+            subtitle = "جلسه‌های مطالعه، وظایف و گزارش هفته",
             icon = Icons.Rounded.CalendarMonth,
             trailing = onSettings?.let { { DarsYarSettingsAction(it) } },
         )

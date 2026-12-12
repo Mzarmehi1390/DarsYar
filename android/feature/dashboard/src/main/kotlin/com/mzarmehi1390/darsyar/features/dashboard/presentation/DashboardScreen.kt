@@ -24,12 +24,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.EventAvailable
 import androidx.compose.material.icons.rounded.FactCheck
+import androidx.compose.material.icons.rounded.TrendingUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -139,7 +139,7 @@ fun DashboardScreen(
             item {
                 DarsYarPageHeader(
                     title = "درس‌یار",
-                    subtitle = "برنامه‌ریزی هوشمند برای یادگیری بهتر",
+                    subtitle = "وظایف درسی و پیشرفت مطالعه",
                     icon = Icons.Rounded.AutoStories,
                     trailing = onSettings?.let { action -> { DarsYarSettingsAction(action) } },
                 )
@@ -321,7 +321,7 @@ private fun DashboardProgressCard(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = "هر روز، یک قدم به هدفت نزدیک‌تر",
+                    text = "پیشرفت وظایف",
                     modifier = Modifier.weight(1f),
                     // Flutter sets the hero headline at 20 with a tight line height.
                     style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, lineHeight = 27.sp),
@@ -341,18 +341,13 @@ private fun DashboardProgressCard(
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.AutoAwesome,
+                        imageVector = Icons.Rounded.TrendingUp,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(25.dp),
                     )
                 }
             }
-            Text(
-                text = "برنامه‌ات را ساده نگه دار و با استمرار پیش برو.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -361,7 +356,7 @@ private fun DashboardProgressCard(
                     text = if (totalCount == 0) {
                         "هنوز وظیفه‌ای ثبت نشده است"
                     } else {
-                        "وظایف انجام‌شده: ${PersianDigits.format(completedCount)} از ${PersianDigits.format(totalCount)}"
+                        "${PersianDigits.format(completedCount)} از ${PersianDigits.format(totalCount)} وظیفه انجام شده"
                     },
                     modifier = Modifier.weight(1f),
                     fontWeight = FontWeight.Bold,

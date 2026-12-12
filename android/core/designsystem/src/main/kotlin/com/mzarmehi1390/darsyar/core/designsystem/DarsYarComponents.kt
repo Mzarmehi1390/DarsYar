@@ -186,14 +186,18 @@ fun DarsYarSurface(
 }
 
 /**
- * A solid panel with a theme-tinted icon well, a bold title and a
- * muted subtitle. The card stays compact so page content starts high on screen.
+ * A solid panel with a theme-tinted icon well, a bold title and an optional
+ * one-line description of what the page holds.
+ *
+ * The description is optional on purpose: a page whose title already says
+ * everything, such as settings, does not carry a line of filler. The card stays
+ * compact so page content starts high on screen.
  */
 @Composable
 fun DarsYarPageHeader(
     title: String,
-    subtitle: String,
     modifier: Modifier = Modifier,
+    subtitle: String? = null,
     icon: ImageVector? = null,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
@@ -256,16 +260,18 @@ fun DarsYarPageHeader(
                     ),
                     color = MaterialTheme.colorScheme.onSurface,
                 )
-                Text(
-                    text = subtitle,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    style = TextStyle(
-                        fontSize = 11.5.sp,
-                        lineHeight = 16.sp,
-                    ),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                subtitle?.takeIf { it.isNotBlank() }?.let { description ->
+                    Text(
+                        text = description,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        style = TextStyle(
+                            fontSize = 11.5.sp,
+                            lineHeight = 16.sp,
+                        ),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
             trailing?.let {
                 Spacer(Modifier.width(8.dp))

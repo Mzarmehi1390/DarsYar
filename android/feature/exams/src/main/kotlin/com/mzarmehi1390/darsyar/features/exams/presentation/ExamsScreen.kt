@@ -211,7 +211,7 @@ Scaffold(
     ) {
         DarsYarPageHeader(
             title = "پاسخ‌برگ آزمون",
-            subtitle = "آزمون بساز، پاسخ‌ها را ثبت کن و نتیجه‌ها را بررسی کن.",
+            subtitle = "آزمون‌ها، کلید پاسخ و نتایج",
             icon = Icons.Rounded.FactCheck,
             trailing = onSettings?.let { action -> { DarsYarSettingsAction(action) } },
         )
@@ -231,7 +231,7 @@ Scaffold(
             DarsYarLoadingPanel(Modifier.fillMaxWidth().weight(1f))
         } else {
             DarsYarSegmentedControl(
-                labels = listOf("ساخت آزمون جدید", "آزمون‌های من", "محاسبه درصد"),
+                labels = listOf("آزمون جدید", "آزمون‌های من", "محاسبهٔ درصد"),
                 semanticLabels = listOf("ساخت آزمون جدید", "آزمون‌های من", "ماشین‌حساب درصد آزمون"),
                 tags = listOf(
                     "darsyar_exam_section_0",

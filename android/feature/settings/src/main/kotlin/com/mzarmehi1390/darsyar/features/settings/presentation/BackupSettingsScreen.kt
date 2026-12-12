@@ -180,7 +180,6 @@ fun BackupSettingsScreen(
     ) {
         DarsYarPageHeader(
             title = "تنظیمات",
-            subtitle = "ظاهر و نگهداری اطلاعات برنامه را مدیریت کن.",
             icon = Icons.Rounded.Tune,
             leading = { DarsYarBackAction(onBack) },
         )
@@ -192,7 +191,7 @@ fun BackupSettingsScreen(
                     .padding(DarsYarTokens.cardContentPadding),
                 verticalArrangement = Arrangement.spacedBy(DarsYarTokens.formFieldSpacing),
             ) {
-                DarsYarSectionTitle("پوسته برنامه")
+                DarsYarSectionTitle("پوستهٔ برنامه")
                 // Matches Flutter's three-part segmented control instead of
                 // three independent buttons.
                 DarsYarSegmentedControl(
@@ -207,12 +206,6 @@ fun BackupSettingsScreen(
                         val mode = listOf("system", "light", "dark")[index]
                         scope.launch { preferencesRepository.setThemeMode(mode) }
                     },
-                )
-
-                Text(
-                    "اطلاعات درس‌یار به‌صورت محلی روی همین دستگاه ذخیره می‌شود. فایل پشتیبان را خودتان انتخاب و مدیریت می‌کنید.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -294,8 +287,7 @@ fun BackupSettingsScreen(
                             fontWeight = FontWeight.SemiBold,
                         )
                         Text(
-                            "از کارها، برنامهٔ مطالعه، آزمون‌ها و نتایج خود یک فایل JSON بسازید " +
-                                "و برای انتقال به دستگاه دیگر همان فایل را بازیابی کنید.",
+                            "از وظایف، برنامهٔ مطالعه و نتایج آزمون فایل پشتیبان بساز و در دستگاه دیگری بازیابی کن.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -312,7 +304,7 @@ fun BackupSettingsScreen(
                         modifier = Modifier.size(18.dp),
                     )
                     Spacer(Modifier.width(8.dp))
-                    Text("ذخیرهٔ نسخهٔ پشتیبان")
+                    Text("ساخت نسخهٔ پشتیبان")
                 }
                 OutlinedButton(
                     onClick = { importLauncher.launch(arrayOf("application/json")) },
@@ -325,7 +317,7 @@ fun BackupSettingsScreen(
                         modifier = Modifier.size(18.dp),
                     )
                     Spacer(Modifier.width(8.dp))
-                    Text("انتخاب فایل برای بازیابی")
+                    Text("بازیابی از فایل")
                 }
 
                 if (busy) {
@@ -347,8 +339,7 @@ fun BackupSettingsScreen(
                     )
                 }
                 Text(
-                    "فایل فقط با انتخاب خودتان از طریق پنجرهٔ امن اندروید خوانده یا ذخیره می‌شود؛ " +
-                        "برنامه به مجوز دسترسی گسترده به حافظه نیاز ندارد.",
+                    "برنامه فقط به فایلی که خودت انتخاب می‌کنی دسترسی دارد.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
