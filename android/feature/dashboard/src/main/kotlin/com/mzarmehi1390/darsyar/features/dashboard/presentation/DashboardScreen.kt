@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarAlertDialog
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarMotion
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSettingsAction
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSkeletonCard
@@ -302,7 +303,7 @@ private fun DashboardProgressCard(
     val animatedProgress by animateFloatAsState(
         targetValue = progress,
         animationSpec = if (animationsEnabled) {
-            spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)
+            DarsYarMotion.springSpec()
         } else {
             snap()
         },

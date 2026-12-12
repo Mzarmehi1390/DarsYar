@@ -7,12 +7,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.core.FastOutLinearInEasing
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -72,6 +67,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mzarmehi1390.darsyar.data.AppBackupSettingsGateway
 import com.mzarmehi1390.darsyar.core.datastore.DarsYarPreferencesRepository
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarBackdrop
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarMotion
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
 import com.mzarmehi1390.darsyar.core.designsystem.LocalDarsYarAnimationsEnabled
 import com.mzarmehi1390.darsyar.core.designsystem.LocalDarsYarPageBottomClearance
@@ -148,13 +144,10 @@ fun NativeAppNavigation(
                     .background(Color.Transparent),
                 enterTransition = {
                     if (animationsEnabled) {
-                        fadeIn(animationSpec = spring(stiffness = Spring.StiffnessMediumLow)) +
+                        fadeIn(animationSpec = DarsYarMotion.fadeSpec()) +
                             slideInVertically(
                                 initialOffsetY = { height -> height / 24 },
-                                animationSpec = spring(
-                                    dampingRatio = Spring.DampingRatioNoBouncy,
-                                    stiffness = Spring.StiffnessMediumLow,
-                                ),
+                                animationSpec = DarsYarMotion.springSpec(),
                             )
                     } else {
                         EnterTransition.None
@@ -162,10 +155,10 @@ fun NativeAppNavigation(
                 },
                 exitTransition = {
                     if (animationsEnabled) {
-                        fadeOut(animationSpec = tween(durationMillis = 120)) +
+                        fadeOut(animationSpec = DarsYarMotion.fadeSpec()) +
                             slideOutVertically(
                                 targetOffsetY = { height -> -height / 48 },
-                                animationSpec = tween(durationMillis = 140, easing = FastOutLinearInEasing),
+                                animationSpec = DarsYarMotion.fadeSpec(),
                             )
                     } else {
                         ExitTransition.None
@@ -173,13 +166,10 @@ fun NativeAppNavigation(
                 },
                 popEnterTransition = {
                     if (animationsEnabled) {
-                        fadeIn(animationSpec = tween(durationMillis = 150)) +
+                        fadeIn(animationSpec = DarsYarMotion.fadeSpec()) +
                             slideInVertically(
                                 initialOffsetY = { height -> -height / 32 },
-                                animationSpec = spring(
-                                    dampingRatio = Spring.DampingRatioNoBouncy,
-                                    stiffness = Spring.StiffnessMediumLow,
-                                ),
+                                animationSpec = DarsYarMotion.springSpec(),
                             )
                     } else {
                         EnterTransition.None
@@ -187,10 +177,10 @@ fun NativeAppNavigation(
                 },
                 popExitTransition = {
                     if (animationsEnabled) {
-                        fadeOut(animationSpec = tween(durationMillis = 110)) +
+                        fadeOut(animationSpec = DarsYarMotion.fadeSpec()) +
                             slideOutVertically(
                                 targetOffsetY = { height -> height / 48 },
-                                animationSpec = tween(durationMillis = 120, easing = FastOutLinearInEasing),
+                                animationSpec = DarsYarMotion.fadeSpec(),
                             )
                     } else {
                         ExitTransition.None
@@ -261,6 +251,7 @@ fun NativeAppNavigation(
             }
         }
     }
+}
 }
 
 /**
@@ -335,43 +326,26 @@ private fun DarsYarNavigationPill(
 
 @Composable
 private fun DestinationTab(destination: AppDestination, modifier: Modifier = Modifier) {
-    val animationsEnabled = LocalDarsYarAnimationsEnabled.current
     val primary = MaterialTheme.colorScheme.primary
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val contentColor by animateColorAsState(
         targetValue = if (destination.selected) primary else MaterialTheme.colorScheme.onSurfaceVariant,
-        animationSpec = if (animationsEnabled) {
-            spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)
-        } else {
-            snap()
-        },
+        animationSpec = DarsYarMotion.springSpec(),
         label = "navigation-tab-tint",
     )
     val tabBackground by animateColorAsState(
         targetValue = if (destination.selected) primary.copy(alpha = 0.12f) else Color.Transparent,
-        animationSpec = if (animationsEnabled) {
-            spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)
-        } else {
-            snap()
-        },
+        animationSpec = DarsYarMotion.springSpec(),
         label = "navigation-tab-background",
     )
     val iconScale by animateFloatAsState(
         targetValue = if (destination.selected) 1.06f else 1f,
-        animationSpec = if (animationsEnabled) {
-            spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)
-        } else {
-            snap()
-        },
+        animationSpec = DarsYarMotion.springSpec(),
         label = "navigation-tab-icon-scale",
     )
     val iconWellAlpha by animateFloatAsState(
         targetValue = if (destination.selected) 1f else 0f,
-        animationSpec = if (animationsEnabled) {
-            spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)
-        } else {
-            snap()
-        },
+        animationSpec = DarsYarMotion.springSpec(),
         label = "navigation-tab-icon-well",
     )
     val iconWellShape = RoundedCornerShape(DarsYarTokens.navigationPillIconWellCornerRadius)

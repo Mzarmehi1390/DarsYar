@@ -1,8 +1,13 @@
 package com.mzarmehi1390.darsyar.core.designsystem
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.SpringSpec
+import androidx.compose.animation.core.TweenSpec
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.IndicationNodeFactory
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.interaction.InteractionSource
@@ -110,6 +115,19 @@ private val DarsYarTypography = Typography().let { base ->
  * animator-duration scale, collapsing animations when that scale is zero.
  */
 val LocalDarsYarAnimationsEnabled = compositionLocalOf { true }
+
+/**
+ * The one motion system every screen shares, tuned for low resource use: a
+ * single short, non-bouncy spring for sizes and offsets, and one 160ms fade for
+ * navigation and state changes. All effects animate only alpha, colour or
+ * offset — no blur, shadow or layout thrash — so they stay cheap on slow devices.
+ */
+object DarsYarMotion {
+    fun <T> springSpec(): SpringSpec<T> =
+        spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow)
+
+    fun <T> fadeSpec(): TweenSpec<T> = tween(160, easing = FastOutSlowInEasing)
+}
 
 /**
  * Bottom padding a scrolling page reserves after its last card.

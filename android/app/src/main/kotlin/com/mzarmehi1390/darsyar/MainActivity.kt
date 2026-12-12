@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -26,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarLoadingPanel
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTheme
 import com.mzarmehi1390.darsyar.core.datastore.DarsYarPreferences
 import com.mzarmehi1390.darsyar.core.datastore.DarsYarPreferencesRepository
@@ -72,13 +72,11 @@ class MainActivity : ComponentActivity() {
                 )
                 configureNavigationBar()
             }
-            // Compose's window recomposer applies Android's animator-duration scale,
-            // so spring transitions settle immediately when that scale is zero. The
-            // app's own switch is honoured here as well, like Flutter's theme.
-            DarsYarTheme(
-                darkTheme = darkTheme,
-                animationsEnabled = preferences.animationsEnabled,
-            ) {
+            // Compose's window recomposer applies Android's animator-duration
+            // scale, so spring transitions settle immediately when that scale is
+            // zero. Motion itself is always on: one short spring and one fade,
+            // cheap enough to keep without a user-facing switch.
+            DarsYarTheme(darkTheme = darkTheme) {
                 val startupState by startupCoordinator.state.collectAsStateWithLifecycle()
                 var retryAttempt by remember { mutableStateOf(0) }
                 LaunchedEffect(startupCoordinator, retryAttempt) { startupCoordinator.ensureReady() }
@@ -113,8 +111,15 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun StartupLoadingContent() {
     Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center) {
-        CircularProgressIndicator()
-        Text("در حال آماده‌سازی اطلاعات درس‌یار…", modifier = Modifier.padding(top = 20.dp), style = MaterialTheme.typography.bodyLarge)
+        // The same branded loading state the pages use, so the very first
+        // seconds read as the app's material instead of a bare system spinner.
+        DarsYarLoadingPanel(Modifier.fillMaxWidth())
+        Text(
+            "در حال آماده‌سازی اطلاعات درس‌یار…",
+            modifier = Modifier.padding(top = 20.dp),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
