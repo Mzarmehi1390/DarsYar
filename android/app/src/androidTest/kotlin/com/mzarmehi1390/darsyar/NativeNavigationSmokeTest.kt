@@ -80,8 +80,8 @@ class NativeNavigationSmokeTest {
         // Edge to edge: the bar covers the full width, so no page content shows
         // beside it, and it reaches the bottom edge, so nothing shows beneath it.
         assertEquals(root.size.width.toFloat(), bar.size.width.toFloat(), 1f)
-        assertEquals(0f, bar.positionInRoot.left, 1f)
-        assertEquals(root.size.height.toFloat(), bar.positionInRoot.bottom, 1f)
+        assertEquals(0f, bar.boundsInRoot.left, 1f)
+        assertEquals(root.size.height.toFloat(), bar.boundsInRoot.bottom, 1f)
     }
 
     private fun waitForNavigation() {
