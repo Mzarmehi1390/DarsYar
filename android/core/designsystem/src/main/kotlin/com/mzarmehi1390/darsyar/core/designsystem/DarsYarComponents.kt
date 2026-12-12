@@ -399,7 +399,9 @@ fun DarsYarDialogSurface(
     Surface(
         modifier = modifier.darsYarGlassBackground(
             shape = shape,
-            containerColor = MaterialTheme.colorScheme.surface,
+            // The brightest surface tone in the palette: a modal must pop off
+            // the dimmed backdrop and keep its text at full contrast.
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
         ),
         shape = shape,
         color = Color.Transparent,

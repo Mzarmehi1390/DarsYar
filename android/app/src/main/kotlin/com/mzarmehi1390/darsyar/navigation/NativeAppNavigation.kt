@@ -13,17 +13,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -256,72 +253,53 @@ fun NativeAppNavigation(
 }
 
 /**
- * Detached, rounded tab bar.
- *
- * Each tab is an icon over its label inside a tinted selected pill, so the three
- * primary destinations read as one quiet control instead of an opaque strip.
- * Every tab exposes its text plus a selected state
- * that the navigation smoke test asserts.
+ * Detached, rounded tab bar — one solid neumorphic card, nothing layered behind
+ * it: the column reserves the gesture-bar inset and a bottom margin inside its
+ * own measured height, so pages end above the whole block and no content ever
+ * peeks through a gap under the pill.
  */
 @Composable
 private fun DarsYarNavigationPill(
     destinations: List<AppDestination>,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier.fillMaxWidth()) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    start = DarsYarTokens.navigationPillHorizontalInset,
-                    top = DarsYarTokens.navigationPillVerticalMargin,
-                    end = DarsYarTokens.navigationPillHorizontalInset,
-                    bottom = 0.dp,
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
-            val pillShape = RoundedCornerShape(DarsYarTokens.navigationPillCornerRadius)
-            val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-            Surface(
-                modifier = Modifier.fillMaxWidth().darsYarGlassBackground(
-                    shape = pillShape,
-                    containerColor = MaterialTheme.colorScheme.surface,
-                ),
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .windowInsetsPadding(WindowInsets.navigationBars)
+            .padding(
+                start = DarsYarTokens.navigationPillHorizontalInset,
+                end = DarsYarTokens.navigationPillHorizontalInset,
+                bottom = DarsYarTokens.navigationPillVerticalMargin,
+            ),
+    ) {
+        val pillShape = RoundedCornerShape(DarsYarTokens.navigationPillCornerRadius)
+        Surface(
+            modifier = Modifier.fillMaxWidth().darsYarGlassBackground(
                 shape = pillShape,
-                color = Color.Transparent,
-                contentColor = MaterialTheme.colorScheme.onSurface,
-                tonalElevation = 0.dp,
-                shadowElevation = 4.dp,
+                containerColor = MaterialTheme.colorScheme.surface,
+            ),
+            shape = pillShape,
+            color = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            tonalElevation = 0.dp,
+            shadowElevation = 3.dp,
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        horizontal = DarsYarTokens.navigationPillContentPadding,
+                        vertical = DarsYarTokens.navigationPillTabVerticalPadding,
+                    ),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(
-                            horizontal = DarsYarTokens.navigationPillContentPadding,
-                            vertical = DarsYarTokens.navigationPillTabVerticalPadding,
-                        ),
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    destinations.forEach { destination ->
-                        DestinationTab(destination, Modifier.weight(1f))
-                    }
+                destinations.forEach { destination ->
+                    DestinationTab(destination, Modifier.weight(1f))
                 }
             }
         }
-        // The strips stay in the layout so the measured clearance keeps the
-        // last card above the pill, but they are fully transparent: content
-        // continues behind the pill and through the gesture-bar area.
-        Spacer(
-            Modifier
-                .fillMaxWidth()
-                .height(DarsYarTokens.navigationPillVerticalMargin),
-        )
-        Spacer(
-            Modifier
-                .fillMaxWidth()
-                .windowInsetsBottomHeight(WindowInsets.navigationBars),
-        )
     }
 }
 
