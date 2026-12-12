@@ -61,41 +61,64 @@ jobs:
       - name: Check the signing secrets
         shell: bash
         env:
-          STORE_PASSWORD: ${{ secrets.DARSHYAR_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.DARSHYAR_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.DARSHYAR_KEY_PASSWORD }}
-          STORE_PASSWORD_VARIABLE: ${{ vars.DARSHYAR_KEYSTORE_PASSWORD }}
-          KEY_ALIAS_VARIABLE: ${{ vars.DARSHYAR_KEY_ALIAS }}
-          KEY_PASSWORD_VARIABLE: ${{ vars.DARSHYAR_KEY_PASSWORD }}
+          # The DARSHYAR_ names and the plain names are both accepted, so the
+          # secrets already created without the prefix keep working.
+          STORE_DARSHYAR: ${{ secrets.DARSHYAR_KEYSTORE_PASSWORD }}
+          STORE_KEYSTORE: ${{ secrets.KEYSTORE_PASSWORD }}
+          STORE_PLAIN: ${{ secrets.STORE_PASSWORD }}
+          ALIAS_DARSHYAR: ${{ secrets.DARSHYAR_KEY_ALIAS }}
+          ALIAS_PLAIN: ${{ secrets.KEY_ALIAS }}
+          ALIAS_SHORT: ${{ secrets.ALIAS }}
+          KEY_DARSHYAR: ${{ secrets.DARSHYAR_KEY_PASSWORD }}
+          KEY_PLAIN: ${{ secrets.KEY_PASSWORD }}
+          STORE_VARIABLE: ${{ vars.DARSHYAR_KEYSTORE_PASSWORD }}
+          ALIAS_VARIABLE: ${{ vars.DARSHYAR_KEY_ALIAS }}
+          KEY_VARIABLE: ${{ vars.DARSHYAR_KEY_PASSWORD }}
         run: |
+          STORE_PASSWORD="${STORE_DARSHYAR:-${STORE_KEYSTORE:-$STORE_PLAIN}}"
+          KEY_ALIAS="${ALIAS_DARSHYAR:-${ALIAS_PLAIN:-$ALIAS_SHORT}}"
+          KEY_PASSWORD="${KEY_DARSHYAR:-$KEY_PLAIN}"
           missing=""
-          if [ -z "$STORE_PASSWORD" ]; then missing="$missing DARSHYAR_KEYSTORE_PASSWORD"; fi
-          if [ -z "$KEY_ALIAS" ]; then missing="$missing DARSHYAR_KEY_ALIAS"; fi
-          if [ -z "$KEY_PASSWORD" ]; then missing="$missing DARSHYAR_KEY_PASSWORD"; fi
-          if [ -z "$missing" ]; then
-            echo "All three signing secrets are available."
-            exit 0
+          if [ -z "$STORE_PASSWORD" ]; then
+            missing="$missing DARSHYAR_KEYSTORE_PASSWORD (or KEYSTORE_PASSWORD)"
           fi
-          # A value created on the Variables tab never reaches a secret.
-          if [ -n "$STORE_PASSWORD_VARIABLE$KEY_ALIAS_VARIABLE$KEY_PASSWORD_VARIABLE" ]; then
-            echo "::error title=Signing values are on the Variables tab::This build reads secrets, but the values were found as repository variables. Open Settings → Secrets and variables → Actions → Secrets and add$missing there, then run again."
-          else
-            echo "::error title=Signing secrets are missing::GitHub did not give this run:$missing. Open the Mzarmehi1390/DarsYar repository → Settings → Secrets and variables → Actions → Secrets → New repository secret, use exactly those names in capital letters with underscores, then run again."
+          if [ -z "$KEY_ALIAS" ]; then
+            missing="$missing DARSHYAR_KEY_ALIAS (or KEY_ALIAS)"
           fi
-          exit 1
+          if [ -z "$KEY_PASSWORD" ]; then
+            missing="$missing DARSHYAR_KEY_PASSWORD (or KEY_PASSWORD)"
+          fi
+          if [ -n "$missing" ]; then
+            # A value created on the Variables tab never reaches a secret.
+            if [ -n "$STORE_VARIABLE$ALIAS_VARIABLE$KEY_VARIABLE" ]; then
+              echo "::error title=Signing values are on the Variables tab::This build reads secrets, but the values were found as repository variables. Open Settings → Secrets and variables → Actions → Secrets and add:$missing"
+            else
+              echo "::error title=Signing secrets are missing::GitHub did not give this run:$missing. Open the Mzarmehi1390/DarsYar repository → Settings → Secrets and variables → Actions → Secrets → New repository secret and add exactly those names."
+            fi
+            exit 1
+          fi
+          echo "The signing secrets are available."
+          # The later steps read the canonical names from the environment.
+          {
+            echo "DARSHYAR_KEYSTORE_PASSWORD=$STORE_PASSWORD"
+            echo "DARSHYAR_KEY_ALIAS=$KEY_ALIAS"
+            echo "DARSHYAR_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
 
       - name: Prepare the release signing identity
         shell: bash
         env:
-          KEYSTORE_BASE64: ${{ secrets.DARSHYAR_KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.DARSHYAR_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.DARSHYAR_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.DARSHYAR_KEY_PASSWORD }}
+          KEYSTORE_BASE64_DARSHYAR: ${{ secrets.DARSHYAR_KEYSTORE_BASE64 }}
+          KEYSTORE_BASE64_PLAIN: ${{ secrets.KEYSTORE_BASE64 }}
           GH_TOKEN: ${{ github.token }}
         run: |
           # The keystore is never committed. It is read from a repository secret
           # when one was pasted, otherwise from the draft release it is kept in,
           # and on the very first run it is created from the signing secrets.
+          KEYSTORE_BASE64="${KEYSTORE_BASE64_DARSHYAR:-$KEYSTORE_BASE64_PLAIN}"
+          STORE_PASSWORD="$DARSHYAR_KEYSTORE_PASSWORD"
+          KEY_ALIAS="$DARSHYAR_KEY_ALIAS"
+          KEY_PASSWORD="$DARSHYAR_KEY_PASSWORD"
           KEYSTORE="$RUNNER_TEMP/darshyar-release.keystore"
           if [ -n "$KEYSTORE_BASE64" ]; then
             printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE"
@@ -106,7 +129,7 @@ jobs:
           fi
           if [ ! -s "$KEYSTORE" ]; then
             if [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
-              echo "::warning title=Testing-only release APK::No signing keystore was found and DARSHYAR_KEYSTORE_PASSWORD, DARSHYAR_KEY_ALIAS or DARSHYAR_KEY_PASSWORD is missing. Add the three secrets and run again to create the key; this build is signed with the Android debug key."
+              echo "::warning title=Testing-only release APK::No signing keystore was found and a signing secret is missing. Add the secrets and run again to create the key; this build is signed with the Android debug key."
               exit 0
             fi
             KEYTOOL="$JAVA_HOME/bin/keytool"
@@ -122,7 +145,6 @@ jobs:
               -validity 10000 \
               -dname "CN=DarsYar, OU=DarsYar, O=DarsYar, L=Tehran, ST=Tehran, C=IR"
             test -s "$KEYSTORE"
-            echo "DARSHYAR_KEYSTORE_CREATED=1" >> "$GITHUB_ENV"
             # Keep it where later runs find it: a draft release is invisible in
             # the public release list, and only the owner can download from it.
             gh release view darshyar-signing-key >/dev/null 2>&1 ||

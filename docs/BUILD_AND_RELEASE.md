@@ -49,9 +49,7 @@ Two workflows gate this branch:
 
 `.github/workflows/android-native-ci.yml` (Full CI) repeats the build, unit tests and Lint, then enables KVM and runs `:app:connectedDebugAndroidTest` and `:macrobenchmark:connectedCheck` on an API 35 emulator, annotates JUnit failures, uploads emulator diagnostics, verifies the committed Room schema snapshots and uploads the debug APK. It builds the release APK and AAB too, so a green run always leaves the debug-signed validation artifact `darsyar-native-release-validation`.
 
-`.github/workflows/android-release.yml` builds the installable release on demand or for a `v*` tag and publishes a GitHub release when a tag is given; it retries only dependency downloads. See Release build below.
-
-`.github/workflows/android-signing-key.yml` creates the release keystore once from the signing secrets and keeps it in a draft release; see Create the signing key below.
+`.github/workflows/android-release.yml` builds the installable release on demand, for a `v*` tag, or when `.github/release-trigger` changes; it publishes a GitHub release when a tag is given, creates the signing key on its first run, and retries only dependency downloads. See Release build and Create the signing key below.
 
 The old Flutter CI remains on main and is not evidence of native build health.
 
@@ -82,13 +80,15 @@ The keystore is never committed, and its passwords never enter the repository or
 a chat. Only three repository secrets are needed:
 
 1. In the repository open **Settings → Secrets and variables → Actions → New
-   repository secret** and add the three values yourself, in the browser:
+   repository secret** and add the three values yourself, in the browser. Both name
+   styles are accepted, so a secret created without the `DARSHYAR_` prefix keeps
+   working:
 
-   | Secret | Value |
-   |---|---|
-   | `DARSHYAR_KEYSTORE_PASSWORD` | a strong new password, at least 6 characters |
-   | `DARSHYAR_KEY_ALIAS` | an alias for the key, for example `darsyar` |
-   | `DARSHYAR_KEY_PASSWORD` | the key password, usually the same as the store password |
+   | Value | Accepted secret names | Example |
+   |---|---|---|
+   | store password | `DARSHYAR_KEYSTORE_PASSWORD`, `KEYSTORE_PASSWORD` | a strong new password, at least 6 characters |
+   | key alias | `DARSHYAR_KEY_ALIAS`, `KEY_ALIAS` | `darsyar` |
+   | key password | `DARSHYAR_KEY_PASSWORD`, `KEY_PASSWORD` | usually the same as the store password |
 
 2. Start a release build (see Release build below). On its first run with those
    three secrets it creates `darshyar-release.keystore`, prints only its
@@ -96,19 +96,18 @@ a chat. Only three repository secrets are needed:
    it as the `darshyar-signing-key` artifact.
 3. Download that artifact once and keep the keystore somewhere safe yourself. If
    the draft release or a secret is ever lost, only that copy can still sign the
-   next update. The «Native Android Signing Key» workflow only exists to create a
-   brand new key, for example after a loss.
+   next update. Deleting the draft release and running the workflow again creates
+   a brand new key, which no longer updates an app signed with the old one.
 
 Every later release run downloads the keystore from the draft release and reads
 the passwords from the secrets, so neither the file nor a password lives in the
-project. `DARSHYAR_KEYSTORE_BASE64` is only needed when the keystore is supplied
-as a secret instead of the draft release.
+project. `DARSHYAR_KEYSTORE_BASE64` or `KEYSTORE_BASE64` is only needed when the
+keystore is supplied as a secret instead of the draft release.
 
 The first step of the run, **Check the signing secrets**, names exactly which of
 the three values it did not receive and stops there instead of quietly building
 with the debug key. When it reports a missing value, check that it was added on
-the **Secrets** tab, not the **Variables** tab, and that the name matches in
-capital letters with underscores.
+the **Secrets** tab, not the **Variables** tab.
 
 ## Signing and in-place upgrade risk
 
@@ -146,7 +145,7 @@ produce a build that can replace the published app in place, provided
 - [ ] Room v5 schema export is committed and matches generated output.
 - [ ] Fast CI and manually dispatched Full CI both pass on the final commit.
 - [ ] minSdk/targetSdk support policy confirmed.
-- [ ] Signing key generated with «Native Android Signing Key» and a copy kept outside GitHub.
+- [ ] Signing key created by a release run, and a copy kept outside GitHub.
 - [ ] Migration from the last Flutter release tested on a device.
 - [ ] Backup export and restore tested end-to-end on a real Android device.
 - [ ] Release APK and AAB built and install-tested on supported Android versions.
