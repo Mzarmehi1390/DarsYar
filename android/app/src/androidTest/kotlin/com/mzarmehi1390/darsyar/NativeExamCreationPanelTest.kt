@@ -2,7 +2,6 @@ package com.mzarmehi1390.darsyar
 
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -46,7 +45,7 @@ class NativeExamCreationPanelTest {
             composeRule.onAllNodesWithText("کلید پاسخ")
                 .fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithTag("darsyar_answer_key_dialog").assertExists()
+        composeRule.onAllNodesWithTag("darsyar_answer_key_dialog").assertCountEquals(1)
         val firstAnswerOption = composeRule.onNode(hasContentDescription("سؤال ۱، گزینه الف"))
         firstAnswerOption.performClick()
         firstAnswerOption.assertIsSelected()
