@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
@@ -147,7 +148,8 @@ fun RowScope.DarsYarBottomBarItem(
             fontSize = DarsYarTokens.bottomBarLabelSize,
             lineHeight = DarsYarTokens.bottomBarLabelLineHeight,
             fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
-            maxLines = 1,
+            maxLines = 2,
+            textAlign = TextAlign.Center,
             overflow = TextOverflow.Ellipsis,
             style = MaterialTheme.typography.labelSmall,
         )

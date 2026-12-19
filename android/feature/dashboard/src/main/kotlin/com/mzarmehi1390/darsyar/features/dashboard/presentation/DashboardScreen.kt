@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -531,7 +532,7 @@ private fun DashboardQuickAction(
     val interactionSource = remember { MutableInteractionSource() }
     DarsYarSurface(
         modifier = modifier
-            .height(if (compact) 108.dp else 158.dp)
+            .heightIn(min = if (compact) 108.dp else 158.dp)
             .darsYarPressFeedback(interactionSource, pressedScale = 0.97f)
             .clickable(
                 interactionSource = interactionSource,
@@ -559,13 +560,13 @@ private fun DashboardQuickAction(
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.ExtraBold,
                         color = contentColor,
-                        maxLines = 1,
+                        maxLines = 2,
                     )
                     Text(
                         text = subtitle,
                         style = MaterialTheme.typography.bodySmall,
                         color = contentColor.copy(alpha = 0.78f),
-                        maxLines = 1,
+                        maxLines = 2,
                     )
                 }
                 QuickActionArrow(contentColor)
@@ -592,7 +593,7 @@ private fun DashboardQuickAction(
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.ExtraBold,
                         color = contentColor,
-                        maxLines = 1,
+                        maxLines = 2,
                     )
                     Text(
                         text = subtitle,
