@@ -1,7 +1,9 @@
 package com.mzarmehi1390.darsyar.core.designsystem
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.background
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,34 +11,33 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 /**
- * The app's bottom navigation bar.
+ * The app's floating clay navigation dock.
  *
- * One opaque, full-width bar that owns the gesture area below it: its colour
- * runs edge to edge and down behind the system bar, so page content never shows
- * around or beneath it. Pages get its measured height from
- * [LocalDarsYarPageBottomClearance] and end above it.
+ * The outer wrapper still fills the full width and reaches the bottom edge so
+ * the shell can measure the complete space the navigation area owns above the
+ * gesture bar; inside it a sculpted pill floats with breathing room and three
+ * dimensional icon tabs. Pages receive the measured height through
+ * [LocalDarsYarPageBottomClearance] and end above the dock.
  */
 @Composable
 fun DarsYarBottomBar(
@@ -44,17 +45,10 @@ fun DarsYarBottomBar(
     content: @Composable RowScope.() -> Unit,
 ) {
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceContainer),
+        modifier = modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(1.dp)
-                .background(MaterialTheme.colorScheme.outlineVariant),
-        )
-        Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .windowInsetsPadding(WindowInsets.navigationBars)
@@ -62,64 +56,97 @@ fun DarsYarBottomBar(
                     horizontal = DarsYarTokens.bottomBarHorizontalPadding,
                     vertical = DarsYarTokens.bottomBarVerticalPadding,
                 ),
-            horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.bottomBarItemSpacing),
-            verticalAlignment = Alignment.CenterVertically,
-            content = content,
-        )
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .darsYarClaySurface(
+                        shape = RoundedCornerShape(30.dp),
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        depth = DarsYarClayDepth.Floating,
+                        elevation = DarsYarTokens.clayFloatingElevation,
+                    )
+                    .padding(horizontal = 6.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.bottomBarItemSpacing),
+                verticalAlignment = Alignment.CenterVertically,
+                content = content,
+            )
+        }
     }
 }
 
-/** One bottom-bar destination: an icon, a label and its selected state. */
+/** One dock destination: a dimensional clay icon, its label and selected state. */
 @Composable
 fun RowScope.DarsYarBottomBarItem(
     label: String,
-    icon: ImageVector,
+    icon: DarsYarClayIcon,
     selected: Boolean,
     onClick: () -> Unit,
 ) {
+    val scheme = MaterialTheme.colorScheme
+    val interactionSource = remember { MutableInteractionSource() }
+    val animationsEnabled = LocalDarsYarAnimationsEnabled.current
     val contentColor by animateColorAsState(
-        targetValue = if (selected) {
-            MaterialTheme.colorScheme.primary
-        } else {
-            MaterialTheme.colorScheme.onSurfaceVariant
-        },
+        targetValue = if (selected) scheme.primary else scheme.onSurfaceVariant,
         animationSpec = DarsYarMotion.springSpec(),
         label = "bottom-bar-item-content",
     )
-    val itemBackground by animateColorAsState(
-        targetValue = if (selected) {
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-        } else {
-            Color.Transparent
-        },
-        animationSpec = DarsYarMotion.springSpec(),
-        label = "bottom-bar-item-background",
+    val iconScale by animateFloatAsState(
+        targetValue = if (selected) 1.06f else 0.94f,
+        animationSpec = if (animationsEnabled) DarsYarMotion.pressSpec() else snap(),
+        label = "bottom-bar-icon-scale",
     )
+    val shape = RoundedCornerShape(DarsYarTokens.bottomBarItemCornerRadius)
     Column(
         modifier = Modifier
             .weight(1f)
-            .clip(RoundedCornerShape(DarsYarTokens.bottomBarItemCornerRadius))
-            .background(itemBackground)
+            .darsYarPressFeedback(interactionSource, pressedScale = 0.96f)
+            .then(
+                if (selected) {
+                    Modifier.darsYarClaySurface(
+                        shape = shape,
+                        containerColor = scheme.primaryContainer.copy(alpha = 0.64f),
+                        depth = DarsYarClayDepth.Raised,
+                        elevation = DarsYarTokens.clayControlElevation,
+                    )
+                } else {
+                    Modifier
+                },
+            )
             .selectable(
                 selected = selected,
+                interactionSource = interactionSource,
+                indication = null,
                 role = Role.Tab,
                 onClick = onClick,
             )
-            .padding(vertical = DarsYarTokens.bottomBarItemVerticalPadding),
+            .padding(vertical = DarsYarTokens.bottomBarItemVerticalPadding, horizontal = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DarsYarTokens.microContentSpacing),
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = contentColor,
-            modifier = Modifier.size(DarsYarTokens.bottomBarIconSize),
-        )
+        Box(
+            modifier = Modifier
+                .size(DarsYarTokens.bottomBarIconSize)
+                .graphicsLayer {
+                    scaleX = iconScale
+                    scaleY = iconScale
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            DarsYarClayIcon(
+                icon = icon,
+                contentDescription = null,
+                size = DarsYarTokens.bottomBarIconSize,
+                tint = if (selected) scheme.primary else scheme.onSurfaceVariant,
+                accent = if (selected) scheme.secondary else scheme.tertiary,
+            )
+        }
         Text(
             text = label,
             color = contentColor,
             fontSize = DarsYarTokens.bottomBarLabelSize,
             lineHeight = DarsYarTokens.bottomBarLabelLineHeight,
+            fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             style = MaterialTheme.typography.labelSmall,

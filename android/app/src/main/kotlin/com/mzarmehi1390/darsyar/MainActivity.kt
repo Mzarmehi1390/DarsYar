@@ -7,11 +7,14 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -24,10 +27,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.mzarmehi1390.darsyar.core.designsystem.DarsYarLoadingPanel
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarActionButton
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayDepth
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayIcon
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTheme
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
+import com.mzarmehi1390.darsyar.core.designsystem.darsYarClaySurface
 import com.mzarmehi1390.darsyar.core.datastore.DarsYarPreferences
 import com.mzarmehi1390.darsyar.core.datastore.DarsYarPreferencesRepository
 import com.mzarmehi1390.darsyar.data.AppBackupSettingsGateway
@@ -111,24 +120,108 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun StartupLoadingContent() {
-    Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center) {
-        // The same branded loading state the pages use, so the very first
-        // seconds read as the app's material instead of a bare system spinner.
-        DarsYarLoadingPanel(Modifier.fillMaxWidth())
-        Text(
-            "در حال آماده‌سازی اطلاعات درس‌یار…",
-            modifier = Modifier.padding(top = 20.dp),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    val scheme = MaterialTheme.colorScheme
+    Box(
+        modifier = Modifier.fillMaxSize().padding(28.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(138.dp)
+                    .darsYarClaySurface(
+                        shape = RoundedCornerShape(46.dp),
+                        containerColor = scheme.primaryContainer.copy(alpha = 0.78f),
+                        depth = DarsYarClayDepth.Floating,
+                        borderColor = scheme.primary.copy(alpha = 0.24f),
+                        elevation = 12.dp,
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                DarsYarClayIcon(
+                    icon = DarsYarClayIcon.Book,
+                    contentDescription = null,
+                    size = 92.dp,
+                    tint = scheme.primary,
+                    accent = scheme.secondary,
+                )
+            }
+            Text(
+                text = "در حال آماده‌سازی اطلاعات درس‌یار…",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.ExtraBold,
+                color = scheme.onSurface,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = "لحظه‌ای صبر کن تا دفتر مطالعه‌ات آماده شود.",
+                style = MaterialTheme.typography.bodySmall,
+                color = scheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
     }
 }
 
 @Composable
 private fun StartupErrorContent(onRetry: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center) {
-        Text("آماده‌سازی اطلاعات انجام نشد", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-        Text("اطلاعات قبلی دست‌نخورده مانده است. دوباره تلاش کن.", modifier = Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Button(onClick = onRetry, modifier = Modifier.padding(top = 20.dp)) { Text("تلاش دوباره") }
+    val scheme = MaterialTheme.colorScheme
+    Box(
+        modifier = Modifier.fillMaxSize().padding(24.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        DarsYarSurface(
+            modifier = Modifier.fillMaxWidth(),
+            cornerRadius = 32.dp,
+            containerColor = scheme.surfaceContainerLow,
+            depth = DarsYarClayDepth.Floating,
+            elevation = DarsYarTokens.clayFloatingElevation,
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(92.dp)
+                        .darsYarClaySurface(
+                            shape = RoundedCornerShape(32.dp),
+                            containerColor = scheme.errorContainer,
+                            depth = DarsYarClayDepth.Recessed,
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    DarsYarClayIcon(
+                        icon = DarsYarClayIcon.Sparkle,
+                        contentDescription = null,
+                        size = 66.dp,
+                        tint = scheme.error,
+                        accent = scheme.error,
+                    )
+                }
+                Text(
+                    text = "آماده‌سازی اطلاعات انجام نشد",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.ExtraBold,
+                    textAlign = TextAlign.Center,
+                )
+                Text(
+                    text = "اطلاعات قبلی دست‌نخورده مانده است. دوباره تلاش کن.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = scheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+                DarsYarActionButton(
+                    text = "تلاش دوباره",
+                    onClick = onRetry,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
     }
 }

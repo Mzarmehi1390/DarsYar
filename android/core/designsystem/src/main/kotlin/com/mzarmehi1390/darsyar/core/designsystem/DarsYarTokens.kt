@@ -5,38 +5,59 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * Centralized geometry and color tokens.
+ * Centralized geometry, color and material tokens for DarsYar.
  *
- * The palette is chosen for a study companion: low-arousal colours that keep the
- * user calm and focused, with solid surfaces, one accent and high text contrast
- * for long reading sessions.
+ * The chosen direction is «Warm Clay Atelier»: warm paper and ink surfaces,
+ * baked terracotta as the primary action color, sage-teal as the calm study
+ * companion, and soft light coming from the top-start of every object. The
+ * palette is tuned for long Persian reading sessions and keeps WCAG contrast
+ * between text and surfaces in both themes.
  */
 object DarsYarTokens {
-    /** Vivid study blue: the single brand accent, used for actions and progress. */
-    val accent = Color(0xFF1E5AEF)
-    /** Lighter accent for dark surfaces, where the deep blue loses contrast. */
-    val accentLight = Color(0xFF5B9BFF)
-    /** Cyan secondary, used for selection states and quiet emphasis. */
-    val secondaryBlue = Color(0xFF17A6E3)
-    val tertiaryViolet = Color(0xFF8B5CF6)
+    /** Baked terracotta: the single brand accent for actions and progress. */
+    val accent = Color(0xFFB4532A)
+    /** Warm apricot clay for dark surfaces, where terracotta gets too heavy. */
+    val accentLight = Color(0xFFFFB38C)
+    /** Sage-teal secondary for selection and quiet study emphasis. */
+    val secondaryBlue = Color(0xFF1E7A6C)
+    /** Indigo-violet tertiary for gentle contrast on tags and highlights. */
+    val tertiaryViolet = Color(0xFF5B5FC7)
 
-    /** Light: cool paper tones so content, not colour, carries the screen. */
-    val lightBackground = Color(0xFFF3F6FC)
-    val lightCanvas = Color(0xFFF6F8FD)
-    val lightSurface = Color(0xFFF3F6FC)
-    val lightSurfaceRaised = Color(0xFFEDF1F9)
-    val lightOutline = Color(0xFFD8DFEE)
-    val lightText = Color(0xFF121724)
-    val lightMuted = Color(0xFF5B6579)
+    /** Light: warm ceramic paper instead of clinical white. */
+    val lightBackground = Color(0xFFF0E7DB)
+    val lightCanvas = Color(0xFFF8F2E9)
+    val lightSurface = Color(0xFFFBF6EF)
+    val lightSurfaceRaised = Color(0xFFEFE4D5)
+    val lightSurfaceSunken = Color(0xFFE7DAC9)
+    val lightOutline = Color(0xFFD4C4B2)
+    val lightText = Color(0xFF231D18)
+    val lightMuted = Color(0xFF6D5F54)
 
-    /** Dark: deep navy instead of pure black to reduce eye strain at night. */
-    val darkBackground = Color(0xFF0A0E1A)
-    val darkCanvas = Color(0xFF0E1322)
-    val darkSurface = Color(0xFF0C1120)
-    val darkSurfaceRaised = Color(0xFF151C30)
-    val darkOutline = Color(0xFF27324D)
-    val darkText = Color(0xFFE9EDF8)
-    val darkMuted = Color(0xFF9DABC6)
+    /** Dark: deep aubergine ink instead of pure black. */
+    val darkBackground = Color(0xFF141218)
+    val darkCanvas = Color(0xFF1B1922)
+    val darkSurface = Color(0xFF211E29)
+    val darkSurfaceRaised = Color(0xFF2B2735)
+    val darkSurfaceSunken = Color(0xFF16141D)
+    val darkOutline = Color(0xFF3C3648)
+    val darkText = Color(0xFFF4EEE5)
+    val darkMuted = Color(0xFFB9AEBE)
+
+    /** Material lighting colors, shared by every clay surface and icon. */
+    val clayHighlightLight = Color(0xFFFFFFFF)
+    val clayShadeLight = Color(0xFF7A6552)
+    val clayShadowLight = Color(0xFF3A2418)
+    val clayHighlightDark = Color(0xFFFFF3E8)
+    val clayShadeDark = Color(0xFF06050A)
+    val clayShadowDark = Color(0xFF000000)
+
+    /** Subject color family, reused by dashboard subject visuals. */
+    val subjectMath = Color(0xFFB4532A)
+    val subjectScience = Color(0xFF1E7A6C)
+    val subjectLiterature = Color(0xFF8A4F7D)
+    val subjectLanguage = Color(0xFF2F6FB0)
+    val subjectGeneral = Color(0xFF7A6A58)
+    val subjectHighlight = Color(0xFFFFE1C9)
 
     val pageHorizontalPadding = 16.dp
     val pageVerticalPadding = 14.dp
@@ -48,8 +69,8 @@ object DarsYarTokens {
      */
     val pageBottomGap = 32.dp
     /** Fallback total for previews and screens composed without the shell. */
-    val pageBottomClearance = 132.dp
-    val sectionSpacing = 18.dp
+    val pageBottomClearance = 148.dp
+    val sectionSpacing = 20.dp
     /** Standard separation between page-level content sections. */
     val pageContentSpacing = 12.dp
     /** Default vertical rhythm inside a content card. */
@@ -71,34 +92,34 @@ object DarsYarTokens {
     val cardContentPadding = 12.dp
     /** Tighter inset for dense, repeated cards such as planner day tiles. */
     val compactCardContentPadding = 10.dp
-    val cardCornerRadius = 22.dp
-    val compactCardCornerRadius = 18.dp
+    val cardCornerRadius = 26.dp
+    val compactCardCornerRadius = 20.dp
     val controlCornerRadius = 18.dp
-    val dialogCornerRadius = 28.dp
-    /** Page heading card: the radius Flutter's heading uses. */
-    val headerCornerRadius = 22.dp
+    val dialogCornerRadius = 32.dp
+    /** Page heading card: a sculpted clay slab. */
+    val headerCornerRadius = 28.dp
     /** Icon well inside the page heading. */
-    val headerIconWellSize = 38.dp
-    val headerIconSize = 20.dp
-    /** Segmented selector geometry, kept close to Flutter's 46 dp control. */
-    val segmentedControlHeight = 44.dp
-    val segmentedControlCornerRadius = 18.dp
-    val segmentedControlIndicatorRadius = 14.dp
+    val headerIconWellSize = 46.dp
+    val headerIconSize = 22.dp
+    /** Segmented selector geometry. */
+    val segmentedControlHeight = 48.dp
+    val segmentedControlCornerRadius = 20.dp
+    val segmentedControlIndicatorRadius = 16.dp
     val segmentedControlInset = 4.dp
-    /** Bottom navigation bar: one solid bar attached to the bottom edge. */
-    val bottomBarHorizontalPadding = 6.dp
-    val bottomBarVerticalPadding = 4.dp
-    val bottomBarItemSpacing = 2.dp
-    val bottomBarItemCornerRadius = 16.dp
+    /** Bottom navigation dock: floating, sculpted and clear of the gesture bar. */
+    val bottomBarHorizontalPadding = 14.dp
+    val bottomBarVerticalPadding = 8.dp
+    val bottomBarItemSpacing = 4.dp
+    val bottomBarItemCornerRadius = 22.dp
     val bottomBarItemVerticalPadding = 6.dp
-    val bottomBarIconSize = 22.dp
+    val bottomBarIconSize = 30.dp
     val bottomBarLabelSize = 11.sp
-    val bottomBarLabelLineHeight = 13.sp
+    val bottomBarLabelLineHeight = 14.sp
     /** Shared dialog content and action layout metrics. */
     val dialogScreenMargin = 20.dp
     val dialogScreenVerticalMargin = 16.dp
-    val dialogElevation = 10.dp
-    val dialogContentPadding = 24.dp
+    val dialogElevation = 12.dp
+    val dialogContentPadding = 22.dp
     val dialogContentSpacing = 16.dp
     val dialogActionSpacing = 8.dp
     val dialogMinWidth = 280.dp
@@ -106,4 +127,8 @@ object DarsYarTokens {
     val dialogMaxHeight = 640.dp
     val dialogBodyMaxHeight = 400.dp
     val minimumTouchTarget = 48.dp
+    /** Clay depth levels: how far each object sits above the canvas. */
+    val clayCardElevation = 4.dp
+    val clayFloatingElevation = 10.dp
+    val clayControlElevation = 2.dp
 }

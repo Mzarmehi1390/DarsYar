@@ -4,6 +4,8 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
@@ -14,10 +16,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.FactCheck
-import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
@@ -28,7 +26,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -46,6 +43,7 @@ import com.mzarmehi1390.darsyar.core.datastore.DarsYarPreferencesRepository
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarBackdrop
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarBottomBar
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarBottomBarItem
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayIcon
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarMotion
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
 import com.mzarmehi1390.darsyar.core.designsystem.LocalDarsYarAnimationsEnabled
@@ -89,9 +87,9 @@ fun NativeAppNavigation(
     // The three primary tabs match Flutter's main study destinations. Settings
     // is a header action instead of a bottom-bar destination.
     val destinations = listOf(
-        AppDestination("خانه", Icons.Rounded.GridView, currentDestination?.hasRoute(HomeRoute::class) == true) { navigateTo(HomeRoute) },
-        AppDestination("برنامه‌ریزی", Icons.Rounded.CalendarMonth, currentDestination?.hasRoute(PlannerRoute::class) == true) { navigateTo(PlannerRoute) },
-        AppDestination("پاسخ‌برگ", Icons.Rounded.FactCheck, currentDestination?.hasRoute(ExamsRoute::class) == true) { navigateTo(ExamsRoute) },
+        AppDestination("خانه", DarsYarClayIcon.Home, currentDestination?.hasRoute(HomeRoute::class) == true) { navigateTo(HomeRoute) },
+        AppDestination("برنامه‌ریزی", DarsYarClayIcon.Planner, currentDestination?.hasRoute(PlannerRoute::class) == true) { navigateTo(PlannerRoute) },
+        AppDestination("پاسخ‌برگ", DarsYarClayIcon.Exams, currentDestination?.hasRoute(ExamsRoute::class) == true) { navigateTo(ExamsRoute) },
     )
 
     val animationsEnabled = LocalDarsYarAnimationsEnabled.current
@@ -131,6 +129,10 @@ fun NativeAppNavigation(
                             slideInVertically(
                                 initialOffsetY = { height -> height / 24 },
                                 animationSpec = DarsYarMotion.springSpec(),
+                            ) +
+                            scaleIn(
+                                initialScale = 0.965f,
+                                animationSpec = DarsYarMotion.springSpec(),
                             )
                     } else {
                         EnterTransition.None
@@ -141,6 +143,10 @@ fun NativeAppNavigation(
                         fadeOut(animationSpec = DarsYarMotion.fadeSpec()) +
                             slideOutVertically(
                                 targetOffsetY = { height -> -height / 48 },
+                                animationSpec = DarsYarMotion.fadeSpec(),
+                            ) +
+                            scaleOut(
+                                targetScale = 0.985f,
                                 animationSpec = DarsYarMotion.fadeSpec(),
                             )
                     } else {
@@ -153,6 +159,10 @@ fun NativeAppNavigation(
                             slideInVertically(
                                 initialOffsetY = { height -> -height / 32 },
                                 animationSpec = DarsYarMotion.springSpec(),
+                            ) +
+                            scaleIn(
+                                initialScale = 0.975f,
+                                animationSpec = DarsYarMotion.springSpec(),
                             )
                     } else {
                         EnterTransition.None
@@ -163,6 +173,10 @@ fun NativeAppNavigation(
                         fadeOut(animationSpec = DarsYarMotion.fadeSpec()) +
                             slideOutVertically(
                                 targetOffsetY = { height -> height / 48 },
+                                animationSpec = DarsYarMotion.fadeSpec(),
+                            ) +
+                            scaleOut(
+                                targetScale = 0.985f,
                                 animationSpec = DarsYarMotion.fadeSpec(),
                             )
                     } else {
@@ -253,7 +267,7 @@ private fun com.mzarmehi1390.darsyar.features.planner.presentation.PlannerAction
 
 private data class AppDestination(
     val label: String,
-    val icon: ImageVector,
+    val icon: DarsYarClayIcon,
     val selected: Boolean,
     val onClick: () -> Unit,
 )

@@ -34,11 +34,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * Segmented selector for top-level sections and preferences.
+ * Carved clay segmented selector for top-level sections and preferences.
  *
- * One solid track holds every choice, and a tinted indicator slides under the
- * active segment instead of presenting three independent buttons. Each segment
- * exposes its selected state to accessibility and instrumented tests.
+ * The track is a recessed well, and the active segment is a raised clay pill
+ * that springs under the selection from top-start light to bottom-end shade.
+ * Each segment exposes its selected state and accessibility label.
  */
 @Composable
 fun DarsYarSegmentedControl(
@@ -54,7 +54,7 @@ fun DarsYarSegmentedControl(
 ) {
     require(labels.isNotEmpty()) { "A segmented control needs at least one label." }
     val animationsEnabled = LocalDarsYarAnimationsEnabled.current
-    val primary = MaterialTheme.colorScheme.primary
+    val scheme = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(DarsYarTokens.segmentedControlCornerRadius)
     val indicatorShape = RoundedCornerShape(DarsYarTokens.segmentedControlIndicatorRadius)
     val inset = DarsYarTokens.segmentedControlInset
@@ -78,9 +78,10 @@ fun DarsYarSegmentedControl(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(height)
-                .darsYarSurfaceBackground(
+                .darsYarClaySurface(
                     shape = shape,
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    containerColor = scheme.surfaceContainerHigh,
+                    depth = DarsYarClayDepth.Recessed,
                 ),
         ) {
             Box(Modifier.fillMaxSize().padding(inset)) {
@@ -89,9 +90,11 @@ fun DarsYarSegmentedControl(
                         .offset(x = indicatorOffset)
                         .width(segmentWidth)
                         .fillMaxHeight()
-                        .darsYarSurfaceBackground(
+                        .darsYarClaySurface(
                             shape = indicatorShape,
-                            containerColor = primary.copy(alpha = 0.12f),
+                            containerColor = scheme.primaryContainer,
+                            depth = DarsYarClayDepth.Raised,
+                            elevation = 2.dp,
                         ),
                 )
                 Row(Modifier.fillMaxSize()) {
@@ -132,9 +135,9 @@ fun DarsYarSegmentedControl(
                                     },
                                 ),
                                 color = if (selected) {
-                                    MaterialTheme.colorScheme.onSurface
+                                    scheme.onPrimaryContainer
                                 } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                    scheme.onSurfaceVariant
                                 },
                             )
                         }

@@ -1,33 +1,23 @@
 package com.mzarmehi1390.darsyar.core.designsystem
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.Event
-import androidx.compose.material.icons.rounded.MenuBook
-import androidx.compose.material.icons.rounded.RadioButtonUnchecked
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -37,8 +27,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -48,30 +36,36 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mzarmehi1390.darsyar.core.common.JalaliDate
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
-import com.mzarmehi1390.darsyar.core.designsystem.darsYarAnimateContentSize
 import com.mzarmehi1390.darsyar.core.common.models.StudyTask
 import java.time.LocalDate
 import java.util.UUID
 
 /**
- * One task row, shaped like Flutter's `StudyTaskTile`: a round check control, an
- * accent marker, the title, icon meta pills, and two compact icon actions.
+ * One sculpted clay task row: a tactile check control, a color-coded 3D subject
+ * visual, the title with a raised/recessed meta pills and compact edit/delete
+ * actions. All callbacks, labels and completion behaviour stay unchanged.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PlannerTaskCard(task: StudyTask, onToggle: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
-    val accent = MaterialTheme.colorScheme.primary
+    val scheme = MaterialTheme.colorScheme
+    val checkInteraction = remember { MutableInteractionSource() }
     DarsYarSurface(
         modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
         cornerRadius = DarsYarTokens.compactCardCornerRadius,
         containerColor = if (task.done) {
-            accent.copy(alpha = 0.06f)
+            scheme.primaryContainer.copy(alpha = 0.42f)
         } else {
-            MaterialTheme.colorScheme.surface
+            scheme.surfaceContainerLow
         },
+        depth = if (task.done) DarsYarClayDepth.Flat else DarsYarClayDepth.Raised,
+        elevation = if (task.done) 1.dp else DarsYarTokens.clayCardElevation,
     ) {
         Column(
-            Modifier.fillMaxWidth().padding(DarsYarTokens.compactCardContentPadding),
-            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(DarsYarTokens.compactCardContentPadding),
+            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -80,16 +74,24 @@ fun PlannerTaskCard(task: StudyTask, onToggle: () -> Unit, onEdit: () -> Unit, o
             ) {
                 Box(
                     modifier = Modifier
-                        .size(34.dp)
-                        .clip(CircleShape)
-                        .background(
-                            if (task.done) {
-                                accent.copy(alpha = 0.14f)
+                        .size(DarsYarTokens.minimumTouchTarget)
+                        .darsYarPressFeedback(checkInteraction, pressedScale = 0.92f)
+                        .darsYarClaySurface(
+                            shape = RoundedCornerShape(24.dp),
+                            containerColor = if (task.done) {
+                                scheme.primaryContainer
                             } else {
-                                MaterialTheme.colorScheme.surfaceContainerHigh
+                                scheme.surfaceContainerHigh
                             },
+                            depth = if (task.done) DarsYarClayDepth.Raised else DarsYarClayDepth.Recessed,
+                            elevation = if (task.done) 2.dp else 0.dp,
                         )
-                        .clickable(role = Role.Checkbox, onClick = onToggle)
+                        .clickable(
+                            interactionSource = checkInteraction,
+                            indication = null,
+                            role = Role.Checkbox,
+                            onClick = onToggle,
+                        )
                         .semantics {
                             contentDescription = if (task.done) {
                                 "علامت‌گذاری کار به‌عنوان انجام‌نشده"
@@ -99,47 +101,57 @@ fun PlannerTaskCard(task: StudyTask, onToggle: () -> Unit, onEdit: () -> Unit, o
                         },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(
-                        imageVector = if (task.done) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
-                        contentDescription = null,
-                        tint = if (task.done) accent else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(19.dp),
-                    )
+                    if (task.done) {
+                        DarsYarClayIcon(
+                            icon = DarsYarClayIcon.Check,
+                            contentDescription = null,
+                            size = 30.dp,
+                            tint = scheme.primary,
+                            accent = scheme.secondary,
+                        )
+                    } else {
+                        Box(
+                            modifier = Modifier
+                                .size(20.dp)
+                                .darsYarClaySurface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    containerColor = scheme.surfaceContainerLowest,
+                                    depth = DarsYarClayDepth.Recessed,
+                                ),
+                        )
+                    }
                 }
-                Box(
-                    Modifier
-                        .width(3.dp)
-                        .height(32.dp)
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(if (task.done) accent.copy(alpha = 0.55f) else accent),
+                DarsYarSubjectVisual(
+                    subject = task.subject,
+                    size = 46.dp,
                 )
-                Text(
-                    task.title,
+                Column(
                     modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    textDecoration = if (task.done) TextDecoration.LineThrough else null,
-                    color = if (task.done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                )
-            }
-            // The pills start under the title, as in Flutter's tile.
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(start = 44.dp),
-                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                TaskMetaPill(
-                    icon = Icons.Rounded.MenuBook,
-                    label = task.subject.ifBlank { "بدون درس مشخص" },
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                TaskMetaPill(
-                    icon = Icons.Rounded.Event,
-                    label = task.dueDate?.let { "سررسید: ${formatTaskDueDate(it)}" } ?: "بدون تاریخ سررسید",
-                    modifier = Modifier.weight(1f, fill = false),
-                )
+                    verticalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
+                ) {
+                    Text(
+                        text = task.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        textDecoration = if (task.done) TextDecoration.LineThrough else null,
+                        color = if (task.done) scheme.onSurfaceVariant else scheme.onSurface,
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
+                        verticalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing),
+                    ) {
+                        TaskMetaPill(
+                            icon = DarsYarClayIcon.Book,
+                            label = task.subject.ifBlank { "بدون درس مشخص" },
+                        )
+                        TaskMetaPill(
+                            icon = DarsYarClayIcon.Planner,
+                            label = task.dueDate?.let { "سررسید: ${formatTaskDueDate(it)}" } ?: "بدون تاریخ سررسید",
+                        )
+                    }
+                }
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -147,20 +159,22 @@ fun PlannerTaskCard(task: StudyTask, onToggle: () -> Unit, onEdit: () -> Unit, o
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 DarsYarIconButton(description = "ویرایش کار ${task.title}", onClick = onEdit) {
-                    Icon(
-                        imageVector = Icons.Rounded.Edit,
+                    DarsYarClayIcon(
+                        icon = DarsYarClayIcon.Edit,
                         contentDescription = null,
-                        tint = accent,
-                        modifier = Modifier.size(18.dp),
+                        size = 24.dp,
+                        tint = scheme.primary,
+                        accent = scheme.secondary,
                     )
                 }
                 Spacer(Modifier.width(DarsYarTokens.smallContentSpacing))
                 DarsYarIconButton(description = "حذف کار ${task.title}", onClick = onDelete) {
-                    Icon(
-                        imageVector = Icons.Rounded.DeleteOutline,
+                    DarsYarClayIcon(
+                        icon = DarsYarClayIcon.Delete,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(18.dp),
+                        size = 24.dp,
+                        tint = scheme.onSurfaceVariant,
+                        accent = scheme.secondary,
                     )
                 }
             }
@@ -168,25 +182,29 @@ fun PlannerTaskCard(task: StudyTask, onToggle: () -> Unit, onEdit: () -> Unit, o
     }
 }
 
-/** Quiet icon-and-label pill for a task's subject or due date. */
+/** Quiet recessed clay pill for a task's subject or due date. */
 @Composable
-private fun TaskMetaPill(icon: ImageVector, label: String, modifier: Modifier = Modifier) {
+private fun TaskMetaPill(icon: DarsYarClayIcon, label: String, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(999.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .padding(horizontal = 8.dp, vertical = 4.dp),
+            .darsYarClaySurface(
+                shape = RoundedCornerShape(999.dp),
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                depth = DarsYarClayDepth.Recessed,
+            )
+            .padding(horizontal = 9.dp, vertical = 5.dp),
         horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            imageVector = icon,
+        DarsYarClayIcon(
+            icon = icon,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(13.dp),
+            size = 16.dp,
+            tint = MaterialTheme.colorScheme.primary,
+            accent = MaterialTheme.colorScheme.secondary,
         )
         Text(
-            label,
+            text = label,
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
@@ -201,44 +219,103 @@ fun TaskEditorDialog(task: StudyTask?, initialDueDate: LocalDate, onDismiss: () 
     var subject by remember(task?.id) { mutableStateOf(task?.subject.orEmpty()) }
     var dueDate by remember(task?.id, initialDueDate) { mutableStateOf<String?>(task?.dueDate ?: initialDueDate.toString()) }
     var showDatePicker by remember { mutableStateOf(false) }
+    val scheme = MaterialTheme.colorScheme
     DarsYarAlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (task == null) "کار جدید" else "ویرایش کار") },
+        title = {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(42.dp)
+                        .darsYarClaySurface(
+                            shape = RoundedCornerShape(15.dp),
+                            containerColor = scheme.primaryContainer,
+                            depth = DarsYarClayDepth.Raised,
+                            elevation = DarsYarTokens.clayControlElevation,
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    DarsYarClayIcon(
+                        icon = DarsYarClayIcon.Edit,
+                        contentDescription = null,
+                        size = 26.dp,
+                        tint = scheme.primary,
+                        accent = scheme.secondary,
+                    )
+                }
+                Text(
+                    text = if (task == null) "کار جدید" else "ویرایش کار",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.ExtraBold,
+                )
+            }
+        },
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth().heightIn(max = 480.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing),
             ) {
-                OutlinedTextField(
+                DarsYarClayTextField(
                     modifier = Modifier.fillMaxWidth(),
                     value = title,
                     onValueChange = { title = it.take(100) },
-                    label = { Text("عنوان کار") },
-                    singleLine = true,
+                    label = "عنوان کار",
                 )
-                OutlinedTextField(
+                DarsYarClayTextField(
                     modifier = Modifier.fillMaxWidth(),
                     value = subject,
                     onValueChange = { subject = it.take(50) },
-                    label = { Text("درس (اختیاری)") },
-                    singleLine = true,
+                    label = "درس (اختیاری)",
                 )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("تاریخ سررسید", style = MaterialTheme.typography.labelLarge)
-                        Text(
-                            dueDate?.let(::formatTaskDueDate) ?: "تاریخی انتخاب نشده",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                DarsYarSurface(
+                    modifier = Modifier.fillMaxWidth(),
+                    cornerRadius = DarsYarTokens.compactCardCornerRadius,
+                    containerColor = scheme.primaryContainer.copy(alpha = 0.36f),
+                    depth = DarsYarClayDepth.Recessed,
+                    elevation = 0.dp,
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(DarsYarTokens.compactCardContentPadding),
+                        verticalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            DarsYarClayIcon(
+                                icon = DarsYarClayIcon.Planner,
+                                contentDescription = null,
+                                size = 28.dp,
+                                tint = scheme.primary,
+                                accent = scheme.secondary,
+                            )
+                            Spacer(Modifier.width(DarsYarTokens.smallContentSpacing))
+                            Column(Modifier.weight(1f)) {
+                                Text("تاریخ سررسید", style = MaterialTheme.typography.labelLarge)
+                                Text(
+                                    dueDate?.let(::formatTaskDueDate) ?: "تاریخی انتخاب نشده",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = scheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            TextButton(onClick = { showDatePicker = true }) { Text("انتخاب تاریخ") }
+                            if (dueDate != null) TextButton(onClick = { dueDate = null }) { Text("پاک‌کردن") }
+                        }
                     }
-                    TextButton(onClick = { showDatePicker = true }) { Text("انتخاب تاریخ") }
-                    if (dueDate != null) TextButton(onClick = { dueDate = null }) { Text("پاک‌کردن") }
                 }
             }
         },
         confirmButton = {
-            Button(
+            DarsYarActionButton(
+                text = "ذخیره",
                 onClick = {
                     onSave(
                         StudyTask(
@@ -251,9 +328,11 @@ fun TaskEditorDialog(task: StudyTask?, initialDueDate: LocalDate, onDismiss: () 
                     )
                 },
                 enabled = title.isNotBlank(),
-            ) { Text("ذخیره") }
+            )
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("انصراف") } },
+        dismissButton = {
+            DarsYarClayTextButton(text = "انصراف", onClick = onDismiss)
+        },
     )
 
     if (showDatePicker) {
