@@ -61,6 +61,20 @@ object ExamSheetOperations {
         return sheet.copy(answers = answers, marked = marks)
     }
 
+    /**
+     * Taps [answer] as a toggle: a different option replaces the current answer,
+     * while tapping the selected option again clears the answer. Clearing keeps
+     * the question's review mark, so a flagged question stays flagged.
+     */
+    fun toggleAnswer(sheet: ExamSheet, question: Int, answer: Int): ExamSheet {
+        if (question !in 1..sheet.questionCount || answer !in 0..3) return sheet
+        return if (sheet.answers[question] == answer) {
+            setAnswer(sheet, question, answer = null, marked = question in sheet.marked)
+        } else {
+            setAnswer(sheet, question, answer)
+        }
+    }
+
     fun replaceAnswerKey(sheet: ExamSheet, answerKey: Map<Int, Int>): ExamSheet =
         sheet.copy(answerKey = validAnswers(answerKey, sheet.questionCount))
 

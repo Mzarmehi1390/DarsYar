@@ -1,6 +1,6 @@
 # Native Android Testing Strategy
 
-> وضعیت مشاهده‌شده در شاخهٔ `feat/native-android-rebuild`: ۳۵ فایل تست Kotlin واحد در ماژول‌های app/core/feature، سه تست Compose UI در ماژول `:app` و دو سناریوی Macrobenchmark وجود دارد. پوشش domain و persistence از پوشش کامل تعاملات صفحه‌ای بیشتر است.
+> وضعیت مشاهده‌شده در شاخهٔ `feat/native-android-rebuild`: ۳۵ فایل تست Kotlin واحد در ماژول‌های app/core/feature، چهار تست Compose UI در ماژول `:app` و دو سناریوی Macrobenchmark وجود دارد. پوشش domain و persistence از پوشش کامل تعاملات صفحه‌ای بیشتر است.
 
 ## Test layers
 
@@ -9,7 +9,7 @@
 - Planner calendar/scheduling (initial suite added in `feature/planner/src/test/.../PlannerCalendarTest.kt`): Saturday week boundary, Dart weekday mapping, legacy session migration, date-aware overlap and next-week copy semantics.
 - Task operations (initial suite added in `feature/planner/src/test/.../TaskOperationsTest.kt`): default subject, incomplete new tasks, completion preservation on edit, and unknown-ID no-op.
 - Remaining domain tests: keyed/unkeyed questions, unanswered questions, negative marking, clamping, no-key result.
-- Exam sheet operations (`ExamSheetOperationsTest.kt`): creation bounds, rename preservation, resize cleanup, answer/review-mark transitions, invalid answer rejection and answer-key filtering.
+- Exam sheet operations (`ExamSheetOperationsTest.kt`): creation bounds, rename preservation, resize cleanup, answer/review-mark transitions including clearing a selected option, invalid answer rejection and answer-key filtering.
 - Exam-taking operations (`ExamTakingOperationsTest.kt`): bounded question navigation, start/reset behavior, injected-clock deadline calculation, pause/resume, expiry transition and duplicate finish/save guards.
 - Exam-result operations (`ExamResultOperationsTest.kt`): result snapshots, score recalculation after answer-key edits, null percentage for an empty key, synchronization of ID-linked and legacy name-linked results, and result-name updates.
 - Remaining timer coverage: zero-duration behavior, persisted process-recreation contract and clock-change behavior.
@@ -35,9 +35,10 @@
 - `NativeNavigationSmokeTest` exercises the three primary destinations, checks that Settings opens from a page-header action rather than a bottom tab, and verifies dashboard quick actions to Planner and Exams. Quick-action lookup scrolls the tagged dashboard list with `performScrollToNode`, because a lazy item that is not composed cannot be found by `performScrollTo`. It is run by Full CI on an API 35 emulator.
 - `NativeExamCreationPanelTest` validates the inline exam setup form, checks that Save stays disabled until the name is valid, saves with the optional answer-key follow-up switched off, and asserts the new sheet is listed from durable state.
 - `NativeExamSessionRecoveryTest` seeds a paused exam, opens the inline taking screen, asserts the paused remaining time, returns to the answer sheet and recreates the Activity, then reopens the exam and asserts the same restored remaining time.
+- `NativeExamAnswerToggleTest` seeds a paused exam, opens the inline taking screen, selects an option and taps it again, asserting that the chip is no longer selected so a chosen answer can be cleared.
 - `ExamProcessRecoveryTest` seeds an exam sheet plus a paused session snapshot with the debug-only `EmulatorStateSeedReceiver`, then verifies after a cold process restart that the sheet is active again and the timer shows the persisted remaining time (`20:00`). Seeding keeps the recovery check independent of form input and focuses it on durable state.
 - `EmulatorStateSeedReceiver` writes only through the app's own repository API, is compiled into debug builds only, and is not part of the shipped application.
-- Remaining screen-level coverage: RTL semantics and focus behavior; task/session creation, edit, completion and deletion; week/day selection and copy confirmations; exam answer entry, review marks, timer pause/resume and finish; answer-key editing and history recalculation; backup validation/replacement/error paths; theme and reduced-motion; compact viewport and enlarged font scale.
+- Remaining screen-level coverage: RTL semantics and focus behavior; task/session creation, edit, completion and deletion; week/day selection and copy confirmations; exam answer switching, review marks, timer pause/resume and finish; answer-key editing and history recalculation; backup validation/replacement/error paths; theme and reduced-motion; compact viewport and enlarged font scale.
 
 ### Performance tests
 - Macrobenchmark cold/warm startup.

@@ -107,6 +107,42 @@ class ExamSheetOperationsTest {
     }
 
     @Test
+    fun togglingTheSelectedOptionClearsTheAnswerAndKeepsTheReviewMark() {
+        val original = sheet().copy(marked = setOf(2, 4, 5))
+
+        val cleared = ExamSheetOperations.toggleAnswer(original, question = 4, answer = 1)
+
+        assertEquals(mapOf(1 to 2, 5 to 3), cleared.answers)
+        assertEquals(setOf(2, 4, 5), cleared.marked)
+        assertEquals(mapOf(1 to 2, 4 to 1, 5 to 3), original.answers)
+        assertEquals(setOf(2, 4, 5), original.marked)
+    }
+
+    @Test
+    fun togglingAnotherOptionReplacesTheAnswerAndClearsOnlyThatQuestionsReviewMark() {
+        val updated = ExamSheetOperations.toggleAnswer(sheet(), question = 4, answer = 2)
+
+        assertEquals(mapOf(1 to 2, 4 to 2, 5 to 3), updated.answers)
+        assertEquals(setOf(2), updated.marked)
+    }
+
+    @Test
+    fun togglingAnUnansweredQuestionSelectsTheOption() {
+        val updated = ExamSheetOperations.toggleAnswer(sheet(), question = 2, answer = 3)
+
+        assertEquals(3, updated.answers[2])
+        assertEquals(setOf(4), updated.marked)
+    }
+
+    @Test
+    fun togglingInvalidQuestionOrOptionDoesNotMutateSheet() {
+        val original = sheet()
+
+        assertEquals(original, ExamSheetOperations.toggleAnswer(original, 0, 1))
+        assertEquals(original, ExamSheetOperations.toggleAnswer(original, 2, 4))
+    }
+
+    @Test
     fun replacingKeyFiltersInvalidQuestionAndOptionValues() {
         val replaced = ExamSheetOperations.replaceAnswerKey(
             sheet(),

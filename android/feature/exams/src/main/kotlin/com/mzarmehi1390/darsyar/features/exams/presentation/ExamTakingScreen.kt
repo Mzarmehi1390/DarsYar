@@ -152,7 +152,7 @@ internal fun ExamTakingScreen(
                     currentQuestion = currentQuestion,
                     onQuestionSelected = ::selectQuestion,
                     onAnswerSelected = { option ->
-                        val updated = ExamSheetOperations.setAnswer(
+                        val updated = ExamSheetOperations.toggleAnswer(
                             updatedSheet,
                             question = currentQuestion,
                             answer = option,
@@ -455,7 +455,7 @@ private fun QuestionWorkspace(
                             Icon(Icons.Rounded.Flag, contentDescription = "علامت مرور", tint = markerForeground)
                         }
                     }
-                    Text("گزینه پاسخ را انتخاب کن", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("گزینه پاسخ را انتخاب کن؛ برای برداشتن انتخاب، دوباره بزن", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     val (markerBackground, markerText) = examMarkerColors()
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
@@ -482,7 +482,7 @@ private fun QuestionWorkspace(
                                     selectedLabelColor = markerText,
                                 ),
                                 modifier = Modifier.semantics {
-                                    contentDescription = "سؤال ${PersianDigits.format(currentQuestion)}، گزینه ${PersianDigits.format(option + 1)}${if (selectedAnswer == option) "، انتخاب‌شده" else ""}"
+                                    contentDescription = "سؤال ${PersianDigits.format(currentQuestion)}، گزینه ${PersianDigits.format(option + 1)}${if (selectedAnswer == option) "، انتخاب‌شده؛ برای برداشتن دوباره بزن" else ""}"
                                 },
                             )
                         }
