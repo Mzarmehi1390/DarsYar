@@ -23,26 +23,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AssignmentTurnedIn
-import androidx.compose.material.icons.rounded.Calculate
-import androidx.compose.material.icons.rounded.CalendarToday
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.CheckCircleOutline
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.Event
-import androidx.compose.material.icons.rounded.FactCheck
-import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.MoreHoriz
-import androidx.compose.material.icons.rounded.Quiz
-import androidx.compose.material.icons.rounded.RemoveCircleOutline
-import androidx.compose.material.icons.rounded.Replay
-import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
@@ -81,7 +67,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.input.KeyboardType
 import kotlin.math.roundToInt
 import com.mzarmehi1390.darsyar.core.common.JalaliDate
@@ -90,6 +75,8 @@ import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSectionTitle
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSegmentedControl
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayIcon
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayIconWell
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSettingsAction
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarAlertDialog
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarIconButton
@@ -232,7 +219,7 @@ Scaffold(
         DarsYarPageHeader(
             title = "پاسخ‌برگ آزمون",
             subtitle = "آزمون‌ها، کلید پاسخ و نتایج",
-            icon = Icons.Rounded.FactCheck,
+            clayIcon = DarsYarClayIcon.Exams,
             trailing = onSettings?.let { action -> { DarsYarSettingsAction(action) } },
         )
         state.errorMessage?.let { message ->
@@ -278,9 +265,21 @@ Scaffold(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ) {
                                 Column(Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding), verticalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing)) {
-                                    Text("آزمون فعال", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                                    Text(activeSheet.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer, fontWeight = FontWeight.Bold)
-                                    Text("پاسخ‌های ثبت‌شده محفوظ‌اند؛ می‌توانی ادامه بدهی.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
+                                    ) {
+                                        DarsYarClayIconWell(
+                                            icon = DarsYarClayIcon.Exams,
+                                            size = 38.dp,
+                                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                        )
+                                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DarsYarTokens.microContentSpacing)) {
+                                            Text("آزمون فعال", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text(activeSheet.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold)
+                                        }
+                                    }
+                                    Text("پاسخ‌های ثبت‌شده محفوظ‌اند؛ می‌توانی ادامه بدهی.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     Button(
                                         onClick = {
                                             viewModel.startExam(activeSheet.id) { result ->
@@ -332,6 +331,7 @@ Scaffold(
                             item {
                                 EmptyExamCard(
                                     "هنوز آزمونی نساخته‌ای — از بخش ساخت آزمون جدید، اولین پاسخ‌برگت را ایجاد کن.",
+                                    icon = DarsYarClayIcon.Exams,
                                 )
                             }
                         } else {
@@ -350,6 +350,11 @@ Scaffold(
                                             horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
                                             verticalAlignment = Alignment.CenterVertically,
                                         ) {
+                                            DarsYarClayIconWell(
+                                                icon = DarsYarClayIcon.Exams,
+                                                size = 38.dp,
+                                                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                                            )
                                             Text(
                                                 sheet.name,
                                                 modifier = Modifier.weight(1f).semantics {
@@ -385,7 +390,7 @@ Scaffold(
                                                     DropdownMenuItem(
                                                         text = { Text("تغییر نام") },
                                                         leadingIcon = {
-                                                            Icon(Icons.Rounded.Edit, contentDescription = null)
+                                                            DarsYarClayIcon(DarsYarClayIcon.Edit, contentDescription = null, size = 22.dp)
                                                         },
                                                         onClick = {
                                                             savedSheetMenuId = null
@@ -402,7 +407,7 @@ Scaffold(
                                                                 )
                                                             },
                                                             leadingIcon = {
-                                                                Icon(Icons.Rounded.Event, contentDescription = null)
+                                                                DarsYarClayIcon(DarsYarClayIcon.Planner, contentDescription = null, size = 22.dp)
                                                             },
                                                             onClick = {
                                                                 savedSheetMenuId = null
@@ -413,7 +418,7 @@ Scaffold(
                                                     DropdownMenuItem(
                                                         text = { Text("ویرایش کلید پاسخ") },
                                                         leadingIcon = {
-                                                            Icon(Icons.Rounded.Key, contentDescription = null)
+                                                            DarsYarClayIcon(DarsYarClayIcon.Key, contentDescription = null, size = 22.dp)
                                                         },
                                                         onClick = {
                                                             savedSheetMenuId = null
@@ -424,9 +429,10 @@ Scaffold(
                                                         DropdownMenuItem(
                                                             text = { Text("ثبت نتیجه") },
                                                             leadingIcon = {
-                                                                Icon(
-                                                                    Icons.Rounded.AssignmentTurnedIn,
+                                                                DarsYarClayIcon(
+                                                                    DarsYarClayIcon.Exams,
                                                                     contentDescription = null,
+                                                                    size = 22.dp,
                                                                 )
                                                             },
                                                             onClick = {
@@ -448,10 +454,12 @@ Scaffold(
                                                         },
                                                         enabled = state.sheets.size > 1,
                                                         leadingIcon = {
-                                                            Icon(
-                                                                imageVector = Icons.Rounded.DeleteOutline,
+                                                            DarsYarClayIcon(
+                                                                icon = DarsYarClayIcon.Delete,
                                                                 contentDescription = null,
+                                                                size = 22.dp,
                                                                 tint = MaterialTheme.colorScheme.error,
+                                                                accent = MaterialTheme.colorScheme.error,
                                                             )
                                                         },
                                                         onClick = {
@@ -479,11 +487,10 @@ Scaffold(
                                                 horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
                                                 verticalAlignment = Alignment.CenterVertically,
                                             ) {
-                                                Icon(
-                                                    imageVector = Icons.Rounded.CheckCircle,
+                                                DarsYarClayIcon(
+                                                    icon = DarsYarClayIcon.Check,
                                                     contentDescription = null,
-                                                    tint = MaterialTheme.colorScheme.primary,
-                                                    modifier = Modifier.size(17.dp),
+                                                    size = 20.dp,
                                                 )
                                                 Text(
                                                     "آزمون پایان یافته",
@@ -514,10 +521,12 @@ Scaffold(
                                                         .height(44.dp)
                                                         .semantics { contentDescription = "darsyar_exam_review_${sheet.id}" },
                                                 ) {
-                                                    Icon(
-                                                        imageVector = Icons.Rounded.Visibility,
+                                                    DarsYarClayIcon(
+                                                        icon = DarsYarClayIcon.Review,
                                                         contentDescription = null,
-                                                        modifier = Modifier.size(17.dp),
+                                                        size = 22.dp,
+                                                        tint = LocalContentColor.current,
+                                                        accent = MaterialTheme.colorScheme.secondary,
                                                     )
                                                     Spacer(Modifier.width(6.dp))
                                                     Text("بازبینی", fontWeight = FontWeight.Bold, maxLines = 1)
@@ -529,10 +538,12 @@ Scaffold(
                                                         .height(44.dp)
                                                         .semantics { contentDescription = "darsyar_exam_retake_${sheet.id}" },
                                                 ) {
-                                                    Icon(
-                                                        imageVector = Icons.Rounded.Replay,
+                                                    DarsYarClayIcon(
+                                                        icon = DarsYarClayIcon.Retake,
                                                         contentDescription = null,
-                                                        modifier = Modifier.size(17.dp),
+                                                        size = 22.dp,
+                                                        tint = LocalContentColor.current,
+                                                        accent = MaterialTheme.colorScheme.secondary,
                                                     )
                                                     Spacer(Modifier.width(6.dp))
                                                     Text("آزمون دوباره", fontWeight = FontWeight.Bold, maxLines = 1)
@@ -874,25 +885,11 @@ private fun ExamHistoryResultCard(
             // Header follows exam_result_card.dart: a 42dp tinted icon well,
             // the exam name, and a rounded percentage badge.
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(42.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
-                        .border(
-                            1.dp,
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                            RoundedCornerShape(14.dp),
-                        ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.AssignmentTurnedIn,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(22.dp),
-                    )
-                }
+                DarsYarClayIconWell(
+                    icon = DarsYarClayIcon.Exams,
+                    size = 44.dp,
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                )
                 Spacer(Modifier.width(10.dp))
                 Text(
                     result.examName,
@@ -930,23 +927,23 @@ private fun ExamHistoryResultCard(
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                HistoryMetaPill(Icons.Rounded.CalendarToday, formatHistoryDate(result.completedAt))
+                HistoryMetaPill(DarsYarClayIcon.Planner, formatHistoryDate(result.completedAt))
                 HistoryMetaPill(
-                    Icons.Rounded.Quiz,
+                    DarsYarClayIcon.Exams,
                     "${PersianDigits.format(result.questionCount)} سؤال",
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 HistoryMetaPill(
-                    Icons.Rounded.CheckCircleOutline,
+                    DarsYarClayIcon.Check,
                     "درست: ${PersianDigits.format(result.correct)}",
                 )
                 HistoryMetaPill(
-                    Icons.Rounded.Close,
+                    DarsYarClayIcon.Cross,
                     "غلط: ${PersianDigits.format(result.wrong)}",
                 )
                 HistoryMetaPill(
-                    Icons.Rounded.RemoveCircleOutline,
+                    DarsYarClayIcon.Minus,
                     "بی‌پاسخ: ${PersianDigits.format(result.unanswered)}",
                 )
             }
@@ -956,10 +953,10 @@ private fun ExamHistoryResultCard(
                     .align(Alignment.Start)
                     .semantics { contentDescription = "darsyar_exam_review_result_${result.id}" },
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.Visibility,
+                DarsYarClayIcon(
+                    icon = DarsYarClayIcon.Review,
                     contentDescription = null,
-                    modifier = Modifier.size(17.dp),
+                    size = 20.dp,
                 )
                 Spacer(Modifier.width(7.dp))
                 Text("بازبینی پاسخ‌ها")
@@ -970,10 +967,10 @@ private fun ExamHistoryResultCard(
                     onClick = onEditAnswerKey,
                     modifier = Modifier.align(Alignment.Start),
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Key,
+                    DarsYarClayIcon(
+                        icon = DarsYarClayIcon.Key,
                         contentDescription = null,
-                        modifier = Modifier.size(17.dp),
+                        size = 20.dp,
                     )
                     Spacer(Modifier.width(7.dp))
                     Text("ثبت کلید و محاسبه درصد")
@@ -985,7 +982,7 @@ private fun ExamHistoryResultCard(
 
 /** Compact icon-led metadata pill from exam_result_card.dart's _MetaPill. */
 @Composable
-private fun HistoryMetaPill(icon: ImageVector, label: String) {
+private fun HistoryMetaPill(icon: DarsYarClayIcon, label: String) {
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(10.dp))
@@ -998,11 +995,10 @@ private fun HistoryMetaPill(icon: ImageVector, label: String) {
             .padding(horizontal = 9.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            imageVector = icon,
+        DarsYarClayIcon(
+            icon = icon,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(13.dp),
+            size = 16.dp,
         )
         Spacer(Modifier.width(5.dp))
         Text(
@@ -1023,7 +1019,17 @@ private fun ExamHistorySummaryCard(summary: ExamHistorySummary) {
             modifier = Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding),
             verticalArrangement = Arrangement.spacedBy(DarsYarTokens.cardContentSpacing),
         ) {
-            Text("خلاصهٔ عملکرد", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
+            ) {
+                DarsYarClayIconWell(
+                    icon = DarsYarClayIcon.Progress,
+                    size = 36.dp,
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                )
+                Text("خلاصهٔ عملکرد", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing)) {
                 HistoryMetric("تعداد آزمون", summary.attemptCount.toString(), Modifier.weight(1f))
                 HistoryMetric("میانگین درصد", summary.averagePercentage?.let { PersianDigits.toPersianDigits("%.1f٪".format(it)) } ?: "—", Modifier.weight(1f))
@@ -1094,16 +1100,28 @@ private fun HistoryMetric(label: String, value: String, modifier: Modifier = Mod
 }
 
 @Composable
-private fun EmptyExamCard(message: String) {
+private fun EmptyExamCard(message: String, icon: DarsYarClayIcon = DarsYarClayIcon.Sparkle) {
     DarsYarSurface(
         modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
-        Text(
-            message,
-            modifier = Modifier.fillMaxWidth().padding(DarsYarTokens.cardSpacing),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
+        ) {
+            DarsYarClayIconWell(
+                icon = icon,
+                size = 56.dp,
+                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+            )
+            Text(
+                message,
+                modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
+        }
     }
 }
 
@@ -1735,10 +1753,10 @@ private fun ExamPercentageCalculatorCard() {
             // Header, hint, compact 88dp fields and icon-led result rows all
             // follow lib/exam_percentage_calculator.dart.
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Rounded.Calculate,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                DarsYarClayIconWell(
+                    icon = DarsYarClayIcon.Calculator,
+                    size = 38.dp,
+                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
@@ -1772,12 +1790,12 @@ private fun ExamPercentageCalculatorCard() {
             PercentageResultRow(
                 label = "بدون نمره منفی",
                 value = result.withoutPenalty?.let { PersianDigits.toPersianDigits("%.1f٪".format(it)) } ?: "—",
-                icon = Icons.Rounded.CheckCircleOutline,
+                icon = DarsYarClayIcon.Check,
             )
             PercentageResultRow(
                 label = "با نمره منفی (هر ۳ غلط = ۱ درست)",
                 value = result.withPenalty?.let { PersianDigits.toPersianDigits("%.1f٪".format(it)) } ?: "—",
-                icon = Icons.Rounded.RemoveCircleOutline,
+                icon = DarsYarClayIcon.Minus,
             )
         }
     }
@@ -1801,13 +1819,12 @@ private fun PercentageCountField(
 }
 
 @Composable
-private fun PercentageResultRow(label: String, value: String, icon: ImageVector) {
+private fun PercentageResultRow(label: String, value: String, icon: DarsYarClayIcon) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(
-            imageVector = icon,
+        DarsYarClayIcon(
+            icon = icon,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(18.dp),
+            size = 22.dp,
         )
         Spacer(Modifier.width(8.dp))
         Text(

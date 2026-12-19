@@ -50,6 +50,7 @@ import java.util.UUID
 fun PlannerTaskCard(task: StudyTask, onToggle: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val checkInteraction = remember { MutableInteractionSource() }
+    val subjectArt = DarsYarSubjectResolver.resolve(task.subject)
     DarsYarSurface(
         modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
         cornerRadius = DarsYarTokens.compactCardCornerRadius,
@@ -124,6 +125,7 @@ fun PlannerTaskCard(task: StudyTask, onToggle: () -> Unit, onEdit: () -> Unit, o
                 DarsYarSubjectVisual(
                     subject = task.subject,
                     size = 46.dp,
+                    art = subjectArt,
                 )
                 Column(
                     modifier = Modifier.weight(1f),
@@ -143,7 +145,7 @@ fun PlannerTaskCard(task: StudyTask, onToggle: () -> Unit, onEdit: () -> Unit, o
                         verticalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing),
                     ) {
                         TaskMetaPill(
-                            icon = DarsYarClayIcon.Book,
+                            icon = subjectArt.icon,
                             label = task.subject.ifBlank { "بدون درس مشخص" },
                         )
                         TaskMetaPill(

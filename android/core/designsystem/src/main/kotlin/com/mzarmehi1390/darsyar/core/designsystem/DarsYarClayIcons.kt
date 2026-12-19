@@ -25,12 +25,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * The original 3D clay icon family for the shell and dashboard.
+ * The original 3D clay icon family for the app's subjects and feature areas.
  *
  * Each icon is a small sculpted object with its own volume, top-start light,
  * bottom-end shade and soft contact shadow, drawn as vector Compose shapes so
  * it scales cleanly at every density without shipping 3D renders or a rendering
- * engine. The family shares one light direction and one material ratio.
+ * engine. Every glyph shares one light direction and one material ratio.
  */
 enum class DarsYarClayIcon {
     Home,
@@ -43,6 +43,27 @@ enum class DarsYarClayIcon {
     Delete,
     Check,
     Sparkle,
+    SubjectMath,
+    SubjectScience,
+    SubjectPhysics,
+    SubjectChemistry,
+    SubjectBiology,
+    SubjectLiterature,
+    SubjectLanguage,
+    SubjectGeneral,
+    Tasks,
+    StudySession,
+    FocusTimer,
+    Calculator,
+    Backup,
+    Restore,
+    Storage,
+    Key,
+    Flag,
+    Review,
+    Retake,
+    Cross,
+    Minus,
 }
 
 @Composable
@@ -60,6 +81,26 @@ fun DarsYarClayIcon(
         DarsYarClayIcon.Planner -> scheme.secondary
         DarsYarClayIcon.Exams -> scheme.tertiary
         DarsYarClayIcon.Progress -> scheme.secondary
+        DarsYarClayIcon.SubjectMath -> DarsYarTokens.subjectMath
+        DarsYarClayIcon.SubjectScience -> DarsYarTokens.subjectScience
+        DarsYarClayIcon.SubjectPhysics -> DarsYarTokens.subjectPhysics
+        DarsYarClayIcon.SubjectChemistry -> DarsYarTokens.subjectChemistry
+        DarsYarClayIcon.SubjectBiology -> DarsYarTokens.subjectBiology
+        DarsYarClayIcon.SubjectLiterature -> DarsYarTokens.subjectLiterature
+        DarsYarClayIcon.SubjectLanguage -> DarsYarTokens.subjectLanguage
+        DarsYarClayIcon.SubjectGeneral -> DarsYarTokens.subjectGeneral
+        DarsYarClayIcon.StudySession -> scheme.secondary
+        DarsYarClayIcon.FocusTimer -> scheme.secondary
+        DarsYarClayIcon.Calculator -> scheme.tertiary
+        DarsYarClayIcon.Backup -> scheme.secondary
+        DarsYarClayIcon.Restore -> scheme.primary
+        DarsYarClayIcon.Storage -> scheme.secondary
+        DarsYarClayIcon.Key -> scheme.tertiary
+        DarsYarClayIcon.Flag -> scheme.primary
+        DarsYarClayIcon.Review -> scheme.primary
+        DarsYarClayIcon.Retake -> scheme.secondary
+        DarsYarClayIcon.Cross -> scheme.error
+        DarsYarClayIcon.Minus -> scheme.onSurfaceVariant
         else -> scheme.primary
     }
     val accentColor = accent ?: when (icon) {
@@ -73,6 +114,27 @@ fun DarsYarClayIcon(
         DarsYarClayIcon.Delete -> scheme.secondary
         DarsYarClayIcon.Check -> scheme.secondary
         DarsYarClayIcon.Sparkle -> scheme.tertiary
+        DarsYarClayIcon.SubjectMath -> DarsYarTokens.subjectMathAccent
+        DarsYarClayIcon.SubjectScience -> DarsYarTokens.subjectScienceAccent
+        DarsYarClayIcon.SubjectPhysics -> DarsYarTokens.subjectPhysicsAccent
+        DarsYarClayIcon.SubjectChemistry -> DarsYarTokens.subjectChemistryAccent
+        DarsYarClayIcon.SubjectBiology -> DarsYarTokens.subjectBiologyAccent
+        DarsYarClayIcon.SubjectLiterature -> DarsYarTokens.subjectLiteratureAccent
+        DarsYarClayIcon.SubjectLanguage -> DarsYarTokens.subjectLanguageAccent
+        DarsYarClayIcon.SubjectGeneral -> DarsYarTokens.subjectGeneralAccent
+        DarsYarClayIcon.Tasks -> scheme.secondary
+        DarsYarClayIcon.StudySession -> scheme.primary
+        DarsYarClayIcon.FocusTimer -> scheme.primary
+        DarsYarClayIcon.Calculator -> scheme.secondary
+        DarsYarClayIcon.Backup -> scheme.primary
+        DarsYarClayIcon.Restore -> scheme.secondary
+        DarsYarClayIcon.Storage -> scheme.primary
+        DarsYarClayIcon.Key -> scheme.secondary
+        DarsYarClayIcon.Flag -> scheme.secondary
+        DarsYarClayIcon.Review -> scheme.secondary
+        DarsYarClayIcon.Retake -> scheme.primary
+        DarsYarClayIcon.Cross -> scheme.error
+        DarsYarClayIcon.Minus -> scheme.onSurfaceVariant
     }
     val highlight = if (dark) DarsYarTokens.clayHighlightDark else DarsYarTokens.clayHighlightLight
     val shade = if (dark) DarsYarTokens.clayShadeDark else DarsYarTokens.clayShadeLight
@@ -94,48 +156,74 @@ fun DarsYarClayIcon(
 }
 
 /**
- * A color-coded clay subject book for dashboard task rows. It paints the same
- * dimensional material as the icon family with a subject-specific tint, without
- * changing the stored subject string or inventing a new subject taxonomy.
+ * Sculpted tile that frames one clay icon consistently in headers, cards and
+ * icon wells across the app.
  */
 @Composable
-fun DarsYarSubjectVisual(
-    subject: String,
+fun DarsYarClayIconWell(
+    icon: DarsYarClayIcon,
     modifier: Modifier = Modifier,
-    size: Dp = 44.dp,
+    size: Dp = 42.dp,
+    containerColor: Color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f),
+    tint: Color? = null,
+    accent: Color? = null,
+    contentDescription: String? = null,
 ) {
-    val trimmed = subject.trim()
-    val colors = when {
-        trimmed.contains("ریاضی") || trimmed.contains("هندسه") || trimmed.contains("حساب") || trimmed.contains("جبر", ignoreCase = true) ->
-            DarsYarTokens.subjectMath to Color(0xFFFFD9BD)
-        trimmed.contains("علوم") || trimmed.contains("فیزیک") || trimmed.contains("شیمی") || trimmed.contains("زیست") ->
-            DarsYarTokens.subjectScience to Color(0xFFC9F0E6)
-        trimmed.contains("ادبیات") || trimmed.contains("فارسی") || trimmed.contains("نگارش") || trimmed.contains("عربی") ->
-            DarsYarTokens.subjectLiterature to Color(0xFFF0D3E9)
-        trimmed.contains("زبان") || trimmed.contains("انگلیسی") || trimmed.contains("زبان") ->
-            DarsYarTokens.subjectLanguage to Color(0xFFD3E4FF)
-        else -> DarsYarTokens.subjectGeneral to DarsYarTokens.subjectHighlight
-    }
-    val dark = isDarkClayPalette()
-    val scheme = MaterialTheme.colorScheme
-    val base = if (dark) colors.second else colors.first
     Box(
         modifier = modifier
             .size(size)
             .darsYarClaySurface(
                 shape = androidx.compose.foundation.shape.RoundedCornerShape(size * 0.32f),
-                containerColor = if (dark) colors.first.copy(alpha = 0.30f) else colors.second,
+                containerColor = containerColor,
                 depth = DarsYarClayDepth.Raised,
                 elevation = DarsYarTokens.clayControlElevation,
             ),
         contentAlignment = Alignment.Center,
     ) {
         DarsYarClayIcon(
-            icon = DarsYarClayIcon.Book,
-            contentDescription = null,
+            icon = icon,
+            contentDescription = contentDescription,
             size = size * 0.72f,
+            tint = tint,
+            accent = accent,
+        )
+    }
+}
+
+/**
+ * A color-coded clay subject visual for task rows, session cards and exam
+ * context. It resolves the existing subject string through
+ * [DarsYarSubjectResolver] without changing the stored value, and uses the
+ * general-study glyph as the clear fallback for arbitrary subjects.
+ */
+@Composable
+fun DarsYarSubjectVisual(
+    subject: String,
+    modifier: Modifier = Modifier,
+    size: Dp = 44.dp,
+    art: DarsYarSubjectArt = DarsYarSubjectResolver.resolve(subject),
+) {
+    val dark = isDarkClayPalette()
+    val scheme = MaterialTheme.colorScheme
+    val base = if (dark) art.soft else art.strong
+    val accent = if (dark) scheme.secondary else art.accent
+    Box(
+        modifier = modifier
+            .size(size)
+            .darsYarClaySurface(
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(size * 0.32f),
+                containerColor = if (dark) art.strong.copy(alpha = 0.30f) else art.soft,
+                depth = DarsYarClayDepth.Raised,
+                elevation = DarsYarTokens.clayControlElevation,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        DarsYarClayIcon(
+            icon = art.icon,
+            contentDescription = null,
+            size = size * 0.76f,
             tint = base,
-            accent = scheme.surface,
+            accent = accent,
         )
     }
 }
@@ -172,6 +260,27 @@ private fun DrawScope.drawClayIcon(
     }
     fun clay(path: Path, top: Float, bottom: Float, color: Color, width: Float = stroke) {
         drawClayPath(path, fy(top), fy(bottom), color, highlight, shade, width)
+    }
+    fun line(x1: Float, y1: Float, x2: Float, y2: Float, color: Color, width: Float) {
+        drawLine(
+            color = color,
+            start = fp(x1, y1),
+            end = fp(x2, y2),
+            strokeWidth = width,
+            cap = StrokeCap.Round,
+        )
+    }
+    fun ovalStroke(l: Float, t: Float, r: Float, b: Float, color: Color, width: Float) {
+        drawOval(
+            brush = Brush.linearGradient(
+                colors = listOf(highlight.copy(alpha = 0.85f), color, shade.copy(alpha = 0.55f)),
+                start = fp(l, t),
+                end = fp(r, b),
+            ),
+            topLeft = fp(l, t),
+            size = Size(fr(r - l), fr(b - t)),
+            style = Stroke(width = width, cap = StrokeCap.Round),
+        )
     }
 
     when (icon) {
@@ -367,6 +476,334 @@ private fun DrawScope.drawClayIcon(
             clay(star, 0.08f, 0.86f, base, fr(0.03f))
             circle(0.78f, 0.22f, 0.075f, accent)
             circle(0.20f, 0.70f, 0.045f, accent)
+        }
+
+        DarsYarClayIcon.SubjectMath -> {
+            ground()
+            rr(0.12f, 0.16f, 0.88f, 0.84f, 0.11f, base)
+            rr(0.20f, 0.24f, 0.80f, 0.76f, 0.07f, paper)
+            listOf(0.36f, 0.50f, 0.64f).forEach { x ->
+                line(x, 0.28f, x, 0.72f, shade.copy(alpha = 0.52f), fr(0.024f))
+            }
+            listOf(
+                0.36f to 0.38f,
+                0.50f to 0.38f,
+                0.64f to 0.53f,
+                0.36f to 0.53f,
+                0.50f to 0.67f,
+                0.64f to 0.67f,
+            ).forEach { (x, y) -> circle(x, y, 0.055f, accent) }
+        }
+
+        DarsYarClayIcon.SubjectScience -> {
+            ground()
+            ovalStroke(0.10f, 0.34f, 0.90f, 0.66f, accent, fr(0.045f))
+            rotate(degrees = 60f, pivot = fp(0.5f, 0.5f)) {
+                ovalStroke(0.10f, 0.34f, 0.90f, 0.66f, accent, fr(0.045f))
+            }
+            rotate(degrees = -60f, pivot = fp(0.5f, 0.5f)) {
+                ovalStroke(0.10f, 0.34f, 0.90f, 0.66f, accent, fr(0.045f))
+            }
+            circle(0.5f, 0.5f, 0.115f, base)
+            circle(0.82f, 0.5f, 0.04f, accent)
+            circle(0.30f, 0.27f, 0.035f, base)
+        }
+
+        DarsYarClayIcon.SubjectPhysics -> {
+            ground()
+            val magnet = Path().apply {
+                moveTo(fx(0.25f), fy(0.20f))
+                lineTo(fx(0.25f), fy(0.54f))
+                quadraticBezierTo(fx(0.25f), fy(0.86f), fx(0.5f), fy(0.86f))
+                quadraticBezierTo(fx(0.75f), fy(0.86f), fx(0.75f), fy(0.54f))
+                lineTo(fx(0.75f), fy(0.20f))
+                lineTo(fx(0.60f), fy(0.20f))
+                lineTo(fx(0.60f), fy(0.54f))
+                quadraticBezierTo(fx(0.60f), fy(0.70f), fx(0.5f), fy(0.70f))
+                quadraticBezierTo(fx(0.40f), fy(0.70f), fx(0.40f), fy(0.54f))
+                lineTo(fx(0.40f), fy(0.20f))
+                close()
+            }
+            clay(magnet, 0.20f, 0.86f, base, fr(0.03f))
+            rr(0.25f, 0.13f, 0.40f, 0.28f, 0.035f, accent)
+            rr(0.60f, 0.13f, 0.75f, 0.28f, 0.035f, accent)
+        }
+
+        DarsYarClayIcon.SubjectChemistry -> {
+            ground()
+            rr(0.42f, 0.10f, 0.58f, 0.40f, 0.03f, paper)
+            rr(0.38f, 0.07f, 0.62f, 0.16f, 0.03f, base)
+            val flask = Path().apply {
+                moveTo(fx(0.42f), fy(0.36f))
+                lineTo(fx(0.20f), fy(0.76f))
+                quadraticBezierTo(fx(0.15f), fy(0.86f), fx(0.28f), fy(0.88f))
+                lineTo(fx(0.72f), fy(0.88f))
+                quadraticBezierTo(fx(0.85f), fy(0.86f), fx(0.80f), fy(0.76f))
+                lineTo(fx(0.58f), fy(0.36f))
+                close()
+            }
+            clay(flask, 0.36f, 0.88f, paper, fr(0.028f))
+            val liquid = Path().apply {
+                moveTo(fx(0.31f), fy(0.64f))
+                lineTo(fx(0.69f), fy(0.64f))
+                lineTo(fx(0.77f), fy(0.79f))
+                quadraticBezierTo(fx(0.79f), fy(0.84f), fx(0.72f), fy(0.84f))
+                lineTo(fx(0.28f), fy(0.84f))
+                quadraticBezierTo(fx(0.21f), fy(0.84f), fx(0.23f), fy(0.79f))
+                close()
+            }
+            clay(liquid, 0.64f, 0.84f, accent, fr(0.022f))
+            circle(0.42f, 0.73f, 0.028f, paper.copy(alpha = 0.85f))
+            circle(0.56f, 0.78f, 0.022f, paper.copy(alpha = 0.85f))
+        }
+
+        DarsYarClayIcon.SubjectBiology -> {
+            ground()
+            val leaf = Path().apply {
+                moveTo(fx(0.5f), fy(0.86f))
+                quadraticBezierTo(fx(0.12f), fy(0.68f), fx(0.22f), fy(0.32f))
+                quadraticBezierTo(fx(0.32f), fy(0.12f), fx(0.5f), fy(0.10f))
+                quadraticBezierTo(fx(0.68f), fy(0.12f), fx(0.78f), fy(0.32f))
+                quadraticBezierTo(fx(0.88f), fy(0.68f), fx(0.5f), fy(0.86f))
+                close()
+            }
+            clay(leaf, 0.10f, 0.86f, base, fr(0.03f))
+            line(0.5f, 0.82f, 0.5f, 0.23f, accent, fr(0.03f))
+            line(0.5f, 0.60f, 0.30f, 0.48f, accent, fr(0.022f))
+            line(0.5f, 0.48f, 0.70f, 0.36f, accent, fr(0.022f))
+            line(0.5f, 0.86f, 0.5f, 0.94f, base, fr(0.035f))
+        }
+
+        DarsYarClayIcon.SubjectLiterature -> {
+            ground()
+            val feather = Path().apply {
+                moveTo(fx(0.26f), fy(0.84f))
+                quadraticBezierTo(fx(0.30f), fy(0.54f), fx(0.46f), fy(0.34f))
+                quadraticBezierTo(fx(0.62f), fy(0.14f), fx(0.82f), fy(0.12f))
+                quadraticBezierTo(fx(0.88f), fy(0.24f), fx(0.80f), fy(0.42f))
+                quadraticBezierTo(fx(0.72f), fy(0.62f), fx(0.52f), fy(0.72f))
+                quadraticBezierTo(fx(0.38f), fy(0.80f), fx(0.26f), fy(0.84f))
+                close()
+            }
+            clay(feather, 0.12f, 0.84f, base, fr(0.03f))
+            line(0.30f, 0.80f, 0.76f, 0.20f, paper, fr(0.025f))
+            val drop = Path().apply {
+                moveTo(fx(0.76f), fy(0.60f))
+                quadraticBezierTo(fx(0.88f), fy(0.74f), fx(0.76f), fy(0.84f))
+                quadraticBezierTo(fx(0.64f), fy(0.74f), fx(0.76f), fy(0.60f))
+                close()
+            }
+            clay(drop, 0.60f, 0.84f, accent, fr(0.02f))
+        }
+
+        DarsYarClayIcon.SubjectLanguage -> {
+            ground()
+            val tail = Path().apply {
+                moveTo(fx(0.28f), fy(0.68f))
+                lineTo(fx(0.22f), fy(0.90f))
+                lineTo(fx(0.46f), fy(0.72f))
+                close()
+            }
+            clay(tail, 0.68f, 0.90f, base, fr(0.03f))
+            rr(0.14f, 0.16f, 0.86f, 0.70f, 0.16f, base)
+            circle(0.34f, 0.43f, 0.055f, accent)
+            circle(0.50f, 0.43f, 0.055f, accent)
+            circle(0.66f, 0.43f, 0.055f, accent)
+        }
+
+        DarsYarClayIcon.SubjectGeneral -> {
+            ground()
+            rr(0.30f, 0.46f, 0.70f, 0.68f, 0.07f, accent)
+            val top = Path().apply {
+                moveTo(fx(0.5f), fy(0.16f))
+                lineTo(fx(0.90f), fy(0.36f))
+                lineTo(fx(0.5f), fy(0.56f))
+                lineTo(fx(0.10f), fy(0.36f))
+                close()
+            }
+            clay(top, 0.16f, 0.56f, base, fr(0.03f))
+            circle(0.5f, 0.35f, 0.035f, accent)
+            line(0.84f, 0.38f, 0.84f, 0.62f, base, fr(0.035f))
+            circle(0.84f, 0.66f, 0.055f, accent)
+        }
+
+        DarsYarClayIcon.Tasks -> {
+            ground()
+            rr(0.20f, 0.16f, 0.80f, 0.86f, 0.10f, base)
+            rr(0.27f, 0.26f, 0.73f, 0.80f, 0.06f, paper)
+            rr(0.38f, 0.08f, 0.62f, 0.22f, 0.05f, accent)
+            listOf(0.38f, 0.53f, 0.68f).forEach { y ->
+                rr(0.32f, y - 0.045f, 0.41f, y + 0.045f, 0.02f, accent)
+                rr(0.47f, y - 0.02f, 0.67f, y + 0.02f, 0.02f, base)
+                val check = Path().apply {
+                    moveTo(fx(0.335f), fy(y))
+                    lineTo(fx(0.355f), fy(y + 0.022f))
+                    lineTo(fx(0.395f), fy(y - 0.025f))
+                }
+                drawPath(
+                    check,
+                    color = paper,
+                    style = Stroke(width = fr(0.018f), cap = StrokeCap.Round, join = StrokeJoin.Round),
+                )
+            }
+        }
+
+        DarsYarClayIcon.StudySession -> {
+            ground()
+            rr(0.28f, 0.78f, 0.72f, 0.88f, 0.05f, base)
+            line(0.5f, 0.80f, 0.5f, 0.52f, base, fr(0.07f))
+            line(0.5f, 0.80f, 0.5f, 0.52f, highlight.copy(alpha = 0.30f), fr(0.025f))
+            line(0.5f, 0.52f, 0.64f, 0.38f, base, fr(0.07f))
+            line(0.5f, 0.52f, 0.64f, 0.38f, highlight.copy(alpha = 0.30f), fr(0.025f))
+            val shadePath = Path().apply {
+                moveTo(fx(0.58f), fy(0.30f))
+                lineTo(fx(0.88f), fy(0.18f))
+                quadraticBezierTo(fx(0.94f), fy(0.32f), fx(0.84f), fy(0.42f))
+                lineTo(fx(0.62f), fy(0.46f))
+                close()
+            }
+            clay(shadePath, 0.18f, 0.46f, accent, fr(0.03f))
+            circle(0.72f, 0.58f, 0.055f, paper.copy(alpha = 0.9f))
+        }
+
+        DarsYarClayIcon.FocusTimer -> {
+            ground()
+            rr(0.44f, 0.05f, 0.56f, 0.16f, 0.04f, accent)
+            rr(0.77f, 0.23f, 0.89f, 0.33f, 0.04f, accent)
+            circle(0.5f, 0.55f, 0.34f, base)
+            circle(0.5f, 0.55f, 0.24f, paper)
+            line(0.5f, 0.55f, 0.5f, 0.33f, shade.copy(alpha = 0.8f), fr(0.04f))
+            line(0.5f, 0.55f, 0.65f, 0.62f, accent, fr(0.04f))
+            circle(0.5f, 0.55f, 0.045f, accent)
+        }
+
+        DarsYarClayIcon.Calculator -> {
+            ground()
+            rr(0.22f, 0.10f, 0.78f, 0.90f, 0.11f, base)
+            rr(0.30f, 0.18f, 0.70f, 0.40f, 0.05f, paper)
+            circle(0.40f, 0.27f, 0.028f, accent)
+            circle(0.60f, 0.33f, 0.028f, accent)
+            line(0.63f, 0.22f, 0.37f, 0.38f, accent, fr(0.025f))
+            rr(0.31f, 0.49f, 0.45f, 0.61f, 0.03f, paper)
+            rr(0.55f, 0.49f, 0.69f, 0.61f, 0.03f, paper)
+            rr(0.31f, 0.67f, 0.45f, 0.79f, 0.03f, paper)
+            rr(0.55f, 0.67f, 0.69f, 0.79f, 0.03f, accent)
+        }
+
+        DarsYarClayIcon.Backup -> {
+            ground()
+            rr(0.16f, 0.44f, 0.84f, 0.86f, 0.10f, base)
+            rr(0.12f, 0.36f, 0.88f, 0.50f, 0.06f, accent)
+            rr(0.46f, 0.22f, 0.54f, 0.44f, 0.02f, base)
+            val arrow = Path().apply {
+                moveTo(fx(0.5f), fy(0.08f))
+                lineTo(fx(0.68f), fy(0.30f))
+                lineTo(fx(0.32f), fy(0.30f))
+                close()
+            }
+            clay(arrow, 0.08f, 0.30f, base, fr(0.025f))
+        }
+
+        DarsYarClayIcon.Restore -> {
+            ground()
+            rr(0.16f, 0.44f, 0.84f, 0.86f, 0.10f, base)
+            rr(0.12f, 0.36f, 0.88f, 0.50f, 0.06f, accent)
+            rr(0.46f, 0.22f, 0.54f, 0.44f, 0.02f, base)
+            val arrow = Path().apply {
+                moveTo(fx(0.5f), fy(0.66f))
+                lineTo(fx(0.68f), fy(0.44f))
+                lineTo(fx(0.32f), fy(0.44f))
+                close()
+            }
+            clay(arrow, 0.44f, 0.66f, base, fr(0.025f))
+        }
+
+        DarsYarClayIcon.Storage -> {
+            ground()
+            rr(0.30f, 0.08f, 0.70f, 0.90f, 0.13f, base)
+            rr(0.36f, 0.18f, 0.64f, 0.72f, 0.06f, paper)
+            circle(0.5f, 0.82f, 0.035f, accent)
+        }
+
+        DarsYarClayIcon.Key -> {
+            ground()
+            circle(0.30f, 0.40f, 0.17f, base)
+            drawCircle(color = shade.copy(alpha = 0.55f), radius = fr(0.065f), center = fp(0.30f, 0.40f))
+            rr(0.40f, 0.34f, 0.86f, 0.46f, 0.06f, base)
+            rr(0.64f, 0.42f, 0.72f, 0.64f, 0.03f, base)
+            rr(0.76f, 0.42f, 0.82f, 0.58f, 0.03f, base)
+            rr(0.43f, 0.36f, 0.50f, 0.44f, 0.02f, accent)
+        }
+
+        DarsYarClayIcon.Flag -> {
+            ground()
+            line(0.30f, 0.14f, 0.30f, 0.86f, base, fr(0.055f))
+            val flag = Path().apply {
+                moveTo(fx(0.30f), fy(0.16f))
+                quadraticBezierTo(fx(0.50f), fy(0.20f), fx(0.76f), fy(0.30f))
+                quadraticBezierTo(fx(0.52f), fy(0.40f), fx(0.30f), fy(0.46f))
+                close()
+            }
+            clay(flag, 0.16f, 0.46f, accent, fr(0.028f))
+            circle(0.30f, 0.13f, 0.05f, accent)
+        }
+
+        DarsYarClayIcon.Review -> {
+            ground()
+            val eye = Path().apply {
+                moveTo(fx(0.10f), fy(0.50f))
+                quadraticBezierTo(fx(0.5f), fy(0.12f), fx(0.90f), fy(0.50f))
+                quadraticBezierTo(fx(0.5f), fy(0.88f), fx(0.10f), fy(0.50f))
+                close()
+            }
+            clay(eye, 0.12f, 0.88f, paper, fr(0.03f))
+            circle(0.5f, 0.50f, 0.17f, accent)
+            circle(0.5f, 0.50f, 0.075f, shade.copy(alpha = 0.82f))
+            circle(0.44f, 0.44f, 0.025f, highlight.copy(alpha = 0.9f))
+        }
+
+        DarsYarClayIcon.Retake -> {
+            ground()
+            drawArc(
+                brush = Brush.linearGradient(
+                    colors = listOf(highlight.copy(alpha = 0.85f), base, shade.copy(alpha = 0.55f)),
+                    start = fp(0.18f, 0.18f),
+                    end = fp(0.82f, 0.82f),
+                ),
+                startAngle = -55f,
+                sweepAngle = 290f,
+                useCenter = false,
+                topLeft = fp(0.18f, 0.18f),
+                size = Size(fr(0.64f), fr(0.64f)),
+                style = Stroke(width = fr(0.085f), cap = StrokeCap.Round),
+            )
+            val arrow = Path().apply {
+                moveTo(fx(0.78f), fy(0.16f))
+                lineTo(fx(0.90f), fy(0.33f))
+                lineTo(fx(0.68f), fy(0.36f))
+                close()
+            }
+            clay(arrow, 0.16f, 0.36f, accent, fr(0.025f))
+        }
+
+        DarsYarClayIcon.Cross -> {
+            circle(0.5f, 0.5f, 0.36f, base)
+            val cross = Path().apply {
+                moveTo(fx(0.33f), fy(0.33f))
+                lineTo(fx(0.67f), fy(0.67f))
+                moveTo(fx(0.67f), fy(0.33f))
+                lineTo(fx(0.33f), fy(0.67f))
+            }
+            drawPath(
+                cross,
+                color = paper,
+                style = Stroke(width = fr(0.075f), cap = StrokeCap.Round),
+            )
+        }
+
+        DarsYarClayIcon.Minus -> {
+            circle(0.5f, 0.5f, 0.36f, base)
+            line(0.31f, 0.50f, 0.69f, 0.50f, paper, fr(0.075f))
         }
     }
 }

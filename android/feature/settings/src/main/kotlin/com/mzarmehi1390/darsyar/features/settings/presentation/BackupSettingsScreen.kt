@@ -2,6 +2,8 @@ package com.mzarmehi1390.darsyar.features.settings.presentation
 
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarAlertDialog
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarBackAction
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayIcon
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayIconWell
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSectionTitle
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSegmentedControl
@@ -26,15 +28,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.rounded.Backup
-import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.PhoneAndroid
-import androidx.compose.material.icons.rounded.Restore
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -60,7 +57,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import androidx.compose.material.icons.Icons
 
 @Composable
 fun BackupSettingsScreen(
@@ -180,7 +176,7 @@ fun BackupSettingsScreen(
     ) {
         DarsYarPageHeader(
             title = "تنظیمات",
-            icon = Icons.Rounded.Tune,
+            clayIcon = DarsYarClayIcon.Settings,
             leading = { DarsYarBackAction(onBack) },
         )
 
@@ -220,16 +216,14 @@ fun BackupSettingsScreen(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(44.dp)
-                        .clip(RoundedCornerShape(15.dp))
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
+                        .size(44.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.PhoneAndroid,
+                    DarsYarClayIconWell(
+                        icon = DarsYarClayIcon.Storage,
+                        size = 44.dp,
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
                         contentDescription = "ذخیره‌سازی محلی",
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(23.dp),
                     )
                 }
                 Column(
@@ -265,16 +259,13 @@ fun BackupSettingsScreen(
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(40.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
+                            .size(40.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Backup,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(21.dp),
+                        DarsYarClayIconWell(
+                            icon = DarsYarClayIcon.Backup,
+                            size = 40.dp,
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
                         )
                     }
                     Column(
@@ -298,10 +289,12 @@ fun BackupSettingsScreen(
                     enabled = !busy,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.ContentCopy,
+                    DarsYarClayIcon(
+                        icon = DarsYarClayIcon.Backup,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp),
+                        size = 20.dp,
+                        tint = LocalContentColor.current,
+                        accent = LocalContentColor.current,
                     )
                     Spacer(Modifier.width(8.dp))
                     Text("ساخت نسخهٔ پشتیبان")
@@ -311,10 +304,12 @@ fun BackupSettingsScreen(
                     enabled = !busy,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Restore,
+                    DarsYarClayIcon(
+                        icon = DarsYarClayIcon.Restore,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp),
+                        size = 20.dp,
+                        tint = LocalContentColor.current,
+                        accent = LocalContentColor.current,
                     )
                     Spacer(Modifier.width(8.dp))
                     Text("بازیابی از فایل")

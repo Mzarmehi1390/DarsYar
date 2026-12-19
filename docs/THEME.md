@@ -46,16 +46,24 @@ light intentionally flips to the top-right of the screen.
 
 ## 3D iconography
 
-`DarsYarClayIcon` provides the original dimensional family for the shell and
-dashboard: `Home`, `Planner`, `Exams`, `Progress`, `Book`, `Settings`, `Edit`,
-`Delete`, `Check` and `Sparkle`. Every glyph shares the same top-start light,
+`DarsYarClayIcon` provides the original dimensional family for the app's
+subjects and feature areas: shell and dashboard glyphs (`Home`, `Planner`,
+`Exams`, `Progress`, `Book`, `Settings`, `Edit`, `Delete`, `Check`, `Sparkle`),
+subject glyphs (`SubjectMath`, `SubjectScience`, `SubjectPhysics`,
+`SubjectChemistry`, `SubjectBiology`, `SubjectLiterature`, `SubjectLanguage`,
+`SubjectGeneral`) and feature glyphs (`Tasks`, `StudySession`, `FocusTimer`,
+`Calculator`, `Backup`, `Restore`, `Storage`, `Key`, `Flag`, `Review`,
+`Retake`, `Cross`, `Minus`). Every glyph shares the same top-start light,
 bottom-end shade, material volume, stroke ratio and contact shadow; it is drawn
 as Compose vectors and scales at every density without PNG/WebP assets.
 
-`DarsYarSubjectVisual` gives dashboard task rows a color-coded clay subject
-book for mathematics, science, literature, language and general study, derived
-from the existing subject string without changing stored data or inventing new
-subjects.
+`DarsYarClayIconWell` frames an icon in the same raised clay tile for headers,
+card leads and empty states. `DarsYarSubjectResolver` maps the existing
+free-form subject strings (Persian and common Latin spellings) to the
+harmonized subject artwork and colors without changing stored subject values;
+blank or arbitrary subjects use the clear general-study fallback. Session cards,
+task rows, exam cards, headers, focus timer, percentage calculator and backup
+surfaces use these glyphs at their existing icon positions.
 
 ## Component rules
 

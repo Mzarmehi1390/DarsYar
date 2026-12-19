@@ -5,6 +5,9 @@ import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSectionHeader
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarIconButton
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayIcon
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayIconWell
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSubjectVisual
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarLoadingPanel
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSettingsAction
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
@@ -36,13 +39,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.Event
-import androidx.compose.material.icons.rounded.EventAvailable
-import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -167,7 +165,7 @@ fun PlannerScreen(
         DarsYarPageHeader(
             title = "برنامه‌ریزی درسی",
             subtitle = "جلسه‌های مطالعه، وظایف و گزارش هفته",
-            icon = Icons.Rounded.CalendarMonth,
+            clayIcon = DarsYarClayIcon.Planner,
             trailing = onSettings?.let { { DarsYarSettingsAction(it) } },
         )
         state.errorMessage?.let { message ->
@@ -208,7 +206,17 @@ fun PlannerScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Text("تایمر تمرکز", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
+                                ) {
+                                    DarsYarClayIconWell(
+                                        icon = DarsYarClayIcon.FocusTimer,
+                                        size = 38.dp,
+                                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                    )
+                                    Text("تایمر تمرکز", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                                }
                                 Text(
                                     PersianDigits.toPersianDigits(
                                         "%02d:%02d".format(state.timer.remainingSeconds / 60, state.timer.remainingSeconds % 60),
@@ -324,11 +332,11 @@ fun PlannerScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Event,
+                                DarsYarClayIcon(
+                                    icon = DarsYarClayIcon.Planner,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(15.dp),
+                                    size = 20.dp,
                                 )
                                 Spacer(Modifier.width(5.dp))
                                 Text("هفته برنامه‌ریزی", fontWeight = FontWeight.Bold)
@@ -479,12 +487,22 @@ fun PlannerScreen(
                             modifier = Modifier.weight(1f),
                             verticalArrangement = Arrangement.spacedBy(DarsYarTokens.microContentSpacing),
                         ) {
-                            Text(
-                                "فهرست وظایف",
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
+                            ) {
+                                DarsYarClayIconWell(
+                                    icon = DarsYarClayIcon.Tasks,
+                                    size = 36.dp,
+                                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                                )
+                                Text(
+                                    "فهرست وظایف",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                            }
                             Text(
                                 "${remainingTaskCount} کار باقی‌مانده · ${visibleTasks.size} نمایش",
                                 style = MaterialTheme.typography.labelSmall,
@@ -544,6 +562,7 @@ fun PlannerScreen(
                         EmptyPlannerCard(
                             title = "هنوز کاری ثبت نکرده‌ای",
                             subtitle = "با دکمهٔ «ثبت وظیفه» اولین کارت را اضافه کن.",
+                            icon = DarsYarClayIcon.Tasks,
                         )
                     }
                 } else if (visibleTasks.isEmpty()) {
@@ -555,6 +574,7 @@ fun PlannerScreen(
                             } else {
                                 "فیلتر وضعیت را عوض کن تا کارهای دیگر را ببینی."
                             },
+                            icon = DarsYarClayIcon.Tasks,
                         )
                     }
                 } else {
@@ -598,11 +618,11 @@ fun PlannerScreen(
                                 enabled = !isCopyingDay && selectedDaySessions.isNotEmpty(),
                                 onClick = { showDayCopyMenu = true },
                             ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.ContentCopy,
+                                DarsYarClayIcon(
+                                    icon = DarsYarClayIcon.StudySession,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(20.dp),
+                                    size = 22.dp,
                                 )
                             }
                             DropdownMenu(
@@ -631,6 +651,7 @@ fun PlannerScreen(
                         EmptyPlannerCard(
                             title = "برای این روز جلسه‌ای نداری",
                             subtitle = "با دکمهٔ «جلسه جدید» یک زمان مطالعه اضافه کن.",
+                            icon = DarsYarClayIcon.StudySession,
                         )
                     }
                 } else {
@@ -903,11 +924,11 @@ private fun WeeklyPlannerReport(summary: PlannerSummary) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.Insights,
+                DarsYarClayIcon(
+                    icon = DarsYarClayIcon.Progress,
                     contentDescription = null,
-                    tint = DarsYarTokens.accent,
-                    modifier = Modifier.size(20.dp),
+                    tint = MaterialTheme.colorScheme.primary,
+                    size = 22.dp,
                 )
                 Text(
                     "گزارش هفتگی مطالعه",
@@ -976,10 +997,9 @@ private fun SessionCard(
                             else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                Text(
-                    "┃",
-                    color = MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.headlineSmall,
+                DarsYarSubjectVisual(
+                    subject = session.subject,
+                    size = 44.dp,
                 )
                 Text(
                     session.title,
@@ -996,6 +1016,12 @@ private fun SessionCard(
                 horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                DarsYarClayIcon(
+                    icon = DarsYarClayIcon.FocusTimer,
+                    contentDescription = null,
+                    size = 15.dp,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 Text(
                     session.subject.ifBlank { "بدون درس مشخص" },
                     style = MaterialTheme.typography.labelSmall,
@@ -1028,7 +1054,11 @@ private fun SessionCard(
 }
 
 @Composable
-private fun EmptyPlannerCard(title: String, subtitle: String) {
+private fun EmptyPlannerCard(
+    title: String,
+    subtitle: String,
+    icon: DarsYarClayIcon = DarsYarClayIcon.Planner,
+) {
     DarsYarSurface(
         modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -1038,11 +1068,11 @@ private fun EmptyPlannerCard(title: String, subtitle: String) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing),
         ) {
-            Icon(
-                imageVector = Icons.Rounded.EventAvailable,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(28.dp),
+            DarsYarClayIconWell(
+                icon = icon,
+                size = 58.dp,
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                modifier = Modifier.padding(bottom = DarsYarTokens.smallContentSpacing),
             )
             Text(
                 title,
@@ -1100,7 +1130,19 @@ private fun SessionEditorDialog(
 
     DarsYarAlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (session == null) "جلسهٔ جدید" else "ویرایش جلسه") },
+        title = {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
+            ) {
+                DarsYarClayIconWell(
+                    icon = DarsYarClayIcon.StudySession,
+                    size = 42.dp,
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                )
+                Text(if (session == null) "جلسهٔ جدید" else "ویرایش جلسه")
+            }
+        },
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth().heightIn(max = 480.dp).verticalScroll(rememberScrollState()),

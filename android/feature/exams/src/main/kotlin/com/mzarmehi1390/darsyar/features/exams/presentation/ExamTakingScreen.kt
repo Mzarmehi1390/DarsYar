@@ -22,14 +22,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowForward
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Flag
-import androidx.compose.material.icons.rounded.FormatListNumbered
-import androidx.compose.material.icons.rounded.OutlinedFlag
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Quiz
-import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
@@ -61,6 +55,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarAlertDialog
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayIcon
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayIconWell
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarIconButton
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
@@ -256,7 +252,11 @@ private fun ExamTakingHeader(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(5.dp),
                 ) {
-                    Icon(Icons.Rounded.Timer, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(17.dp))
+                    DarsYarClayIcon(
+                        icon = DarsYarClayIcon.FocusTimer,
+                        contentDescription = null,
+                        size = 20.dp,
+                    )
                     Text(
                         text = "%02d:%02d".format(minutes, seconds),
                         modifier = Modifier.semantics { contentDescription = "darsyar_exam_timer" },
@@ -280,9 +280,10 @@ private fun ExamTakingHeader(
                     description = "فهرست سؤال‌ها",
                     onClick = onToggleQuestionNavigator,
                 ) {
-                    Icon(
-                        Icons.Rounded.FormatListNumbered,
+                    DarsYarClayIcon(
+                        icon = DarsYarClayIcon.Tasks,
                         contentDescription = null,
+                        size = 24.dp,
                         tint = if (showQuestionNavigator) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -378,9 +379,17 @@ private fun QuestionNavigator(
                         color = if (isMarked) markerForeground else MaterialTheme.colorScheme.onSurface,
                     )
                     if (isMarked) {
-                        Icon(Icons.Rounded.Flag, contentDescription = "علامت‌دار", modifier = Modifier.size(15.dp), tint = markerForeground)
+                        DarsYarClayIcon(
+                            icon = DarsYarClayIcon.Flag,
+                            contentDescription = "علامت‌دار",
+                            size = 18.dp,
+                        )
                     } else if (isAnswered) {
-                        Icon(Icons.Rounded.CheckCircle, contentDescription = "پاسخ‌داده‌شده", modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.primary)
+                        DarsYarClayIcon(
+                            icon = DarsYarClayIcon.Check,
+                            contentDescription = "پاسخ‌داده‌شده",
+                            size = 17.dp,
+                        )
                     }
                 }
             }
@@ -423,25 +432,11 @@ private fun QuestionWorkspace(
                     verticalArrangement = Arrangement.spacedBy(DarsYarTokens.cardContentSpacing),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        // Flutter puts a 38dp tinted icon well beside the title.
-                        Box(
-                            modifier = Modifier
-                                .size(DarsYarTokens.headerIconWellSize)
-                                .clip(RoundedCornerShape(13.dp))
-                                .background(
-                                    MaterialTheme.colorScheme.primary.copy(
-                                        alpha = if (dark) 0.22f else 0.12f,
-                                    ),
-                                ),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                Icons.Rounded.Quiz,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(19.dp),
-                            )
-                        }
+                        DarsYarClayIconWell(
+                            icon = DarsYarClayIcon.Exams,
+                            size = DarsYarTokens.headerIconWellSize,
+                            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                        )
                         Spacer(Modifier.width(10.dp))
                         Text(
                             "سؤال ${PersianDigits.format(currentQuestion)}",
@@ -452,7 +447,11 @@ private fun QuestionWorkspace(
                             ),
                         )
                         if (isMarked) {
-                            Icon(Icons.Rounded.Flag, contentDescription = "علامت مرور", tint = markerForeground)
+                            DarsYarClayIcon(
+                                icon = DarsYarClayIcon.Flag,
+                                contentDescription = "علامت مرور",
+                                size = 24.dp,
+                            )
                         }
                     }
                     Text("گزینه پاسخ را انتخاب کن؛ برای برداشتن انتخاب، دوباره بزن", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -488,11 +487,12 @@ private fun QuestionWorkspace(
                         }
                     }
                     TextButton(onClick = onToggleMarked, enabled = !isSavingResult) {
-                        Icon(
-                            imageVector = if (isMarked) Icons.Rounded.Flag else Icons.Rounded.OutlinedFlag,
+                        DarsYarClayIcon(
+                            icon = DarsYarClayIcon.Flag,
                             contentDescription = null,
+                            size = 20.dp,
                             tint = if (isMarked) markerForeground else MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp),
+                            accent = if (isMarked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(if (isMarked) "حذف علامت مرور" else "علامت برای مرور")
