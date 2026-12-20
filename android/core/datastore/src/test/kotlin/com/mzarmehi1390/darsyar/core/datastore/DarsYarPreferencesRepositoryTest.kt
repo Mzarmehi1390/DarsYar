@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.test.core.app.ApplicationProvider
 import com.mzarmehi1390.darsyar.core.common.DailyStudyReminder
+import com.mzarmehi1390.darsyar.core.common.RecentSearchQueries
 import com.mzarmehi1390.darsyar.core.common.WeeklyStudyGoal
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -200,6 +201,47 @@ class DarsYarPreferencesRepositoryTest {
         assertThrows(IllegalArgumentException::class.java) {
             runBlocking { repository.setDailyReminderMinuteOfDay(24 * 60) }
         }
+    }
+
+    @Test
+    fun recentSearchesDefaultEmptyAndPersistNewestFirstAcrossRepositoryInstances() = runBlocking {
+        val repository = DarsYarPreferencesRepository(context)
+        assertEquals(emptyList<String>(), repository.preferences.first().recentSearchQueries)
+
+        repository.recordRecentSearch("ریاضی")
+        repository.recordRecentSearch("  فیزیک   فصل اول ")
+
+        val restored = DarsYarPreferencesRepository(context).preferences.first()
+        assertEquals(listOf("فیزیک فصل اول", "ریاضی"), restored.recentSearchQueries)
+    }
+
+    @Test
+    fun recentSearchesCanRemoveOneQueryOrClearAll() = runBlocking {
+        val repository = DarsYarPreferencesRepository(context)
+        repository.recordRecentSearch("ریاضی")
+        repository.recordRecentSearch("فیزیک")
+
+        repository.removeRecentSearch("ریاضی")
+        assertEquals(listOf("فیزیک"), repository.preferences.first().recentSearchQueries)
+
+        repository.clearRecentSearches()
+        val restored = DarsYarPreferencesRepository(context).preferences.first()
+        assertEquals(emptyList<String>(), restored.recentSearchQueries)
+    }
+
+    @Test
+    fun recentSearchesAreDeduplicatedBoundedAndIgnoreBlankQueries() = runBlocking {
+        val repository = DarsYarPreferencesRepository(context)
+        repository.recordRecentSearch("   ")
+        for (index in 1..RecentSearchQueries.MAX_COUNT + 3) {
+            repository.recordRecentSearch("جست‌وجوی $index")
+        }
+        repository.recordRecentSearch("جست‌وجوی 2")
+
+        val queries = repository.preferences.first().recentSearchQueries
+        assertEquals(RecentSearchQueries.MAX_COUNT, queries.size)
+        assertEquals("جست‌وجوی 2", queries.first())
+        assertEquals(1, queries.count { it == "جست‌وجوی 2" })
     }
 
     private fun legacyPreferences() =

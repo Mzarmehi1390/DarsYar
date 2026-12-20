@@ -1,6 +1,6 @@
 # Native Android Testing Strategy
 
-> وضعیت مشاهده‌شده در شاخهٔ `feat/native-android-rebuild`: ۴۳ فایل تست Kotlin واحد در ماژول‌های app/core/feature، چهار تست Compose UI در ماژول `:app` و دو سناریوی Macrobenchmark وجود دارد. پوشش domain و persistence از پوشش کامل تعاملات صفحه‌ای بیشتر است.
+> وضعیت مشاهده‌شده در شاخهٔ `feat/native-android-rebuild`: ۴۴ فایل تست Kotlin واحد در ماژول‌های app/core/feature، چهار تست Compose UI در ماژول `:app` و دو سناریوی Macrobenchmark وجود دارد. پوشش domain و persistence از پوشش کامل تعاملات صفحه‌ای بیشتر است.
 
 ## Test layers
 
@@ -16,6 +16,7 @@
 - Planner focus break cycles (`StudyTimerOperationsTest.kt`, `PlannerViewModelTest.kt`): optional break after a completed focus interval, break length choices and sanitizing, focus/break phase transitions, history-preserving expiry, locked settings while a timer runs and clearing a break without extra records.
 - Weekly study goal summary (`DashboardWeeklyGoalSummaryTest.kt`): Saturday-Friday weekly minutes, out-of-week and malformed record exclusion, empty-week calm defaults, goal clamping, seven-day streak calculation and recent-day tracker flags.
 - Global search engine (`GlobalSearchEngineTest.kt`): title, subject, exam name and Persian/ISO date matching, Arabic letter normalization, type filters, multi-token matching, blank-query calm empty results and malformed-date safety.
+- Recent global searches (`RecentSearchQueriesTest.kt`): trimming and whitespace collapsing, blank rejection, newest-first deduplication, bounded history, single removal and newline-safe encode/decode round trips.
 - Study week calendar export (`StudyWeekIcsExporterTest.kt`): visible-week and legacy weekday filtering, fixed UTC+1 fallback conversion, title/subject/Jalali/Gregorian/start/duration details, text escaping, UTF-8 line folding, CRLF endings and empty-week safety.
 - Study insights (`StudyInsightsEngineTest.kt`): week/month/all-time filtering, Jalali month boundaries, subject and weekly study aggregation, task completion rates, recency-limited exam-score trends, independent weekly goal progress and calm empty history.
 - Daily study reminder scheduling (`StudyReminderSchedulerTest.kt`): next wall-clock trigger today or tomorrow, midnight rollover, local-timezone interpretation and invalid-time fallback.
@@ -41,6 +42,7 @@
 - Animation preference defaults and persistence.
 - Weekly study goal default, persistence and bounds validation.
 - Daily study reminder default/off state, time persistence across repository instances and bounds validation.
+- Recent global search history: default empty, newest-first persistence across repository instances, single removal, clearing all, deduplication and bounded size.
 - Legacy preference migration does not overwrite an explicit native preference.
 
 ### Compose UI instrumentation coverage

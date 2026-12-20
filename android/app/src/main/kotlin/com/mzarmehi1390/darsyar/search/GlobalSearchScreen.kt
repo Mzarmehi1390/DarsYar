@@ -17,12 +17,15 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,6 +37,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -46,7 +50,9 @@ import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayChip
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayDepth
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayIcon
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayIconWell
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayTextButton
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayTextField
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarIconButton
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarLoadingPanel
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSectionHeader
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSubjectResolver
@@ -66,6 +72,7 @@ import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTask
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 
 private val searchFilters = listOf(
     SearchFilter.All to "همه",
@@ -105,6 +112,13 @@ fun GlobalSearchScreen(
             examResults = data.examResults,
         )
     }
+    val recentQueries = data.recentQueries
+
+    LaunchedEffect(query) {
+        if (query.isBlank()) return@LaunchedEffect
+        delay(800)
+        viewModel.recordSearch(query)
+    }
 
     Column(
         modifier = Modifier
@@ -118,6 +132,7 @@ fun GlobalSearchScreen(
         SearchTopBar(
             query = query,
             onQueryChange = { query = it },
+            onSearchSubmitted = { viewModel.recordSearch(query) },
             resultCount = results.totalCount,
             onBack = onBack,
         )
@@ -149,11 +164,25 @@ fun GlobalSearchScreen(
                 data.errorMessage != null -> item(key = "error") {
                     SearchErrorCard(data.errorMessage.orEmpty())
                 }
-                query.isBlank() -> item(key = "prompt") {
-                    SearchEmptyState(
-                        title = "چه چیزی را جست‌وجو می‌کنی؟",
-                        subtitle = "عنوان، درس، نام آزمون یا تاریخ را بنویس.",
-                    )
+                query.isBlank() -> if (recentQueries.isNotEmpty()) {
+                    item(key = "recent-searches") {
+                        RecentSearchesCard(
+                            queries = recentQueries,
+                            onSelect = { recent ->
+                                query = recent
+                                viewModel.recordSearch(recent)
+                            },
+                            onRemove = viewModel::removeRecentSearch,
+                            onClearAll = viewModel::clearRecentSearches,
+                        )
+                    }
+                } else {
+                    item(key = "prompt") {
+                        SearchEmptyState(
+                            title = "چه چیزی را جست‌وجو می‌کنی؟",
+                            subtitle = "عنوان، درس، نام آزمون یا تاریخ را بنویس.",
+                        )
+                    }
                 }
                 results.totalCount == 0 -> item(key = "empty") {
                     SearchEmptyState(
@@ -186,7 +215,10 @@ fun GlobalSearchScreen(
                                         art = subjectArt,
                                     )
                                 },
-                                onClick = { onOpenTask(task.id) },
+                                onClick = {
+                                    viewModel.recordSearch(query)
+                                    onOpenTask(task.id)
+                                },
                             )
                         }
                     }
@@ -216,6 +248,7 @@ fun GlobalSearchScreen(
                                     )
                                 },
                                 onClick = {
+                                    viewModel.recordSearch(query)
                                     onOpenPlannerDate(plannerTargetDateIso(session))
                                 },
                             )
@@ -247,7 +280,10 @@ fun GlobalSearchScreen(
                                         },
                                     )
                                 },
-                                onClick = { onOpenExamSheet(sheet.id) },
+                                onClick = {
+                                    viewModel.recordSearch(query)
+                                    onOpenExamSheet(sheet.id)
+                                },
                             )
                         }
                     }
@@ -272,7 +308,10 @@ fun GlobalSearchScreen(
                                         containerColor = MaterialTheme.colorScheme.primaryContainer,
                                     )
                                 },
-                                onClick = { onOpenExamResult(result.id) },
+                                onClick = {
+                                    viewModel.recordSearch(query)
+                                    onOpenExamResult(result.id)
+                                },
                             )
                         }
                     }
@@ -286,6 +325,7 @@ fun GlobalSearchScreen(
 private fun SearchTopBar(
     query: String,
     onQueryChange: (String) -> Unit,
+    onSearchSubmitted: () -> Unit,
     resultCount: Int,
     onBack: () -> Unit,
 ) {
@@ -348,6 +388,8 @@ private fun SearchTopBar(
                 placeholder = "عنوان، درس، آزمون یا تاریخ...",
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { onSearchSubmitted() }),
                 leadingIcon = {
                     DarsYarClayIcon(
                         icon = DarsYarClayIcon.Search,
@@ -357,6 +399,123 @@ private fun SearchTopBar(
                         accent = scheme.secondary,
                     )
                 },
+            )
+        }
+    }
+}
+
+@Composable
+private fun RecentSearchesCard(
+    queries: List<String>,
+    onSelect: (String) -> Unit,
+    onRemove: (String) -> Unit,
+    onClearAll: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    DarsYarSurface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .darsYarEnterMotion(fromOffsetY = 12.dp, fromScale = 0.97f),
+        cornerRadius = 28.dp,
+        containerColor = scheme.surfaceContainerLow,
+        depth = DarsYarClayDepth.Raised,
+        elevation = DarsYarTokens.clayCardElevation,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(DarsYarTokens.cardContentPadding),
+            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
+            ) {
+                DarsYarClayIconWell(
+                    icon = DarsYarClayIcon.Search,
+                    size = 38.dp,
+                    containerColor = scheme.secondaryContainer,
+                )
+                Text(
+                    text = "جست‌وجوهای اخیر",
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = scheme.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                DarsYarClayTextButton(
+                    text = "پاک کردن همه",
+                    onClick = onClearAll,
+                )
+            }
+            queries.forEach { recent ->
+                RecentSearchRow(
+                    query = recent,
+                    onClick = { onSelect(recent) },
+                    onRemove = { onRemove(recent) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun RecentSearchRow(
+    query: String,
+    onClick: () -> Unit,
+    onRemove: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val interactionSource = remember { MutableInteractionSource() }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .darsYarPressFeedback(interactionSource, pressedScale = 0.98f)
+            .darsYarClaySurface(
+                shape = RoundedCornerShape(20.dp),
+                containerColor = scheme.surfaceContainerLowest.copy(alpha = 0.72f),
+                depth = DarsYarClayDepth.Recessed,
+                interactionSource = interactionSource,
+            )
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                role = Role.Button,
+                onClick = onClick,
+            )
+            .padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing),
+    ) {
+        DarsYarClayIcon(
+            icon = DarsYarClayIcon.Search,
+            contentDescription = null,
+            size = 20.dp,
+            tint = scheme.primary,
+            accent = scheme.secondary,
+        )
+        Text(
+            text = query,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium,
+            color = scheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        DarsYarIconButton(
+            description = "حذف جست‌وجوی $query",
+            onClick = onRemove,
+        ) {
+            DarsYarClayIcon(
+                icon = DarsYarClayIcon.Minus,
+                contentDescription = null,
+                size = 18.dp,
+                tint = scheme.onSurfaceVariant,
+                accent = scheme.onSurfaceVariant,
             )
         }
     }

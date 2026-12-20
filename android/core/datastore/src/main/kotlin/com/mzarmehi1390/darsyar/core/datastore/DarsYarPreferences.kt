@@ -13,6 +13,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.preferencesDataStore
 import com.mzarmehi1390.darsyar.core.common.DailyStudyReminder
+import com.mzarmehi1390.darsyar.core.common.RecentSearchQueries
 import com.mzarmehi1390.darsyar.core.common.WeeklyStudyGoal
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -28,6 +29,7 @@ private val animationsEnabledKey = booleanPreferencesKey("animations_enabled")
 private val weeklyGoalMinutesKey = intPreferencesKey("weekly_goal_minutes")
 private val dailyReminderEnabledKey = booleanPreferencesKey("daily_reminder_enabled")
 private val dailyReminderMinuteKey = intPreferencesKey("daily_reminder_minute")
+private val recentSearchQueriesKey = stringPreferencesKey("recent_search_queries")
 private val legacyAppearanceMigratedKey = booleanPreferencesKey("legacy_appearance_migrated")
 
 internal data class LegacyAppearancePreferences(
@@ -114,6 +116,7 @@ data class DarsYarPreferences(
     val weeklyGoalMinutes: Int = WeeklyStudyGoal.DEFAULT_MINUTES,
     val dailyReminderEnabled: Boolean = false,
     val dailyReminderMinuteOfDay: Int = DailyStudyReminder.DEFAULT_MINUTE_OF_DAY,
+    val recentSearchQueries: List<String> = emptyList(),
 )
 
 class DarsYarPreferencesRepository(context: Context) {
@@ -134,6 +137,7 @@ class DarsYarPreferencesRepository(context: Context) {
                 dailyReminderMinuteOfDay = values[dailyReminderMinuteKey]
                     ?.takeIf(DailyStudyReminder::isValid)
                     ?: DailyStudyReminder.DEFAULT_MINUTE_OF_DAY,
+                recentSearchQueries = RecentSearchQueries.decode(values[recentSearchQueriesKey]),
             )
         }
 
@@ -165,5 +169,38 @@ class DarsYarPreferencesRepository(context: Context) {
                 "${DailyStudyReminder.MAX_MINUTE_OF_DAY}."
         }
         store.edit { it[dailyReminderMinuteKey] = minuteOfDay }
+    }
+
+    suspend fun recordRecentSearch(query: String) {
+        if (RecentSearchQueries.normalize(query) == null) return
+        store.edit { values ->
+            val updated = RecentSearchQueries.add(
+                existing = RecentSearchQueries.decode(values[recentSearchQueriesKey]),
+                query = query,
+            )
+            if (updated.isEmpty()) {
+                values.remove(recentSearchQueriesKey)
+            } else {
+                values[recentSearchQueriesKey] = RecentSearchQueries.encode(updated)
+            }
+        }
+    }
+
+    suspend fun removeRecentSearch(query: String) {
+        store.edit { values ->
+            val updated = RecentSearchQueries.remove(
+                existing = RecentSearchQueries.decode(values[recentSearchQueriesKey]),
+                query = query,
+            )
+            if (updated.isEmpty()) {
+                values.remove(recentSearchQueriesKey)
+            } else {
+                values[recentSearchQueriesKey] = RecentSearchQueries.encode(updated)
+            }
+        }
+    }
+
+    suspend fun clearRecentSearches() {
+        store.edit { values -> values.remove(recentSearchQueriesKey) }
     }
 }
