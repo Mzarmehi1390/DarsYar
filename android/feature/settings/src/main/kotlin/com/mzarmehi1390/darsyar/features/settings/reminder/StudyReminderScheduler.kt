@@ -1,0 +1,221 @@
+package com.mzarmehi1390.darsyar.features.settings.reminder
+
+import android.Manifest
+import android.app.AlarmManager
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import com.mzarmehi1390.darsyar.core.common.DailyStudyReminder
+import com.mzarmehi1390.darsyar.core.datastore.DarsYarPreferencesRepository
+import com.mzarmehi1390.darsyar.feature.settings.R
+import java.util.Calendar
+import java.util.TimeZone
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+
+/**
+ * Local-only daily study reminder: one alarm at the chosen wall-clock time,
+ * rescheduled after each firing, after device restarts and after clock or
+ * timezone changes. No network calls and no exact-alarm permission are needed;
+ * exact delivery is used when the system already permits it.
+ */
+object StudyReminderScheduler {
+    const val CHANNEL_ID = "daily_study_reminder"
+    const val NOTIFICATION_ID = 4201
+    const val ACTION_SHOW_REMINDER =
+        "com.mzarmehi1390.darsyar.action.SHOW_STUDY_REMINDER"
+    const val EXTRA_OPEN_PLANNER = "com.mzarmehi1390.darsyar.extra.OPEN_PLANNER"
+
+    private const val REQUEST_CODE_ALARM = 4202
+    private const val REQUEST_CODE_NOTIFICATION = 4203
+
+    fun hasNotificationPermission(context: Context): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+
+    fun areNotificationsEnabled(context: Context): Boolean {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+            ?: return false
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.N || manager.areNotificationsEnabled()
+    }
+
+    fun ensureNotificationChannel(context: Context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+            ?: return
+        if (manager.getNotificationChannel(CHANNEL_ID) != null) return
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            "یادآور مطالعه",
+            NotificationManager.IMPORTANCE_DEFAULT,
+        ).apply {
+            description = "یادآوری روزانهٔ مطالعه در درس‌یار"
+        }
+        manager.createNotificationChannel(channel)
+    }
+
+    fun schedule(context: Context, minuteOfDay: Int) {
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
+        val pendingIntent = reminderPendingIntent(context)
+        alarmManager.cancel(pendingIntent)
+        val triggerAt = nextTriggerAtMillis(
+            minuteOfDay = minuteOfDay,
+            nowMillis = System.currentTimeMillis(),
+            timeZone = TimeZone.getDefault(),
+        )
+        val canUseExact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+            alarmManager.canScheduleExactAlarms()
+        try {
+            if (canUseExact) {
+                alarmManager.setExactAndAllowWhileIdle(
+                    AlarmManager.RTC_WAKEUP,
+                    triggerAt,
+                    pendingIntent,
+                )
+            } else {
+                alarmManager.setAndAllowWhileIdle(
+                    AlarmManager.RTC_WAKEUP,
+                    triggerAt,
+                    pendingIntent,
+                )
+            }
+        } catch (_: SecurityException) {
+            alarmManager.setAndAllowWhileIdle(
+                AlarmManager.RTC_WAKEUP,
+                triggerAt,
+                pendingIntent,
+            )
+        }
+    }
+
+    fun cancel(context: Context) {
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager
+        alarmManager?.cancel(reminderPendingIntent(context))
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+        manager?.cancel(NOTIFICATION_ID)
+    }
+
+    fun nextTriggerAtMillis(
+        minuteOfDay: Int,
+        nowMillis: Long,
+        timeZone: TimeZone,
+    ): Long {
+        val safeMinute = DailyStudyReminder.sanitize(minuteOfDay)
+        val calendar = Calendar.getInstance(timeZone).apply {
+            timeInMillis = nowMillis
+            set(Calendar.HOUR_OF_DAY, safeMinute / 60)
+            set(Calendar.MINUTE, safeMinute % 60)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        if (calendar.timeInMillis <= nowMillis) {
+            calendar.add(Calendar.DAY_OF_YEAR, 1)
+        }
+        return calendar.timeInMillis
+    }
+
+    fun showNotification(context: Context) {
+        if (!areNotificationsEnabled(context) || !hasNotificationPermission(context)) return
+        ensureNotificationChannel(context)
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+            ?: return
+        val contentIntent = openPlannerPendingIntent(context)
+        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Notification.Builder(context, CHANNEL_ID)
+        } else {
+            Notification.Builder(context)
+        }
+        val notification = builder
+            .setSmallIcon(R.drawable.ic_study_reminder)
+            .setContentTitle("وقت مطالعه است")
+            .setContentText("یک جلسهٔ کوتاه مطالعه برای امروزت برنامه‌ریزی کن.")
+            .setContentIntent(contentIntent)
+            .setAutoCancel(true)
+            .setCategory(Notification.CATEGORY_REMINDER)
+            .setVisibility(Notification.VISIBILITY_PRIVATE)
+            .build()
+        try {
+            manager.notify(NOTIFICATION_ID, notification)
+        } catch (_: SecurityException) {
+            // The user may revoke notification permission between check and post.
+        }
+    }
+
+    private fun reminderPendingIntent(context: Context): PendingIntent {
+        val intent = Intent(context, StudyReminderReceiver::class.java).apply {
+            action = ACTION_SHOW_REMINDER
+        }
+        return PendingIntent.getBroadcast(
+            context,
+            REQUEST_CODE_ALARM,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+    }
+
+    private fun openPlannerPendingIntent(context: Context): PendingIntent {
+        val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
+            ?: Intent(Intent.ACTION_MAIN)
+                .addCategory(Intent.CATEGORY_LAUNCHER)
+                .setPackage(context.packageName)
+        launchIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        launchIntent.putExtra(EXTRA_OPEN_PLANNER, true)
+        return PendingIntent.getActivity(
+            context,
+            REQUEST_CODE_NOTIFICATION,
+            launchIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+    }
+}
+
+/** Displays the reminder and keeps the next day scheduled; also repairs boot/clock shifts. */
+class StudyReminderReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent?) {
+        val action = intent?.action ?: return
+        when (action) {
+            StudyReminderScheduler.ACTION_SHOW_REMINDER,
+            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_TIME_CHANGED,
+            Intent.ACTION_TIMEZONE_CHANGED,
+            Intent.ACTION_MY_PACKAGE_REPLACED -> Unit
+            else -> return
+        }
+        val pendingResult = goAsync()
+        val appContext = context.applicationContext
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                val preferences = DarsYarPreferencesRepository(appContext).preferences.first()
+                if (preferences.dailyReminderEnabled) {
+                    val minute = preferences.dailyReminderMinuteOfDay
+                    try {
+                        StudyReminderScheduler.schedule(appContext, minute)
+                    } catch (_: Exception) {
+                        // Keep trying to show today's reminder even if re-arming fails.
+                    }
+                    if (action == StudyReminderScheduler.ACTION_SHOW_REMINDER) {
+                        StudyReminderScheduler.showNotification(appContext)
+                    }
+                } else {
+                    StudyReminderScheduler.cancel(appContext)
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // A reminder failure must never crash the process.
+            } finally {
+                pendingResult.finish()
+            }
+        }
+    }
+}

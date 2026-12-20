@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -74,6 +75,7 @@ import kotlinx.serialization.Serializable
 fun NativeAppNavigation(
     backupSettingsGateway: AppBackupSettingsGateway,
     preferencesRepository: DarsYarPreferencesRepository,
+    plannerOpenRequest: Int = 0,
 ) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -102,6 +104,10 @@ fun NativeAppNavigation(
     fun openFromSearch(route: Any) {
         navController.popBackStack()
         navController.navigate(route) { launchSingleTop = true }
+    }
+
+    LaunchedEffect(plannerOpenRequest) {
+        if (plannerOpenRequest > 0) navigateTo(PlannerRoute)
     }
 
     // The three primary tabs match Flutter's main study destinations. Settings

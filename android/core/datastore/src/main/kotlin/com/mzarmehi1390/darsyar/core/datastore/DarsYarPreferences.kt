@@ -12,6 +12,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.preferencesDataStore
+import com.mzarmehi1390.darsyar.core.common.DailyStudyReminder
 import com.mzarmehi1390.darsyar.core.common.WeeklyStudyGoal
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -25,6 +26,8 @@ private const val LEGACY_ANIMATIONS_KEY = "flutter.darsyar.animationsEnabled"
 private val themeModeKey = stringPreferencesKey("theme_mode")
 private val animationsEnabledKey = booleanPreferencesKey("animations_enabled")
 private val weeklyGoalMinutesKey = intPreferencesKey("weekly_goal_minutes")
+private val dailyReminderEnabledKey = booleanPreferencesKey("daily_reminder_enabled")
+private val dailyReminderMinuteKey = intPreferencesKey("daily_reminder_minute")
 private val legacyAppearanceMigratedKey = booleanPreferencesKey("legacy_appearance_migrated")
 
 internal data class LegacyAppearancePreferences(
@@ -109,6 +112,8 @@ data class DarsYarPreferences(
     val themeMode: String = "system",
     val animationsEnabled: Boolean = true,
     val weeklyGoalMinutes: Int = WeeklyStudyGoal.DEFAULT_MINUTES,
+    val dailyReminderEnabled: Boolean = false,
+    val dailyReminderMinuteOfDay: Int = DailyStudyReminder.DEFAULT_MINUTE_OF_DAY,
 )
 
 class DarsYarPreferencesRepository(context: Context) {
@@ -125,6 +130,10 @@ class DarsYarPreferencesRepository(context: Context) {
                 weeklyGoalMinutes = values[weeklyGoalMinutesKey]
                     ?.takeIf(WeeklyStudyGoal::isValid)
                     ?: WeeklyStudyGoal.DEFAULT_MINUTES,
+                dailyReminderEnabled = values[dailyReminderEnabledKey] ?: false,
+                dailyReminderMinuteOfDay = values[dailyReminderMinuteKey]
+                    ?.takeIf(DailyStudyReminder::isValid)
+                    ?: DailyStudyReminder.DEFAULT_MINUTE_OF_DAY,
             )
         }
 
@@ -146,4 +155,15 @@ class DarsYarPreferencesRepository(context: Context) {
         store.edit { it[weeklyGoalMinutesKey] = minutes }
     }
 
+    suspend fun setDailyReminderEnabled(enabled: Boolean) {
+        store.edit { it[dailyReminderEnabledKey] = enabled }
+    }
+
+    suspend fun setDailyReminderMinuteOfDay(minuteOfDay: Int) {
+        require(DailyStudyReminder.isValid(minuteOfDay)) {
+            "Daily reminder minute must be between ${DailyStudyReminder.MIN_MINUTE_OF_DAY} and " +
+                "${DailyStudyReminder.MAX_MINUTE_OF_DAY}."
+        }
+        store.edit { it[dailyReminderMinuteKey] = minuteOfDay }
+    }
 }

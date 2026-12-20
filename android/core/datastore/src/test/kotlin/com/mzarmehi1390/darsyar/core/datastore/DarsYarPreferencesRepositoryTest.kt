@@ -3,6 +3,7 @@ package com.mzarmehi1390.darsyar.core.datastore
 import android.content.Context
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.test.core.app.ApplicationProvider
+import com.mzarmehi1390.darsyar.core.common.DailyStudyReminder
 import com.mzarmehi1390.darsyar.core.common.WeeklyStudyGoal
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -159,6 +160,36 @@ class DarsYarPreferencesRepositoryTest {
         }
         assertThrows(IllegalArgumentException::class.java) {
             runBlocking { repository.setWeeklyGoalMinutes(WeeklyStudyGoal.MAX_MINUTES + 1) }
+        }
+    }
+
+    @Test
+    fun dailyReminderDefaultsOffAndPersistsTimeAcrossRepositoryInstances() = runBlocking {
+        val repository = DarsYarPreferencesRepository(context)
+        val defaults = repository.preferences.first()
+        assertFalse(defaults.dailyReminderEnabled)
+        assertEquals(
+            DailyStudyReminder.DEFAULT_MINUTE_OF_DAY,
+            defaults.dailyReminderMinuteOfDay,
+        )
+
+        repository.setDailyReminderMinuteOfDay(7 * 60 + 30)
+        repository.setDailyReminderEnabled(true)
+
+        val restored = DarsYarPreferencesRepository(context).preferences.first()
+        assertEquals(true, restored.dailyReminderEnabled)
+        assertEquals(7 * 60 + 30, restored.dailyReminderMinuteOfDay)
+    }
+
+    @Test
+    fun dailyReminderRejectsTimesOutsideTheDay() {
+        val repository = DarsYarPreferencesRepository(context)
+
+        assertThrows(IllegalArgumentException::class.java) {
+            runBlocking { repository.setDailyReminderMinuteOfDay(-1) }
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            runBlocking { repository.setDailyReminderMinuteOfDay(24 * 60) }
         }
     }
 

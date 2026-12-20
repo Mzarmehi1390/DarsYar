@@ -29,5 +29,6 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.hilt.android)
+    testImplementation(libs.junit)
     ksp(libs.hilt.compiler)
 }

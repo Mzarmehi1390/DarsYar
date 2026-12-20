@@ -1,6 +1,6 @@
 # Native Android Testing Strategy
 
-> وضعیت مشاهده‌شده در شاخهٔ `feat/native-android-rebuild`: ۴۰ فایل تست Kotlin واحد در ماژول‌های app/core/feature، چهار تست Compose UI در ماژول `:app` و دو سناریوی Macrobenchmark وجود دارد. پوشش domain و persistence از پوشش کامل تعاملات صفحه‌ای بیشتر است.
+> وضعیت مشاهده‌شده در شاخهٔ `feat/native-android-rebuild`: ۴۱ فایل تست Kotlin واحد در ماژول‌های app/core/feature، چهار تست Compose UI در ماژول `:app` و دو سناریوی Macrobenchmark وجود دارد. پوشش domain و persistence از پوشش کامل تعاملات صفحه‌ای بیشتر است.
 
 ## Test layers
 
@@ -16,6 +16,7 @@
 - Weekly study goal summary (`DashboardWeeklyGoalSummaryTest.kt`): Saturday-Friday weekly minutes, out-of-week and malformed record exclusion, empty-week calm defaults, goal clamping, seven-day streak calculation and recent-day tracker flags.
 - Global search engine (`GlobalSearchEngineTest.kt`): title, subject, exam name and Persian/ISO date matching, Arabic letter normalization, type filters, multi-token matching, blank-query calm empty results and malformed-date safety.
 - Study week calendar export (`StudyWeekIcsExporterTest.kt`): visible-week and legacy weekday filtering, fixed UTC+1 fallback conversion, title/subject/Jalali/Gregorian/start/duration details, text escaping, UTF-8 line folding, CRLF endings and empty-week safety.
+- Daily study reminder scheduling (`StudyReminderSchedulerTest.kt`): next wall-clock trigger today or tomorrow, midnight rollover, local-timezone interpretation and invalid-time fallback.
 - Exam-taking operations (`ExamTakingOperationsTest.kt`): bounded question navigation, start/reset behavior, injected-clock deadline calculation, pause/resume, expiry transition and duplicate finish/save guards.
 - Exam-result operations (`ExamResultOperationsTest.kt`): result snapshots, score recalculation after answer-key edits, null percentage for an empty key, synchronization of ID-linked and legacy name-linked results, and result-name updates.
 - Remaining timer coverage: zero-duration behavior, persisted process-recreation contract and clock-change behavior.
@@ -36,6 +37,7 @@
 - Theme mode defaults and persistence.
 - Animation preference defaults and persistence.
 - Weekly study goal default, persistence and bounds validation.
+- Daily study reminder default/off state, time persistence across repository instances and bounds validation.
 - Legacy preference migration does not overwrite an explicit native preference.
 
 ### Compose UI instrumentation coverage

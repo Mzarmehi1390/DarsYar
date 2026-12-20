@@ -1,5 +1,6 @@
 package com.mzarmehi1390.darsyar
 
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -42,6 +43,7 @@ import com.mzarmehi1390.darsyar.core.datastore.DarsYarPreferencesRepository
 import com.mzarmehi1390.darsyar.data.AppBackupSettingsGateway
 import com.mzarmehi1390.darsyar.data.AppStartupCoordinator
 import com.mzarmehi1390.darsyar.data.AppStartupState
+import com.mzarmehi1390.darsyar.features.settings.reminder.StudyReminderScheduler
 import com.mzarmehi1390.darsyar.navigation.NativeAppNavigation
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -51,11 +53,15 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var startupCoordinator: AppStartupCoordinator
     @Inject lateinit var preferencesRepository: DarsYarPreferencesRepository
     @Inject lateinit var backupSettingsGateway: AppBackupSettingsGateway
+    private var openPlannerRequest by mutableStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         configureNavigationBar()
+        if (consumeOpenPlannerIntent(intent)) {
+            openPlannerRequest++
+        }
         setContent {
             val preferences by preferencesRepository.preferences.collectAsStateWithLifecycle(initialValue = DarsYarPreferences())
             val darkTheme = when (preferences.themeMode) {
@@ -100,12 +106,32 @@ class MainActivity : ComponentActivity() {
                 ) {
                     when (startupState) {
                         AppStartupState.NotStarted, AppStartupState.Migrating -> StartupLoadingContent()
-                        AppStartupState.Ready -> NativeAppNavigation(backupSettingsGateway, preferencesRepository)
+                        AppStartupState.Ready -> NativeAppNavigation(
+                            backupSettingsGateway = backupSettingsGateway,
+                            preferencesRepository = preferencesRepository,
+                            plannerOpenRequest = openPlannerRequest,
+                        )
                         is AppStartupState.Failed -> StartupErrorContent(onRetry = { retryAttempt++ })
                     }
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (consumeOpenPlannerIntent(intent)) {
+            openPlannerRequest++
+        }
+    }
+
+    private fun consumeOpenPlannerIntent(intent: Intent?): Boolean {
+        if (intent?.getBooleanExtra(StudyReminderScheduler.EXTRA_OPEN_PLANNER, false) != true) {
+            return false
+        }
+        intent.removeExtra(StudyReminderScheduler.EXTRA_OPEN_PLANNER)
+        return true
     }
 
     private fun configureNavigationBar() {

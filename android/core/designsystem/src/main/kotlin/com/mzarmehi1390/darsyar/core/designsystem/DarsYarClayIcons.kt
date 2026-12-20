@@ -56,6 +56,7 @@ enum class DarsYarClayIcon {
     Tasks,
     StudySession,
     FocusTimer,
+    Reminder,
     Calculator,
     Backup,
     Restore,
@@ -129,6 +130,7 @@ fun DarsYarClayIcon(
         DarsYarClayIcon.Tasks -> scheme.secondary
         DarsYarClayIcon.StudySession -> scheme.primary
         DarsYarClayIcon.FocusTimer -> scheme.primary
+        DarsYarClayIcon.Reminder -> scheme.secondary
         DarsYarClayIcon.Calculator -> scheme.secondary
         DarsYarClayIcon.Backup -> scheme.primary
         DarsYarClayIcon.Restore -> scheme.secondary
@@ -716,6 +718,26 @@ private fun DrawScope.drawClayIcon(
             line(0.5f, 0.55f, 0.5f, 0.33f, shade.copy(alpha = 0.8f), fr(0.04f))
             line(0.5f, 0.55f, 0.65f, 0.62f, accent, fr(0.04f))
             circle(0.5f, 0.55f, 0.045f, accent)
+        }
+
+        DarsYarClayIcon.Reminder -> {
+            ground()
+            circle(0.44f, 0.16f, 0.06f, accent)
+            val bell = Path().apply {
+                moveTo(fx(0.18f), fy(0.68f))
+                quadraticBezierTo(fx(0.27f), fy(0.58f), fx(0.27f), fy(0.42f))
+                quadraticBezierTo(fx(0.27f), fy(0.22f), fx(0.46f), fy(0.22f))
+                quadraticBezierTo(fx(0.65f), fy(0.22f), fx(0.65f), fy(0.42f))
+                quadraticBezierTo(fx(0.65f), fy(0.58f), fx(0.74f), fy(0.68f))
+                close()
+            }
+            clay(bell, 0.22f, 0.70f, base, fr(0.03f))
+            rr(0.14f, 0.64f, 0.78f, 0.72f, 0.04f, base)
+            circle(0.46f, 0.80f, 0.06f, accent)
+            circle(0.72f, 0.68f, 0.20f, accent)
+            circle(0.72f, 0.68f, 0.145f, paper)
+            line(0.72f, 0.68f, 0.72f, 0.56f, base, fr(0.03f))
+            line(0.72f, 0.68f, 0.81f, 0.74f, base, fr(0.03f))
         }
 
         DarsYarClayIcon.Calculator -> {
