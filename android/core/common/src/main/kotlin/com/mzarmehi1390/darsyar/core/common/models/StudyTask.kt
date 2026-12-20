@@ -8,4 +8,6 @@ data class StudyTask(
     val done: Boolean = false,
     /** ISO local calendar date (yyyy-MM-dd), null when unscheduled. */
     val dueDate: String? = null,
+    /** Days before [dueDate] to remind the learner, null when reminders are off. */
+    val reminderDaysBefore: Int? = null,
 )

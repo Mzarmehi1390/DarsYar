@@ -48,6 +48,7 @@ object TaskOperations {
         dueDate: String?,
         existingId: String?,
         createId: () -> String,
+        reminderDaysBefore: Int? = null,
     ): List<StudyTask> {
         val normalizedSubject = subject.ifEmpty { "عمومی" }
         val current = tasks.toList()
@@ -58,6 +59,7 @@ object TaskOperations {
                 subject = normalizedSubject,
                 done = false,
                 dueDate = dueDate,
+                reminderDaysBefore = reminderDaysBefore,
             )
         }
         val index = current.indexOfFirst { it.id == existingId }
@@ -67,6 +69,7 @@ object TaskOperations {
                 title = title,
                 subject = normalizedSubject,
                 dueDate = dueDate,
+                reminderDaysBefore = reminderDaysBefore,
             )
         }
     }

@@ -1,5 +1,6 @@
 package com.mzarmehi1390.darsyar.data
 
+import android.content.Context
 import androidx.room.withTransaction
 import com.mzarmehi1390.darsyar.core.database.DarsYarDatabase
 import com.mzarmehi1390.darsyar.core.database.entity.AppStateEntity
@@ -19,6 +20,8 @@ import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyRecord
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudySession
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTask
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTimerSnapshot
+import com.mzarmehi1390.darsyar.features.settings.reminder.StudyReminderScheduler
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.first
@@ -37,6 +40,7 @@ data class DarsYarSnapshot(
 @Singleton
 class DarsYarRepository @Inject constructor(
     private val database: DarsYarDatabase,
+    @ApplicationContext private val context: Context,
 ) : PlannerRepository, ExamRepository {
     override fun observeTasks(): Flow<List<StudyTask>> =
         database.studyTaskDao().observeAll().map { rows -> rows.map { it.toDomain() } }
@@ -134,16 +138,30 @@ class DarsYarRepository @Inject constructor(
             )
         }
 
-    override suspend fun upsertTask(task: StudyTask) = database.withTransaction {
-        val dao = database.studyTaskDao()
-        val entity = task.toEntity()
-        // REPLACE deletes and reinserts a row, changing its rowid and therefore
-        // its Flutter-compatible position. Update existing rows in place.
-        if (dao.findById(task.id) == null) dao.insert(entity) else dao.update(entity)
+    override suspend fun upsertTask(task: StudyTask) {
+        var previousReminderDaysBefore: Int? = null
+        var hadExistingTask = false
+        database.withTransaction {
+            val dao = database.studyTaskDao()
+            val entity = task.toEntity()
+            val existing = dao.findById(task.id)
+            hadExistingTask = existing != null
+            previousReminderDaysBefore = existing?.reminderDaysBefore
+            // REPLACE deletes and reinserts a row, changing its rowid and therefore
+            // its Flutter-compatible position. Update existing rows in place.
+            if (existing == null) dao.insert(entity) else dao.update(entity)
+        }
+        val reminderDaysBefore = task.reminderDaysBefore
+        if (reminderDaysBefore != null) {
+            StudyReminderScheduler.scheduleTaskReminder(context, task)
+        } else if (hadExistingTask && previousReminderDaysBefore != null) {
+            StudyReminderScheduler.cancelTaskReminder(context, task.id)
+        }
     }
 
     override suspend fun deleteTask(id: String) {
         database.studyTaskDao().deleteById(id)
+        StudyReminderScheduler.cancelTaskReminder(context, id)
     }
 
     override suspend fun upsertStudySession(session: StudySession) {
@@ -155,8 +173,8 @@ class DarsYarRepository @Inject constructor(
     }
 
     /** Atomically inserts a prepared week without overwriting target records. */
-    override suspend fun copyWeekPlan(plan: PlannerWeekCopyPlan): PlannerWeekCopyResult =
-        database.withTransaction {
+    override suspend fun copyWeekPlan(plan: PlannerWeekCopyPlan): PlannerWeekCopyResult {
+        val result = database.withTransaction {
             val sourceStart = PlannerCalendar.startOfWeek(plan.sourceWeekStart)
             val targetStart = sourceStart.plusDays(7)
             if (plan.sourceWeekStart != sourceStart || plan.targetWeekStart != targetStart) {
@@ -253,6 +271,15 @@ class DarsYarRepository @Inject constructor(
             database.studyTaskDao().upsertAll(plan.copiedTasks.map { it.toEntity() })
             PlannerWeekCopyResult.Copied(plan.copiedSessions.size, plan.copiedTasks.size)
         }
+        if (result is PlannerWeekCopyResult.Copied) {
+            plan.copiedTasks.forEach { task ->
+                if (task.reminderDaysBefore != null) {
+                    StudyReminderScheduler.scheduleTaskReminder(context, task)
+                }
+            }
+        }
+        return result
+    }
 
     /** Atomically copies one dated day's sessions without replacing target records. */
     override suspend fun copyDayPlan(plan: PlannerDayCopyPlan): PlannerDayCopyResult =
@@ -459,6 +486,7 @@ class DarsYarRepository @Inject constructor(
         val activeId = snapshot.activeExamId
             ?.takeIf { requested -> snapshot.exams.any { it.id == requested } }
             ?: snapshot.exams.first().id
+        val previousTasks = database.studyTaskDao().observeAll().first().map { it.toDomain() }
 
         database.withTransaction {
             database.studyTaskDao().deleteAll()
@@ -480,6 +508,16 @@ class DarsYarRepository @Inject constructor(
                     updatedAtEpochMillis = System.currentTimeMillis(),
                 ),
             )
+        }
+        previousTasks.forEach { task ->
+            if (task.reminderDaysBefore != null) {
+                StudyReminderScheduler.cancelTaskReminder(context, task.id)
+            }
+        }
+        snapshot.tasks.forEach { task ->
+            if (task.reminderDaysBefore != null) {
+                StudyReminderScheduler.scheduleTaskReminder(context, task)
+            }
         }
     }
 

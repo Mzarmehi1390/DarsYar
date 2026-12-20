@@ -43,7 +43,7 @@ class DarsYarRepositoryTest {
             context,
             DarsYarDatabase::class.java,
         ).allowMainThreadQueries().build()
-        repository = DarsYarRepository(database)
+        repository = DarsYarRepository(database, context)
     }
 
     @After

@@ -1,5 +1,11 @@
 package com.mzarmehi1390.darsyar.core.designsystem
 
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -21,6 +27,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -33,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -42,6 +50,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mzarmehi1390.darsyar.core.common.JalaliDate
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
+import com.mzarmehi1390.darsyar.core.common.TaskReminder
 import com.mzarmehi1390.darsyar.core.common.models.StudyTask
 import java.time.LocalDate
 import java.util.UUID
@@ -196,6 +205,13 @@ fun PlannerTaskCard(task: StudyTask, onToggle: () -> Unit, onEdit: () -> Unit, o
                             icon = DarsYarClayIcon.Planner,
                             label = task.dueDate?.let { "سررسید: ${formatTaskDueDate(it)}" } ?: "بدون تاریخ سررسید",
                         )
+                        val reminderDaysBefore = task.reminderDaysBefore
+                        if (reminderDaysBefore != null) {
+                            TaskMetaPill(
+                                icon = DarsYarClayIcon.Reminder,
+                                label = "یادآور: ${TaskReminder.label(reminderDaysBefore)}",
+                            )
+                        }
                     }
                 }
             }
@@ -259,15 +275,60 @@ private fun TaskMetaPill(icon: DarsYarClayIcon, label: String, modifier: Modifie
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun TaskEditorDialog(task: StudyTask?, initialDueDate: LocalDate, onDismiss: () -> Unit, onSave: (StudyTask) -> Unit) {
+fun TaskEditorDialog(
+    task: StudyTask?,
+    initialDueDate: LocalDate,
+    onDismiss: () -> Unit,
+    onSave: (StudyTask) -> Unit,
+    isSaving: Boolean = false,
+    saveErrorMessage: String? = null,
+) {
+    val context = LocalContext.current
     var title by remember(task?.id) { mutableStateOf(task?.title.orEmpty()) }
     var subject by remember(task?.id) { mutableStateOf(task?.subject.orEmpty()) }
     var dueDate by remember(task?.id, initialDueDate) { mutableStateOf<String?>(task?.dueDate ?: initialDueDate.toString()) }
+    var reminderDaysBefore by remember(task?.id) { mutableStateOf(task?.reminderDaysBefore) }
+    var reminderError by remember(task?.id) { mutableStateOf<String?>(null) }
+    var pendingReminderDays by remember(task?.id) { mutableStateOf<Int?>(null) }
     var showDatePicker by remember { mutableStateOf(false) }
     val scheme = MaterialTheme.colorScheme
+
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        val pending = pendingReminderDays
+        pendingReminderDays = null
+        if (granted) {
+            reminderError = null
+            if (pending != null) reminderDaysBefore = pending
+        } else {
+            reminderError = "برای فعال‌کردن یادآور، اجازهٔ نمایش اعلان را بده."
+        }
+    }
+
+    fun selectReminder(days: Int?) {
+        if (isSaving) return
+        reminderError = null
+        if (days == null) {
+            reminderDaysBefore = null
+            return
+        }
+        if (dueDate == null) {
+            reminderError = "برای یادآور، ابتدا تاریخ سررسید را انتخاب کن."
+            return
+        }
+        if (reminderDaysBefore == null && !canPostTaskReminder(context)) {
+            pendingReminderDays = days
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            reminderDaysBefore = days
+        }
+    }
+
     DarsYarAlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { if (!isSaving) onDismiss() },
         title = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -353,7 +414,134 @@ fun TaskEditorDialog(task: StudyTask?, initialDueDate: LocalDate, onDismiss: () 
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             TextButton(onClick = { showDatePicker = true }) { Text("انتخاب تاریخ") }
-                            if (dueDate != null) TextButton(onClick = { dueDate = null }) { Text("پاک‌کردن") }
+                            if (dueDate != null) {
+                                TextButton(
+                                    onClick = {
+                                        dueDate = null
+                                        reminderDaysBefore = null
+                                        reminderError = null
+                                    },
+                                ) { Text("پاک‌کردن") }
+                            }
+                        }
+                    }
+                }
+                DarsYarSurface(
+                    modifier = Modifier.fillMaxWidth(),
+                    cornerRadius = DarsYarTokens.compactCardCornerRadius,
+                    containerColor = scheme.secondaryContainer.copy(alpha = 0.36f),
+                    depth = DarsYarClayDepth.Recessed,
+                    elevation = 0.dp,
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(DarsYarTokens.compactCardContentPadding),
+                        verticalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(
+                                DarsYarTokens.smallContentSpacing,
+                            ),
+                        ) {
+                            DarsYarClayIcon(
+                                icon = DarsYarClayIcon.Reminder,
+                                contentDescription = null,
+                                size = 28.dp,
+                                tint = scheme.primary,
+                                accent = scheme.secondary,
+                            )
+                            Column(Modifier.weight(1f)) {
+                                Text("یادآور قبل از سررسید", style = MaterialTheme.typography.labelLarge)
+                                Text(
+                                    text = when {
+                                        dueDate == null ->
+                                            "برای یادآور، ابتدا تاریخ سررسید را انتخاب کن."
+                                        reminderDaysBefore == null -> "یادآور این کار خاموش است."
+                                        else ->
+                                            "ساعت ${TaskReminder.timeLabel()}، " +
+                                                "${TaskReminder.label(reminderDaysBefore)} از سررسید"
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = scheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
+                            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
+                        ) {
+                            DarsYarClayChip(
+                                label = TaskReminder.label(null),
+                                selected = reminderDaysBefore == null,
+                                onClick = { selectReminder(null) },
+                                enabled = !isSaving,
+                                semanticLabel = "بدون یادآور",
+                            )
+                            TaskReminder.leadDayChoices.forEach { days ->
+                                DarsYarClayChip(
+                                    label = TaskReminder.label(days),
+                                    selected = reminderDaysBefore == days,
+                                    onClick = { selectReminder(days) },
+                                    enabled = !isSaving && dueDate != null,
+                                    semanticLabel = "یادآور ${TaskReminder.label(days)} قبل از سررسید",
+                                )
+                            }
+                        }
+                    }
+                }
+                val visibleError = reminderError ?: saveErrorMessage
+                if (isSaving) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center,
+                    ) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(18.dp),
+                            strokeWidth = 2.dp,
+                        )
+                        Spacer(Modifier.width(DarsYarTokens.smallContentSpacing))
+                        Text(
+                            text = "در حال ذخیرهٔ کار…",
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.Medium,
+                        )
+                    }
+                } else if (visibleError != null) {
+                    DarsYarSurface(
+                        modifier = Modifier.fillMaxWidth(),
+                        cornerRadius = DarsYarTokens.controlCornerRadius,
+                        containerColor = scheme.errorContainer,
+                        depth = DarsYarClayDepth.Raised,
+                        elevation = DarsYarTokens.clayControlElevation,
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 10.dp, vertical = 9.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(
+                                DarsYarTokens.smallContentSpacing,
+                            ),
+                        ) {
+                            DarsYarClayIconWell(
+                                icon = DarsYarClayIcon.Cross,
+                                size = 34.dp,
+                                containerColor = scheme.surfaceContainerLowest.copy(alpha = 0.55f),
+                                tint = scheme.error,
+                                accent = scheme.error,
+                            )
+                            Text(
+                                text = visibleError,
+                                modifier = Modifier.weight(1f),
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.Medium,
+                                color = scheme.onErrorContainer,
+                            )
                         }
                     }
                 }
@@ -361,23 +549,30 @@ fun TaskEditorDialog(task: StudyTask?, initialDueDate: LocalDate, onDismiss: () 
         },
         confirmButton = {
             DarsYarActionButton(
-                text = "ذخیره",
+                text = if (isSaving) "در حال ذخیره…" else "ذخیره",
                 onClick = {
-                    onSave(
-                        StudyTask(
-                            id = task?.id ?: UUID.randomUUID().toString(),
-                            title = title.trim(),
-                            subject = subject.trim(),
-                            done = task?.done ?: false,
-                            dueDate = dueDate,
-                        ),
-                    )
+                    if (!isSaving) {
+                        onSave(
+                            StudyTask(
+                                id = task?.id ?: UUID.randomUUID().toString(),
+                                title = title.trim(),
+                                subject = subject.trim(),
+                                done = task?.done ?: false,
+                                dueDate = dueDate,
+                                reminderDaysBefore = reminderDaysBefore.takeIf { dueDate != null },
+                            ),
+                        )
+                    }
                 },
-                enabled = title.isNotBlank(),
+                enabled = title.isNotBlank() && !isSaving,
             )
         },
         dismissButton = {
-            DarsYarClayTextButton(text = "انصراف", onClick = onDismiss)
+            DarsYarClayTextButton(
+                text = "انصراف",
+                onClick = onDismiss,
+                enabled = !isSaving,
+            )
         },
     )
 
@@ -395,3 +590,8 @@ fun TaskEditorDialog(task: StudyTask?, initialDueDate: LocalDate, onDismiss: () 
 
 private fun formatTaskDueDate(value: String): String =
     PersianDigits.toPersianDigits(JalaliDate.formatIsoDateKey(value))
+
+private fun canPostTaskReminder(context: Context): Boolean =
+    Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+        context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
+        PackageManager.PERMISSION_GRANTED

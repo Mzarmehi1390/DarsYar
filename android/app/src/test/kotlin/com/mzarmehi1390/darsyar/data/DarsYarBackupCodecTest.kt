@@ -6,6 +6,7 @@ import com.mzarmehi1390.darsyar.features.planner.domain.models.StudySession
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyRecord
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTask
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -155,6 +156,42 @@ class DarsYarBackupCodecTest {
         )
         assertThrows(BackupFormatException::class.java) {
             DarsYarBackupCodec.decode(duplicateNormalizedKeys)
+        }
+    }
+
+    @Test
+    fun taskReminderChoiceRoundTripsAndLegacyBackupsStayCompatible() {
+        val legacy = validBackup().replace(
+            """"tasks": []""",
+            """"tasks": [{"id":"legacy-task","title":"Task","dueDate":"2026-11-25"}]""",
+        )
+        val legacyTask = DarsYarBackupCodec.decode(legacy).tasks.single()
+        assertEquals("legacy-task", legacyTask.id)
+        assertNull(legacyTask.reminderDaysBefore)
+
+        val withReminder = validBackup().replace(
+            """"tasks": []""",
+            """"tasks": [{"id":"reminded-task","title":"Task","dueDate":"2026-11-25","reminderDaysBefore":3}]""",
+        )
+        val decoded = DarsYarBackupCodec.decode(withReminder)
+        assertEquals(3, decoded.tasks.single().reminderDaysBefore)
+
+        val encoded = DarsYarBackupCodec.encode(decoded, "2026-11-24T12:00:00Z")
+        assertEquals(decoded, DarsYarBackupCodec.decode(encoded))
+
+        val invalidDays = validBackup().replace(
+            """"tasks": []""",
+            """"tasks": [{"id":"bad","title":"Task","dueDate":"2026-11-25","reminderDaysBefore":0}]""",
+        )
+        assertThrows(BackupFormatException::class.java) {
+            DarsYarBackupCodec.decode(invalidDays)
+        }
+        val reminderWithoutDueDate = validBackup().replace(
+            """"tasks": []""",
+            """"tasks": [{"id":"bad","title":"Task","reminderDaysBefore":1}]""",
+        )
+        assertThrows(BackupFormatException::class.java) {
+            DarsYarBackupCodec.decode(reminderWithoutDueDate)
         }
     }
 

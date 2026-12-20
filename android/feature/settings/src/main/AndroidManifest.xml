@@ -5,6 +5,7 @@
             android:exported="false">
             <intent-filter>
                 <action android:name="com.mzarmehi1390.darsyar.action.SHOW_STUDY_REMINDER" />
+                <action android:name="com.mzarmehi1390.darsyar.action.SHOW_TASK_REMINDER" />
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />

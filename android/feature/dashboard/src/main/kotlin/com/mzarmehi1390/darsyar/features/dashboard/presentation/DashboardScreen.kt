@@ -36,6 +36,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -150,9 +151,15 @@ fun DashboardScreen(
     val scope = rememberCoroutineScope()
     var editingTask by remember { mutableStateOf<StudyTask?>(null) }
     var showTaskEditor by remember { mutableStateOf(false) }
+    var isSavingTask by remember { mutableStateOf(false) }
+    var taskSaveError by remember { mutableStateOf<String?>(null) }
     var showGoalDialog by remember { mutableStateOf(false) }
     var deletingTask by remember { mutableStateOf<StudyTask?>(null) }
     var isDeletingTask by remember { mutableStateOf(false) }
+
+    LaunchedEffect(showTaskEditor) {
+        if (showTaskEditor) taskSaveError = null
+    }
 
     Scaffold(
         containerColor = Color.Transparent,
@@ -314,11 +321,28 @@ fun DashboardScreen(
         TaskEditorDialog(
             task = editingTask,
             initialDueDate = java.time.LocalDate.now(),
-            onDismiss = { showTaskEditor = false },
+            isSaving = isSavingTask,
+            saveErrorMessage = taskSaveError,
+            onDismiss = {
+                if (!isSavingTask) {
+                    showTaskEditor = false
+                    taskSaveError = null
+                }
+            },
             onSave = { task ->
-                onSaveTask(task) { result ->
-                    scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
-                    if (result is DashboardActionResult.Success) showTaskEditor = false
+                if (!isSavingTask) {
+                    isSavingTask = true
+                    taskSaveError = null
+                    onSaveTask(task) { result ->
+                        isSavingTask = false
+                        if (result is DashboardActionResult.Success) {
+                            showTaskEditor = false
+                            taskSaveError = null
+                        } else {
+                            taskSaveError = result.toUserMessage()
+                        }
+                        scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
+                    }
                 }
             },
         )

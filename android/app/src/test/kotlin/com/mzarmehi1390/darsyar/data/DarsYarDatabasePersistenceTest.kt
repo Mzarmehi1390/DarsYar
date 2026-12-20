@@ -51,7 +51,7 @@ class DarsYarDatabasePersistenceTest {
         ).allowMainThreadQueries().build()
 
         try {
-            val restored = DarsYarRepository(reopenedDatabase)
+            val restored = DarsYarRepository(reopenedDatabase, context)
                 .observeExamSession()
                 .first()
 

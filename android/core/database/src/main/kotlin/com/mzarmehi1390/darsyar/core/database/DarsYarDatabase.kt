@@ -24,7 +24,7 @@ import com.mzarmehi1390.darsyar.core.database.entity.StudyTaskEntity
         ExamResultEntity::class,
         StudyRecordEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
 )
 abstract class DarsYarDatabase : RoomDatabase() {

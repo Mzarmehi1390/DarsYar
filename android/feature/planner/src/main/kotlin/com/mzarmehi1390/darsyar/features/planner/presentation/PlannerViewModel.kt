@@ -2,6 +2,7 @@ package com.mzarmehi1390.darsyar.features.planner.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.mzarmehi1390.darsyar.core.common.TaskReminder
 import com.mzarmehi1390.darsyar.features.planner.domain.PlannerCalendar
 import com.mzarmehi1390.darsyar.features.planner.domain.PlannerDayCopyService
 import com.mzarmehi1390.darsyar.features.planner.domain.PlannerDayCopyResult
@@ -144,11 +145,16 @@ class PlannerViewModel @Inject constructor(
             title = task.title.trim(),
             subject = task.subject.trim().ifBlank { "عمومی" },
         )
+        val reminderDaysBefore = normalizedTask.reminderDaysBefore
         val invalid = when {
             normalizedTask.id.isBlank() -> "شناسهٔ کار معتبر نیست"
             normalizedTask.title.isBlank() -> "عنوان کار نمی‌تواند خالی باشد"
             normalizedTask.dueDate != null &&
                 PlannerCalendar.parseDateKey(normalizedTask.dueDate) == null -> "تاریخ کار معتبر نیست"
+            reminderDaysBefore != null && !TaskReminder.isValidDaysBefore(reminderDaysBefore) ->
+                "یادآور کار معتبر نیست"
+            reminderDaysBefore != null && normalizedTask.dueDate == null ->
+                "برای یادآور، تاریخ سررسید را انتخاب کن"
             else -> null
         }
         if (invalid != null) {

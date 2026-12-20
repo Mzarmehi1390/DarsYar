@@ -33,7 +33,7 @@ class DarsYarBackupServiceTest {
             context,
             DarsYarDatabase::class.java,
         ).allowMainThreadQueries().build()
-        repository = DarsYarRepository(database)
+        repository = DarsYarRepository(database, context)
         backupService = DarsYarBackupService(repository)
     }
 

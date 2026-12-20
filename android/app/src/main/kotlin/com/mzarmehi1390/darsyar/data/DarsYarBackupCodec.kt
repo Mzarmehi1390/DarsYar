@@ -1,6 +1,7 @@
 package com.mzarmehi1390.darsyar.data
 
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamResult
+import com.mzarmehi1390.darsyar.core.common.TaskReminder
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamSheet
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudySession
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyRecord
@@ -58,6 +59,10 @@ internal object DarsYarBackupCodec {
                         put("subject", JsonPrimitive(task.subject))
                         put("done", JsonPrimitive(task.done))
                         putNullable("dueDate", task.dueDate)
+                        val reminderDaysBefore = task.reminderDaysBefore
+                        if (reminderDaysBefore != null) {
+                            put("reminderDaysBefore", JsonPrimitive(reminderDaysBefore))
+                        }
                     })
                 }
             })
@@ -151,14 +156,23 @@ internal object DarsYarBackupCodec {
 
         val tasks = root.requiredArray("tasks").mapIndexed { index, element ->
             val item = element.objectValue("tasks[$index]")
+            val dueDate = item.optionalString("dueDate", "tasks[$index]").also {
+                validateDate(it, "tasks[$index].dueDate")
+            }
+            val reminderDaysBefore = item.optionalInt("reminderDaysBefore", "tasks[$index]")
+            if (reminderDaysBefore != null) {
+                if (!TaskReminder.isValidDaysBefore(reminderDaysBefore)) {
+                    invalid("tasks[$index].reminderDaysBefore")
+                }
+                if (dueDate == null) invalid("tasks[$index].reminderDaysBefore")
+            }
             StudyTask(
                 id = item.requiredString("id", "tasks[$index]"),
                 title = item.requiredString("title", "tasks[$index]"),
                 subject = item.optionalString("subject", "tasks[$index]") ?: "عمومی",
                 done = item.optionalBoolean("done", "tasks[$index]") ?: false,
-                dueDate = item.optionalString("dueDate", "tasks[$index]").also {
-                    validateDate(it, "tasks[$index].dueDate")
-                },
+                dueDate = dueDate,
+                reminderDaysBefore = reminderDaysBefore,
             )
         }
         validateUniqueIds(tasks.map { it.id }, "tasks")

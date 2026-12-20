@@ -94,7 +94,7 @@ class DatabaseMigrationsTest {
             context,
             DarsYarDatabase::class.java,
             name,
-        ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5).build()
+        ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6).build()
 
         try {
             // Opening through Room runs its real migration path and validates every entity.
@@ -123,6 +123,10 @@ class DatabaseMigrationsTest {
                 }
             }
             database.query("SELECT scheduledDate FROM exam_sheets WHERE id = 'sheet-1'").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertTrue(cursor.isNull(0))
+            }
+            database.query("SELECT reminderDaysBefore FROM study_tasks WHERE id = 'task-1'").use { cursor ->
                 assertTrue(cursor.moveToFirst())
                 assertTrue(cursor.isNull(0))
             }

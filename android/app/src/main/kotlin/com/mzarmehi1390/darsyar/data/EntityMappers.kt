@@ -19,6 +19,7 @@ internal fun StudyTask.toEntity() = StudyTaskEntity(
     subject = subject,
     isDone = done,
     dueDate = dueDate,
+    reminderDaysBefore = reminderDaysBefore,
 )
 
 internal fun StudyTaskEntity.toDomain() = StudyTask(
@@ -27,6 +28,7 @@ internal fun StudyTaskEntity.toDomain() = StudyTask(
     subject = subject,
     done = isDone,
     dueDate = dueDate,
+    reminderDaysBefore = reminderDaysBefore,
 )
 
 internal fun StudySession.toEntity() = StudySessionEntity(

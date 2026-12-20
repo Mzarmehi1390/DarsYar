@@ -165,6 +165,8 @@ fun PlannerScreen(
     var editingTask by remember { mutableStateOf<StudyTask?>(null) }
     var pendingTaskDeletion by remember { mutableStateOf<StudyTask?>(null) }
     var isDeletingTask by remember { mutableStateOf(false) }
+    var isSavingTask by remember { mutableStateOf(false) }
+    var taskSaveError by remember { mutableStateOf<String?>(null) }
     var isDeletingSession by remember { mutableStateOf(false) }
     var taskSearchQuery by remember { mutableStateOf("") }
     var focusSubject by remember { mutableStateOf("") }
@@ -231,6 +233,10 @@ fun PlannerScreen(
         weekStart = PlannerCalendar.startOfWeek(date)
         selectedDate = date
         onOpenDateHandled()
+    }
+
+    LaunchedEffect(showTaskEditor) {
+        if (showTaskEditor) taskSaveError = null
     }
 
     // Like Flutter, the weekly report card lives inline in the planner; the
@@ -843,11 +849,28 @@ fun PlannerScreen(
         TaskEditorDialog(
             task = editingTask,
             initialDueDate = selectedDate,
-            onDismiss = { showTaskEditor = false },
+            isSaving = isSavingTask,
+            saveErrorMessage = taskSaveError,
+            onDismiss = {
+                if (!isSavingTask) {
+                    showTaskEditor = false
+                    taskSaveError = null
+                }
+            },
             onSave = { task ->
-                viewModel.saveTask(task) { result ->
-                    scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
-                    if (result is PlannerActionResult.Success) showTaskEditor = false
+                if (!isSavingTask) {
+                    isSavingTask = true
+                    taskSaveError = null
+                    viewModel.saveTask(task) { result ->
+                        isSavingTask = false
+                        if (result is PlannerActionResult.Success) {
+                            showTaskEditor = false
+                            taskSaveError = null
+                        } else {
+                            taskSaveError = result.toUserMessage()
+                        }
+                        scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
+                    }
                 }
             },
         )

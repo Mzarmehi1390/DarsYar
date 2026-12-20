@@ -354,6 +354,34 @@ class PlannerViewModelTest {
     }
 
     @Test
+    fun saveTask_rejectsReminderWithoutDueDateOrInvalidLeadDays() = runTest(mainDispatcher) {
+        val repository = FakePlannerRepository()
+        val viewModel = PlannerViewModel(repository)
+        var result: PlannerActionResult? = null
+
+        viewModel.saveTask(
+            StudyTask(id = "no-date", title = "تمرین", subject = "ریاضی", reminderDaysBefore = 1),
+        ) { result = it }
+        advanceUntilIdle()
+        assertTrue(result is PlannerActionResult.Invalid)
+        assertTrue(repository.savedTasks.isEmpty())
+
+        result = null
+        viewModel.saveTask(
+            StudyTask(
+                id = "bad-reminder",
+                title = "تمرین",
+                subject = "ریاضی",
+                dueDate = "2026-11-25",
+                reminderDaysBefore = 0,
+            ),
+        ) { result = it }
+        advanceUntilIdle()
+        assertTrue(result is PlannerActionResult.Invalid)
+        assertTrue(repository.savedTasks.isEmpty())
+    }
+
+    @Test
     fun saveTask_updatesExistingTaskAndPreservesCompletionAndDueDate() = runTest(mainDispatcher) {
         val existing = StudyTask(
             id = "task-edit",
