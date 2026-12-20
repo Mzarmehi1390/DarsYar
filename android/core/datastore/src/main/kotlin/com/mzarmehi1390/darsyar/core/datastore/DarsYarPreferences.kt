@@ -101,7 +101,7 @@ internal fun legacyAppearanceDataMigration(context: Context): DataMigration<Pref
         override suspend fun cleanUp() = Unit
     }
 
-private val Context.darsYarPreferencesDataStore: DataStore<Preferences> by preferencesDataStore(
+internal val Context.darsYarPreferencesDataStore: DataStore<Preferences> by preferencesDataStore(
     name = "darsyar_preferences",
     produceMigrations = { migrationContext ->
         listOf(legacyAppearanceDataMigration(migrationContext))

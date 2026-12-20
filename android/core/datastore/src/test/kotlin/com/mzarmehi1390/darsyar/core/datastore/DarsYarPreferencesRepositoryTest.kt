@@ -1,6 +1,7 @@
 package com.mzarmehi1390.darsyar.core.datastore
 
 import android.content.Context
+import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.test.core.app.ApplicationProvider
 import com.mzarmehi1390.darsyar.core.common.DailyStudyReminder
@@ -11,6 +12,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -22,6 +24,13 @@ class DarsYarPreferencesRepositoryTest {
 
     private val context: Context
         get() = ApplicationProvider.getApplicationContext()
+
+    @Before
+    fun clearSavedPreferences() {
+        runBlocking {
+            context.darsYarPreferencesDataStore.edit { it.clear() }
+        }
+    }
 
     @Test
     fun defaultsAreUsedWhenNoPreferencesHaveBeenSaved() = runBlocking {
