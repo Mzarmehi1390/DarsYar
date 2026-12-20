@@ -593,10 +593,13 @@ private fun plannerTargetDateIso(session: StudySession): String {
     )
 }
 
-private fun examSheetScheduleLabel(sheet: ExamSheet): String = when {
-    sheet.scheduledDate != null -> "زمان‌بندی: ${formatSearchDateKey(sheet.scheduledDate)}"
-    sheet.isCompleted -> "آزمون پایان‌یافته"
-    else -> "بدون زمان‌بندی"
+private fun examSheetScheduleLabel(sheet: ExamSheet): String {
+    val scheduledDate = sheet.scheduledDate
+    return when {
+        scheduledDate != null -> "زمان‌بندی: ${formatSearchDateKey(scheduledDate)}"
+        sheet.isCompleted -> "آزمون پایان‌یافته"
+        else -> "بدون زمان‌بندی"
+    }
 }
 
 private fun examResultPercentageLabel(result: ExamResult): String =
