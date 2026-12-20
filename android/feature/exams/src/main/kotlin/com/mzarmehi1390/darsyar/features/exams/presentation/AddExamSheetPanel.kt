@@ -1,30 +1,20 @@
 package com.mzarmehi1390.darsyar.features.exams.presentation
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,32 +23,40 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarActionButton
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarAlertDialog
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayChip
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayDepth
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayIcon
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayIconWell
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayTextButton
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayTextField
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
+import com.mzarmehi1390.darsyar.core.designsystem.JalaliDatePickerDialog
+import com.mzarmehi1390.darsyar.core.designsystem.darsYarSurfaceBackground
 import com.mzarmehi1390.darsyar.features.exams.domain.ExamDurationOperations
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamSheet
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneOffset
 
 /**
- * Mirrors lib/features/exams/presentation/exam_setup_panel.dart: an inline
- * «مشخصات آزمون» card with a compact duration card, an optional pre-entry
- * answer key and a negative-marking switch, instead of raw h/m/s fields.
+ * Inline «مشخصات آزمون» clay studio for a new answer sheet: name, question
+ * count, duration, optional pre-entered key, negative marking, date and the
+ * create action. Every field, validation rule and saved value stays unchanged.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AddExamSheetPanel(
     onSave: (
@@ -85,146 +83,205 @@ internal fun AddExamSheetPanel(
         parsedCount != null && parsedCount in 1..MAX_QUESTION_COUNT &&
         durationSeconds in 1..MAX_DURATION_SECONDS
 
-    DarsYarSurface(
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .semantics { contentDescription = "darsyar_exam_creation_form" },
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            .semantics { contentDescription = "darsyar_exam_creation_form" }
+            .darsYarSurfaceBackground(
+                shape = RoundedCornerShape(30.dp),
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                borderColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.22f),
+                depth = DarsYarClayDepth.Floating,
+                elevation = DarsYarTokens.clayFloatingElevation,
+            ),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding),
-            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(DarsYarTokens.cardContentPadding),
+            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.cardContentSpacing),
         ) {
-            Text(
-                "مشخصات آزمون",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = 18.sp,
-            )
-            OutlinedTextField(
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
+            ) {
+                DarsYarClayIconWell(
+                    icon = DarsYarClayIcon.Exams,
+                    size = 44.dp,
+                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                )
+                Text(
+                    text = "مشخصات آزمون",
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 18.sp,
+                )
+            }
+            DarsYarClayTextField(
                 value = name,
                 onValueChange = { name = it.take(MAX_NAME_LENGTH) },
-                label = { Text("نام آزمون") },
-                placeholder = { Text("مثلاً آزمون فصل اول ریاضی") },
-                modifier = Modifier.fillMaxWidth().semantics { contentDescription = "darsyar_exam_name" },
+                label = "نام آزمون",
+                placeholder = "مثلاً آزمون فصل اول ریاضی",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics { contentDescription = "darsyar_exam_name" },
                 singleLine = true,
             )
-            OutlinedTextField(
+            DarsYarClayTextField(
                 value = count,
-                onValueChange = { count = PersianDigits.toPersianDigits(PersianDigits.toLatinDigits(it).filter(Char::isDigit).take(3)) },
-                label = { Text("تعداد سؤال (۱ تا ۲۰۰)") },
-                modifier = Modifier.fillMaxWidth().semantics { contentDescription = "darsyar_exam_question_count" },
+                onValueChange = {
+                    count = PersianDigits.toPersianDigits(
+                        PersianDigits.toLatinDigits(it).filter(Char::isDigit).take(3),
+                    )
+                },
+                label = "تعداد سؤال (۱ تا ۲۰۰)",
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics { contentDescription = "darsyar_exam_question_count" },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true,
             )
-            // Duration card: a timer well, the big HH:MM:SS read-out and one
-            // «تغییر زمان» action, like exam_setup_panel.dart.
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.48f))
-                    .border(
-                        1.dp,
-                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
-                        RoundedCornerShape(18.dp),
-                    )
-                    .padding(horizontal = 14.dp, vertical = 13.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            // Duration card: a recessed timer slab with a big tabular read-out
+            // and one clay «تغییر زمان» action.
+            DarsYarSurface(
+                modifier = Modifier.fillMaxWidth(),
+                cornerRadius = DarsYarTokens.compactCardCornerRadius,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.68f),
+                depth = DarsYarClayDepth.Recessed,
+                elevation = 0.dp,
             ) {
-                Box(
+                Column(
                     modifier = Modifier
-                        .width(44.dp)
-                        .height(44.dp),
-                    contentAlignment = Alignment.Center,
+                        .fillMaxWidth()
+                        .padding(DarsYarTokens.compactCardContentPadding),
+                    verticalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
                 ) {
-                    DarsYarClayIconWell(
-                        icon = DarsYarClayIcon.FocusTimer,
-                        size = 44.dp,
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
+                    ) {
+                        DarsYarClayIconWell(
+                            icon = DarsYarClayIcon.FocusTimer,
+                            size = 44.dp,
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        )
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(3.dp),
+                        ) {
+                            Text(
+                                text = "مدت آزمون",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Text(
+                                text = formatExamClock(durationSeconds),
+                                fontSize = 22.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                letterSpacing = 1.2.sp,
+                                style = MaterialTheme.typography.titleLarge.copy(
+                                    fontFeatureSettings = "tnum",
+                                ),
+                            )
+                        }
+                    }
+                    DarsYarActionButton(
+                        text = "تغییر زمان",
+                        onClick = { showDurationDialog = true },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .semantics { contentDescription = "darsyar_exam_change_duration" },
                     )
                 }
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        "مدت آزمون",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.height(3.dp))
-                    Text(
-                        formatExamClock(durationSeconds),
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        letterSpacing = 1.2.sp,
-                        style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
-                    )
-                }
-                Button(
-                    onClick = { showDurationDialog = true },
-                    modifier = Modifier
-                        .width(112.dp)
-                        .height(42.dp)
-                        .semantics { contentDescription = "darsyar_exam_change_duration" },
-                ) { Text("تغییر زمان") }
             }
-            // Optional answer key entry before creation, as in Flutter.
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("کلید پاسخ اختیاری", fontWeight = FontWeight.Bold)
-                    Text(
-                        if (draftAnswerKey.isEmpty()) "هنوز کلیدی ثبت نشده"
-                        else "کلید ${PersianDigits.format(draftAnswerKey.size)} سؤال وارد شده",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Button(
-                    onClick = { showAnswerKeyEditor = true },
-                    modifier = Modifier
-                        .width(112.dp)
-                        .height(40.dp)
-                        .semantics { contentDescription = "darsyar_exam_answer_key_entry" },
-                ) { Text("ورود کلید") }
-            }
-            // Negative marking is a labelled switch row, not a bare checkbox.
-            Row(
-                modifier = Modifier.padding(vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            // Optional pre-entry answer key.
+            DarsYarSurface(
+                modifier = Modifier.fillMaxWidth(),
+                cornerRadius = DarsYarTokens.compactCardCornerRadius,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.68f),
+                depth = DarsYarClayDepth.Raised,
+                elevation = DarsYarTokens.clayControlElevation,
             ) {
-                Column(Modifier.weight(1f)) {
-                    Text("محاسبه با نمره منفی", fontWeight = FontWeight.Bold)
-                    Text(
-                        "هر سه پاسخ غلط، معادل یک پاسخ درست کسر می‌شود.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(DarsYarTokens.compactCardContentPadding),
+                    verticalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
+                    ) {
+                        DarsYarClayIconWell(
+                            icon = DarsYarClayIcon.Key,
+                            size = 38.dp,
+                            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                        )
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.microContentSpacing),
+                        ) {
+                            Text(
+                                text = "کلید پاسخ اختیاری",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                text = if (draftAnswerKey.isEmpty()) {
+                                    "هنوز کلیدی ثبت نشده"
+                                } else {
+                                    "کلید ${PersianDigits.format(draftAnswerKey.size)} سؤال وارد شده"
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                    ExamClayIconActionButton(
+                        text = "ورود کلید",
+                        icon = DarsYarClayIcon.Key,
+                        primary = false,
+                        onClick = { showAnswerKeyEditor = true },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .semantics { contentDescription = "darsyar_exam_answer_key_entry" },
                     )
                 }
-                Switch(
-                    checked = negativeMarking,
-                    onCheckedChange = { negativeMarking = it },
-                    modifier = Modifier.semantics { contentDescription = "darsyar_exam_negative_marking" },
-                )
             }
-            // Native addition kept from previous builds: an optional exam date.
-            OutlinedButton(
+            // Negative marking is a tactile labelled switch row, not a bare checkbox.
+            ExamSwitchRow(
+                title = "محاسبه با نمره منفی",
+                subtitle = "هر سه پاسخ غلط، معادل یک پاسخ درست کسر می‌شود.",
+                checked = negativeMarking,
+                onCheckedChange = { negativeMarking = it },
+                semanticDescription = "darsyar_exam_negative_marking",
+            )
+            // Optional exam date, kept from previous native builds.
+            ExamClayIconActionButton(
+                text = selectedDateMillis?.let { millis ->
+                    "تاریخ آزمون: ${formatScheduledExamDate(millisToIsoDate(millis))}"
+                } ?: "افزودن تاریخ آزمون (اختیاری)",
+                icon = DarsYarClayIcon.Planner,
+                primary = false,
                 onClick = { showDatePicker = true },
                 modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(
-                    selectedDateMillis?.let { millis ->
-                        val date = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate().toString()
-                        "تاریخ آزمون: ${formatScheduledExamDate(date)}"
-                    } ?: "افزودن تاریخ آزمون (اختیاری)",
+            )
+            if (selectedDateMillis != null) {
+                DarsYarClayTextButton(
+                    text = "حذف تاریخ",
+                    onClick = { selectedDateMillis = null },
+                    modifier = Modifier.fillMaxWidth(),
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            if (selectedDateMillis != null) {
-                TextButton(onClick = { selectedDateMillis = null }) { Text("حذف تاریخ") }
-            }
-            Button(
+            DarsYarActionButton(
+                text = "ساخت پاسخ‌برگ و شروع آزمون",
                 onClick = {
-                    val scheduledDate = selectedDateMillis?.let {
-                        Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate().toString()
+                    val scheduledDate = selectedDateMillis?.let { millis ->
+                        millisToIsoDate(millis)
                     }
                     onSave(
                         name,
@@ -238,22 +295,13 @@ internal fun AddExamSheetPanel(
                 enabled = canSave,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(52.dp)
                     .semantics(mergeDescendants = true) {
                         contentDescription = "darsyar_exam_save"
                         role = Role.Button
                     },
-            ) {
-                Text(
-                    "ساخت پاسخ‌برگ و شروع آزمون",
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                    maxLines = 2,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 13.sp,
-                )
-            }
+            )
             Text(
-                "ثبت کلید پاسخ اختیاری است و می‌توانی بعد از آزمون آن را وارد کنی.",
+                text = "ثبت کلید پاسخ اختیاری است و می‌توانی بعد از آزمون آن را وارد کنی.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -261,21 +309,14 @@ internal fun AddExamSheetPanel(
     }
 
     if (showDatePicker) {
-        val datePickerState = rememberDatePickerState(
-            initialSelectedDateMillis = selectedDateMillis ?: System.currentTimeMillis(),
+        JalaliDatePickerDialog(
+            initialIsoDate = selectedDateMillis?.let(::millisToIsoDate),
+            onDismiss = { showDatePicker = false },
+            onDateSelected = { isoDate ->
+                selectedDateMillis = isoDateToMillis(isoDate)
+                showDatePicker = false
+            },
         )
-        DatePickerDialog(
-            onDismissRequest = { showDatePicker = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    selectedDateMillis = datePickerState.selectedDateMillis
-                    showDatePicker = false
-                }) { Text("تأیید") }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) { Text("انصراف") }
-            },
-        ) { DatePicker(state = datePickerState) }
     }
 
     if (showDurationDialog) {
@@ -309,6 +350,13 @@ internal fun AddExamSheetPanel(
     }
 }
 
+private fun millisToIsoDate(millis: Long): String =
+    Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate().toString()
+
+private fun isoDateToMillis(value: String): Long? = runCatching {
+    LocalDate.parse(value).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+}.getOrNull()
+
 /** Hours:minutes:seconds read-out with padded two-digit fields. */
 private fun formatExamClock(durationSeconds: Int): String {
     val hours = durationSeconds / 3600
@@ -317,7 +365,8 @@ private fun formatExamClock(durationSeconds: Int): String {
     return "%02d:%02d:%02d".format(hours, minutes, seconds)
 }
 
-/** Small h/m/s editor with preset chips, like exam_duration_dialog.dart. */
+/** Clay h/m/s editor with preset chips, preserving the original bounds. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ExamDurationDialog(
     initialSeconds: Int,
@@ -332,64 +381,142 @@ private fun ExamDurationDialog(
         PersianDigits.toLatinDigits(minutes).toIntOrNull() ?: -1,
         PersianDigits.toLatinDigits(seconds).toIntOrNull() ?: -1,
     )
+    val fontScale = LocalDensity.current.fontScale
+    val validDuration = parsedDuration != null && parsedDuration in 1..MAX_DURATION_SECONDS
 
     DarsYarAlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("مدت آزمون") },
+        title = {
+            ExamDialogTitle(
+                icon = DarsYarClayIcon.FocusTimer,
+                title = "مدت آزمون",
+            )
+        },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing)) {
-                    OutlinedTextField(
-                        value = hours,
-                        onValueChange = { hours = PersianDigits.toPersianDigits(PersianDigits.toLatinDigits(it).filter(Char::isDigit).take(2)) },
-                        modifier = Modifier.weight(1f).semantics { contentDescription = "darsyar_exam_duration_hours" },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        label = { Text("ساعت") },
-                        singleLine = true,
-                    )
-                    OutlinedTextField(
-                        value = minutes,
-                        onValueChange = { minutes = PersianDigits.toPersianDigits(PersianDigits.toLatinDigits(it).filter(Char::isDigit).take(2)) },
-                        modifier = Modifier.weight(1f).semantics { contentDescription = "darsyar_exam_duration_minutes" },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        label = { Text("دقیقه") },
-                        singleLine = true,
-                    )
-                    OutlinedTextField(
-                        value = seconds,
-                        onValueChange = { seconds = PersianDigits.toPersianDigits(PersianDigits.toLatinDigits(it).filter(Char::isDigit).take(2)) },
-                        modifier = Modifier.weight(1f).semantics { contentDescription = "darsyar_exam_duration_seconds" },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        label = { Text("ثانیه") },
-                        singleLine = true,
-                    )
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing),
+            ) {
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val stacked = maxWidth < 280.dp || fontScale >= 1.5f
+                    if (stacked) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(
+                                DarsYarTokens.compactContentSpacing,
+                            ),
+                        ) {
+                            ExamDurationField(
+                                label = "ساعت",
+                                description = "darsyar_exam_duration_hours",
+                                value = hours,
+                                onValueChange = { hours = it },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            ExamDurationField(
+                                label = "دقیقه",
+                                description = "darsyar_exam_duration_minutes",
+                                value = minutes,
+                                onValueChange = { minutes = it },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            ExamDurationField(
+                                label = "ثانیه",
+                                description = "darsyar_exam_duration_seconds",
+                                value = seconds,
+                                onValueChange = { seconds = it },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(
+                                DarsYarTokens.compactContentSpacing,
+                            ),
+                        ) {
+                            ExamDurationField(
+                                label = "ساعت",
+                                description = "darsyar_exam_duration_hours",
+                                value = hours,
+                                onValueChange = { hours = it },
+                                modifier = Modifier.weight(1f),
+                            )
+                            ExamDurationField(
+                                label = "دقیقه",
+                                description = "darsyar_exam_duration_minutes",
+                                value = minutes,
+                                onValueChange = { minutes = it },
+                                modifier = Modifier.weight(1f),
+                            )
+                            ExamDurationField(
+                                label = "ثانیه",
+                                description = "darsyar_exam_duration_seconds",
+                                value = seconds,
+                                onValueChange = { seconds = it },
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing)) {
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
+                    verticalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
+                ) {
                     listOf(15, 30, 45, 60, 90, 120).forEach { preset ->
-                        TextButton(
+                        DarsYarClayChip(
+                            label = PersianDigits.format(preset),
+                            selected = parsedDuration == preset * 60,
                             onClick = {
                                 hours = PersianDigits.format(preset / 60)
                                 minutes = PersianDigits.format(preset % 60)
                                 seconds = PersianDigits.format(0)
                             },
-                            modifier = Modifier.weight(1f),
-                        ) { Text(PersianDigits.format(preset), style = MaterialTheme.typography.labelSmall) }
+                        )
                     }
                 }
                 Text(
-                    "زمان باید بین ۱ ثانیه تا ۲۴ ساعت باشد.",
+                    text = "زمان باید بین ۱ ثانیه تا ۲۴ ساعت باشد.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         },
         confirmButton = {
-            Button(
+            DarsYarActionButton(
+                text = "تأیید",
                 onClick = { parsedDuration?.let(onConfirm) },
-                enabled = parsedDuration != null && parsedDuration in 1..MAX_DURATION_SECONDS,
-            ) { Text("تأیید") }
+                enabled = validDuration,
+            )
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("انصراف") } },
+        dismissButton = {
+            DarsYarClayTextButton(text = "انصراف", onClick = onDismiss)
+        },
+    )
+}
+
+@Composable
+private fun ExamDurationField(
+    label: String,
+    description: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    DarsYarClayTextField(
+        value = value,
+        onValueChange = { raw ->
+            onValueChange(
+                PersianDigits.toPersianDigits(
+                    PersianDigits.toLatinDigits(raw).filter(Char::isDigit).take(2),
+                ),
+            )
+        },
+        label = label,
+        modifier = modifier.semantics { contentDescription = description },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        singleLine = true,
     )
 }
 

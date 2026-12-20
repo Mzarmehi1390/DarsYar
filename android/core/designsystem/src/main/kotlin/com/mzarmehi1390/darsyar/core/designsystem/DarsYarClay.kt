@@ -370,6 +370,7 @@ fun DarsYarClayTextButton(
                 role = Role.Button,
                 onClick = onClick,
             )
+            .semantics(mergeDescendants = true) {}
             .padding(horizontal = 14.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
