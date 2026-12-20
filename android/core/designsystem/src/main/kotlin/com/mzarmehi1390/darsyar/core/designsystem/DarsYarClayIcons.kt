@@ -57,6 +57,7 @@ enum class DarsYarClayIcon {
     Tasks,
     StudySession,
     FocusTimer,
+    Break,
     Reminder,
     Calculator,
     Backup,
@@ -95,6 +96,7 @@ fun DarsYarClayIcon(
         DarsYarClayIcon.SubjectGeneral -> DarsYarTokens.subjectGeneral
         DarsYarClayIcon.StudySession -> scheme.secondary
         DarsYarClayIcon.FocusTimer -> scheme.secondary
+        DarsYarClayIcon.Break -> scheme.tertiary
         DarsYarClayIcon.Calculator -> scheme.tertiary
         DarsYarClayIcon.Backup -> scheme.secondary
         DarsYarClayIcon.Restore -> scheme.primary
@@ -132,6 +134,7 @@ fun DarsYarClayIcon(
         DarsYarClayIcon.Tasks -> scheme.secondary
         DarsYarClayIcon.StudySession -> scheme.primary
         DarsYarClayIcon.FocusTimer -> scheme.primary
+        DarsYarClayIcon.Break -> scheme.primary
         DarsYarClayIcon.Reminder -> scheme.secondary
         DarsYarClayIcon.Calculator -> scheme.secondary
         DarsYarClayIcon.Backup -> scheme.primary
@@ -735,6 +738,24 @@ private fun DrawScope.drawClayIcon(
             line(0.5f, 0.55f, 0.5f, 0.33f, shade.copy(alpha = 0.8f), fr(0.04f))
             line(0.5f, 0.55f, 0.65f, 0.62f, accent, fr(0.04f))
             circle(0.5f, 0.55f, 0.045f, accent)
+        }
+
+        DarsYarClayIcon.Break -> {
+            ground()
+            rr(0.14f, 0.76f, 0.84f, 0.86f, 0.05f, base)
+            val cup = Path().apply {
+                moveTo(fx(0.24f), fy(0.38f))
+                lineTo(fx(0.68f), fy(0.38f))
+                quadraticBezierTo(fx(0.68f), fy(0.66f), fx(0.56f), fy(0.74f))
+                lineTo(fx(0.36f), fy(0.74f))
+                quadraticBezierTo(fx(0.24f), fy(0.66f), fx(0.24f), fy(0.38f))
+                close()
+            }
+            clay(cup, 0.38f, 0.74f, base, fr(0.03f))
+            ovalStroke(0.62f, 0.44f, 0.86f, 0.64f, accent, fr(0.055f))
+            rr(0.21f, 0.32f, 0.71f, 0.42f, 0.045f, paper)
+            line(0.38f, 0.12f, 0.42f, 0.25f, accent, fr(0.04f))
+            line(0.55f, 0.10f, 0.51f, 0.25f, accent, fr(0.04f))
         }
 
         DarsYarClayIcon.Reminder -> {

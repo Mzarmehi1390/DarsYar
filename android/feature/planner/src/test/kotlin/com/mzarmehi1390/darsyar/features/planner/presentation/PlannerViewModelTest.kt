@@ -77,6 +77,55 @@ class PlannerViewModelTest {
     }
 
     @Test
+    fun completedFocusWithBreakEnabled_startsBreakAndStillRecordsFocusTime() = runTest(mainDispatcher) {
+        val expiredTimer = com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTimerSnapshot(
+            durationSeconds = 60,
+            remainingSeconds = 1,
+            deadlineEpochMillis = 0L,
+            startedAtEpochMillis = 0L,
+            subject = "ریاضی",
+            isPaused = false,
+        )
+        val repository = FakePlannerRepository(initialTimer = expiredTimer)
+        val viewModel = PlannerViewModel(repository)
+        viewModel.setBreakEnabled(true)
+        viewModel.setBreakMinutes(10)
+        val stateJob = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.uiState.collect {}
+        }
+
+        runCurrent()
+
+        val breakState = viewModel.uiState.value
+        assertEquals(
+            com.mzarmehi1390.darsyar.features.planner.domain.StudyTimerPhase.Break,
+            breakState.timer.phase,
+        )
+        assertEquals(600, breakState.timer.durationSeconds)
+        assertTrue(breakState.breakEnabled)
+        assertEquals(10, breakState.breakMinutes)
+        assertEquals("ریاضی", repository.studyRecordsSnapshot().single().subject)
+
+        // Break settings stay locked while the break is running.
+        viewModel.setBreakEnabled(false)
+        viewModel.setBreakMinutes(15)
+        runCurrent()
+        assertTrue(viewModel.uiState.value.breakEnabled)
+        assertEquals(10, viewModel.uiState.value.breakMinutes)
+
+        viewModel.stopFocusTimer()
+        runCurrent()
+
+        assertFalse(viewModel.uiState.value.timer.isRunning)
+        assertEquals(
+            com.mzarmehi1390.darsyar.features.planner.domain.StudyTimerPhase.Focus,
+            viewModel.uiState.value.timer.phase,
+        )
+        assertEquals(1, repository.studyRecordsSnapshot().size)
+        stateJob.cancel()
+    }
+
+    @Test
     fun copySelectedDayTo_createsFreshIncompleteDatedSessions() = runTest(mainDispatcher) {
         val source = StudySession(
             id = "source-session",

@@ -89,4 +89,41 @@ class StudyTimerOperationsTest {
     fun rejectsDurationAboveEightHours() {
         StudyTimerOperations.start(StudyTimerState.MAX_DURATION_SECONDS + 1, 0L)
     }
+
+    @Test
+    fun focusTimerStartsInFocusPhase() {
+        val state = StudyTimerOperations.start(60, 10_000L)
+        assertEquals(StudyTimerPhase.Focus, state.phase)
+        assertFalse(state.isBreak)
+        assertTrue(state.hasStarted)
+    }
+
+    @Test
+    fun startingBreakUsesBreakMinutesAndMarksBreakPhase() {
+        val state = StudyTimerOperations.startBreak(5, 10_000L)
+        assertEquals(300, state.durationSeconds)
+        assertEquals(300, state.remainingSeconds)
+        assertEquals(310_000L, state.deadlineEpochMillis)
+        assertEquals(StudyTimerPhase.Break, state.phase)
+        assertTrue(state.isBreak)
+        assertTrue(state.isRunning)
+        assertTrue(state.hasStarted)
+    }
+
+    @Test
+    fun breakSettingsSanitizeKeepsValidMinutesAndFallsBackToDefault() {
+        assertEquals(15, FocusBreakSettings.sanitize(15))
+        assertEquals(FocusBreakSettings.DEFAULT_BREAK_MINUTES, FocusBreakSettings.sanitize(0))
+        assertEquals(FocusBreakSettings.DEFAULT_BREAK_MINUTES, FocusBreakSettings.sanitize(31))
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun rejectsBreakAboveThirtyMinutes() {
+        StudyTimerOperations.startBreak(FocusBreakSettings.MAX_BREAK_MINUTES + 1, 0L)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun rejectsBreakBelowOneMinute() {
+        StudyTimerOperations.startBreak(0, 0L)
+    }
 }

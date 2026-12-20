@@ -99,9 +99,11 @@ import com.mzarmehi1390.darsyar.core.designsystem.darsYarEnterMotion
 import com.mzarmehi1390.darsyar.core.designsystem.darsYarPageBottomClearance
 import com.mzarmehi1390.darsyar.core.designsystem.darsYarPressFeedback
 import com.mzarmehi1390.darsyar.core.designsystem.darsYarSurfaceBackground
+import com.mzarmehi1390.darsyar.features.planner.domain.FocusBreakSettings
 import com.mzarmehi1390.darsyar.features.planner.domain.PlannerCalendar
 import com.mzarmehi1390.darsyar.features.planner.domain.PlannerOperations
 import com.mzarmehi1390.darsyar.features.planner.domain.PlannerSummary
+import com.mzarmehi1390.darsyar.features.planner.domain.StudyTimerPhase
 import com.mzarmehi1390.darsyar.features.planner.domain.StudyTimerState
 import com.mzarmehi1390.darsyar.features.planner.domain.StudyWeekIcsExport
 import com.mzarmehi1390.darsyar.features.planner.domain.StudyWeekIcsExporter
@@ -300,6 +302,10 @@ fun PlannerScreen(
                                 }
                             },
                             onPresetDurationSelected = { focusDurationMinutes = it },
+                            breakEnabled = state.breakEnabled,
+                            breakMinutes = state.breakMinutes,
+                            onBreakEnabledChange = viewModel::setBreakEnabled,
+                            onBreakMinutesSelected = viewModel::setBreakMinutes,
                             onPause = viewModel::pauseFocusTimer,
                             onResume = viewModel::resumeFocusTimer,
                             onStart = {
@@ -950,14 +956,48 @@ private fun FocusTimerCard(
     customFocusMinutes: String,
     onCustomFocusMinutesChange: (String) -> Unit,
     onPresetDurationSelected: (Int) -> Unit,
+    breakEnabled: Boolean,
+    breakMinutes: Int,
+    onBreakEnabledChange: (Boolean) -> Unit,
+    onBreakMinutesSelected: (Int) -> Unit,
     onPause: () -> Unit,
     onResume: () -> Unit,
     onStart: () -> Unit,
     onReset: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val animationsEnabled = LocalDarsYarAnimationsEnabled.current
+    val isBreak = timer.phase == StudyTimerPhase.Break
     val timeText = PersianDigits.toPersianDigits(
         "%02d:%02d".format(timer.remainingSeconds / 60, timer.remainingSeconds % 60),
+    )
+    val containerColor by animateColorAsState(
+        targetValue = if (isBreak) scheme.tertiaryContainer else scheme.surfaceContainerLow,
+        animationSpec = if (animationsEnabled) DarsYarMotion.selectionSpec() else snap(),
+        label = "focus-timer-container",
+    )
+    val borderColor by animateColorAsState(
+        targetValue = if (isBreak) {
+            scheme.tertiary.copy(alpha = 0.36f)
+        } else {
+            scheme.secondary.copy(alpha = 0.22f)
+        },
+        animationSpec = if (animationsEnabled) DarsYarMotion.selectionSpec() else snap(),
+        label = "focus-timer-border",
+    )
+    val timeColor by animateColorAsState(
+        targetValue = if (isBreak) scheme.onTertiaryContainer else scheme.primary,
+        animationSpec = if (animationsEnabled) DarsYarMotion.selectionSpec() else snap(),
+        label = "focus-timer-time",
+    )
+    val iconWellColor by animateColorAsState(
+        targetValue = if (isBreak) {
+            scheme.surfaceContainerLowest.copy(alpha = 0.72f)
+        } else {
+            scheme.secondaryContainer
+        },
+        animationSpec = if (animationsEnabled) DarsYarMotion.selectionSpec() else snap(),
+        label = "focus-timer-icon-well",
     )
     Box(
         modifier = Modifier
@@ -965,8 +1005,8 @@ private fun FocusTimerCard(
             .darsYarAnimateContentSize()
             .darsYarSurfaceBackground(
                 shape = RoundedCornerShape(30.dp),
-                containerColor = scheme.surfaceContainerLow,
-                borderColor = scheme.secondary.copy(alpha = 0.22f),
+                containerColor = containerColor,
+                borderColor = borderColor,
                 depth = DarsYarClayDepth.Floating,
                 elevation = DarsYarTokens.clayFloatingElevation,
             ),
@@ -983,17 +1023,29 @@ private fun FocusTimerCard(
                 horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
             ) {
                 DarsYarClayIconWell(
-                    icon = DarsYarClayIcon.FocusTimer,
+                    icon = if (isBreak) DarsYarClayIcon.Break else DarsYarClayIcon.FocusTimer,
                     size = 44.dp,
-                    containerColor = scheme.secondaryContainer,
+                    containerColor = iconWellColor,
                 )
-                Text(
-                    text = "تایمر تمرکز",
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = scheme.onSurface,
-                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = if (isBreak) "استراحت کوتاه" else "تایمر تمرکز",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = scheme.onSurface,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (isBreak) {
+                        Text(
+                            text = "بین دو بازهٔ تمرکز، کمی نفس بکش.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = scheme.onSurfaceVariant,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
             }
             Box(
                 modifier = Modifier
@@ -1014,15 +1066,23 @@ private fun FocusTimerCard(
                     Text(
                         text = timeText,
                         style = MaterialTheme.typography.headlineLarge,
-                        color = scheme.primary,
+                        color = timeColor,
                         fontWeight = FontWeight.ExtraBold,
                         textAlign = TextAlign.Center,
                     )
                     DarsYarClayProgress(
                         progress = focusTimerProgress(timer.durationSeconds, timer.remainingSeconds),
                         height = 10.dp,
-                        containerColor = scheme.surfaceContainerHigh,
-                        contentColor = if (timer.isComplete) scheme.primary else scheme.secondary,
+                        containerColor = if (isBreak) {
+                            scheme.surfaceContainerLow
+                        } else {
+                            scheme.surfaceContainerHigh
+                        },
+                        contentColor = when {
+                            isBreak -> scheme.tertiary
+                            timer.isComplete -> scheme.primary
+                            else -> scheme.secondary
+                        },
                     )
                     if (timer.isComplete) {
                         Row(
@@ -1034,17 +1094,23 @@ private fun FocusTimerCard(
                                 icon = DarsYarClayIcon.Check,
                                 contentDescription = null,
                                 size = 18.dp,
-                                tint = scheme.primary,
+                                tint = if (isBreak) scheme.tertiary else scheme.primary,
                                 accent = scheme.secondary,
                             )
                             Spacer(Modifier.width(DarsYarTokens.tightContentSpacing))
                             Text(
-                                text = "زمان تمرکز به پایان رسید",
+                                text = if (isBreak) {
+                                    "استراحت به پایان رسید"
+                                } else {
+                                    "زمان تمرکز به پایان رسید"
+                                },
                                 modifier = Modifier.weight(1f, fill = false),
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = scheme.primary,
+                                color = if (isBreak) scheme.tertiary else scheme.primary,
                                 textAlign = TextAlign.Center,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }
@@ -1088,7 +1154,76 @@ private fun FocusTimerCard(
                 text = "مجموع انتخابی: ${PersianDigits.format(focusDurationMinutes)} دقیقه",
                 style = MaterialTheme.typography.bodySmall,
                 color = scheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .darsYarClaySurface(
+                        shape = RoundedCornerShape(24.dp),
+                        containerColor = scheme.surfaceContainerLowest.copy(alpha = 0.72f),
+                        depth = DarsYarClayDepth.Recessed,
+                    )
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing),
+                ) {
+                    Text(
+                        text = "استراحت کوتاه بعد از هر تمرکز",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = scheme.onSurface,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    LazyRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
+                    ) {
+                        item {
+                            DarsYarClayChip(
+                                label = "خاموش",
+                                selected = !breakEnabled,
+                                onClick = { onBreakEnabledChange(false) },
+                                enabled = !timer.hasStarted,
+                            )
+                        }
+                        item {
+                            DarsYarClayChip(
+                                label = "روشن",
+                                selected = breakEnabled,
+                                onClick = { onBreakEnabledChange(true) },
+                                enabled = !timer.hasStarted,
+                            )
+                        }
+                    }
+                    if (breakEnabled) {
+                        LazyRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
+                        ) {
+                            items(FocusBreakSettings.breakMinuteChoices) { minutes ->
+                                DarsYarClayChip(
+                                    label = "${PersianDigits.format(minutes)} دقیقه",
+                                    selected = breakMinutes == minutes,
+                                    onClick = { onBreakMinutesSelected(minutes) },
+                                    enabled = !timer.hasStarted,
+                                )
+                            }
+                        }
+                        Text(
+                            text = "بعد از هر تمرکز تمام‌شده ${PersianDigits.format(breakMinutes)} دقیقه استراحت می‌کنی.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = scheme.onSurfaceVariant,
+                            maxLines = 3,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),

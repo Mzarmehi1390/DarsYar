@@ -4,6 +4,30 @@ package com.mzarmehi1390.darsyar.features.planner.domain
  * Durable focus-timer snapshot. A running timer is represented by an absolute
  * deadline, so process death and device sleep do not pause its clock.
  */
+enum class StudyTimerPhase {
+    Focus,
+    Break,
+}
+
+data class FocusBreakSettings(
+    val enabled: Boolean = false,
+    val breakMinutes: Int = DEFAULT_BREAK_MINUTES,
+) {
+    companion object {
+        const val DEFAULT_BREAK_MINUTES = 5
+        const val MIN_BREAK_MINUTES = 1
+        const val MAX_BREAK_MINUTES = 30
+        val breakMinuteChoices: List<Int> = listOf(5, 10, 15)
+
+        fun sanitize(minutes: Int): Int =
+            if (minutes in MIN_BREAK_MINUTES..MAX_BREAK_MINUTES) {
+                minutes
+            } else {
+                DEFAULT_BREAK_MINUTES
+            }
+    }
+}
+
 data class StudyTimerState(
     val durationSeconds: Int = DEFAULT_DURATION_SECONDS,
     val remainingSeconds: Int = DEFAULT_DURATION_SECONDS,
@@ -11,12 +35,16 @@ data class StudyTimerState(
     val isRunning: Boolean = false,
     /** True after start until the timer is explicitly reset or its record is finalized. */
     val hasStarted: Boolean = false,
+    val phase: StudyTimerPhase = StudyTimerPhase.Focus,
 ) {
     val elapsedSeconds: Int
         get() = (durationSeconds - remainingSeconds).coerceAtLeast(0)
 
     val isComplete: Boolean
         get() = remainingSeconds == 0
+
+    val isBreak: Boolean
+        get() = phase == StudyTimerPhase.Break
 
     companion object {
         const val DEFAULT_DURATION_SECONDS = 25 * 60
@@ -39,6 +67,13 @@ object StudyTimerOperations {
             isRunning = true,
             hasStarted = true,
         )
+    }
+
+    fun startBreak(breakMinutes: Int, nowEpochMillis: Long): StudyTimerState {
+        require(breakMinutes in FocusBreakSettings.MIN_BREAK_MINUTES..FocusBreakSettings.MAX_BREAK_MINUTES) {
+            "مدت استراحت باید بین ۱ تا ۳۰ دقیقه باشد"
+        }
+        return start(breakMinutes * 60, nowEpochMillis).copy(phase = StudyTimerPhase.Break)
     }
 
     /** Reconciles a running snapshot against wall-clock time after app resume. */

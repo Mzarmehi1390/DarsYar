@@ -17,6 +17,7 @@ import com.mzarmehi1390.darsyar.features.planner.domain.models.StudySession
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyRecord
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTask
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTimerSnapshot
+import com.mzarmehi1390.darsyar.features.planner.domain.FocusBreakSettings
 import com.mzarmehi1390.darsyar.features.planner.domain.StudyTimerOperations
 import com.mzarmehi1390.darsyar.features.planner.domain.StudyTimerState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -46,6 +47,8 @@ data class PlannerUiState(
     val isLoading: Boolean = true,
     val errorMessage: String? = null,
     val timer: StudyTimerState = StudyTimerState(),
+    val breakEnabled: Boolean = false,
+    val breakMinutes: Int = FocusBreakSettings.DEFAULT_BREAK_MINUTES,
 )
 
 sealed interface PlannerActionResult {
@@ -75,6 +78,8 @@ class PlannerViewModel @Inject constructor(
     private val sessionMutationMutex = Mutex()
     private val timerMutationMutex = Mutex()
     private val timerClock = MutableStateFlow(System.currentTimeMillis())
+    private val breakSettings = MutableStateFlow(FocusBreakSettings())
+    private val breakTimer = MutableStateFlow<StudyTimerState?>(null)
     private val weekCopyService = PlannerWeekCopyService()
     private val dayCopyService = PlannerDayCopyService()
 
@@ -93,7 +98,28 @@ class PlannerViewModel @Inject constructor(
                 }
                 val completedAt = System.currentTimeMillis()
                 timerClock.value = completedAt
-                finishFocusTimer(expectedDeadlineEpochMillis = deadline, nowEpochMillis = completedAt)
+                finishFocusTimer(
+                    expectedDeadlineEpochMillis = deadline,
+                    nowEpochMillis = completedAt,
+                    startBreakAfterCompletion = true,
+                )
+            }
+        }
+        viewModelScope.launch {
+            breakTimer.collectLatest { activeBreak ->
+                val deadline = activeBreak?.deadlineEpochMillis
+                    ?.takeIf { activeBreak.isRunning }
+                    ?: return@collectLatest
+                while (System.currentTimeMillis() < deadline) {
+                    timerClock.value = System.currentTimeMillis()
+                    delay(1_000)
+                }
+                val completedAt = System.currentTimeMillis()
+                timerClock.value = completedAt
+                completeBreakTimer(
+                    expectedDeadlineEpochMillis = deadline,
+                    nowEpochMillis = completedAt,
+                )
             }
         }
     }
@@ -124,14 +150,20 @@ class PlannerViewModel @Inject constructor(
         plannerSources,
         actionError,
         timerClock,
-    ) { sources, error, now ->
+        breakSettings,
+        breakTimer,
+    ) { sources, error, now, settings, activeBreak ->
+        val focusTimer = StudyTimerOperations.refresh(sources.timerSnapshot.toTimerState(), now)
+        val displayedTimer = activeBreak?.let { StudyTimerOperations.refresh(it, now) } ?: focusTimer
         PlannerUiState(
             tasks = sources.tasks,
             sessions = sources.sessions,
             studyRecords = sources.studyRecords,
             isLoading = false,
             errorMessage = error,
-            timer = StudyTimerOperations.refresh(sources.timerSnapshot.toTimerState(), now),
+            timer = displayedTimer,
+            breakEnabled = settings.enabled,
+            breakMinutes = settings.breakMinutes,
         )
     }.onStart { emit(PlannerUiState()) }
         .catch { throwable ->
@@ -337,6 +369,16 @@ class PlannerViewModel @Inject constructor(
         }
     }
 
+    fun setBreakEnabled(enabled: Boolean) {
+        if (uiState.value.timer.hasStarted) return
+        breakSettings.update { it.copy(enabled = enabled) }
+    }
+
+    fun setBreakMinutes(minutes: Int) {
+        if (uiState.value.timer.hasStarted) return
+        breakSettings.update { it.copy(breakMinutes = FocusBreakSettings.sanitize(minutes)) }
+    }
+
     fun startFocusTimer(durationSeconds: Int, subject: String) {
         val normalizedSubject = subject.trim().take(120).ifBlank { "عمومی" }
         viewModelScope.launch {
@@ -353,6 +395,7 @@ class PlannerViewModel @Inject constructor(
                         isPaused = false,
                     ),
                 )
+                breakTimer.value = null
                 actionError.update { null }
             }
         }
@@ -361,14 +404,24 @@ class PlannerViewModel @Inject constructor(
     fun pauseFocusTimer() {
         viewModelScope.launch {
             timerMutationMutex.withLock {
-                val snapshot = repository.observeStudyTimer().first()
                 val nowEpochMillis = System.currentTimeMillis()
+                val activeBreak = breakTimer.value
+                if (activeBreak != null) {
+                    val paused = StudyTimerOperations.pause(activeBreak, nowEpochMillis)
+                    breakTimer.value = if (paused.isComplete) null else paused
+                    timerClock.value = nowEpochMillis
+                    return@withLock
+                }
+                val snapshot = repository.observeStudyTimer().first()
                 val paused = StudyTimerOperations.pause(snapshot.toTimerState(), nowEpochMillis)
                 if (paused.isComplete) {
                     // If the deadline expires while the user presses pause, the
                     // repository update would cancel the expiry collector. Finalize
                     // here instead of persisting an unresumable completed timer.
-                    finishFocusTimerLocked(nowEpochMillis = nowEpochMillis)
+                    finishFocusTimerLocked(
+                        nowEpochMillis = nowEpochMillis,
+                        startBreakAfterCompletion = true,
+                    )
                 } else {
                     repository.saveStudyTimer(snapshot.copy(
                         remainingSeconds = paused.remainingSeconds,
@@ -383,8 +436,16 @@ class PlannerViewModel @Inject constructor(
     fun resumeFocusTimer() {
         viewModelScope.launch {
             timerMutationMutex.withLock {
+                val nowEpochMillis = System.currentTimeMillis()
+                val activeBreak = breakTimer.value
+                if (activeBreak != null) {
+                    val resumed = StudyTimerOperations.resume(activeBreak, nowEpochMillis)
+                    breakTimer.value = if (resumed.isComplete) null else resumed
+                    timerClock.value = nowEpochMillis
+                    return@withLock
+                }
                 val snapshot = repository.observeStudyTimer().first()
-                val resumed = StudyTimerOperations.resume(snapshot.toTimerState(), System.currentTimeMillis())
+                val resumed = StudyTimerOperations.resume(snapshot.toTimerState(), nowEpochMillis)
                 repository.saveStudyTimer(snapshot.copy(
                     remainingSeconds = resumed.remainingSeconds,
                     deadlineEpochMillis = resumed.deadlineEpochMillis,
@@ -398,7 +459,14 @@ class PlannerViewModel @Inject constructor(
     fun stopFocusTimer() {
         viewModelScope.launch {
             timerMutationMutex.withLock {
-                finishFocusTimerLocked(nowEpochMillis = System.currentTimeMillis())
+                val nowEpochMillis = System.currentTimeMillis()
+                if (breakTimer.value != null) {
+                    breakTimer.value = null
+                    timerClock.value = nowEpochMillis
+                    actionError.update { null }
+                    return@withLock
+                }
+                finishFocusTimerLocked(nowEpochMillis = nowEpochMillis)
             }
         }
     }
@@ -409,15 +477,21 @@ class PlannerViewModel @Inject constructor(
     private suspend fun finishFocusTimer(
         expectedDeadlineEpochMillis: Long?,
         nowEpochMillis: Long,
+        startBreakAfterCompletion: Boolean = false,
     ) {
         timerMutationMutex.withLock {
-            finishFocusTimerLocked(expectedDeadlineEpochMillis, nowEpochMillis)
+            finishFocusTimerLocked(
+                expectedDeadlineEpochMillis = expectedDeadlineEpochMillis,
+                nowEpochMillis = nowEpochMillis,
+                startBreakAfterCompletion = startBreakAfterCompletion,
+            )
         }
     }
 
     private suspend fun finishFocusTimerLocked(
         expectedDeadlineEpochMillis: Long? = null,
         nowEpochMillis: Long,
+        startBreakAfterCompletion: Boolean = false,
     ) {
         val snapshot = repository.observeStudyTimer().first()
         if (expectedDeadlineEpochMillis != null &&
@@ -443,8 +517,32 @@ class PlannerViewModel @Inject constructor(
             repository.insertStudyRecord(record)
         }
         repository.clearStudyTimer()
+        val settings = breakSettings.value
+        breakTimer.value = if (startBreakAfterCompletion &&
+            settings.enabled &&
+            activeSeconds > 0 &&
+            refreshed.isComplete
+        ) {
+            StudyTimerOperations.startBreak(settings.breakMinutes, nowEpochMillis)
+        } else {
+            null
+        }
         timerClock.value = nowEpochMillis
         actionError.update { null }
+    }
+
+    private suspend fun completeBreakTimer(
+        expectedDeadlineEpochMillis: Long,
+        nowEpochMillis: Long,
+    ) {
+        timerMutationMutex.withLock {
+            val activeBreak = breakTimer.value ?: return@withLock
+            if (activeBreak.deadlineEpochMillis != expectedDeadlineEpochMillis) return@withLock
+            val refreshed = StudyTimerOperations.refresh(activeBreak, nowEpochMillis)
+            if (refreshed.isRunning) return@withLock
+            breakTimer.value = null
+            timerClock.value = nowEpochMillis
+        }
     }
 
     fun clearError() {
