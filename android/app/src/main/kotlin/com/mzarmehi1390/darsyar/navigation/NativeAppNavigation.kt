@@ -59,6 +59,7 @@ import com.mzarmehi1390.darsyar.features.exams.presentation.ExamViewModel
 import com.mzarmehi1390.darsyar.features.exams.presentation.ExamsScreen
 import com.mzarmehi1390.darsyar.features.planner.presentation.PlannerScreen
 import com.mzarmehi1390.darsyar.features.planner.presentation.PlannerViewModel
+import com.mzarmehi1390.darsyar.features.planner.domain.TaskRescheduleTarget
 import com.mzarmehi1390.darsyar.features.settings.presentation.BackupSettingsScreen
 import com.mzarmehi1390.darsyar.flashcards.FlashcardsScreen
 import com.mzarmehi1390.darsyar.flashcards.FlashcardsViewModel
@@ -256,6 +257,18 @@ fun NativeAppNavigation(
                         onSearch = ::navigateToSearch,
                         onInsights = ::navigateToInsights,
                         onFlashcards = ::navigateToFlashcards,
+                        onRescheduleTaskTomorrow = { task, callback ->
+                            plannerViewModel.rescheduleTask(
+                                task = task,
+                                target = TaskRescheduleTarget.Tomorrow,
+                            ) { callback(it.toDashboardActionResult()) }
+                        },
+                        onRescheduleTaskNextWeek = { task, callback ->
+                            plannerViewModel.rescheduleTask(
+                                task = task,
+                                target = TaskRescheduleTarget.NextWeek,
+                            ) { callback(it.toDashboardActionResult()) }
+                        },
                         onWeeklyGoalChange = { minutes ->
                             scope.launch {
                                 preferencesRepository.setWeeklyGoalMinutes(minutes)

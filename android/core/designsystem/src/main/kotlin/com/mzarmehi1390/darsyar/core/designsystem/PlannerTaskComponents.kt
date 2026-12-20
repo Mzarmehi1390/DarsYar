@@ -27,7 +27,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -63,10 +68,18 @@ import java.util.UUID
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun PlannerTaskCard(task: StudyTask, onToggle: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
+fun PlannerTaskCard(
+    task: StudyTask,
+    onToggle: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+    onRescheduleTomorrow: (() -> Unit)? = null,
+    onRescheduleNextWeek: (() -> Unit)? = null,
+) {
     val scheme = MaterialTheme.colorScheme
     val checkInteraction = remember { MutableInteractionSource() }
     val subjectArt = DarsYarSubjectResolver.resolve(task.subject)
+    var showRescheduleMenu by remember(task.id) { mutableStateOf(false) }
     val animationsEnabled = LocalDarsYarAnimationsEnabled.current
     val doneProgress by animateFloatAsState(
         targetValue = if (task.done) 1f else 0f,
@@ -255,6 +268,59 @@ fun PlannerTaskCard(task: StudyTask, onToggle: () -> Unit, onEdit: () -> Unit, o
                         tint = scheme.onSurfaceVariant,
                         accent = scheme.secondary,
                     )
+                }
+                if (onRescheduleTomorrow != null || onRescheduleNextWeek != null) {
+                    Spacer(Modifier.width(DarsYarTokens.smallContentSpacing))
+                    Box {
+                        DarsYarIconButton(
+                            description = "تغییر سررسید کار ${task.title}",
+                            onClick = { showRescheduleMenu = true },
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.MoreHoriz,
+                                contentDescription = null,
+                                tint = scheme.onSurfaceVariant,
+                                modifier = Modifier.size(24.dp),
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = showRescheduleMenu,
+                            onDismissRequest = { showRescheduleMenu = false },
+                        ) {
+                            if (onRescheduleTomorrow != null) {
+                                DropdownMenuItem(
+                                    text = { Text("فردا") },
+                                    leadingIcon = {
+                                        DarsYarClayIcon(
+                                            icon = DarsYarClayIcon.Planner,
+                                            contentDescription = null,
+                                            size = 22.dp,
+                                        )
+                                    },
+                                    onClick = {
+                                        showRescheduleMenu = false
+                                        onRescheduleTomorrow()
+                                    },
+                                )
+                            }
+                            if (onRescheduleNextWeek != null) {
+                                DropdownMenuItem(
+                                    text = { Text("هفتهٔ بعد") },
+                                    leadingIcon = {
+                                        DarsYarClayIcon(
+                                            icon = DarsYarClayIcon.Planner,
+                                            contentDescription = null,
+                                            size = 22.dp,
+                                        )
+                                    },
+                                    onClick = {
+                                        showRescheduleMenu = false
+                                        onRescheduleNextWeek()
+                                    },
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }

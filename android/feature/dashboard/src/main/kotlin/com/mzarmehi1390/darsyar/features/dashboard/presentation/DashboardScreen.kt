@@ -134,6 +134,8 @@ fun DashboardScreen(
     onSearch: (() -> Unit)? = null,
     onInsights: (() -> Unit)? = null,
     onFlashcards: (() -> Unit)? = null,
+    onRescheduleTaskTomorrow: ((StudyTask, (DashboardActionResult) -> Unit) -> Unit)? = null,
+    onRescheduleTaskNextWeek: ((StudyTask, (DashboardActionResult) -> Unit) -> Unit)? = null,
     onWeeklyGoalChange: (Int) -> Unit = {},
 ) {
     val tasks = state.tasks
@@ -331,6 +333,30 @@ fun DashboardScreen(
                         onToggle = { onToggleTask(task) },
                         onEdit = { editingTask = task; showTaskEditor = true },
                         onDelete = { deletingTask = task },
+                        onRescheduleTomorrow = onRescheduleTaskTomorrow?.let { reschedule ->
+                            {
+                                reschedule(task) { result ->
+                                    val message = if (result is DashboardActionResult.Success) {
+                                        "سررسید «${task.title}» به فردا منتقل شد."
+                                    } else {
+                                        result.toUserMessage()
+                                    }
+                                    scope.launch { snackbar.showSnackbar(message) }
+                                }
+                            }
+                        },
+                        onRescheduleNextWeek = onRescheduleTaskNextWeek?.let { reschedule ->
+                            {
+                                reschedule(task) { result ->
+                                    val message = if (result is DashboardActionResult.Success) {
+                                        "سررسید «${task.title}» به هفتهٔ بعد منتقل شد."
+                                    } else {
+                                        result.toUserMessage()
+                                    }
+                                    scope.launch { snackbar.showSnackbar(message) }
+                                }
+                            }
+                        },
                     )
                 }
             }

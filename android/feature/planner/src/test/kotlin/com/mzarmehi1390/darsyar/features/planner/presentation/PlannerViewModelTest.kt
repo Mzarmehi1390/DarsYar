@@ -2,6 +2,7 @@ package com.mzarmehi1390.darsyar.features.planner.presentation
 
 import com.mzarmehi1390.darsyar.core.common.TaskPriority
 import com.mzarmehi1390.darsyar.features.planner.domain.PlannerRepository
+import com.mzarmehi1390.darsyar.features.planner.domain.TaskRescheduleTarget
 import com.mzarmehi1390.darsyar.features.planner.domain.PlannerDayCopyPlan
 import com.mzarmehi1390.darsyar.features.planner.domain.PlannerDayCopyResult
 import com.mzarmehi1390.darsyar.features.planner.domain.PlannerWeekCopyPlan
@@ -247,6 +248,61 @@ class PlannerViewModelTest {
         assertEquals(PlannerActionResult.Success, result)
         assertEquals("مرور فصل", repository.tasks.value.single().title)
         assertEquals("عمومی", repository.tasks.value.single().subject)
+    }
+
+    @Test
+    fun rescheduleTaskUpdatesDueDateReminderAndKeepsOtherFields() = runTest(mainDispatcher) {
+        val repository = FakePlannerRepository()
+        val viewModel = PlannerViewModel(repository)
+        val task = StudyTask(
+            id = "task-reschedule",
+            title = "مرور فصل",
+            subject = "ریاضی",
+            done = true,
+            dueDate = "2026-12-10",
+            reminderDaysBefore = 3,
+            priority = TaskPriority.High,
+        )
+        var result: PlannerActionResult? = null
+
+        viewModel.rescheduleTask(
+            task = task,
+            target = TaskRescheduleTarget.Tomorrow,
+            today = java.time.LocalDate.parse("2026-11-28"),
+        ) { result = it }
+        advanceUntilIdle()
+
+        assertEquals(PlannerActionResult.Success, result)
+        val saved = repository.savedTasks.single()
+        assertEquals("2026-11-29", saved.dueDate)
+        assertEquals(1, saved.reminderDaysBefore)
+        assertEquals("مرور فصل", saved.title)
+        assertEquals("ریاضی", saved.subject)
+        assertTrue(saved.done)
+        assertEquals(TaskPriority.High, saved.priority)
+    }
+
+    @Test
+    fun rescheduleTaskRejectsInvalidTaskWithoutPersisting() = runTest(mainDispatcher) {
+        val repository = FakePlannerRepository()
+        val viewModel = PlannerViewModel(repository)
+        val task = StudyTask(
+            id = "task-invalid",
+            title = " ",
+            subject = "ریاضی",
+            dueDate = "2026-12-10",
+        )
+        var result: PlannerActionResult? = null
+
+        viewModel.rescheduleTask(
+            task = task,
+            target = TaskRescheduleTarget.NextWeek,
+            today = java.time.LocalDate.parse("2026-11-28"),
+        ) { result = it }
+        advanceUntilIdle()
+
+        assertTrue(result is PlannerActionResult.Invalid)
+        assertTrue(repository.savedTasks.isEmpty())
     }
 
     @Test

@@ -18,6 +18,8 @@ import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyRecord
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTask
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTimerSnapshot
 import com.mzarmehi1390.darsyar.features.planner.domain.FocusBreakSettings
+import com.mzarmehi1390.darsyar.features.planner.domain.TaskRescheduleOperations
+import com.mzarmehi1390.darsyar.features.planner.domain.TaskRescheduleTarget
 import com.mzarmehi1390.darsyar.features.planner.domain.StudyTimerOperations
 import com.mzarmehi1390.darsyar.features.planner.domain.StudyTimerState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -177,23 +179,40 @@ class PlannerViewModel @Inject constructor(
             title = task.title.trim(),
             subject = task.subject.trim().ifBlank { "عمومی" },
         )
-        val reminderDaysBefore = normalizedTask.reminderDaysBefore
-        val invalid = when {
-            normalizedTask.id.isBlank() -> "شناسهٔ کار معتبر نیست"
-            normalizedTask.title.isBlank() -> "عنوان کار نمی‌تواند خالی باشد"
-            normalizedTask.dueDate != null &&
-                PlannerCalendar.parseDateKey(normalizedTask.dueDate) == null -> "تاریخ کار معتبر نیست"
-            reminderDaysBefore != null && !TaskReminder.isValidDaysBefore(reminderDaysBefore) ->
-                "یادآور کار معتبر نیست"
-            reminderDaysBefore != null && normalizedTask.dueDate == null ->
-                "برای یادآور، تاریخ سررسید را انتخاب کن"
-            else -> null
-        }
+        val invalid = validateTask(normalizedTask)
         if (invalid != null) {
             onResult(PlannerActionResult.Invalid(invalid))
             return
         }
         performAction(onResult) { repository.upsertTask(normalizedTask) }
+    }
+
+    fun rescheduleTask(
+        task: StudyTask,
+        target: TaskRescheduleTarget,
+        today: LocalDate = LocalDate.now(),
+        onResult: (PlannerActionResult) -> Unit = {},
+    ) {
+        val updated = TaskRescheduleOperations.reschedule(task, target, today)
+        val invalid = validateTask(updated)
+        if (invalid != null) {
+            onResult(PlannerActionResult.Invalid(invalid))
+            return
+        }
+        performAction(onResult) { repository.upsertTask(updated) }
+    }
+
+    private fun validateTask(task: StudyTask): String? = when {
+        task.id.isBlank() -> "شناسهٔ کار معتبر نیست"
+        task.title.isBlank() -> "عنوان کار نمی‌تواند خالی باشد"
+        task.dueDate != null &&
+            PlannerCalendar.parseDateKey(task.dueDate) == null -> "تاریخ کار معتبر نیست"
+        task.reminderDaysBefore != null &&
+            !TaskReminder.isValidDaysBefore(task.reminderDaysBefore) ->
+            "یادآور کار معتبر نیست"
+        task.reminderDaysBefore != null && task.dueDate == null ->
+            "برای یادآور، تاریخ سررسید را انتخاب کن"
+        else -> null
     }
 
     fun deleteTask(id: String, onResult: (PlannerActionResult) -> Unit = {}) {

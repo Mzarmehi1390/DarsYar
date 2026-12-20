@@ -1,6 +1,6 @@
 # Native Android Testing Strategy
 
-> وضعیت مشاهده‌شده در شاخهٔ `feat/native-android-rebuild`: ۴۸ فایل تست Kotlin واحد در ماژول‌های app/core/feature، پنج تست Compose UI در ماژول `:app` و دو سناریوی Macrobenchmark وجود دارد. پوشش domain و persistence از پوشش کامل تعاملات صفحه‌ای بیشتر است.
+> وضعیت مشاهده‌شده در شاخهٔ `feat/native-android-rebuild`: ۴۹ فایل تست Kotlin واحد در ماژول‌های app/core/feature، پنج تست Compose UI در ماژول `:app` و دو سناریوی Macrobenchmark وجود دارد. پوشش domain و persistence از پوشش کامل تعاملات صفحه‌ای بیشتر است.
 
 ## Test layers
 
@@ -8,6 +8,7 @@
 - Exam scoring (initial suite added in `feature/exams/src/test/.../AnswerScoringTest.kt`): unkeyed denominator, one-third negative marking, no-key result, invalid answer filtering and lower-bound clamping.
 - Planner calendar/scheduling (initial suite added in `feature/planner/src/test/.../PlannerCalendarTest.kt`): Saturday week boundary, Dart weekday mapping, legacy session migration, date-aware overlap and next-week copy semantics.
 - Task operations (initial suite added in `feature/planner/src/test/.../TaskOperationsTest.kt`): default subject, incomplete new tasks, completion preservation on edit, priority defaults and preservation, and unknown-ID no-op.
+- Quick reschedule operations (`TaskRescheduleOperationsTest.kt`, `PlannerViewModelTest.kt`): tomorrow and next-week due-date moves, reminder lead adjustment for nearer dates, preservation of title, subject, completion and priority, and invalid-task rejection without persistence.
 - Remaining domain tests: keyed/unkeyed questions, unanswered questions, negative marking, clamping, no-key result.
 - Exam sheet operations (`ExamSheetOperationsTest.kt`): creation bounds, rename preservation, resize cleanup, answer/review-mark transitions including clearing a selected option, invalid answer rejection and answer-key filtering.
 - Exam answer-key paste parser (`AnswerKeyPasteParserTest.kt`): numbered Persian and Latin keys, plain and compact option sequences, separator tolerance, malformed or out-of-range entry ignoring, numbered-versus-plain token handling and blank input safety.

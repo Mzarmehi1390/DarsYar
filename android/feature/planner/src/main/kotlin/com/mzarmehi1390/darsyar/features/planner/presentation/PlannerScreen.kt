@@ -108,6 +108,7 @@ import com.mzarmehi1390.darsyar.features.planner.domain.StudyTimerState
 import com.mzarmehi1390.darsyar.features.planner.domain.StudyWeekIcsExport
 import com.mzarmehi1390.darsyar.features.planner.domain.StudyWeekIcsExporter
 import com.mzarmehi1390.darsyar.features.planner.domain.TaskOperations
+import com.mzarmehi1390.darsyar.features.planner.domain.TaskRescheduleTarget
 import com.mzarmehi1390.darsyar.features.planner.domain.TaskStatusFilter
 import com.mzarmehi1390.darsyar.features.planner.domain.TodayFocusSummary
 import com.mzarmehi1390.darsyar.features.planner.domain.TodayFocusSummaryOperations
@@ -563,6 +564,40 @@ fun PlannerScreen(
                                     showTaskEditor = true
                                 },
                                 onDelete = { pendingTaskDeletion = task },
+                                onRescheduleTomorrow = {
+                                    viewModel.rescheduleTask(
+                                        task = task,
+                                        target = TaskRescheduleTarget.Tomorrow,
+                                    ) { result ->
+                                        scope.launch {
+                                            snackbar.showSnackbar(
+                                                if (result is PlannerActionResult.Success) {
+                                                    "سررسید «${task.title}» به " +
+                                                        "${TaskRescheduleTarget.Tomorrow.label} منتقل شد."
+                                                } else {
+                                                    result.toUserMessage()
+                                                },
+                                            )
+                                        }
+                                    }
+                                },
+                                onRescheduleNextWeek = {
+                                    viewModel.rescheduleTask(
+                                        task = task,
+                                        target = TaskRescheduleTarget.NextWeek,
+                                    ) { result ->
+                                        scope.launch {
+                                            snackbar.showSnackbar(
+                                                if (result is PlannerActionResult.Success) {
+                                                    "سررسید «${task.title}» به " +
+                                                        "${TaskRescheduleTarget.NextWeek.label} منتقل شد."
+                                                } else {
+                                                    result.toUserMessage()
+                                                },
+                                            )
+                                        }
+                                    }
+                                },
                             )
                         }
                     }
