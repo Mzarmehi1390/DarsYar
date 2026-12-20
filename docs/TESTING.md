@@ -1,6 +1,6 @@
 # Native Android Testing Strategy
 
-> وضعیت مشاهده‌شده در شاخهٔ `feat/native-android-rebuild`: ۴۵ فایل تست Kotlin واحد در ماژول‌های app/core/feature، چهار تست Compose UI در ماژول `:app` و دو سناریوی Macrobenchmark وجود دارد. پوشش domain و persistence از پوشش کامل تعاملات صفحه‌ای بیشتر است.
+> وضعیت مشاهده‌شده در شاخهٔ `feat/native-android-rebuild`: ۴۶ فایل تست Kotlin واحد در ماژول‌های app/core/feature، چهار تست Compose UI در ماژول `:app` و دو سناریوی Macrobenchmark وجود دارد. پوشش domain و persistence از پوشش کامل تعاملات صفحه‌ای بیشتر است.
 
 ## Test layers
 
@@ -10,6 +10,7 @@
 - Task operations (initial suite added in `feature/planner/src/test/.../TaskOperationsTest.kt`): default subject, incomplete new tasks, completion preservation on edit, priority defaults and preservation, and unknown-ID no-op.
 - Remaining domain tests: keyed/unkeyed questions, unanswered questions, negative marking, clamping, no-key result.
 - Exam sheet operations (`ExamSheetOperationsTest.kt`): creation bounds, rename preservation, resize cleanup, answer/review-mark transitions including clearing a selected option, invalid answer rejection and answer-key filtering.
+- Exam answer-key paste parser (`AnswerKeyPasteParserTest.kt`): numbered Persian and Latin keys, plain and compact option sequences, separator tolerance, malformed or out-of-range entry ignoring, numbered-versus-plain token handling and blank input safety.
 - Clay subject resolver (`DarsYarSubjectResolverTest.kt`): every existing subject maps to its own subject glyph and color, specific subjects beat general buckets, Latin/Arabic spelling variants normalize, and arbitrary or blank subjects fall back clearly to general study.
 - Clay motion primitives (`DarsYarMotionTest.kt`): press, content, selection and enter springs keep their tuned damping/stiffness, selection and content springs stay non-bouncy, and the shared transition fade stays a short tween.
 - Planner focus-timer progress (`PlannerFocusTimerProgressTest.kt`): elapsed progress grows with time, clamps to the 0..1 range, and stays safe for idle or out-of-range timer snapshots.

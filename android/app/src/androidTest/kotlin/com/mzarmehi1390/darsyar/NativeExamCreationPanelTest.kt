@@ -1,5 +1,8 @@
 package com.mzarmehi1390.darsyar
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsSelected
@@ -48,6 +51,17 @@ class NativeExamCreationPanelTest {
         composeRule.onAllNodesWithTag("darsyar_answer_key_dialog").assertCountEquals(1)
         val firstAnswerOption = composeRule.onNode(hasContentDescription("سؤال ۱، گزینه الف"))
         firstAnswerOption.performClick()
+        firstAnswerOption.assertIsSelected()
+        val clipboard = composeRule.activity
+            .getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText("answer-key", "۲-ب ۳-ج"))
+        composeRule.onNode(hasContentDescription("darsyar_answer_key_paste")).performClick()
+        composeRule.waitUntil(timeoutMillis = UI_TIMEOUT_MILLIS) {
+            composeRule.onAllNodesWithText("۲ سؤال از کلید پر شد.")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNode(hasContentDescription("سؤال ۲، گزینه ب")).assertIsSelected()
+        composeRule.onAllNodesWithText("۳ از ۲۰ سؤال دارای کلید پاسخ است.").assertCountEquals(1)
         firstAnswerOption.assertIsSelected()
         composeRule.onNode(hasText("انصراف") and hasClickAction()).performClick()
         composeRule.onNode(hasContentDescription("darsyar_exam_save"))

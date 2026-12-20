@@ -1,5 +1,7 @@
 package com.mzarmehi1390.darsyar.features.exams.presentation
 
+import android.content.ClipboardManager
+import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -40,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -80,6 +83,7 @@ import com.mzarmehi1390.darsyar.core.designsystem.darsYarAnimateContentSize
 import com.mzarmehi1390.darsyar.core.designsystem.darsYarClaySurface
 import com.mzarmehi1390.darsyar.core.designsystem.darsYarPageBottomClearance
 import com.mzarmehi1390.darsyar.core.designsystem.darsYarSurfaceBackground
+import com.mzarmehi1390.darsyar.features.exams.domain.AnswerKeyPasteParser
 import com.mzarmehi1390.darsyar.features.exams.domain.ExamHistoryAnalytics
 import com.mzarmehi1390.darsyar.features.exams.domain.ExamHistoryDateTime
 import com.mzarmehi1390.darsyar.features.exams.domain.ExamHistorySummary
@@ -1384,8 +1388,14 @@ internal fun AnswerKeyDialog(
     var answerKey by remember(sheet.id) { mutableStateOf(sheet.answerKey) }
     var negativeMarking by remember(sheet.id) { mutableStateOf(sheet.negativeMarking) }
     var isSaving by remember(sheet.id) { mutableStateOf(false) }
+    var pasteMessage by remember(sheet.id) { mutableStateOf<String?>(null) }
+    var pasteIsError by remember(sheet.id) { mutableStateOf(false) }
     val scheme = MaterialTheme.colorScheme
     val optionLabels = listOf("الف", "ب", "ج", "د")
+    val context = LocalContext.current
+    val clipboard = remember(context) {
+        context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+    }
 
     DarsYarAlertDialog(
         onDismissRequest = { if (!isSaving) onDismiss() },
@@ -1428,6 +1438,8 @@ internal fun AnswerKeyDialog(
                             answerKey = ExamSheetOperations.clearAnswerKey(
                                 sheet.copy(answerKey = answerKey),
                             ).answerKey
+                            pasteMessage = null
+                            pasteIsError = false
                         },
                         enabled = answerKey.isNotEmpty() && !isSaving,
                     )
@@ -1438,6 +1450,105 @@ internal fun AnswerKeyDialog(
                     containerColor = scheme.surfaceContainerHigh,
                     contentColor = scheme.primary,
                 )
+                ExamClayIconActionButton(
+                    text = "چسباندن کلید",
+                    icon = DarsYarClayIcon.Key,
+                    primary = false,
+                    onClick = {
+                        val pastedText = runCatching {
+                            clipboard?.primaryClip
+                                ?.takeIf { it.itemCount > 0 }
+                                ?.getItemAt(0)
+                                ?.coerceToText(context)
+                                ?.toString()
+                                .orEmpty()
+                        }.getOrDefault("")
+                        if (pastedText.isBlank()) {
+                            pasteIsError = true
+                            pasteMessage = "کلیپ‌بورد خالی است؛ ابتدا کلید را کپی کن."
+                        } else {
+                            val parsed = AnswerKeyPasteParser.parse(
+                                raw = pastedText,
+                                questionCount = sheet.questionCount,
+                            )
+                            if (!parsed.hasAnswers) {
+                                pasteIsError = true
+                                pasteMessage = "کلید معتبری پیدا نشد؛ نمونه: ۱-الف ۲-ب ۳-ج"
+                            } else {
+                                answerKey = ExamSheetOperations.replaceAnswerKey(
+                                    sheet.copy(answerKey = answerKey),
+                                    answerKey + parsed.answers,
+                                ).answerKey
+                                pasteIsError = false
+                                pasteMessage = buildString {
+                                    append(
+                                        "${PersianDigits.format(parsed.answers.size)} سؤال از کلید پر شد",
+                                    )
+                                    if (parsed.ignoredEntries > 0) {
+                                        append(
+                                            "؛ ${PersianDigits.format(parsed.ignoredEntries)} " +
+                                                "مورد نامعتبر نادیده گرفته شد.",
+                                        )
+                                    } else {
+                                        append(".")
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    enabled = !isSaving,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .semantics { contentDescription = "darsyar_answer_key_paste" },
+                )
+                pasteMessage?.let { message ->
+                    DarsYarSurface(
+                        modifier = Modifier.fillMaxWidth(),
+                        cornerRadius = DarsYarTokens.controlCornerRadius,
+                        containerColor = if (pasteIsError) {
+                            scheme.errorContainer
+                        } else {
+                            scheme.primaryContainer.copy(alpha = 0.36f)
+                        },
+                        depth = DarsYarClayDepth.Raised,
+                        elevation = DarsYarTokens.clayControlElevation,
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 10.dp, vertical = 9.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(
+                                DarsYarTokens.smallContentSpacing,
+                            ),
+                        ) {
+                            DarsYarClayIconWell(
+                                icon = if (pasteIsError) {
+                                    DarsYarClayIcon.Cross
+                                } else {
+                                    DarsYarClayIcon.Check
+                                },
+                                size = 34.dp,
+                                containerColor = scheme.surfaceContainerLowest.copy(alpha = 0.55f),
+                                tint = if (pasteIsError) scheme.error else scheme.primary,
+                                accent = if (pasteIsError) scheme.error else scheme.secondary,
+                            )
+                            Text(
+                                text = message,
+                                modifier = Modifier.weight(1f),
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.Medium,
+                                color = if (pasteIsError) {
+                                    scheme.onErrorContainer
+                                } else {
+                                    scheme.onSurface
+                                },
+                                maxLines = 3,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
                 LazyColumn(
                     modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
                     verticalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing),
@@ -1482,6 +1593,8 @@ internal fun AnswerKeyDialog(
                                                 question,
                                                 if (selected) null else option,
                                             ).answerKey
+                                            pasteMessage = null
+                                            pasteIsError = false
                                         },
                                         enabled = !isSaving,
                                         semanticLabel = "سؤال ${PersianDigits.format(question)}، " +
