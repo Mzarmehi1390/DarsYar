@@ -720,6 +720,7 @@ class DarsYarRepositoryTest {
                 )
             }
         }
+        Unit
     }
 
     @Test
