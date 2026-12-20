@@ -37,6 +37,7 @@ enum class DarsYarClayIcon {
     Planner,
     Exams,
     Progress,
+    Insights,
     Book,
     Settings,
     Search,
@@ -111,6 +112,7 @@ fun DarsYarClayIcon(
         DarsYarClayIcon.Planner -> scheme.primary
         DarsYarClayIcon.Exams -> scheme.secondary
         DarsYarClayIcon.Progress -> scheme.primary
+        DarsYarClayIcon.Insights -> scheme.secondary
         DarsYarClayIcon.Book -> scheme.secondary
         DarsYarClayIcon.Settings -> scheme.secondary
         DarsYarClayIcon.Search -> scheme.secondary
@@ -351,6 +353,21 @@ private fun DrawScope.drawClayIcon(
             rr(0.42f, 0.40f, 0.58f, 0.84f, 0.06f, accent)
             rr(0.66f, 0.24f, 0.82f, 0.84f, 0.06f, base)
             circle(0.74f, 0.13f, 0.075f, accent)
+        }
+
+        DarsYarClayIcon.Insights -> {
+            ground()
+            rr(0.18f, 0.58f, 0.32f, 0.86f, 0.055f, base)
+            rr(0.40f, 0.46f, 0.54f, 0.86f, 0.055f, accent)
+            rr(0.62f, 0.34f, 0.76f, 0.86f, 0.055f, base)
+            line(0.24f, 0.44f, 0.65f, 0.20f, accent, fr(0.055f))
+            val arrowHead = Path().apply {
+                moveTo(fx(0.80f), fy(0.10f))
+                lineTo(fx(0.63f), fy(0.09f))
+                lineTo(fx(0.70f), fy(0.25f))
+                close()
+            }
+            clay(arrowHead, 0.09f, 0.25f, accent, fr(0.025f))
         }
 
         DarsYarClayIcon.Book -> {

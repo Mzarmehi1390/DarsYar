@@ -60,6 +60,8 @@ import com.mzarmehi1390.darsyar.features.exams.presentation.ExamsScreen
 import com.mzarmehi1390.darsyar.features.planner.presentation.PlannerScreen
 import com.mzarmehi1390.darsyar.features.planner.presentation.PlannerViewModel
 import com.mzarmehi1390.darsyar.features.settings.presentation.BackupSettingsScreen
+import com.mzarmehi1390.darsyar.insights.StudyInsightsScreen
+import com.mzarmehi1390.darsyar.insights.StudyInsightsViewModel
 import com.mzarmehi1390.darsyar.search.GlobalSearchScreen
 import com.mzarmehi1390.darsyar.search.GlobalSearchViewModel
 import kotlinx.coroutines.launch
@@ -70,6 +72,7 @@ import kotlinx.serialization.Serializable
 @Serializable private data object ExamsRoute
 @Serializable private data object SettingsRoute
 @Serializable private data object SearchRoute
+@Serializable private data object InsightsRoute
 
 @Composable
 fun NativeAppNavigation(
@@ -99,6 +102,10 @@ fun NativeAppNavigation(
 
     fun navigateToSearch() {
         navController.navigate(SearchRoute) { launchSingleTop = true }
+    }
+
+    fun navigateToInsights() {
+        navController.navigate(InsightsRoute) { launchSingleTop = true }
     }
 
     fun openFromSearch(route: Any) {
@@ -240,6 +247,7 @@ fun NativeAppNavigation(
                         },
                         onSettings = ::navigateToSettings,
                         onSearch = ::navigateToSearch,
+                        onInsights = ::navigateToInsights,
                         onWeeklyGoalChange = { minutes ->
                             scope.launch {
                                 preferencesRepository.setWeeklyGoalMinutes(minutes)
@@ -292,6 +300,13 @@ fun NativeAppNavigation(
                             pendingOpenExamResultId = resultId
                             openFromSearch(ExamsRoute)
                         },
+                    )
+                }
+                composable<InsightsRoute> {
+                    val insightsViewModel: StudyInsightsViewModel = hiltViewModel()
+                    StudyInsightsScreen(
+                        viewModel = insightsViewModel,
+                        onBack = { navController.popBackStack() },
                     )
                 }
                 composable<SettingsRoute> {

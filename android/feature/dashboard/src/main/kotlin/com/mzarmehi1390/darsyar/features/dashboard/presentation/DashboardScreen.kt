@@ -131,6 +131,7 @@ fun DashboardScreen(
     onDeleteTask: (String, (DashboardActionResult) -> Unit) -> Unit,
     onSettings: (() -> Unit)? = null,
     onSearch: (() -> Unit)? = null,
+    onInsights: (() -> Unit)? = null,
     onWeeklyGoalChange: (Int) -> Unit = {},
 ) {
     val tasks = state.tasks
@@ -199,7 +200,7 @@ fun DashboardScreen(
                     onEditGoal = { showGoalDialog = true },
                 )
             }
-            item { WeeklyGoalCard(summary = weeklyGoalSummary) }
+            item { WeeklyGoalCard(summary = weeklyGoalSummary, onOpenInsights = onInsights) }
             item { DarsYarSectionTitle("دسترسی سریع") }
             item {
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -903,7 +904,10 @@ private fun DashboardErrorCard(message: String) {
 
 
 @Composable
-private fun WeeklyGoalCard(summary: DashboardWeeklyGoalSummary) {
+private fun WeeklyGoalCard(
+    summary: DashboardWeeklyGoalSummary,
+    onOpenInsights: (() -> Unit)? = null,
+) {
     val scheme = MaterialTheme.colorScheme
     val fontScale = LocalDensity.current.fontScale
     DarsYarSurface(
@@ -986,6 +990,13 @@ private fun WeeklyGoalCard(summary: DashboardWeeklyGoalSummary) {
                 }
             }
             StreakTracker(summary = summary)
+            if (onOpenInsights != null) {
+                DarsYarClayTextButton(
+                    text = "مشاهدهٔ بینش مطالعه",
+                    onClick = onOpenInsights,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
     }
 }

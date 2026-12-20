@@ -79,6 +79,7 @@ class DarsYarSubjectResolverTest {
             DarsYarClayIcon.Exams,
             DarsYarClayIcon.Calculator,
             DarsYarClayIcon.Progress,
+            DarsYarClayIcon.Insights,
             DarsYarClayIcon.Backup,
             DarsYarClayIcon.Restore,
             DarsYarClayIcon.Storage,
