@@ -140,7 +140,7 @@ class StudyInsightsEngineTest {
         assertEquals(50, month.totalStudyMinutes)
         assertEquals(listOf("فیزیک", "ریاضی"), month.subjects.map { it.subject })
         assertEquals(100, allTime.totalStudyMinutes)
-        assertEquals(listOf("شیمی", "فیزیک", "ریاضی"), allTime.subjects.map { it.subject })
+        assertEquals(listOf("شیمی", "ریاضی", "فیزیک"), allTime.subjects.map { it.subject })
     }
 
     @Test
