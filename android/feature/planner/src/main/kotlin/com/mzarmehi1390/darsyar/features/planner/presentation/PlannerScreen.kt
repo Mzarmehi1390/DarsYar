@@ -109,6 +109,8 @@ import com.mzarmehi1390.darsyar.features.planner.domain.StudyWeekIcsExport
 import com.mzarmehi1390.darsyar.features.planner.domain.StudyWeekIcsExporter
 import com.mzarmehi1390.darsyar.features.planner.domain.TaskOperations
 import com.mzarmehi1390.darsyar.features.planner.domain.TaskStatusFilter
+import com.mzarmehi1390.darsyar.features.planner.domain.TodayFocusSummary
+import com.mzarmehi1390.darsyar.features.planner.domain.TodayFocusSummaryOperations
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudySession
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTask
 import java.time.Instant
@@ -199,6 +201,9 @@ fun PlannerScreen(
         PlannerOperations.sessionsForPlannerDate(state.sessions, selectedDate)
     }
     val today = LocalDate.now()
+    val todayFocusSummary = remember(state.studyRecords, today) {
+        TodayFocusSummaryOperations.from(state.studyRecords, today)
+    }
     val visibleTasks = remember(state.tasks, taskSearchQuery, taskStatusFilter, today) {
         TaskOperations.filter(
             tasks = state.tasks,
@@ -306,6 +311,7 @@ fun PlannerScreen(
                             breakMinutes = state.breakMinutes,
                             onBreakEnabledChange = viewModel::setBreakEnabled,
                             onBreakMinutesSelected = viewModel::setBreakMinutes,
+                            todayFocusSummary = todayFocusSummary,
                             onPause = viewModel::pauseFocusTimer,
                             onResume = viewModel::resumeFocusTimer,
                             onStart = {
@@ -960,6 +966,7 @@ private fun FocusTimerCard(
     breakMinutes: Int,
     onBreakEnabledChange: (Boolean) -> Unit,
     onBreakMinutesSelected: (Int) -> Unit,
+    todayFocusSummary: TodayFocusSummary,
     onPause: () -> Unit,
     onResume: () -> Unit,
     onStart: () -> Unit,
@@ -1252,7 +1259,54 @@ private fun FocusTimerCard(
                     enabled = timer.hasStarted,
                 )
             }
+            if (!timer.hasStarted || timer.isComplete) {
+                TodayFocusSummaryLine(todayFocusSummary)
+            }
         }
+    }
+}
+
+@Composable
+private fun TodayFocusSummaryLine(summary: TodayFocusSummary) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .darsYarAnimateContentSize()
+            .darsYarClaySurface(
+                shape = RoundedCornerShape(18.dp),
+                containerColor = scheme.surfaceContainerLowest.copy(alpha = 0.72f),
+                depth = DarsYarClayDepth.Recessed,
+            )
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing),
+    ) {
+        DarsYarClayIcon(
+            icon = if (summary.hasHistory) {
+                DarsYarClayIcon.Check
+            } else {
+                DarsYarClayIcon.FocusTimer
+            },
+            contentDescription = null,
+            size = 18.dp,
+            tint = if (summary.hasHistory) scheme.primary else scheme.onSurfaceVariant,
+            accent = scheme.secondary,
+        )
+        Text(
+            text = if (summary.hasHistory) {
+                "امروز: ${PersianDigits.format(summary.intervals)} بازهٔ تمرکز، " +
+                    "${PersianDigits.format(summary.totalMinutes)} دقیقه"
+            } else {
+                "امروز هنوز تمرکزی ثبت نشده."
+            },
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.Medium,
+            color = if (summary.hasHistory) scheme.onSurface else scheme.onSurfaceVariant,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

@@ -1,6 +1,6 @@
 # Native Android Testing Strategy
 
-> وضعیت مشاهده‌شده در شاخهٔ `feat/native-android-rebuild`: ۴۴ فایل تست Kotlin واحد در ماژول‌های app/core/feature، چهار تست Compose UI در ماژول `:app` و دو سناریوی Macrobenchmark وجود دارد. پوشش domain و persistence از پوشش کامل تعاملات صفحه‌ای بیشتر است.
+> وضعیت مشاهده‌شده در شاخهٔ `feat/native-android-rebuild`: ۴۵ فایل تست Kotlin واحد در ماژول‌های app/core/feature، چهار تست Compose UI در ماژول `:app` و دو سناریوی Macrobenchmark وجود دارد. پوشش domain و persistence از پوشش کامل تعاملات صفحه‌ای بیشتر است.
 
 ## Test layers
 
@@ -14,6 +14,7 @@
 - Clay motion primitives (`DarsYarMotionTest.kt`): press, content, selection and enter springs keep their tuned damping/stiffness, selection and content springs stay non-bouncy, and the shared transition fade stays a short tween.
 - Planner focus-timer progress (`PlannerFocusTimerProgressTest.kt`): elapsed progress grows with time, clamps to the 0..1 range, and stays safe for idle or out-of-range timer snapshots.
 - Planner focus break cycles (`StudyTimerOperationsTest.kt`, `PlannerViewModelTest.kt`): optional break after a completed focus interval, break length choices and sanitizing, focus/break phase transitions, history-preserving expiry, locked settings while a timer runs and clearing a break without extra records.
+- Today's focus summary (`TodayFocusSummaryTest.kt`, `PlannerViewModelTest.kt`): today-only completed interval counting, focused-minute totals, exclusion of other days, calm empty history, malformed-record safety and persisting a reset interval for the summary.
 - Weekly study goal summary (`DashboardWeeklyGoalSummaryTest.kt`): Saturday-Friday weekly minutes, out-of-week and malformed record exclusion, empty-week calm defaults, goal clamping, seven-day streak calculation and recent-day tracker flags.
 - Global search engine (`GlobalSearchEngineTest.kt`): title, subject, exam name and Persian/ISO date matching, Arabic letter normalization, type filters, multi-token matching, blank-query calm empty results and malformed-date safety.
 - Recent global searches (`RecentSearchQueriesTest.kt`): trimming and whitespace collapsing, blank rejection, newest-first deduplication, bounded history, single removal and newline-safe encode/decode round trips.

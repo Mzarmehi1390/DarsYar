@@ -69,6 +69,38 @@ class PlannerViewModelTest {
     }
 
     @Test
+    fun resettingActiveFocusPersistsIntervalForTodaySummary() = runTest(mainDispatcher) {
+        val startedAt = System.currentTimeMillis() - 600_000L
+        val pausedTimer = com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTimerSnapshot(
+            durationSeconds = 1_500,
+            remainingSeconds = 900,
+            deadlineEpochMillis = null,
+            startedAtEpochMillis = startedAt,
+            subject = "ریاضی",
+            isPaused = true,
+        )
+        val repository = FakePlannerRepository(initialTimer = pausedTimer)
+        val viewModel = PlannerViewModel(repository)
+
+        viewModel.resetFocusTimer()
+        advanceUntilIdle()
+
+        val localDate = java.time.Instant.ofEpochMilli(startedAt)
+            .atZone(java.time.ZoneId.systemDefault())
+            .toLocalDate()
+        val summary = com.mzarmehi1390.darsyar.features.planner.domain.TodayFocusSummaryOperations.from(
+            records = repository.studyRecordsSnapshot(),
+            today = localDate,
+        )
+        assertEquals(1, summary.intervals)
+        assertEquals(10, summary.totalMinutes)
+        assertEquals(
+            com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTimerSnapshot(),
+            repository.timerSnapshot(),
+        )
+    }
+
+    @Test
     fun idleFocusTimer_doesNotKeepVirtualSchedulerAlive() = runTest(mainDispatcher) {
         val viewModel = PlannerViewModel(FakePlannerRepository())
 
