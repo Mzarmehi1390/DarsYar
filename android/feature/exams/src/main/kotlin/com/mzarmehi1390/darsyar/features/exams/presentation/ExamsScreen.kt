@@ -66,12 +66,12 @@ import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayIconWell
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayProgress
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayTextButton
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayTextField
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarHeaderActions
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarIconButton
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarLoadingPanel
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSectionTitle
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSegmentedControl
-import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSettingsAction
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSnackbarHost
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
@@ -96,7 +96,15 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
-fun ExamsScreen(viewModel: ExamViewModel, onSettings: (() -> Unit)? = null) {
+fun ExamsScreen(
+    viewModel: ExamViewModel,
+    onSettings: (() -> Unit)? = null,
+    onSearch: (() -> Unit)? = null,
+    openSheetId: String? = null,
+    openResultId: String? = null,
+    onOpenSheetHandled: () -> Unit = {},
+    onOpenResultHandled: () -> Unit = {},
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val lifecycleOwner = LocalLifecycleOwner.current
     val snackbar = remember { SnackbarHostState() }
@@ -124,6 +132,26 @@ fun ExamsScreen(viewModel: ExamViewModel, onSettings: (() -> Unit)? = null) {
         state.sheets.firstOrNull { it.id == state.activeExamId }
     }
     val savedSheets = remember(state.sheets) { state.sheets.asReversed() }
+
+    LaunchedEffect(openSheetId, state.isLoading, state.sheets) {
+        val sheetId = openSheetId ?: return@LaunchedEffect
+        if (state.isLoading) return@LaunchedEffect
+        selectedExamSection = 1
+        val sheet = state.sheets.firstOrNull { it.id == sheetId }
+        if (sheet != null) {
+            if (sheet.isCompleted) reviewingSheet = sheet else answerKeySheet = sheet
+        }
+        onOpenSheetHandled()
+    }
+
+    LaunchedEffect(openResultId, state.isLoading, state.results) {
+        val resultId = openResultId ?: return@LaunchedEffect
+        if (state.isLoading) return@LaunchedEffect
+        selectedExamSection = 1
+        val result = state.results.firstOrNull { it.id == resultId }
+        if (result != null) reviewingResult = result
+        onOpenResultHandled()
+    }
 
     // Retaking clears the finished attempt, then opens the same sheet again with
     // its key, duration and marking rules intact.
@@ -229,7 +257,11 @@ fun ExamsScreen(viewModel: ExamViewModel, onSettings: (() -> Unit)? = null) {
                 title = "پاسخ‌برگ آزمون",
                 subtitle = "آزمون‌ها، کلید پاسخ و نتایج",
                 clayIcon = DarsYarClayIcon.Exams,
-                trailing = onSettings?.let { action -> { DarsYarSettingsAction(action) } },
+                trailing = if (onSearch != null || onSettings != null) {
+                    { DarsYarHeaderActions(onSearch = onSearch, onSettings = onSettings) }
+                } else {
+                    null
+                },
             )
             state.errorMessage?.let { message -> ExamErrorCard(message = message) }
             if (state.isLoading) {

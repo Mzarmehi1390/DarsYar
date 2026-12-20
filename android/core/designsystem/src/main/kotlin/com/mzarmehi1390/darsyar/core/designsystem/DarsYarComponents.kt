@@ -404,6 +404,35 @@ fun DarsYarIconButton(
 }
 
 @Composable
+fun DarsYarSearchAction(onClick: () -> Unit) {
+    DarsYarIconButton(description = "جست‌وجو", onClick = onClick) {
+        DarsYarClayIcon(
+            icon = DarsYarClayIcon.Search,
+            contentDescription = null,
+            size = 27.dp,
+            tint = MaterialTheme.colorScheme.primary,
+            accent = MaterialTheme.colorScheme.secondary,
+        )
+    }
+}
+
+/** Header trailing slot with the optional search and settings actions. */
+@Composable
+fun DarsYarHeaderActions(
+    onSearch: (() -> Unit)? = null,
+    onSettings: (() -> Unit)? = null,
+) {
+    if (onSearch == null && onSettings == null) return
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing),
+    ) {
+        onSearch?.let { DarsYarSearchAction(it) }
+        onSettings?.let { DarsYarSettingsAction(it) }
+    }
+}
+
+@Composable
 fun DarsYarSettingsAction(onClick: () -> Unit) {
     DarsYarIconButton(description = "تنظیمات", onClick = onClick) {
         DarsYarClayIcon(

@@ -59,6 +59,8 @@ import com.mzarmehi1390.darsyar.features.exams.presentation.ExamsScreen
 import com.mzarmehi1390.darsyar.features.planner.presentation.PlannerScreen
 import com.mzarmehi1390.darsyar.features.planner.presentation.PlannerViewModel
 import com.mzarmehi1390.darsyar.features.settings.presentation.BackupSettingsScreen
+import com.mzarmehi1390.darsyar.search.GlobalSearchScreen
+import com.mzarmehi1390.darsyar.search.GlobalSearchViewModel
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
@@ -66,6 +68,7 @@ import kotlinx.serialization.Serializable
 @Serializable private data object PlannerRoute
 @Serializable private data object ExamsRoute
 @Serializable private data object SettingsRoute
+@Serializable private data object SearchRoute
 
 @Composable
 fun NativeAppNavigation(
@@ -75,6 +78,10 @@ fun NativeAppNavigation(
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
+    var pendingOpenTaskId by remember { mutableStateOf<String?>(null) }
+    var pendingOpenPlannerDateIso by remember { mutableStateOf<String?>(null) }
+    var pendingOpenExamSheetId by remember { mutableStateOf<String?>(null) }
+    var pendingOpenExamResultId by remember { mutableStateOf<String?>(null) }
 
     fun navigateTo(route: Any) {
         navController.navigate(route) {
@@ -86,6 +93,15 @@ fun NativeAppNavigation(
 
     fun navigateToSettings() {
         navController.navigate(SettingsRoute) { launchSingleTop = true }
+    }
+
+    fun navigateToSearch() {
+        navController.navigate(SearchRoute) { launchSingleTop = true }
+    }
+
+    fun openFromSearch(route: Any) {
+        navController.popBackStack()
+        navController.navigate(route) { launchSingleTop = true }
     }
 
     // The three primary tabs match Flutter's main study destinations. Settings
@@ -221,6 +237,7 @@ fun NativeAppNavigation(
                             plannerViewModel.deleteTask(id) { callback(it.toDashboardActionResult()) }
                         },
                         onSettings = ::navigateToSettings,
+                        onSearch = ::navigateToSearch,
                         onWeeklyGoalChange = { minutes ->
                             scope.launch {
                                 preferencesRepository.setWeeklyGoalMinutes(minutes)
@@ -233,11 +250,47 @@ fun NativeAppNavigation(
                     PlannerScreen(
                         viewModel,
                         onSettings = ::navigateToSettings,
+                        onSearch = ::navigateToSearch,
+                        openTaskId = pendingOpenTaskId,
+                        openDateIso = pendingOpenPlannerDateIso,
+                        onOpenTaskHandled = { pendingOpenTaskId = null },
+                        onOpenDateHandled = { pendingOpenPlannerDateIso = null },
                     )
                 }
                 composable<ExamsRoute> {
                     val viewModel: ExamViewModel = hiltViewModel()
-                    ExamsScreen(viewModel, onSettings = ::navigateToSettings)
+                    ExamsScreen(
+                        viewModel,
+                        onSettings = ::navigateToSettings,
+                        onSearch = ::navigateToSearch,
+                        openSheetId = pendingOpenExamSheetId,
+                        openResultId = pendingOpenExamResultId,
+                        onOpenSheetHandled = { pendingOpenExamSheetId = null },
+                        onOpenResultHandled = { pendingOpenExamResultId = null },
+                    )
+                }
+                composable<SearchRoute> {
+                    val searchViewModel: GlobalSearchViewModel = hiltViewModel()
+                    GlobalSearchScreen(
+                        viewModel = searchViewModel,
+                        onBack = { navController.popBackStack() },
+                        onOpenTask = { taskId ->
+                            pendingOpenTaskId = taskId
+                            openFromSearch(PlannerRoute)
+                        },
+                        onOpenPlannerDate = { dateIso ->
+                            pendingOpenPlannerDateIso = dateIso
+                            openFromSearch(PlannerRoute)
+                        },
+                        onOpenExamSheet = { sheetId ->
+                            pendingOpenExamSheetId = sheetId
+                            openFromSearch(ExamsRoute)
+                        },
+                        onOpenExamResult = { resultId ->
+                            pendingOpenExamResultId = resultId
+                            openFromSearch(ExamsRoute)
+                        },
+                    )
                 }
                 composable<SettingsRoute> {
                     BackupSettingsScreen(

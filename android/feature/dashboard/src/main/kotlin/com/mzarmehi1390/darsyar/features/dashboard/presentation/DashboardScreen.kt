@@ -73,10 +73,10 @@ import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayIconWell
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayProgress
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayTextButton
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayTextField
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarHeaderActions
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarMotion
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSectionTitle
-import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSettingsAction
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSkeletonCard
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSnackbarHost
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
@@ -130,6 +130,7 @@ fun DashboardScreen(
     onSaveTask: (StudyTask, (DashboardActionResult) -> Unit) -> Unit,
     onDeleteTask: (String, (DashboardActionResult) -> Unit) -> Unit,
     onSettings: (() -> Unit)? = null,
+    onSearch: (() -> Unit)? = null,
     onWeeklyGoalChange: (Int) -> Unit = {},
 ) {
     val tasks = state.tasks
@@ -181,7 +182,11 @@ fun DashboardScreen(
                     title = "درس‌یار",
                     subtitle = "وظایف درسی و پیشرفت مطالعه",
                     clayIcon = DarsYarClayIcon.Book,
-                    trailing = onSettings?.let { action -> { DarsYarSettingsAction(action) } },
+                    trailing = if (onSearch != null || onSettings != null) {
+                        { DarsYarHeaderActions(onSearch = onSearch, onSettings = onSettings) }
+                    } else {
+                        null
+                    },
                 )
             }
             item {

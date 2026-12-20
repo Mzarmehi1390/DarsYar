@@ -39,6 +39,7 @@ enum class DarsYarClayIcon {
     Progress,
     Book,
     Settings,
+    Search,
     Edit,
     Delete,
     Check,
@@ -110,6 +111,7 @@ fun DarsYarClayIcon(
         DarsYarClayIcon.Progress -> scheme.primary
         DarsYarClayIcon.Book -> scheme.secondary
         DarsYarClayIcon.Settings -> scheme.secondary
+        DarsYarClayIcon.Search -> scheme.secondary
         DarsYarClayIcon.Edit -> scheme.secondary
         DarsYarClayIcon.Delete -> scheme.secondary
         DarsYarClayIcon.Check -> scheme.secondary
@@ -406,6 +408,25 @@ private fun DrawScope.drawClayIcon(
                 center = fp(0.5f, 0.52f),
                 style = Stroke(width = fr(0.03f)),
             )
+        }
+
+        DarsYarClayIcon.Search -> {
+            ground()
+            line(0.56f, 0.56f, 0.86f, 0.86f, shade.copy(alpha = 0.55f), fr(0.15f))
+            line(0.56f, 0.56f, 0.86f, 0.86f, base, fr(0.105f))
+            line(0.59f, 0.59f, 0.83f, 0.83f, highlight.copy(alpha = 0.42f), fr(0.035f))
+            circle(0.42f, 0.42f, 0.32f, base)
+            circle(0.42f, 0.42f, 0.215f, paper)
+            drawArc(
+                color = highlight.copy(alpha = 0.88f),
+                startAngle = 195f,
+                sweepAngle = 65f,
+                useCenter = false,
+                topLeft = fp(0.28f, 0.28f),
+                size = Size(fr(0.28f), fr(0.28f)),
+                style = Stroke(width = fr(0.045f), cap = StrokeCap.Round),
+            )
+            circle(0.51f, 0.33f, 0.025f, accent.copy(alpha = 0.78f))
         }
 
         DarsYarClayIcon.Edit -> {

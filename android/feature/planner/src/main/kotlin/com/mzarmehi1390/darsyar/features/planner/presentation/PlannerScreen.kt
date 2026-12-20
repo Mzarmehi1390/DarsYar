@@ -42,6 +42,7 @@ import androidx.compose.material3.TimeInput
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -75,10 +76,10 @@ import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayTextButton
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayTextField
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarIconButton
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarLoadingPanel
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarHeaderActions
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarMotion
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSectionTitle
-import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSettingsAction
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSnackbarHost
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSubjectResolver
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSubjectVisual
@@ -110,6 +111,11 @@ import kotlinx.coroutines.launch
 fun PlannerScreen(
     viewModel: PlannerViewModel,
     onSettings: (() -> Unit)? = null,
+    onSearch: (() -> Unit)? = null,
+    openTaskId: String? = null,
+    openDateIso: String? = null,
+    onOpenTaskHandled: () -> Unit = {},
+    onOpenDateHandled: () -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
@@ -168,6 +174,24 @@ fun PlannerScreen(
         PlannerOperations.sessionSummariesByDate(state.sessions, weekDates)
     }
 
+    LaunchedEffect(openTaskId, state.isLoading, state.tasks) {
+        val taskId = openTaskId ?: return@LaunchedEffect
+        if (state.isLoading) return@LaunchedEffect
+        val task = state.tasks.firstOrNull { it.id == taskId }
+        if (task != null) {
+            editingTask = task
+            showTaskEditor = true
+        }
+        onOpenTaskHandled()
+    }
+
+    LaunchedEffect(openDateIso) {
+        val date = PlannerCalendar.parseDateKey(openDateIso) ?: return@LaunchedEffect
+        weekStart = PlannerCalendar.startOfWeek(date)
+        selectedDate = date
+        onOpenDateHandled()
+    }
+
     // Like Flutter, the weekly report card lives inline in the planner; the
     // header only carries the settings action.
     Scaffold(
@@ -195,7 +219,11 @@ fun PlannerScreen(
                 title = "برنامه‌ریزی درسی",
                 subtitle = "جلسه‌های مطالعه، وظایف و گزارش هفته",
                 clayIcon = DarsYarClayIcon.Planner,
-                trailing = onSettings?.let { { DarsYarSettingsAction(it) } },
+                trailing = if (onSearch != null || onSettings != null) {
+                    { DarsYarHeaderActions(onSearch = onSearch, onSettings = onSettings) }
+                } else {
+                    null
+                },
             )
             state.errorMessage?.let { message -> PlannerErrorCard(message = message) }
             if (state.isLoading) {

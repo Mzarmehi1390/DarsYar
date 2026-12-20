@@ -395,6 +395,7 @@ fun DarsYarClayTextField(
     enabled: Boolean = true,
     placeholder: String? = null,
     suffix: String? = null,
+    leadingIcon: (@Composable () -> Unit)? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
 ) {
     val placeholderText = placeholder
@@ -419,6 +420,7 @@ fun DarsYarClayTextField(
         label = { Text(label) },
         placeholder = placeholderContent,
         suffix = suffixContent,
+        leadingIcon = leadingIcon,
         keyboardOptions = keyboardOptions,
         colors = OutlinedTextFieldDefaults.colors(
             focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
