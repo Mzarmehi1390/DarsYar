@@ -3,6 +3,7 @@ package com.mzarmehi1390.darsyar.core.datastore
 import android.content.Context
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.test.core.app.ApplicationProvider
+import com.mzarmehi1390.darsyar.core.common.WeeklyStudyGoal
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -132,6 +133,32 @@ class DarsYarPreferencesRepositoryTest {
 
         assertThrows(IllegalArgumentException::class.java) {
             runBlocking { repository.setThemeMode("sepia") }
+        }
+    }
+
+    @Test
+    fun weeklyGoalDefaultsToTenHoursAndPersistsAcrossRepositoryInstances() = runBlocking {
+        val repository = DarsYarPreferencesRepository(context)
+        assertEquals(
+            WeeklyStudyGoal.DEFAULT_MINUTES,
+            repository.preferences.first().weeklyGoalMinutes,
+        )
+
+        repository.setWeeklyGoalMinutes(900)
+
+        val restored = DarsYarPreferencesRepository(context).preferences.first()
+        assertEquals(900, restored.weeklyGoalMinutes)
+    }
+
+    @Test
+    fun weeklyGoalRejectsValuesOutsideItsBounds() {
+        val repository = DarsYarPreferencesRepository(context)
+
+        assertThrows(IllegalArgumentException::class.java) {
+            runBlocking { repository.setWeeklyGoalMinutes(WeeklyStudyGoal.MIN_MINUTES - 1) }
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            runBlocking { repository.setWeeklyGoalMinutes(WeeklyStudyGoal.MAX_MINUTES + 1) }
         }
     }
 

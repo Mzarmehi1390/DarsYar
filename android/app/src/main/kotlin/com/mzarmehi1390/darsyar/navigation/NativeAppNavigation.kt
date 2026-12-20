@@ -22,6 +22,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,6 +40,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.mzarmehi1390.darsyar.data.AppBackupSettingsGateway
+import com.mzarmehi1390.darsyar.core.datastore.DarsYarPreferences
 import com.mzarmehi1390.darsyar.core.datastore.DarsYarPreferencesRepository
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarBackdrop
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarBottomBar
@@ -48,6 +50,7 @@ import com.mzarmehi1390.darsyar.core.designsystem.DarsYarMotion
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
 import com.mzarmehi1390.darsyar.core.designsystem.LocalDarsYarAnimationsEnabled
 import com.mzarmehi1390.darsyar.core.designsystem.LocalDarsYarPageBottomClearance
+import com.mzarmehi1390.darsyar.features.dashboard.domain.DashboardStudyEntry
 import com.mzarmehi1390.darsyar.features.dashboard.presentation.DashboardActionResult
 import com.mzarmehi1390.darsyar.features.dashboard.presentation.DashboardScreen
 import com.mzarmehi1390.darsyar.features.dashboard.presentation.DashboardUiState
@@ -56,6 +59,7 @@ import com.mzarmehi1390.darsyar.features.exams.presentation.ExamsScreen
 import com.mzarmehi1390.darsyar.features.planner.presentation.PlannerScreen
 import com.mzarmehi1390.darsyar.features.planner.presentation.PlannerViewModel
 import com.mzarmehi1390.darsyar.features.settings.presentation.BackupSettingsScreen
+import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
 @Serializable private data object HomeRoute
@@ -187,9 +191,23 @@ fun NativeAppNavigation(
                 composable<HomeRoute> {
                     val plannerViewModel: PlannerViewModel = hiltViewModel()
                     val plannerState by plannerViewModel.uiState.collectAsStateWithLifecycle()
+                    val preferences by preferencesRepository.preferences.collectAsStateWithLifecycle(
+                        initialValue = DarsYarPreferences(),
+                    )
+                    val scope = rememberCoroutineScope()
+                    val studyEntries = remember(plannerState.studyRecords) {
+                        plannerState.studyRecords.map { record ->
+                            DashboardStudyEntry(
+                                dateKey = record.dateKey,
+                                durationSeconds = record.durationSeconds,
+                            )
+                        }
+                    }
                     DashboardScreen(
                         state = DashboardUiState(
                             tasks = plannerState.tasks,
+                            studyEntries = studyEntries,
+                            weeklyGoalMinutes = preferences.weeklyGoalMinutes,
                             isLoading = plannerState.isLoading,
                             errorMessage = plannerState.errorMessage,
                         ),
@@ -203,6 +221,11 @@ fun NativeAppNavigation(
                             plannerViewModel.deleteTask(id) { callback(it.toDashboardActionResult()) }
                         },
                         onSettings = ::navigateToSettings,
+                        onWeeklyGoalChange = { minutes ->
+                            scope.launch {
+                                preferencesRepository.setWeeklyGoalMinutes(minutes)
+                            }
+                        },
                     )
                 }
                 composable<PlannerRoute> {

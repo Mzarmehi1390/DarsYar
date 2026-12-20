@@ -8,9 +8,11 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.preferencesDataStore
+import com.mzarmehi1390.darsyar.core.common.WeeklyStudyGoal
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
@@ -22,6 +24,7 @@ private const val LEGACY_ANIMATIONS_KEY = "flutter.darsyar.animationsEnabled"
 
 private val themeModeKey = stringPreferencesKey("theme_mode")
 private val animationsEnabledKey = booleanPreferencesKey("animations_enabled")
+private val weeklyGoalMinutesKey = intPreferencesKey("weekly_goal_minutes")
 private val legacyAppearanceMigratedKey = booleanPreferencesKey("legacy_appearance_migrated")
 
 internal data class LegacyAppearancePreferences(
@@ -105,6 +108,7 @@ private val Context.darsYarPreferencesDataStore: DataStore<Preferences> by prefe
 data class DarsYarPreferences(
     val themeMode: String = "system",
     val animationsEnabled: Boolean = true,
+    val weeklyGoalMinutes: Int = WeeklyStudyGoal.DEFAULT_MINUTES,
 )
 
 class DarsYarPreferencesRepository(context: Context) {
@@ -118,6 +122,9 @@ class DarsYarPreferencesRepository(context: Context) {
             DarsYarPreferences(
                 themeMode = values[themeModeKey]?.takeIf { it in setOf("light", "dark", "system") } ?: "system",
                 animationsEnabled = values[animationsEnabledKey] ?: true,
+                weeklyGoalMinutes = values[weeklyGoalMinutesKey]
+                    ?.takeIf(WeeklyStudyGoal::isValid)
+                    ?: WeeklyStudyGoal.DEFAULT_MINUTES,
             )
         }
 
@@ -130,6 +137,13 @@ class DarsYarPreferencesRepository(context: Context) {
 
     suspend fun setAnimationsEnabled(enabled: Boolean) {
         store.edit { it[animationsEnabledKey] = enabled }
+    }
+
+    suspend fun setWeeklyGoalMinutes(minutes: Int) {
+        require(WeeklyStudyGoal.isValid(minutes)) {
+            "Weekly goal must be between ${WeeklyStudyGoal.MIN_MINUTES} and ${WeeklyStudyGoal.MAX_MINUTES} minutes."
+        }
+        store.edit { it[weeklyGoalMinutesKey] = minutes }
     }
 
 }
