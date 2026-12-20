@@ -50,6 +50,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mzarmehi1390.darsyar.core.common.JalaliDate
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
+import com.mzarmehi1390.darsyar.core.common.TaskPriority
 import com.mzarmehi1390.darsyar.core.common.TaskReminder
 import com.mzarmehi1390.darsyar.core.common.models.StudyTask
 import java.time.LocalDate
@@ -72,13 +73,23 @@ fun PlannerTaskCard(task: StudyTask, onToggle: () -> Unit, onEdit: () -> Unit, o
         animationSpec = if (animationsEnabled) DarsYarMotion.springSpec() else snap(),
         label = "task-done-progress",
     )
+    val isHighPriority = task.priority == TaskPriority.High && !task.done
+    val baseCardColor = if (isHighPriority) {
+        lerp(scheme.surfaceContainerLow, scheme.errorContainer, 0.30f)
+    } else {
+        scheme.surfaceContainerLow
+    }
     val cardColor by animateColorAsState(
-        targetValue = lerp(scheme.surfaceContainerLow, scheme.primaryContainer, doneProgress * 0.42f),
+        targetValue = lerp(baseCardColor, scheme.primaryContainer, doneProgress * 0.42f),
         animationSpec = if (animationsEnabled) DarsYarMotion.selectionSpec() else snap(),
         label = "task-done-card-color",
     )
     val cardElevation by animateDpAsState(
-        targetValue = if (task.done) 1.dp else DarsYarTokens.clayCardElevation,
+        targetValue = when {
+            task.done -> 1.dp
+            isHighPriority -> DarsYarTokens.clayFloatingElevation
+            else -> DarsYarTokens.clayCardElevation
+        },
         animationSpec = if (animationsEnabled) DarsYarMotion.springSpec() else snap(),
         label = "task-done-elevation",
     )
@@ -212,6 +223,12 @@ fun PlannerTaskCard(task: StudyTask, onToggle: () -> Unit, onEdit: () -> Unit, o
                                 label = "یادآور: ${TaskReminder.label(reminderDaysBefore)}",
                             )
                         }
+                        if (task.priority != TaskPriority.Normal) {
+                            TaskMetaPill(
+                                icon = DarsYarClayIcon.Flag,
+                                label = "اولویت ${task.priority.label}",
+                            )
+                        }
                     }
                 }
             }
@@ -289,6 +306,7 @@ fun TaskEditorDialog(
     var title by remember(task?.id) { mutableStateOf(task?.title.orEmpty()) }
     var subject by remember(task?.id) { mutableStateOf(task?.subject.orEmpty()) }
     var dueDate by remember(task?.id, initialDueDate) { mutableStateOf<String?>(task?.dueDate ?: initialDueDate.toString()) }
+    var priority by remember(task?.id) { mutableStateOf(task?.priority ?: TaskPriority.Normal) }
     var reminderDaysBefore by remember(task?.id) { mutableStateOf(task?.reminderDaysBefore) }
     var reminderError by remember(task?.id) { mutableStateOf<String?>(null) }
     var pendingReminderDays by remember(task?.id) { mutableStateOf<Int?>(null) }
@@ -377,6 +395,59 @@ fun TaskEditorDialog(
                     onValueChange = { subject = it.take(50) },
                     label = "درس (اختیاری)",
                 )
+                DarsYarSurface(
+                    modifier = Modifier.fillMaxWidth(),
+                    cornerRadius = DarsYarTokens.compactCardCornerRadius,
+                    containerColor = scheme.tertiaryContainer.copy(alpha = 0.36f),
+                    depth = DarsYarClayDepth.Recessed,
+                    elevation = 0.dp,
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(DarsYarTokens.compactCardContentPadding),
+                        verticalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(
+                                DarsYarTokens.smallContentSpacing,
+                            ),
+                        ) {
+                            DarsYarClayIcon(
+                                icon = DarsYarClayIcon.Flag,
+                                contentDescription = null,
+                                size = 28.dp,
+                                tint = scheme.primary,
+                                accent = scheme.secondary,
+                            )
+                            Column(Modifier.weight(1f)) {
+                                Text("اولویت کار", style = MaterialTheme.typography.labelLarge)
+                                Text(
+                                    text = "کارهای با اولویت بالا در برنامه‌ریز و داشبورد برجسته‌تر دیده می‌شوند.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = scheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
+                            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
+                        ) {
+                            TaskPriority.entries.forEach { option ->
+                                DarsYarClayChip(
+                                    label = option.label,
+                                    selected = priority == option,
+                                    onClick = { if (!isSaving) priority = option },
+                                    enabled = !isSaving,
+                                    semanticLabel = "اولویت ${option.label}",
+                                )
+                            }
+                        }
+                    }
+                }
                 DarsYarSurface(
                     modifier = Modifier.fillMaxWidth(),
                     cornerRadius = DarsYarTokens.compactCardCornerRadius,
@@ -560,6 +631,7 @@ fun TaskEditorDialog(
                                 done = task?.done ?: false,
                                 dueDate = dueDate,
                                 reminderDaysBefore = reminderDaysBefore.takeIf { dueDate != null },
+                                priority = priority,
                             ),
                         )
                     }

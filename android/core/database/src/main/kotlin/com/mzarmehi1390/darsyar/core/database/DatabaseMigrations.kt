@@ -44,6 +44,13 @@ val MIGRATION_5_6 = object : Migration(5, 6) {
     }
 }
 
+/** Adds a task priority with a normal default for every existing task row. */
+val MIGRATION_6_7 = object : Migration(6, 7) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE study_tasks ADD COLUMN priority TEXT NOT NULL DEFAULT 'normal'")
+    }
+}
+
 /** Stores real study intervals separately from planned study_sessions. */
 val MIGRATION_3_4 = object : Migration(3, 4) {
     override fun migrate(db: SupportSQLiteDatabase) {

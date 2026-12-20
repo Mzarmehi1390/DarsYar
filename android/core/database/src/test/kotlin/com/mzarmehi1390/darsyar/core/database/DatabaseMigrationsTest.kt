@@ -94,7 +94,14 @@ class DatabaseMigrationsTest {
             context,
             DarsYarDatabase::class.java,
             name,
-        ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6).build()
+        ).addMigrations(
+            MIGRATION_1_2,
+            MIGRATION_2_3,
+            MIGRATION_3_4,
+            MIGRATION_4_5,
+            MIGRATION_5_6,
+            MIGRATION_6_7,
+        ).build()
 
         try {
             // Opening through Room runs its real migration path and validates every entity.
@@ -129,6 +136,10 @@ class DatabaseMigrationsTest {
             database.query("SELECT reminderDaysBefore FROM study_tasks WHERE id = 'task-1'").use { cursor ->
                 assertTrue(cursor.moveToFirst())
                 assertTrue(cursor.isNull(0))
+            }
+            database.query("SELECT priority FROM study_tasks WHERE id = 'task-1'").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("normal", cursor.getString(0))
             }
             database.query("SELECT COUNT(*) FROM study_records").use { cursor ->
                 assertTrue(cursor.moveToFirst())
@@ -220,6 +231,43 @@ class DatabaseMigrationsTest {
             assertEquals("", cursor.getString(5))
             assertEquals(1, cursor.getInt(6))
             assertEquals(1, cursor.getInt(7))
+        }
+    }
+
+    @Test
+    fun migration6To7_defaultsExistingTasksToNormalPriorityAndPreservesFields() {
+        val database = openVersionOneDatabase()
+        database.execSQL(
+            """
+            CREATE TABLE study_tasks (
+                id TEXT NOT NULL PRIMARY KEY,
+                title TEXT NOT NULL,
+                subject TEXT NOT NULL,
+                isDone INTEGER NOT NULL,
+                dueDate TEXT,
+                reminderDaysBefore INTEGER DEFAULT NULL
+            )
+            """.trimIndent(),
+        )
+        database.execSQL(
+            """
+            INSERT INTO study_tasks (id, title, subject, isDone, dueDate, reminderDaysBefore)
+            VALUES ('task-1', 'Legacy task', 'Math', 1, '2026-11-28', 2)
+            """.trimIndent(),
+        )
+
+        MIGRATION_6_7.migrate(database)
+
+        database.query(
+            "SELECT title, subject, isDone, dueDate, reminderDaysBefore, priority FROM study_tasks WHERE id = 'task-1'",
+        ).use { cursor ->
+            assertTrue(cursor.moveToFirst())
+            assertEquals("Legacy task", cursor.getString(0))
+            assertEquals("Math", cursor.getString(1))
+            assertEquals(1, cursor.getInt(2))
+            assertEquals("2026-11-28", cursor.getString(3))
+            assertEquals(2, cursor.getInt(4))
+            assertEquals("normal", cursor.getString(5))
         }
     }
 

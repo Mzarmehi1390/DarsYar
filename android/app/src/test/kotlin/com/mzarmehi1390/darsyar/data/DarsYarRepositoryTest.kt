@@ -3,6 +3,7 @@ package com.mzarmehi1390.darsyar.data
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import com.mzarmehi1390.darsyar.core.common.TaskPriority
 import com.mzarmehi1390.darsyar.core.database.DarsYarDatabase
 import com.mzarmehi1390.darsyar.core.database.entity.AppStateEntity
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamResult
@@ -115,6 +116,22 @@ class DarsYarRepositoryTest {
 
         assertTrue(repository.observeTasks().first().isEmpty())
         assertTrue(repository.observeStudySessions().first().isEmpty())
+    }
+
+    @Test
+    fun taskPriority_roundTripsThroughRoomAndPreservesRowPosition() = runBlocking {
+        val first = StudyTask("first", "اول", "عمومی")
+        val second = StudyTask("second", "دوم", "ریاضی", priority = TaskPriority.High)
+        repository.upsertTask(first)
+        repository.upsertTask(second)
+
+        assertEquals(listOf("first", "second"), repository.observeTasks().first().map { it.id })
+        assertEquals(TaskPriority.Normal, repository.observeTasks().first()[0].priority)
+        assertEquals(TaskPriority.High, repository.observeTasks().first()[1].priority)
+
+        repository.upsertTask(second.copy(priority = TaskPriority.Low))
+        assertEquals(listOf("first", "second"), repository.observeTasks().first().map { it.id })
+        assertEquals(TaskPriority.Low, repository.observeTasks().first()[1].priority)
     }
 
     @Test

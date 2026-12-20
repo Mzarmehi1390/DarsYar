@@ -1,5 +1,6 @@
 package com.mzarmehi1390.darsyar.features.planner.domain
 
+import com.mzarmehi1390.darsyar.core.common.TaskPriority
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTask
 
 enum class TaskStatusFilter { ALL, ACTIVE, COMPLETED, OVERDUE }
@@ -49,6 +50,7 @@ object TaskOperations {
         existingId: String?,
         createId: () -> String,
         reminderDaysBefore: Int? = null,
+        priority: TaskPriority? = null,
     ): List<StudyTask> {
         val normalizedSubject = subject.ifEmpty { "عمومی" }
         val current = tasks.toList()
@@ -60,6 +62,7 @@ object TaskOperations {
                 done = false,
                 dueDate = dueDate,
                 reminderDaysBefore = reminderDaysBefore,
+                priority = priority ?: TaskPriority.default,
             )
         }
         val index = current.indexOfFirst { it.id == existingId }
@@ -70,6 +73,7 @@ object TaskOperations {
                 subject = normalizedSubject,
                 dueDate = dueDate,
                 reminderDaysBefore = reminderDaysBefore,
+                priority = priority ?: updated[index].priority,
             )
         }
     }

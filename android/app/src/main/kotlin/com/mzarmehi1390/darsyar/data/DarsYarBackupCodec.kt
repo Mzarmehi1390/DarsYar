@@ -1,6 +1,7 @@
 package com.mzarmehi1390.darsyar.data
 
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamResult
+import com.mzarmehi1390.darsyar.core.common.TaskPriority
 import com.mzarmehi1390.darsyar.core.common.TaskReminder
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamSheet
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudySession
@@ -62,6 +63,9 @@ internal object DarsYarBackupCodec {
                         val reminderDaysBefore = task.reminderDaysBefore
                         if (reminderDaysBefore != null) {
                             put("reminderDaysBefore", JsonPrimitive(reminderDaysBefore))
+                        }
+                        if (task.priority != TaskPriority.Normal) {
+                            put("priority", JsonPrimitive(task.priority.storageValue))
                         }
                     })
                 }
@@ -166,6 +170,9 @@ internal object DarsYarBackupCodec {
                 }
                 if (dueDate == null) invalid("tasks[$index].reminderDaysBefore")
             }
+            val priority = item.optionalString("priority", "tasks[$index]")?.let { raw ->
+                TaskPriority.parseOrNull(raw) ?: invalid("tasks[$index].priority")
+            } ?: TaskPriority.default
             StudyTask(
                 id = item.requiredString("id", "tasks[$index]"),
                 title = item.requiredString("title", "tasks[$index]"),
@@ -173,6 +180,7 @@ internal object DarsYarBackupCodec {
                 done = item.optionalBoolean("done", "tasks[$index]") ?: false,
                 dueDate = dueDate,
                 reminderDaysBefore = reminderDaysBefore,
+                priority = priority,
             )
         }
         validateUniqueIds(tasks.map { it.id }, "tasks")

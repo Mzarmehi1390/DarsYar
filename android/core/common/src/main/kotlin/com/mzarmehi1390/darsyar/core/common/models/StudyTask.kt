@@ -1,5 +1,7 @@
 package com.mzarmehi1390.darsyar.core.common.models
 
+import com.mzarmehi1390.darsyar.core.common.TaskPriority
+
 /** Immutable study task contract shared across application features. */
 data class StudyTask(
     val id: String,
@@ -10,4 +12,5 @@ data class StudyTask(
     val dueDate: String? = null,
     /** Days before [dueDate] to remind the learner, null when reminders are off. */
     val reminderDaysBefore: Int? = null,
+    val priority: TaskPriority = TaskPriority.Normal,
 )

@@ -1,5 +1,6 @@
 package com.mzarmehi1390.darsyar.features.planner.presentation
 
+import com.mzarmehi1390.darsyar.core.common.TaskPriority
 import com.mzarmehi1390.darsyar.features.planner.domain.PlannerRepository
 import com.mzarmehi1390.darsyar.features.planner.domain.PlannerDayCopyPlan
 import com.mzarmehi1390.darsyar.features.planner.domain.PlannerDayCopyResult
@@ -214,6 +215,30 @@ class PlannerViewModelTest {
         assertEquals(PlannerActionResult.Success, result)
         assertEquals("مرور فصل", repository.tasks.value.single().title)
         assertEquals("عمومی", repository.tasks.value.single().subject)
+    }
+
+    @Test
+    fun saveTask_persistsPriorityWithoutChangingReminderValidation() = runTest(mainDispatcher) {
+        val repository = FakePlannerRepository()
+        val viewModel = PlannerViewModel(repository)
+        var result: PlannerActionResult? = null
+
+        viewModel.saveTask(
+            StudyTask(
+                id = "task-priority",
+                title = "تمرین اولویت‌دار",
+                subject = "ریاضی",
+                dueDate = "2026-11-24",
+                reminderDaysBefore = 1,
+                priority = TaskPriority.High,
+            ),
+        ) { result = it }
+        advanceUntilIdle()
+
+        assertEquals(PlannerActionResult.Success, result)
+        val saved = repository.tasks.value.single()
+        assertEquals(TaskPriority.High, saved.priority)
+        assertEquals(1, saved.reminderDaysBefore)
     }
 
     @Test

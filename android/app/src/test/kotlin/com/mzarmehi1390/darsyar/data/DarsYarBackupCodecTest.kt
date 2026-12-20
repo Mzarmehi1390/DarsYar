@@ -1,5 +1,6 @@
 package com.mzarmehi1390.darsyar.data
 
+import com.mzarmehi1390.darsyar.core.common.TaskPriority
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamResult
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamSheet
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudySession
@@ -192,6 +193,34 @@ class DarsYarBackupCodecTest {
         )
         assertThrows(BackupFormatException::class.java) {
             DarsYarBackupCodec.decode(reminderWithoutDueDate)
+        }
+    }
+
+    @Test
+    fun taskPriorityRoundTripsAndLegacyBackupsDefaultToNormal() {
+        val legacy = validBackup().replace(
+            """"tasks": []""",
+            """"tasks": [{"id":"legacy-task","title":"Task"}]""",
+        )
+        val legacyTask = DarsYarBackupCodec.decode(legacy).tasks.single()
+        assertEquals(TaskPriority.Normal, legacyTask.priority)
+
+        val withPriority = validBackup().replace(
+            """"tasks": []""",
+            """"tasks": [{"id":"high-task","title":"Task","priority":"high"},{"id":"low-task","title":"Task 2","priority":"low"}]""",
+        )
+        val decoded = DarsYarBackupCodec.decode(withPriority)
+        assertEquals(listOf(TaskPriority.High, TaskPriority.Low), decoded.tasks.map { it.priority })
+
+        val encoded = DarsYarBackupCodec.encode(decoded, "2026-11-24T12:00:00Z")
+        assertEquals(decoded, DarsYarBackupCodec.decode(encoded))
+
+        val invalidPriority = validBackup().replace(
+            """"tasks": []""",
+            """"tasks": [{"id":"bad","title":"Task","priority":"urgent"}]""",
+        )
+        assertThrows(BackupFormatException::class.java) {
+            DarsYarBackupCodec.decode(invalidPriority)
         }
     }
 

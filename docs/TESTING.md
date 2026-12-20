@@ -7,7 +7,7 @@
 ### Pure Kotlin unit tests
 - Exam scoring (initial suite added in `feature/exams/src/test/.../AnswerScoringTest.kt`): unkeyed denominator, one-third negative marking, no-key result, invalid answer filtering and lower-bound clamping.
 - Planner calendar/scheduling (initial suite added in `feature/planner/src/test/.../PlannerCalendarTest.kt`): Saturday week boundary, Dart weekday mapping, legacy session migration, date-aware overlap and next-week copy semantics.
-- Task operations (initial suite added in `feature/planner/src/test/.../TaskOperationsTest.kt`): default subject, incomplete new tasks, completion preservation on edit, and unknown-ID no-op.
+- Task operations (initial suite added in `feature/planner/src/test/.../TaskOperationsTest.kt`): default subject, incomplete new tasks, completion preservation on edit, priority defaults and preservation, and unknown-ID no-op.
 - Remaining domain tests: keyed/unkeyed questions, unanswered questions, negative marking, clamping, no-key result.
 - Exam sheet operations (`ExamSheetOperationsTest.kt`): creation bounds, rename preservation, resize cleanup, answer/review-mark transitions including clearing a selected option, invalid answer rejection and answer-key filtering.
 - Clay subject resolver (`DarsYarSubjectResolverTest.kt`): every existing subject maps to its own subject glyph and color, specific subjects beat general buckets, Latin/Arabic spelling variants normalize, and arbitrary or blank subjects fall back clearly to general study.
@@ -27,14 +27,14 @@
 - Planner calendar: Saturday-Friday boundaries, weekday compatibility, date-only normalization and leap dates.
 - Session overlap: adjacent sessions, same-day overlap, different dates, legacy weekday fallback.
 - Week/day copy: new IDs, due-date offsets, completion reset and conflict policy.
-- Backup codec: v1 valid payloads, malformed JSON, duplicate IDs, invalid ranges and stale active ID.
+- Backup codec: v1 valid payloads, malformed JSON, duplicate IDs, invalid ranges, stale active ID and legacy task priority defaulting to normal.
 
 ### Room and repository tests
 - Entity/mapper round trips.
 - DAO ordering and filtering.
 - Transaction rollback for multi-table exam updates and backup restore.
 - Deletion of a sheet and its ID-linked plus legacy name-linked results.
-- Schema migration tests using exported Room schema JSON.
+- Schema migration tests using exported Room schema JSON, including normal priority defaults for older tasks.
 - Legacy Flutter import idempotence and mixed/corrupt-key behavior.
 
 ### DataStore tests

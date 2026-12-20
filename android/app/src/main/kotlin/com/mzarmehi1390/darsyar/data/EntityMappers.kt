@@ -1,5 +1,6 @@
 package com.mzarmehi1390.darsyar.data
 
+import com.mzarmehi1390.darsyar.core.common.TaskPriority
 import com.mzarmehi1390.darsyar.core.database.entity.ExamResultEntity
 import com.mzarmehi1390.darsyar.core.database.entity.ExamSheetEntity
 import com.mzarmehi1390.darsyar.core.database.entity.StudyRecordEntity
@@ -20,6 +21,7 @@ internal fun StudyTask.toEntity() = StudyTaskEntity(
     isDone = done,
     dueDate = dueDate,
     reminderDaysBefore = reminderDaysBefore,
+    priority = priority.storageValue,
 )
 
 internal fun StudyTaskEntity.toDomain() = StudyTask(
@@ -29,6 +31,7 @@ internal fun StudyTaskEntity.toDomain() = StudyTask(
     done = isDone,
     dueDate = dueDate,
     reminderDaysBefore = reminderDaysBefore,
+    priority = TaskPriority.fromStorage(priority),
 )
 
 internal fun StudySession.toEntity() = StudySessionEntity(

@@ -1,5 +1,6 @@
 package com.mzarmehi1390.darsyar.features.planner.domain
 
+import com.mzarmehi1390.darsyar.core.common.TaskPriority
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTask
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -40,6 +41,40 @@ class TaskOperationsTest {
         assertEquals("Science", updated.subject)
         assertTrue(updated.done)
         assertEquals(null, updated.dueDate)
+    }
+
+    @Test
+    fun creatingAndEditingTasksKeepPriorityWhilePreservingExistingWhenOmitted() {
+        val created = TaskOperations.upsert(
+            tasks = emptyList(),
+            title = "تمرین",
+            subject = "ریاضی",
+            dueDate = null,
+            existingId = null,
+            createId = { "new-task" },
+            priority = TaskPriority.High,
+        ).single()
+        assertEquals(TaskPriority.High, created.priority)
+
+        val defaultCreated = TaskOperations.upsert(
+            tasks = emptyList(),
+            title = "مرور",
+            subject = "",
+            dueDate = null,
+            existingId = null,
+            createId = { "default-task" },
+        ).single()
+        assertEquals(TaskPriority.Normal, defaultCreated.priority)
+
+        val edited = TaskOperations.upsert(
+            tasks = listOf(created),
+            title = "ویرایش",
+            subject = "ریاضی",
+            dueDate = "2026-11-25",
+            existingId = created.id,
+            createId = { error("ID generator must not be called for an edit") },
+        ).single()
+        assertEquals(TaskPriority.High, edited.priority)
     }
 
     @Test

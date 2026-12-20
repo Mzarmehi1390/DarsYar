@@ -14,4 +14,6 @@ data class StudyTaskEntity(
     val dueDate: String?,
     @ColumnInfo(defaultValue = "NULL")
     val reminderDaysBefore: Int? = null,
+    @ColumnInfo(defaultValue = "'normal'")
+    val priority: String = "normal",
 )
