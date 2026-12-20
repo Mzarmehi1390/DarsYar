@@ -163,8 +163,8 @@ class StudyInsightsEngineTest {
         assertEquals(0.5f, insights.weeklyGoalProgress, 0.001f)
         assertEquals(50, insights.weeklyGoalPercent)
         assertEquals(2, insights.weeks.size)
-        assertEquals(0.3f, insights.weeks[0].barFraction, 0.001f)
-        assertEquals(1f, insights.weeks[1].barFraction, 0.001f)
+        assertEquals(1f, insights.weeks[0].barFraction, 0.001f)
+        assertEquals(0.3f, insights.weeks[1].barFraction, 0.001f)
     }
 
     @Test
