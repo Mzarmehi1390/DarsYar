@@ -46,22 +46,29 @@ object StudyReminderScheduler {
     fun areNotificationsEnabled(context: Context): Boolean {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
             ?: return false
-        return Build.VERSION.SDK_INT < Build.VERSION_CODES.N || manager.areNotificationsEnabled()
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            manager.areNotificationsEnabled()
+        } else {
+            true
+        }
     }
 
     fun ensureNotificationChannel(context: Context) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
-            ?: return
-        if (manager.getNotificationChannel(CHANNEL_ID) != null) return
-        val channel = NotificationChannel(
-            CHANNEL_ID,
-            "یادآور مطالعه",
-            NotificationManager.IMPORTANCE_DEFAULT,
-        ).apply {
-            description = "یادآوری روزانهٔ مطالعه در درس‌یار"
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val manager =
+                context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+                    ?: return
+            if (manager.getNotificationChannel(CHANNEL_ID) == null) {
+                val channel = NotificationChannel(
+                    CHANNEL_ID,
+                    "یادآور مطالعه",
+                    NotificationManager.IMPORTANCE_DEFAULT,
+                ).apply {
+                    description = "یادآوری روزانهٔ مطالعه در درس‌یار"
+                }
+                manager.createNotificationChannel(channel)
+            }
         }
-        manager.createNotificationChannel(channel)
     }
 
     fun schedule(context: Context, minuteOfDay: Int) {
@@ -73,8 +80,11 @@ object StudyReminderScheduler {
             nowMillis = System.currentTimeMillis(),
             timeZone = TimeZone.getDefault(),
         )
-        val canUseExact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+        val canUseExact = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             alarmManager.canScheduleExactAlarms()
+        } else {
+            true
+        }
         try {
             if (canUseExact) {
                 alarmManager.setExactAndAllowWhileIdle(

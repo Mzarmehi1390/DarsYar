@@ -127,10 +127,11 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun consumeOpenPlannerIntent(intent: Intent?): Boolean {
-        if (intent?.getBooleanExtra(StudyReminderScheduler.EXTRA_OPEN_PLANNER, false) != true) {
+        val target = intent ?: return false
+        if (!target.getBooleanExtra(StudyReminderScheduler.EXTRA_OPEN_PLANNER, false)) {
             return false
         }
-        intent.removeExtra(StudyReminderScheduler.EXTRA_OPEN_PLANNER)
+        target.removeExtra(StudyReminderScheduler.EXTRA_OPEN_PLANNER)
         return true
     }
 
