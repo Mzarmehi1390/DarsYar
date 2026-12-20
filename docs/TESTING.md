@@ -1,6 +1,6 @@
 # Native Android Testing Strategy
 
-> وضعیت مشاهده‌شده در شاخهٔ `feat/native-android-rebuild`: ۳۶ فایل تست Kotlin واحد در ماژول‌های app/core/feature، چهار تست Compose UI در ماژول `:app` و دو سناریوی Macrobenchmark وجود دارد. پوشش domain و persistence از پوشش کامل تعاملات صفحه‌ای بیشتر است.
+> وضعیت مشاهده‌شده در شاخهٔ `feat/native-android-rebuild`: ۳۷ فایل تست Kotlin واحد در ماژول‌های app/core/feature، چهار تست Compose UI در ماژول `:app` و دو سناریوی Macrobenchmark وجود دارد. پوشش domain و persistence از پوشش کامل تعاملات صفحه‌ای بیشتر است.
 
 ## Test layers
 
@@ -11,6 +11,7 @@
 - Remaining domain tests: keyed/unkeyed questions, unanswered questions, negative marking, clamping, no-key result.
 - Exam sheet operations (`ExamSheetOperationsTest.kt`): creation bounds, rename preservation, resize cleanup, answer/review-mark transitions including clearing a selected option, invalid answer rejection and answer-key filtering.
 - Clay subject resolver (`DarsYarSubjectResolverTest.kt`): every existing subject maps to its own subject glyph and color, specific subjects beat general buckets, Latin/Arabic spelling variants normalize, and arbitrary or blank subjects fall back clearly to general study.
+- Clay motion primitives (`DarsYarMotionTest.kt`): press, content, selection and enter springs keep their tuned damping/stiffness, selection and content springs stay non-bouncy, and the shared transition fade stays a short tween.
 - Exam-taking operations (`ExamTakingOperationsTest.kt`): bounded question navigation, start/reset behavior, injected-clock deadline calculation, pause/resume, expiry transition and duplicate finish/save guards.
 - Exam-result operations (`ExamResultOperationsTest.kt`): result snapshots, score recalculation after answer-key edits, null percentage for an empty key, synchronization of ID-linked and legacy name-linked results, and result-name updates.
 - Remaining timer coverage: zero-duration behavior, persisted process-recreation contract and clock-change behavior.

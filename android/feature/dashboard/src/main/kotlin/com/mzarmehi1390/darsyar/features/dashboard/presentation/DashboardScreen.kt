@@ -46,6 +46,8 @@ import com.mzarmehi1390.darsyar.core.designsystem.DarsYarAlertDialog
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayDepth
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayIcon
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayProgress
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarMotion
+import com.mzarmehi1390.darsyar.core.designsystem.LocalDarsYarAnimationsEnabled
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayTextButton
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSectionTitle
@@ -450,6 +452,16 @@ private fun HeroProgressSummary(
     progressPercent: Int,
 ) {
     val scheme = MaterialTheme.colorScheme
+    val animationsEnabled = LocalDarsYarAnimationsEnabled.current
+    val animatedPercent by androidx.compose.animation.core.animateIntAsState(
+        targetValue = progressPercent,
+        animationSpec = if (animationsEnabled) {
+            DarsYarMotion.springSpec()
+        } else {
+            androidx.compose.animation.core.snap()
+        },
+        label = "dashboard-percent",
+    )
     Column(verticalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -477,7 +489,7 @@ private fun HeroProgressSummary(
                     .padding(horizontal = 10.dp, vertical = 5.dp),
             ) {
                 Text(
-                    text = "${PersianDigits.format(progressPercent)}٪",
+                    text = "${PersianDigits.format(animatedPercent)}٪",
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.ExtraBold,
                     color = scheme.primary,
@@ -544,6 +556,7 @@ private fun DashboardQuickAction(
         containerColor = containerColor,
         depth = DarsYarClayDepth.Raised,
         elevation = DarsYarTokens.clayCardElevation,
+        interactionSource = interactionSource,
     ) {
         if (compact) {
             Row(

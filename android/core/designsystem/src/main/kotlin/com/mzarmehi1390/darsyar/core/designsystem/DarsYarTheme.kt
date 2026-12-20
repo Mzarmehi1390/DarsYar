@@ -233,9 +233,11 @@ val LocalDarsYarAnimationsEnabled = compositionLocalOf { true }
 
 /**
  * The one motion system every screen shares: soft, weighty springs that feel
- * like pressing real clay, a slightly livelier press spring, and a short fade
- * for content changes. All effects animate only alpha, scale or offset — no
- * blur, shadow or layout thrash — so they stay cheap on slow devices.
+ * like pressing real clay, a slightly livelier press spring, a settled selection
+ * spring, a dimensional enter spring and one short fade for content changes.
+ * All effects animate only alpha, scale or offset — no blur, shader or
+ * continuously moving decoration — so they stay cheap on slow devices and settle
+ * immediately with Android's zero animator-duration scale.
  */
 object DarsYarMotion {
     fun <T> springSpec(): SpringSpec<T> =
@@ -243,6 +245,12 @@ object DarsYarMotion {
 
     fun <T> pressSpec(): SpringSpec<T> =
         spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMedium)
+
+    fun <T> selectionSpec(): SpringSpec<T> =
+        spring(dampingRatio = 0.80f, stiffness = Spring.StiffnessMediumLow)
+
+    fun <T> enterSpec(): SpringSpec<T> =
+        spring(dampingRatio = 0.76f, stiffness = Spring.StiffnessMediumLow)
 
     fun <T> fadeSpec(): TweenSpec<T> = tween(160, easing = FastOutSlowInEasing)
 }

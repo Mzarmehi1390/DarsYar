@@ -1,5 +1,9 @@
 package com.mzarmehi1390.darsyar.core.designsystem
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -27,6 +31,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -51,16 +57,39 @@ fun PlannerTaskCard(task: StudyTask, onToggle: () -> Unit, onEdit: () -> Unit, o
     val scheme = MaterialTheme.colorScheme
     val checkInteraction = remember { MutableInteractionSource() }
     val subjectArt = DarsYarSubjectResolver.resolve(task.subject)
+    val animationsEnabled = LocalDarsYarAnimationsEnabled.current
+    val doneProgress by animateFloatAsState(
+        targetValue = if (task.done) 1f else 0f,
+        animationSpec = if (animationsEnabled) DarsYarMotion.springSpec() else snap(),
+        label = "task-done-progress",
+    )
+    val cardColor by animateColorAsState(
+        targetValue = lerp(scheme.surfaceContainerLow, scheme.primaryContainer, doneProgress * 0.42f),
+        animationSpec = if (animationsEnabled) DarsYarMotion.selectionSpec() else snap(),
+        label = "task-done-card-color",
+    )
+    val cardElevation by animateDpAsState(
+        targetValue = if (task.done) 1.dp else DarsYarTokens.clayCardElevation,
+        animationSpec = if (animationsEnabled) DarsYarMotion.springSpec() else snap(),
+        label = "task-done-elevation",
+    )
+    val checkColor by animateColorAsState(
+        targetValue = if (task.done) scheme.primaryContainer else scheme.surfaceContainerHigh,
+        animationSpec = if (animationsEnabled) DarsYarMotion.selectionSpec() else snap(),
+        label = "task-check-color",
+    )
+    val titleColor by animateColorAsState(
+        targetValue = if (task.done) scheme.onSurfaceVariant else scheme.onSurface,
+        animationSpec = if (animationsEnabled) DarsYarMotion.selectionSpec() else snap(),
+        label = "task-title-color",
+    )
     DarsYarSurface(
         modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
         cornerRadius = DarsYarTokens.compactCardCornerRadius,
-        containerColor = if (task.done) {
-            scheme.primaryContainer.copy(alpha = 0.42f)
-        } else {
-            scheme.surfaceContainerLow
-        },
-        depth = if (task.done) DarsYarClayDepth.Flat else DarsYarClayDepth.Raised,
-        elevation = if (task.done) 1.dp else DarsYarTokens.clayCardElevation,
+        containerColor = cardColor,
+        depth = DarsYarClayDepth.Raised,
+        elevation = cardElevation,
+        relief = 1f - 0.55f * doneProgress,
     ) {
         Column(
             modifier = Modifier
@@ -79,13 +108,11 @@ fun PlannerTaskCard(task: StudyTask, onToggle: () -> Unit, onEdit: () -> Unit, o
                         .darsYarPressFeedback(checkInteraction, pressedScale = 0.92f)
                         .darsYarClaySurface(
                             shape = RoundedCornerShape(24.dp),
-                            containerColor = if (task.done) {
-                                scheme.primaryContainer
-                            } else {
-                                scheme.surfaceContainerHigh
-                            },
+                            containerColor = checkColor,
                             depth = if (task.done) DarsYarClayDepth.Raised else DarsYarClayDepth.Recessed,
                             elevation = if (task.done) 2.dp else 0.dp,
+                            interactionSource = checkInteraction,
+                            relief = 0.62f + 0.38f * doneProgress,
                         )
                         .clickable(
                             interactionSource = checkInteraction,
@@ -102,7 +129,15 @@ fun PlannerTaskCard(task: StudyTask, onToggle: () -> Unit, onEdit: () -> Unit, o
                         },
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (task.done) {
+                    Box(
+                        modifier = Modifier.graphicsLayer {
+                            alpha = doneProgress
+                            val scale = 0.55f + 0.45f * doneProgress
+                            scaleX = scale
+                            scaleY = scale
+                        },
+                        contentAlignment = Alignment.Center,
+                    ) {
                         DarsYarClayIcon(
                             icon = DarsYarClayIcon.Check,
                             contentDescription = null,
@@ -110,7 +145,16 @@ fun PlannerTaskCard(task: StudyTask, onToggle: () -> Unit, onEdit: () -> Unit, o
                             tint = scheme.primary,
                             accent = scheme.secondary,
                         )
-                    } else {
+                    }
+                    Box(
+                        modifier = Modifier.graphicsLayer {
+                            alpha = (1f - doneProgress).coerceIn(0f, 1f)
+                            val scale = 1f - 0.3f * doneProgress
+                            scaleX = scale
+                            scaleY = scale
+                        },
+                        contentAlignment = Alignment.Center,
+                    ) {
                         Box(
                             modifier = Modifier
                                 .size(20.dp)
@@ -138,7 +182,7 @@ fun PlannerTaskCard(task: StudyTask, onToggle: () -> Unit, onEdit: () -> Unit, o
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         textDecoration = if (task.done) TextDecoration.LineThrough else null,
-                        color = if (task.done) scheme.onSurfaceVariant else scheme.onSurface,
+                        color = titleColor,
                     )
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),

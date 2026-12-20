@@ -4,6 +4,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -20,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -59,16 +61,16 @@ fun DarsYarSegmentedControl(
     val indicatorShape = RoundedCornerShape(DarsYarTokens.segmentedControlIndicatorRadius)
     val inset = DarsYarTokens.segmentedControlInset
     val activeIndex = selectedIndex.coerceIn(0, labels.lastIndex)
+    val interactionSources = remember(labels.size) {
+        List(labels.size) { MutableInteractionSource() }
+    }
 
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val segmentWidth = (maxWidth - inset * 2) / labels.size
         val indicatorOffset by animateDpAsState(
             targetValue = segmentWidth * activeIndex,
             animationSpec = if (animationsEnabled) {
-                spring(
-                    dampingRatio = Spring.DampingRatioNoBouncy,
-                    stiffness = Spring.StiffnessMediumLow,
-                )
+                DarsYarMotion.selectionSpec()
             } else {
                 snap()
             },
@@ -100,6 +102,7 @@ fun DarsYarSegmentedControl(
                 Row(Modifier.fillMaxSize()) {
                     labels.forEachIndexed { index, label ->
                         val selected = index == activeIndex
+                        val interactionSource = interactionSources[index]
                         Box(
                             modifier = Modifier
                                 .weight(1f)
@@ -114,8 +117,11 @@ fun DarsYarSegmentedControl(
                                 .semantics {
                                     contentDescription = semanticLabels.getOrElse(index) { label }
                                 }
+                                .darsYarPressFeedback(interactionSource, pressedScale = 0.96f)
                                 .selectable(
                                     selected = selected,
+                                    interactionSource = interactionSource,
+                                    indication = null,
                                     role = Role.Tab,
                                     onClick = { onSelect(index) },
                                 )

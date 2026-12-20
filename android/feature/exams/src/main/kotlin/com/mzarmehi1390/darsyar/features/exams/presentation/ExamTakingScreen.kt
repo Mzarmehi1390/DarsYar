@@ -27,8 +27,6 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -55,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarAlertDialog
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayChip
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayIcon
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayIconWell
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarIconButton
@@ -463,26 +462,12 @@ private fun QuestionWorkspace(
                         (0..3).forEach { option ->
                             // Flutter's DarsYarGlassChoiceChip takes the review
                             // marker palette when selected, not the primary tint.
-                            FilterChip(
+                            DarsYarClayChip(
+                                label = "گزینه ${PersianDigits.format(option + 1)}",
                                 selected = selectedAnswer == option,
                                 onClick = { onAnswerSelected(option) },
-                                label = {
-                                    Text(
-                                        "گزینه ${PersianDigits.format(option + 1)}",
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.Bold,
-                                    )
-                                },
                                 enabled = !isSavingResult,
-                                colors = FilterChipDefaults.filterChipColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.48f),
-                                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    selectedContainerColor = markerBackground,
-                                    selectedLabelColor = markerText,
-                                ),
-                                modifier = Modifier.semantics {
-                                    contentDescription = "سؤال ${PersianDigits.format(currentQuestion)}، گزینه ${PersianDigits.format(option + 1)}${if (selectedAnswer == option) "، انتخاب‌شده؛ برای برداشتن دوباره بزن" else ""}"
-                                },
+                                semanticLabel = "سؤال ${PersianDigits.format(currentQuestion)}، گزینه ${PersianDigits.format(option + 1)}${if (selectedAnswer == option) "، انتخاب‌شده؛ برای برداشتن دوباره بزن" else ""}",
                             )
                         }
                     }

@@ -4,6 +4,7 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
@@ -24,8 +25,11 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,9 +43,12 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -109,6 +116,8 @@ fun Modifier.darsYarClaySurface(
         DarsYarClayDepth.Raised -> DarsYarTokens.clayCardElevation
         else -> 0.dp
     },
+    interactionSource: InteractionSource? = null,
+    relief: Float = 1f,
 ): Modifier {
     val scheme = MaterialTheme.colorScheme
     val dark = isDarkClayPalette()
@@ -118,29 +127,42 @@ fun Modifier.darsYarClaySurface(
     val shadowColor = if (dark) DarsYarTokens.clayShadowDark else DarsYarTokens.clayShadowLight
     val rimColor = borderColor ?: scheme.outlineVariant
     val layoutDirection = LocalLayoutDirection.current
+    val animationsEnabled = LocalDarsYarAnimationsEnabled.current
+    val fallbackSource = remember { MutableInteractionSource() }
+    val pressSource = interactionSource ?: fallbackSource
+    val pressed by pressSource.collectIsPressedAsState()
+    val pressProgress by animateFloatAsState(
+        targetValue = if (pressed) 1f else 0f,
+        animationSpec = if (animationsEnabled) DarsYarMotion.pressSpec() else snap(),
+        label = "clay-surface-press",
+    )
+    val press = pressProgress.coerceIn(0f, 1f)
+    val reliefValue = relief.coerceIn(0f, 1f)
 
-    val highlightAlpha = when (depth) {
+    val baseHighlightAlpha = when (depth) {
         DarsYarClayDepth.Floating -> 0.58f
         DarsYarClayDepth.Raised -> 0.44f
         DarsYarClayDepth.Flat -> 0.24f
         DarsYarClayDepth.Pressed -> 0.18f
         DarsYarClayDepth.Recessed -> 0.22f
     }
-    val shadeAlpha = when (depth) {
+    val baseShadeAlpha = when (depth) {
         DarsYarClayDepth.Floating -> 0.32f
         DarsYarClayDepth.Raised -> 0.24f
         DarsYarClayDepth.Flat -> 0.14f
         DarsYarClayDepth.Pressed -> 0.30f
         DarsYarClayDepth.Recessed -> 0.30f
     }
+    val highlightAlpha = baseHighlightAlpha * reliefValue * (1f - 0.42f * press)
+    val shadeAlpha = (baseShadeAlpha * reliefValue * (1f + 0.12f * press)).coerceAtMost(0.5f)
     val shadowAlpha = when (depth) {
         DarsYarClayDepth.Floating -> 0.34f
         DarsYarClayDepth.Raised -> 0.18f
         else -> 0f
-    }
+    } * reliefValue * (1f - 0.55f * press)
     val shadowElevation = when (depth) {
         DarsYarClayDepth.Recessed, DarsYarClayDepth.Pressed -> 0.dp
-        else -> elevation
+        else -> elevation * reliefValue * (1f - 0.60f * press)
     }
 
     return this
@@ -168,6 +190,7 @@ fun Modifier.darsYarClaySurface(
                 depth = depth,
                 highlightAlpha = highlightAlpha,
                 shadeAlpha = shadeAlpha,
+                relief = reliefValue,
                 layoutDirection = layoutDirection,
             ),
         )
@@ -184,6 +207,7 @@ private fun Modifier.darsYarClayDraw(
     depth: DarsYarClayDepth,
     highlightAlpha: Float,
     shadeAlpha: Float,
+    relief: Float,
     layoutDirection: LayoutDirection,
 ): Modifier {
     val recessed = depth == DarsYarClayDepth.Recessed || depth == DarsYarClayDepth.Pressed
@@ -207,12 +231,15 @@ private fun Modifier.darsYarClayDraw(
             start = if (recessed) lightEnd else lightStart,
             end = if (recessed) lightStart else lightEnd,
         )
+        val rimHighlightAlpha = (if (recessed) 0.22f else 0.72f) * relief
+        val rimColorAlpha = (if (recessed) 0.62f else 0.48f) * relief
+        val rimShadeAlpha = (if (recessed) 0.64f else 0.42f) * relief
         val rimBrush = Brush.linearGradient(
             colorStops = arrayOf(
-                0f to highlight.copy(alpha = if (recessed) 0.22f else 0.72f),
+                0f to highlight.copy(alpha = rimHighlightAlpha),
                 0.35f to Color.Transparent,
-                0.68f to rimColor.copy(alpha = if (recessed) 0.62f else 0.48f),
-                1f to shade.copy(alpha = if (recessed) 0.64f else 0.42f),
+                0.68f to rimColor.copy(alpha = rimColorAlpha),
+                1f to shade.copy(alpha = rimShadeAlpha),
             ),
             start = if (recessed) lightEnd else lightStart,
             end = if (recessed) lightStart else lightEnd,
@@ -223,6 +250,33 @@ private fun Modifier.darsYarClayDraw(
             drawPath(path = path, brush = lightBrush)
             drawPath(path = path, brush = rimBrush, style = Stroke(width = rimWidth))
         }
+    }
+}
+
+/**
+ * Dimensional entrance for dialogs, sheets and floating feedback: the slab rises
+ * a few dp, settles from a slightly smaller scale and fades in on one short
+ * spring. Reduced motion starts settled so the frame appears in its final place.
+ */
+@Composable
+fun Modifier.darsYarEnterMotion(
+    fromOffsetY: Dp = 18.dp,
+    fromScale: Float = 0.94f,
+): Modifier {
+    val animationsEnabled = LocalDarsYarAnimationsEnabled.current
+    var entered by remember { mutableStateOf(!animationsEnabled) }
+    LaunchedEffect(animationsEnabled) { entered = true }
+    val progress by animateFloatAsState(
+        targetValue = if (entered) 1f else 0f,
+        animationSpec = if (animationsEnabled) DarsYarMotion.enterSpec() else snap(),
+        label = "clay-enter-motion",
+    )
+    return graphicsLayer {
+        alpha = progress
+        val scale = fromScale + (1f - fromScale) * progress
+        scaleX = scale
+        scaleY = scale
+        translationY = fromOffsetY.toPx() * (1f - progress)
     }
 }
 
@@ -306,6 +360,7 @@ fun DarsYarClayTextButton(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = if (enabled) 1f else 0.6f),
                 depth = DarsYarClayDepth.Raised,
                 elevation = DarsYarTokens.clayControlElevation,
+                interactionSource = interactionSource,
             )
             .clickable(
                 interactionSource = interactionSource,
@@ -371,17 +426,29 @@ fun DarsYarClayChip(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val scheme = MaterialTheme.colorScheme
-    val container = if (selected) scheme.primaryContainer else scheme.surfaceContainerHigh
-    val content = if (selected) scheme.onPrimaryContainer else scheme.onSurfaceVariant
+    val animationsEnabled = LocalDarsYarAnimationsEnabled.current
+    val selectionProgress by animateFloatAsState(
+        targetValue = if (selected) 1f else 0f,
+        animationSpec = if (animationsEnabled) DarsYarMotion.selectionSpec() else snap(),
+        label = "clay-chip-selection",
+    )
+    val container = lerp(scheme.surfaceContainerHigh, scheme.primaryContainer, selectionProgress)
+    val content = lerp(scheme.onSurfaceVariant, scheme.onPrimaryContainer, selectionProgress)
+    val shape = RoundedCornerShape(DarsYarTokens.controlCornerRadius)
     Box(
         modifier = modifier
             .darsYarPressFeedback(interactionSource, pressedScale = 0.96f)
             .darsYarClaySurface(
-                shape = RoundedCornerShape(DarsYarTokens.controlCornerRadius),
+                shape = shape,
                 containerColor = container,
-                depth = if (selected) DarsYarClayDepth.Raised else DarsYarClayDepth.Flat,
-                elevation = if (selected) DarsYarTokens.clayControlElevation else 0.dp,
+                depth = DarsYarClayDepth.Raised,
+                elevation = DarsYarTokens.clayControlElevation * selectionProgress,
+                interactionSource = interactionSource,
+                relief = 0.45f + 0.55f * selectionProgress,
             )
+            .semantics(mergeDescendants = true) {
+                semanticLabel?.takeIf { it.isNotBlank() }?.let { contentDescription = it }
+            }
             .selectable(
                 selected = selected,
                 interactionSource = interactionSource,
@@ -414,6 +481,7 @@ fun DarsYarSnackbarHost(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = DarsYarTokens.pageHorizontalPadding, vertical = 8.dp)
+                .darsYarEnterMotion(fromOffsetY = 12.dp, fromScale = 0.96f)
                 .darsYarClaySurface(
                     shape = RoundedCornerShape(DarsYarTokens.controlCornerRadius),
                     containerColor = MaterialTheme.colorScheme.inverseSurface,
@@ -452,6 +520,7 @@ fun DarsYarBottomSheet(
                     .fillMaxWidth()
                     .navigationBarsPadding()
                     .padding(horizontal = 10.dp, vertical = 10.dp)
+                    .darsYarEnterMotion(fromOffsetY = 36.dp, fromScale = 0.98f)
                     .darsYarClaySurface(
                         shape = RoundedCornerShape(topStart = 34.dp, topEnd = 34.dp, bottomStart = 18.dp, bottomEnd = 18.dp),
                         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,

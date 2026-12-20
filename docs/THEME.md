@@ -26,11 +26,24 @@ rim stroke; the interface stays light on ordinary Android devices.
 ## Interaction and motion
 
 Clay controls use `darsYarPressFeedback`: a short, weighty spring compresses the
-control to about 96% and sinks it roughly 1dp while pressed. Selection, progress
-and icon scale changes use the same small spring family in `DarsYarMotion`.
-Navigation adds a short fade, slide and 96.5% scale entrance. Everything follows
-`LocalDarsYarAnimationsEnabled` and Android's system animator-duration scale, so
-motion settles immediately when animations are switched off.
+control to about 96% and sinks it while pressed. Controls that pass their
+interaction source into `darsYarClaySurface` also flatten their highlight, deepen
+their shade and lower their shadow elevation while pressed, then release back to
+full relief on the same spring. Icon-only buttons add a small icon scale and tilt
+response so the glyph reacts inside the compressing well.
+
+Selection and progress use short, non-bouncy springs in `DarsYarMotion`:
+`DarsYarSegmentedControl` springs its indicator with `selectionSpec`, the dock
+item fades and raises its selected clay pill, `DarsYarClayChip` morphs its colour,
+relief and elevation between unselected and selected, task completion animates its
+card tint, relief, elevation and check marker, and dashboard progress animates
+both its bar and percentage. Dialogs, sheets and the snackbar pill enter with
+`darsYarEnterMotion` (a short rise, scale and fade). The navigation host uses
+the same springs for its slide and scale with a 160ms fade, and every motion path
+checks `LocalDarsYarAnimationsEnabled` and uses `snap()` when animations are off;
+Android's system animator-duration scale settles the springs at zero automatically.
+Haptics are unchanged: the app currently has no haptic feedback paths, so none
+were added.
 
 Press feedback is drawn by the components themselves, so the app-wide
 `NoTapIndication` still paints no ripple or browser-like wash.

@@ -68,6 +68,7 @@ fun DarsYarModal(
                         .widthIn(min = DarsYarTokens.dialogMinWidth, max = DarsYarTokens.dialogMaxWidth)
                         .fillMaxWidth()
                         .heightIn(max = maxCardHeight)
+                        .darsYarEnterMotion(fromOffsetY = 18.dp, fromScale = 0.94f)
                         .darsYarClaySurface(
                             shape = shape,
                             containerColor = containerColor,

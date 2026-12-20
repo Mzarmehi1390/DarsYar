@@ -143,11 +143,11 @@ fun NativeAppNavigation(
                         fadeOut(animationSpec = DarsYarMotion.fadeSpec()) +
                             slideOutVertically(
                                 targetOffsetY = { height -> -height / 48 },
-                                animationSpec = DarsYarMotion.fadeSpec(),
+                                animationSpec = DarsYarMotion.springSpec(),
                             ) +
                             scaleOut(
                                 targetScale = 0.985f,
-                                animationSpec = DarsYarMotion.fadeSpec(),
+                                animationSpec = DarsYarMotion.springSpec(),
                             )
                     } else {
                         ExitTransition.None
@@ -173,11 +173,11 @@ fun NativeAppNavigation(
                         fadeOut(animationSpec = DarsYarMotion.fadeSpec()) +
                             slideOutVertically(
                                 targetOffsetY = { height -> height / 48 },
-                                animationSpec = DarsYarMotion.fadeSpec(),
+                                animationSpec = DarsYarMotion.springSpec(),
                             ) +
                             scaleOut(
                                 targetScale = 0.985f,
-                                animationSpec = DarsYarMotion.fadeSpec(),
+                                animationSpec = DarsYarMotion.springSpec(),
                             )
                     } else {
                         ExitTransition.None

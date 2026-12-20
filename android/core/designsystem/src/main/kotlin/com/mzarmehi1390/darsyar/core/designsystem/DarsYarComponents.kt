@@ -3,11 +3,15 @@ package com.mzarmehi1390.darsyar.core.designsystem
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -27,6 +31,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -139,12 +144,16 @@ fun Modifier.darsYarSurfaceBackground(
     borderColor: Color? = null,
     depth: DarsYarClayDepth = DarsYarClayDepth.Raised,
     elevation: Dp = DarsYarTokens.clayControlElevation,
+    interactionSource: InteractionSource? = null,
+    relief: Float = 1f,
 ): Modifier = darsYarClaySurface(
     shape = shape,
     containerColor = containerColor,
     depth = depth,
     borderColor = borderColor,
     elevation = elevation,
+    interactionSource = interactionSource,
+    relief = relief,
 )
 
 /**
@@ -157,6 +166,8 @@ fun DarsYarSurface(
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
     depth: DarsYarClayDepth = DarsYarClayDepth.Raised,
     elevation: Dp = DarsYarTokens.clayCardElevation,
+    interactionSource: InteractionSource? = null,
+    relief: Float = 1f,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(cornerRadius)
@@ -166,6 +177,8 @@ fun DarsYarSurface(
             containerColor = containerColor,
             depth = depth,
             elevation = elevation,
+            interactionSource = interactionSource,
+            relief = relief,
         ),
     ) {
         Box(Modifier.fillMaxWidth(), content = content)
@@ -309,6 +322,7 @@ fun DarsYarActionButton(
                 containerColor = containerColor.copy(alpha = if (enabled) 1f else 0.55f),
                 depth = DarsYarClayDepth.Raised,
                 elevation = if (primary) DarsYarTokens.clayCardElevation else DarsYarTokens.clayControlElevation,
+                interactionSource = interactionSource,
             )
             .clickable(
                 interactionSource = interactionSource,
@@ -340,6 +354,18 @@ fun DarsYarIconButton(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
+    val animationsEnabled = LocalDarsYarAnimationsEnabled.current
+    val pressed by interactionSource.collectIsPressedAsState()
+    val iconScale by animateFloatAsState(
+        targetValue = if (pressed) 1.08f else 1f,
+        animationSpec = if (animationsEnabled) DarsYarMotion.pressSpec() else snap(),
+        label = "clay-icon-response-scale",
+    )
+    val iconTilt by animateFloatAsState(
+        targetValue = if (pressed) -4f else 0f,
+        animationSpec = if (animationsEnabled) DarsYarMotion.pressSpec() else snap(),
+        label = "clay-icon-response-tilt",
+    )
     Box(
         modifier = modifier
             .defaultMinSize(
@@ -352,6 +378,7 @@ fun DarsYarIconButton(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 depth = DarsYarClayDepth.Raised,
                 elevation = DarsYarTokens.clayControlElevation,
+                interactionSource = interactionSource,
             )
             .semantics { contentDescription = description }
             .clickable(
@@ -363,8 +390,17 @@ fun DarsYarIconButton(
             )
             .padding(DarsYarTokens.compactCardContentPadding),
         contentAlignment = Alignment.Center,
-        content = content,
-    )
+    ) {
+        Box(
+            modifier = Modifier.graphicsLayer {
+                scaleX = iconScale
+                scaleY = iconScale
+                rotationZ = iconTilt
+            },
+            contentAlignment = Alignment.Center,
+            content = content,
+        )
+    }
 }
 
 @Composable

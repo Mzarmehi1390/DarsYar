@@ -4,6 +4,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -61,6 +62,7 @@ fun DarsYarBottomBar(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .darsYarEnterMotion(fromOffsetY = 24.dp, fromScale = 0.98f)
                     .darsYarClaySurface(
                         shape = RoundedCornerShape(30.dp),
                         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -89,30 +91,37 @@ fun RowScope.DarsYarBottomBarItem(
     val animationsEnabled = LocalDarsYarAnimationsEnabled.current
     val contentColor by animateColorAsState(
         targetValue = if (selected) scheme.primary else scheme.onSurfaceVariant,
-        animationSpec = DarsYarMotion.springSpec(),
+        animationSpec = DarsYarMotion.selectionSpec(),
         label = "bottom-bar-item-content",
     )
+    val selectionProgress by animateFloatAsState(
+        targetValue = if (selected) 1f else 0f,
+        animationSpec = if (animationsEnabled) DarsYarMotion.selectionSpec() else snap(),
+        label = "bottom-bar-selection",
+    )
+    val pressed by interactionSource.collectIsPressedAsState()
     val iconScale by animateFloatAsState(
         targetValue = if (selected) 1.06f else 0.94f,
-        animationSpec = if (animationsEnabled) DarsYarMotion.pressSpec() else snap(),
+        animationSpec = if (animationsEnabled) DarsYarMotion.selectionSpec() else snap(),
         label = "bottom-bar-icon-scale",
+    )
+    val iconTilt by animateFloatAsState(
+        targetValue = if (pressed) -5f else 0f,
+        animationSpec = if (animationsEnabled) DarsYarMotion.pressSpec() else snap(),
+        label = "bottom-bar-icon-tilt",
     )
     val shape = RoundedCornerShape(DarsYarTokens.bottomBarItemCornerRadius)
     Column(
         modifier = Modifier
             .weight(1f)
             .darsYarPressFeedback(interactionSource, pressedScale = 0.96f)
-            .then(
-                if (selected) {
-                    Modifier.darsYarClaySurface(
-                        shape = shape,
-                        containerColor = scheme.primaryContainer.copy(alpha = 0.64f),
-                        depth = DarsYarClayDepth.Raised,
-                        elevation = DarsYarTokens.clayControlElevation,
-                    )
-                } else {
-                    Modifier
-                },
+            .darsYarClaySurface(
+                shape = shape,
+                containerColor = scheme.primaryContainer.copy(alpha = 0.64f * selectionProgress),
+                depth = DarsYarClayDepth.Raised,
+                elevation = DarsYarTokens.clayControlElevation,
+                interactionSource = interactionSource,
+                relief = selectionProgress,
             )
             .selectable(
                 selected = selected,
@@ -131,6 +140,7 @@ fun RowScope.DarsYarBottomBarItem(
                 .graphicsLayer {
                     scaleX = iconScale
                     scaleY = iconScale
+                    rotationZ = iconTilt
                 },
             contentAlignment = Alignment.Center,
         ) {
