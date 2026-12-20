@@ -3,9 +3,13 @@ package com.mzarmehi1390.darsyar.data
 import com.mzarmehi1390.darsyar.core.common.TaskPriority
 import com.mzarmehi1390.darsyar.core.database.entity.ExamResultEntity
 import com.mzarmehi1390.darsyar.core.database.entity.ExamSheetEntity
+import com.mzarmehi1390.darsyar.core.database.entity.FlashcardCardEntity
+import com.mzarmehi1390.darsyar.core.database.entity.FlashcardDeckEntity
 import com.mzarmehi1390.darsyar.core.database.entity.StudyRecordEntity
 import com.mzarmehi1390.darsyar.core.database.entity.StudySessionEntity
 import com.mzarmehi1390.darsyar.core.database.entity.StudyTaskEntity
+import com.mzarmehi1390.darsyar.core.common.models.Flashcard
+import com.mzarmehi1390.darsyar.core.common.models.FlashcardDeck
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamResult
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamSheet
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyRecord
@@ -161,4 +165,30 @@ internal fun StudyRecordEntity.toDomain() = StudyRecord(
     durationSeconds = durationSeconds,
     dateKey = dateKey,
     linkedScheduledSessionId = linkedScheduledSessionId,
+)
+
+internal fun FlashcardDeck.toEntity() = FlashcardDeckEntity(
+    id = id,
+    subject = subject,
+)
+
+internal fun FlashcardDeckEntity.toDomain() = FlashcardDeck(
+    id = id,
+    subject = subject,
+)
+
+internal fun Flashcard.toEntity() = FlashcardCardEntity(
+    id = id,
+    deckId = deckId,
+    question = question,
+    answer = answer,
+    isKnown = known,
+)
+
+internal fun FlashcardCardEntity.toDomain() = Flashcard(
+    id = id,
+    deckId = deckId,
+    question = question,
+    answer = answer,
+    known = isKnown,
 )

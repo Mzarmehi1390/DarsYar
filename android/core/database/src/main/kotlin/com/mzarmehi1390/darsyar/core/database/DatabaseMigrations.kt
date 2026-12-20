@@ -51,6 +51,34 @@ val MIGRATION_6_7 = object : Migration(6, 7) {
     }
 }
 
+/** Adds local subject decks and their question/answer cards without touching other tables. */
+val MIGRATION_7_8 = object : Migration(7, 8) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS flashcard_decks (
+                id TEXT NOT NULL PRIMARY KEY,
+                subject TEXT NOT NULL
+            )
+            """.trimIndent(),
+        )
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS flashcard_cards (
+                id TEXT NOT NULL PRIMARY KEY,
+                deckId TEXT NOT NULL,
+                question TEXT NOT NULL,
+                answer TEXT NOT NULL,
+                isKnown INTEGER NOT NULL
+            )
+            """.trimIndent(),
+        )
+        db.execSQL(
+            "CREATE INDEX IF NOT EXISTS index_flashcard_cards_deckId ON flashcard_cards (deckId)",
+        )
+    }
+}
+
 /** Stores real study intervals separately from planned study_sessions. */
 val MIGRATION_3_4 = object : Migration(3, 4) {
     override fun migrate(db: SupportSQLiteDatabase) {

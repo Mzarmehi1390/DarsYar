@@ -58,6 +58,7 @@ enum class DarsYarClayIcon {
     StudySession,
     FocusTimer,
     Break,
+    Flashcards,
     Reminder,
     Calculator,
     Backup,
@@ -97,6 +98,7 @@ fun DarsYarClayIcon(
         DarsYarClayIcon.StudySession -> scheme.secondary
         DarsYarClayIcon.FocusTimer -> scheme.secondary
         DarsYarClayIcon.Break -> scheme.tertiary
+        DarsYarClayIcon.Flashcards -> scheme.tertiary
         DarsYarClayIcon.Calculator -> scheme.tertiary
         DarsYarClayIcon.Backup -> scheme.secondary
         DarsYarClayIcon.Restore -> scheme.primary
@@ -135,6 +137,7 @@ fun DarsYarClayIcon(
         DarsYarClayIcon.StudySession -> scheme.primary
         DarsYarClayIcon.FocusTimer -> scheme.primary
         DarsYarClayIcon.Break -> scheme.primary
+        DarsYarClayIcon.Flashcards -> scheme.primary
         DarsYarClayIcon.Reminder -> scheme.secondary
         DarsYarClayIcon.Calculator -> scheme.secondary
         DarsYarClayIcon.Backup -> scheme.primary
@@ -756,6 +759,16 @@ private fun DrawScope.drawClayIcon(
             rr(0.21f, 0.32f, 0.71f, 0.42f, 0.045f, paper)
             line(0.38f, 0.12f, 0.42f, 0.25f, accent, fr(0.04f))
             line(0.55f, 0.10f, 0.51f, 0.25f, accent, fr(0.04f))
+        }
+
+        DarsYarClayIcon.Flashcards -> {
+            ground()
+            rr(0.20f, 0.14f, 0.80f, 0.70f, 0.07f, accent)
+            rr(0.24f, 0.24f, 0.84f, 0.80f, 0.07f, base)
+            rr(0.14f, 0.34f, 0.76f, 0.90f, 0.07f, paper)
+            line(0.26f, 0.48f, 0.64f, 0.48f, base, fr(0.035f))
+            line(0.26f, 0.59f, 0.56f, 0.59f, accent, fr(0.035f))
+            circle(0.63f, 0.76f, 0.045f, accent)
         }
 
         DarsYarClayIcon.Reminder -> {

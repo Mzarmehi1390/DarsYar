@@ -101,6 +101,7 @@ class DatabaseMigrationsTest {
             MIGRATION_4_5,
             MIGRATION_5_6,
             MIGRATION_6_7,
+            MIGRATION_7_8,
         ).build()
 
         try {
@@ -144,6 +145,12 @@ class DatabaseMigrationsTest {
             database.query("SELECT COUNT(*) FROM study_records").use { cursor ->
                 assertTrue(cursor.moveToFirst())
                 assertEquals(0, cursor.getInt(0))
+            }
+            listOf("flashcard_decks", "flashcard_cards").forEach { table ->
+                database.query("SELECT COUNT(*) FROM $table").use { cursor ->
+                    assertTrue(cursor.moveToFirst())
+                    assertEquals("$table must start empty", 0, cursor.getInt(0))
+                }
             }
         } finally {
             roomDatabase.close()

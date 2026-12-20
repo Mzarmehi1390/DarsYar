@@ -1,0 +1,149 @@
+package com.mzarmehi1390.darsyar.flashcards
+
+import com.mzarmehi1390.darsyar.core.common.models.Flashcard
+import com.mzarmehi1390.darsyar.core.common.models.FlashcardDeck
+import com.mzarmehi1390.darsyar.flashcards.domain.FlashcardRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class FlashcardsViewModelTest {
+    private val mainDispatcher = StandardTestDispatcher()
+
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(mainDispatcher)
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun createDeckPersistsTrimmedSubjectAndReportsSuccess() = runTest(mainDispatcher) {
+        val repository = FakeFlashcardRepository()
+        val viewModel = FlashcardsViewModel(repository)
+        var result: FlashcardActionResult? = null
+
+        viewModel.createDeck("  ریاضی  ") { result = it }
+        advanceUntilIdle()
+
+        assertEquals(FlashcardActionResult.Success, result)
+        assertEquals("ریاضی", repository.savedDecks.single().subject)
+        assertTrue(repository.savedDecks.single().id.isNotBlank())
+    }
+
+    @Test
+    fun createDeckRejectsBlankSubjectWithoutCallingRepository() = runTest(mainDispatcher) {
+        val repository = FakeFlashcardRepository()
+        val viewModel = FlashcardsViewModel(repository)
+        var result: FlashcardActionResult? = null
+
+        viewModel.createDeck("   ") { result = it }
+        advanceUntilIdle()
+
+        assertTrue(result is FlashcardActionResult.Invalid)
+        assertTrue(repository.savedDecks.isEmpty())
+    }
+
+    @Test
+    fun addCardPersistsTrimmedContentUnknownUnderItsDeck() = runTest(mainDispatcher) {
+        val repository = FakeFlashcardRepository()
+        val viewModel = FlashcardsViewModel(repository)
+        var result: FlashcardActionResult? = null
+
+        viewModel.addCard(
+            deckId = "deck-1",
+            question = "  پرسش  ",
+            answer = "  پاسخ  ",
+        ) { result = it }
+        advanceUntilIdle()
+
+        assertEquals(FlashcardActionResult.Success, result)
+        val card = repository.savedCards.single()
+        assertEquals("deck-1", card.deckId)
+        assertEquals("پرسش", card.question)
+        assertEquals("پاسخ", card.answer)
+        assertFalse(card.known)
+    }
+
+    @Test
+    fun addCardRejectsBlankQuestionOrAnswerWithoutCallingRepository() = runTest(mainDispatcher) {
+        val repository = FakeFlashcardRepository()
+        val viewModel = FlashcardsViewModel(repository)
+        val results = mutableListOf<FlashcardActionResult>()
+
+        viewModel.addCard("deck-1", " ", "پاسخ") { results += it }
+        viewModel.addCard("deck-1", "پرسش", "") { results += it }
+        advanceUntilIdle()
+
+        assertTrue(results.all { it is FlashcardActionResult.Invalid })
+        assertTrue(repository.savedCards.isEmpty())
+    }
+
+    @Test
+    fun setCardKnownUpdatesOnlyTheKnownState() = runTest(mainDispatcher) {
+        val repository = FakeFlashcardRepository()
+        val viewModel = FlashcardsViewModel(repository)
+        val card = Flashcard("card-1", "deck-1", "پرسش", "پاسخ")
+        var result: FlashcardActionResult? = null
+
+        viewModel.setCardKnown(card, true) { result = it }
+        advanceUntilIdle()
+
+        assertEquals(FlashcardActionResult.Success, result)
+        assertEquals(card.copy(known = true), repository.savedCards.single())
+    }
+
+    @Test
+    fun repositoryFailureReturnsFailureFeedback() = runTest(mainDispatcher) {
+        val repository = FakeFlashcardRepository()
+        repository.failure = IllegalStateException("ذخیره ممکن نشد")
+        val viewModel = FlashcardsViewModel(repository)
+        var result: FlashcardActionResult? = null
+
+        viewModel.createDeck("ریاضی") { result = it }
+        advanceUntilIdle()
+
+        val failure = result as? FlashcardActionResult.Failure
+        assertEquals("ذخیره ممکن نشد", failure?.cause?.message)
+    }
+
+    private class FakeFlashcardRepository : FlashcardRepository {
+        private val decks = MutableStateFlow<List<FlashcardDeck>>(emptyList())
+        private val cards = MutableStateFlow<List<Flashcard>>(emptyList())
+        val savedDecks = mutableListOf<FlashcardDeck>()
+        val savedCards = mutableListOf<Flashcard>()
+        var failure: Exception? = null
+
+        override fun observeFlashcardDecks(): Flow<List<FlashcardDeck>> = decks
+
+        override fun observeFlashcards(): Flow<List<Flashcard>> = cards
+
+        override suspend fun upsertFlashcardDeck(deck: FlashcardDeck) {
+            failure?.let { throw it }
+            savedDecks += deck
+            decks.value = decks.value.filterNot { it.id == deck.id } + deck
+        }
+
+        override suspend fun upsertFlashcard(card: Flashcard) {
+            failure?.let { throw it }
+            savedCards += card
+            cards.value = cards.value.filterNot { it.id == card.id } + card
+        }
+    }
+}

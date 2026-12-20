@@ -4,6 +4,9 @@ import android.content.Context
 import androidx.room.withTransaction
 import com.mzarmehi1390.darsyar.core.database.DarsYarDatabase
 import com.mzarmehi1390.darsyar.core.database.entity.AppStateEntity
+import com.mzarmehi1390.darsyar.core.common.models.Flashcard
+import com.mzarmehi1390.darsyar.core.common.models.FlashcardDeck
+import com.mzarmehi1390.darsyar.flashcards.domain.FlashcardRepository
 import com.mzarmehi1390.darsyar.features.exams.domain.ExamRepository
 import com.mzarmehi1390.darsyar.features.exams.domain.ExamResultOperations
 import com.mzarmehi1390.darsyar.features.exams.domain.ExamSessionSnapshot
@@ -35,13 +38,15 @@ data class DarsYarSnapshot(
     val exams: List<ExamSheet>,
     val results: List<ExamResult>,
     val activeExamId: String?,
+    val flashcardDecks: List<FlashcardDeck> = emptyList(),
+    val flashcards: List<Flashcard> = emptyList(),
 )
 
 @Singleton
 class DarsYarRepository @Inject constructor(
     private val database: DarsYarDatabase,
     @ApplicationContext private val context: Context,
-) : PlannerRepository, ExamRepository {
+) : PlannerRepository, ExamRepository, FlashcardRepository {
     override fun observeTasks(): Flow<List<StudyTask>> =
         database.studyTaskDao().observeAll().map { rows -> rows.map { it.toDomain() } }
 
@@ -121,7 +126,34 @@ class DarsYarRepository @Inject constructor(
             exams = database.examSheetDao().observeAll().first().map { it.toDomain() },
             results = database.examResultDao().getAll().map { it.toDomain() },
             activeExamId = database.appStateDao().get()?.activeExamId,
+            flashcardDecks = database.flashcardDao().observeDecks().first().map { it.toDomain() },
+            flashcards = database.flashcardDao().observeCards().first().map { it.toDomain() },
         )
+    }
+
+    override fun observeFlashcardDecks(): Flow<List<FlashcardDeck>> =
+        database.flashcardDao().observeDecks().map { rows -> rows.map { it.toDomain() } }
+
+    override fun observeFlashcards(): Flow<List<Flashcard>> =
+        database.flashcardDao().observeCards().map { rows -> rows.map { it.toDomain() } }
+
+    override suspend fun upsertFlashcardDeck(deck: FlashcardDeck) {
+        require(deck.id.isNotBlank()) { "شناسهٔ دسته معتبر نیست" }
+        require(deck.subject.isNotBlank()) { "نام درس دسته نمی‌تواند خالی باشد" }
+        val dao = database.flashcardDao()
+        val entity = deck.toEntity()
+        if (dao.findDeckById(deck.id) == null) dao.insertDeck(entity) else dao.updateDeck(entity)
+    }
+
+    override suspend fun upsertFlashcard(card: Flashcard) {
+        require(card.id.isNotBlank()) { "شناسهٔ کارت معتبر نیست" }
+        require(card.deckId.isNotBlank()) { "شناسهٔ دستهٔ کارت معتبر نیست" }
+        require(card.question.isNotBlank()) { "متن پرسش نمی‌تواند خالی باشد" }
+        require(card.answer.isNotBlank()) { "متن پاسخ نمی‌تواند خالی باشد" }
+        val dao = database.flashcardDao()
+        require(dao.findDeckById(card.deckId) != null) { "دستهٔ کارت پیدا نشد" }
+        val entity = card.toEntity()
+        if (dao.findCardById(card.id) == null) dao.insertCard(entity) else dao.updateCard(entity)
     }
 
     override fun observeExamSession(): Flow<ExamSessionSnapshot?> =
@@ -494,11 +526,15 @@ class DarsYarRepository @Inject constructor(
             database.studyRecordDao().deleteAll()
             database.examResultDao().deleteAll()
             database.examSheetDao().deleteAll()
+            database.flashcardDao().deleteAllCards()
+            database.flashcardDao().deleteAllDecks()
             database.studyTaskDao().upsertAll(snapshot.tasks.map { it.toEntity() })
             database.studySessionDao().upsertAll(snapshot.studySessions.map { it.toEntity() })
             database.studyRecordDao().upsertAll(snapshot.studyRecords.map { it.toEntity() })
             database.examSheetDao().upsertAll(snapshot.exams.map { it.toEntity() })
             database.examResultDao().upsertAll(snapshot.results.map { it.toEntity() })
+            database.flashcardDao().upsertDecks(snapshot.flashcardDecks.map { it.toEntity() })
+            database.flashcardDao().upsertCards(snapshot.flashcards.map { it.toEntity() })
             val current = database.appStateDao().get()
             database.appStateDao().upsert(
                 AppStateEntity(

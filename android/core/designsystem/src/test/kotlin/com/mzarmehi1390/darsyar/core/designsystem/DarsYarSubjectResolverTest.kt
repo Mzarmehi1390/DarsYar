@@ -75,6 +75,7 @@ class DarsYarSubjectResolverTest {
             DarsYarClayIcon.StudySession,
             DarsYarClayIcon.FocusTimer,
             DarsYarClayIcon.Break,
+            DarsYarClayIcon.Flashcards,
             DarsYarClayIcon.Reminder,
             DarsYarClayIcon.Planner,
             DarsYarClayIcon.Exams,

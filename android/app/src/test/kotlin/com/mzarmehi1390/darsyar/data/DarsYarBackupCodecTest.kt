@@ -1,6 +1,8 @@
 package com.mzarmehi1390.darsyar.data
 
 import com.mzarmehi1390.darsyar.core.common.TaskPriority
+import com.mzarmehi1390.darsyar.core.common.models.Flashcard
+import com.mzarmehi1390.darsyar.core.common.models.FlashcardDeck
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamResult
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamSheet
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudySession
@@ -221,6 +223,91 @@ class DarsYarBackupCodecTest {
         )
         assertThrows(BackupFormatException::class.java) {
             DarsYarBackupCodec.decode(invalidPriority)
+        }
+    }
+
+    @Test
+    fun decode_defaultsLegacyBackupsToEmptyFlashcardsAndRoundTripsDecksAndCards() {
+        val legacy = DarsYarBackupCodec.decode(validBackup())
+        assertTrue(legacy.flashcardDecks.isEmpty())
+        assertTrue(legacy.flashcards.isEmpty())
+
+        val withFlashcards = validBackup().replace(
+            """"results": []""",
+            """"results": [],
+              "flashcardDecks": [{"id":"deck-1","subject":"ریاضی"}],
+              "flashcards": [
+                {"id":"card-1","deckId":"deck-1","question":"سؤال","answer":"پاسخ","known":true},
+                {"id":"card-2","deckId":"deck-1","question":"سؤال دوم","answer":"پاسخ دوم"}
+              ]""",
+        )
+        val decoded = DarsYarBackupCodec.decode(withFlashcards)
+
+        assertEquals(listOf(FlashcardDeck("deck-1", "ریاضی")), decoded.flashcardDecks)
+        assertEquals(
+            listOf(
+                Flashcard("card-1", "deck-1", "سؤال", "پاسخ", known = true),
+                Flashcard("card-2", "deck-1", "سؤال دوم", "پاسخ دوم", known = false),
+            ),
+            decoded.flashcards,
+        )
+        val encoded = DarsYarBackupCodec.encode(decoded, "2026-11-24T12:00:00Z")
+        assertEquals(decoded, DarsYarBackupCodec.decode(encoded))
+    }
+
+    @Test
+    fun decode_rejectsMalformedFlashcardCollections() {
+        val missingDeck = validBackup().replace(
+            """"results": []""",
+            """"results": [],
+              "flashcardDecks": [],
+              "flashcards": [{"id":"card-1","deckId":"missing","question":"سؤال","answer":"پاسخ"}]""",
+        )
+        assertThrows(BackupFormatException::class.java) {
+            DarsYarBackupCodec.decode(missingDeck)
+        }
+
+        val blankQuestion = validBackup().replace(
+            """"results": []""",
+            """"results": [],
+              "flashcardDecks": [{"id":"deck-1","subject":"ریاضی"}],
+              "flashcards": [{"id":"card-1","deckId":"deck-1","question":" ","answer":"پاسخ"}]""",
+        )
+        assertThrows(BackupFormatException::class.java) {
+            DarsYarBackupCodec.decode(blankQuestion)
+        }
+
+        val duplicateDecks = validBackup().replace(
+            """"results": []""",
+            """"results": [],
+              "flashcardDecks": [
+                {"id":"deck-1","subject":"ریاضی"},
+                {"id":"deck-1","subject":"علوم"}
+              ]""",
+        )
+        assertThrows(BackupFormatException::class.java) {
+            DarsYarBackupCodec.decode(duplicateDecks)
+        }
+
+        val duplicateCards = validBackup().replace(
+            """"results": []""",
+            """"results": [],
+              "flashcardDecks": [{"id":"deck-1","subject":"ریاضی"}],
+              "flashcards": [
+                {"id":"card-1","deckId":"deck-1","question":"یک","answer":"پاسخ"},
+                {"id":"card-1","deckId":"deck-1","question":"دو","answer":"پاسخ"}
+              ]""",
+        )
+        assertThrows(BackupFormatException::class.java) {
+            DarsYarBackupCodec.decode(duplicateCards)
+        }
+
+        val wrongType = validBackup().replace(
+            """"results": []""",
+            """"results": [], "flashcardDecks": {}""",
+        )
+        assertThrows(BackupFormatException::class.java) {
+            DarsYarBackupCodec.decode(wrongType)
         }
     }
 

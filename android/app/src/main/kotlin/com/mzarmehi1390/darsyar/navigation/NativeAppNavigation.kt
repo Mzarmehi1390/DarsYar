@@ -60,6 +60,8 @@ import com.mzarmehi1390.darsyar.features.exams.presentation.ExamsScreen
 import com.mzarmehi1390.darsyar.features.planner.presentation.PlannerScreen
 import com.mzarmehi1390.darsyar.features.planner.presentation.PlannerViewModel
 import com.mzarmehi1390.darsyar.features.settings.presentation.BackupSettingsScreen
+import com.mzarmehi1390.darsyar.flashcards.FlashcardsScreen
+import com.mzarmehi1390.darsyar.flashcards.FlashcardsViewModel
 import com.mzarmehi1390.darsyar.insights.StudyInsightsScreen
 import com.mzarmehi1390.darsyar.insights.StudyInsightsViewModel
 import com.mzarmehi1390.darsyar.search.GlobalSearchScreen
@@ -73,6 +75,7 @@ import kotlinx.serialization.Serializable
 @Serializable private data object SettingsRoute
 @Serializable private data object SearchRoute
 @Serializable private data object InsightsRoute
+@Serializable private data object FlashcardsRoute
 
 @Composable
 fun NativeAppNavigation(
@@ -106,6 +109,10 @@ fun NativeAppNavigation(
 
     fun navigateToInsights() {
         navController.navigate(InsightsRoute) { launchSingleTop = true }
+    }
+
+    fun navigateToFlashcards() {
+        navController.navigate(FlashcardsRoute) { launchSingleTop = true }
     }
 
     fun openFromSearch(route: Any) {
@@ -248,6 +255,7 @@ fun NativeAppNavigation(
                         onSettings = ::navigateToSettings,
                         onSearch = ::navigateToSearch,
                         onInsights = ::navigateToInsights,
+                        onFlashcards = ::navigateToFlashcards,
                         onWeeklyGoalChange = { minutes ->
                             scope.launch {
                                 preferencesRepository.setWeeklyGoalMinutes(minutes)
@@ -306,6 +314,13 @@ fun NativeAppNavigation(
                     val insightsViewModel: StudyInsightsViewModel = hiltViewModel()
                     StudyInsightsScreen(
                         viewModel = insightsViewModel,
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+                composable<FlashcardsRoute> {
+                    val flashcardsViewModel: FlashcardsViewModel = hiltViewModel()
+                    FlashcardsScreen(
+                        viewModel = flashcardsViewModel,
                         onBack = { navController.popBackStack() },
                     )
                 }

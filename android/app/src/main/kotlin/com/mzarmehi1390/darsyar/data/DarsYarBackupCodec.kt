@@ -3,6 +3,8 @@ package com.mzarmehi1390.darsyar.data
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamResult
 import com.mzarmehi1390.darsyar.core.common.TaskPriority
 import com.mzarmehi1390.darsyar.core.common.TaskReminder
+import com.mzarmehi1390.darsyar.core.common.models.Flashcard
+import com.mzarmehi1390.darsyar.core.common.models.FlashcardDeck
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamSheet
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudySession
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyRecord
@@ -131,6 +133,25 @@ internal object DarsYarBackupCodec {
                         put("negativeMarking", JsonPrimitive(result.negativeMarking))
                         put("answers", result.answers.toJsonObject())
                         put("answerKey", result.answerKey.toJsonObject())
+                    })
+                }
+            })
+            put("flashcardDecks", buildJsonArray {
+                snapshot.flashcardDecks.forEach { deck ->
+                    add(buildJsonObject {
+                        put("id", JsonPrimitive(deck.id))
+                        put("subject", JsonPrimitive(deck.subject))
+                    })
+                }
+            })
+            put("flashcards", buildJsonArray {
+                snapshot.flashcards.forEach { card ->
+                    add(buildJsonObject {
+                        put("id", JsonPrimitive(card.id))
+                        put("deckId", JsonPrimitive(card.deckId))
+                        put("question", JsonPrimitive(card.question))
+                        put("answer", JsonPrimitive(card.answer))
+                        put("known", JsonPrimitive(card.known))
                     })
                 }
             })
@@ -317,6 +338,35 @@ internal object DarsYarBackupCodec {
         }
         validateUniqueIds(results.map { it.id }, "results")
 
+        // Older backups have no flashcard collections and restore as empty decks.
+        val deckElements = root.optionalArray("flashcardDecks")
+        val flashcardDecks = deckElements.mapIndexed { index, element ->
+            val scope = "flashcardDecks[$index]"
+            val item = element.objectValue(scope)
+            FlashcardDeck(
+                id = item.requiredString("id", scope),
+                subject = item.requiredString("subject", scope),
+            )
+        }
+        validateUniqueIds(flashcardDecks.map { it.id }, "flashcardDecks")
+
+        val cardElements = root.optionalArray("flashcards")
+        val deckIds = flashcardDecks.mapTo(hashSetOf()) { it.id }
+        val flashcards = cardElements.mapIndexed { index, element ->
+            val scope = "flashcards[$index]"
+            val item = element.objectValue(scope)
+            val deckId = item.requiredString("deckId", scope)
+            if (deckId !in deckIds) invalid("$scope.deckId")
+            Flashcard(
+                id = item.requiredString("id", scope),
+                deckId = deckId,
+                question = item.requiredString("question", scope),
+                answer = item.requiredString("answer", scope),
+                known = item.optionalBoolean("known", scope) ?: false,
+            )
+        }
+        validateUniqueIds(flashcards.map { it.id }, "flashcards")
+
         // Flutter treats a missing, stale, or non-string active ID as a
         // recoverable selection issue and falls back to the first exam.
         val requestedActiveId = (root["activeExamId"] as? JsonPrimitive)
@@ -333,7 +383,15 @@ internal object DarsYarBackupCodec {
             exams = exams,
             results = results,
             activeExamId = activeId,
+            flashcardDecks = flashcardDecks,
+            flashcards = flashcards,
         )
+    }
+
+    private fun JsonObject.optionalArray(key: String): JsonArray = when (val element = this[key]) {
+        null -> JsonArray(emptyList())
+        is JsonArray -> element
+        else -> invalid(key)
     }
 
     private fun JsonObject.requiredArray(key: String): JsonArray =

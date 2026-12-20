@@ -133,6 +133,7 @@ fun DashboardScreen(
     onSettings: (() -> Unit)? = null,
     onSearch: (() -> Unit)? = null,
     onInsights: (() -> Unit)? = null,
+    onFlashcards: (() -> Unit)? = null,
     onWeeklyGoalChange: (Int) -> Unit = {},
 ) {
     val tasks = state.tasks
@@ -238,29 +239,59 @@ fun DashboardScreen(
                                 onClick = onExams,
                                 modifier = Modifier.fillMaxWidth(),
                             )
+                            if (onFlashcards != null) {
+                                DashboardQuickAction(
+                                    icon = DarsYarClayIcon.Flashcards,
+                                    title = "فلش‌کارت‌ها",
+                                    subtitle = "مرور کارت‌های درسی",
+                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    accentColor = MaterialTheme.colorScheme.primary,
+                                    compact = true,
+                                    onClick = onFlashcards,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                            }
                         }
                     } else {
-                        Row(horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.cardSpacing)) {
-                            DashboardQuickAction(
-                                icon = DarsYarClayIcon.Planner,
-                                title = "برنامه‌ریزی درسی",
-                                subtitle = "مدیریت وظایف",
-                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                accentColor = MaterialTheme.colorScheme.secondary,
-                                onClick = onPlanner,
-                                modifier = Modifier.weight(1f),
-                            )
-                            DashboardQuickAction(
-                                icon = DarsYarClayIcon.Exams,
-                                title = "پاسخ‌برگ آزمون",
-                                subtitle = "ثبت پاسخ‌ها",
-                                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                                accentColor = MaterialTheme.colorScheme.tertiary,
-                                onClick = onExams,
-                                modifier = Modifier.weight(1f),
-                            )
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing),
+                        ) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.cardSpacing)) {
+                                DashboardQuickAction(
+                                    icon = DarsYarClayIcon.Planner,
+                                    title = "برنامه‌ریزی درسی",
+                                    subtitle = "مدیریت وظایف",
+                                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    accentColor = MaterialTheme.colorScheme.secondary,
+                                    onClick = onPlanner,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                DashboardQuickAction(
+                                    icon = DarsYarClayIcon.Exams,
+                                    title = "پاسخ‌برگ آزمون",
+                                    subtitle = "ثبت پاسخ‌ها",
+                                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                                    accentColor = MaterialTheme.colorScheme.tertiary,
+                                    onClick = onExams,
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                            if (onFlashcards != null) {
+                                DashboardQuickAction(
+                                    icon = DarsYarClayIcon.Flashcards,
+                                    title = "فلش‌کارت‌ها",
+                                    subtitle = "مرور کارت‌های درسی",
+                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    accentColor = MaterialTheme.colorScheme.primary,
+                                    compact = true,
+                                    onClick = onFlashcards,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                            }
                         }
                     }
                 }

@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.mzarmehi1390.darsyar.core.common.TaskPriority
+import com.mzarmehi1390.darsyar.core.common.models.Flashcard
+import com.mzarmehi1390.darsyar.core.common.models.FlashcardDeck
 import com.mzarmehi1390.darsyar.core.database.DarsYarDatabase
 import com.mzarmehi1390.darsyar.core.database.entity.AppStateEntity
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamResult
@@ -676,6 +678,87 @@ class DarsYarRepositoryTest {
         val sameDay = plan.copy(targetDate = sourceDate)
         assertEquals(PlannerDayCopyResult.InvalidPlan, repository.copyDayPlan(sameDay))
         assertEquals(before, repository.observeStudySessions().first())
+    }
+
+    @Test
+    fun flashcardDecksAndCards_roundTripProgressThroughRoom() = runBlocking {
+        val deck = FlashcardDeck("deck-1", "ریاضی")
+        val card = Flashcard("card-1", deck.id, "پرسش", "پاسخ")
+
+        repository.upsertFlashcardDeck(deck)
+        repository.upsertFlashcard(card)
+
+        assertEquals(listOf(deck), repository.observeFlashcardDecks().first())
+        assertEquals(listOf(card), repository.observeFlashcards().first())
+
+        repository.upsertFlashcard(card.copy(known = true))
+        assertEquals(
+            listOf(card.copy(known = true)),
+            repository.observeFlashcards().first(),
+        )
+    }
+
+    @Test
+    fun flashcardCardsRequireTheirDeckAndPreserveOrderAcrossKnownUpdates() = runBlocking {
+        val deck = FlashcardDeck("deck-1", "زیست")
+        repository.upsertFlashcardDeck(deck)
+        val first = Flashcard("first", deck.id, "یک", "پاسخ")
+        val second = Flashcard("second", deck.id, "دو", "پاسخ")
+        repository.upsertFlashcard(first)
+        repository.upsertFlashcard(second)
+
+        repository.upsertFlashcard(first.copy(known = true))
+
+        assertEquals(
+            listOf(first.copy(known = true), second),
+            repository.observeFlashcards().first(),
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            runBlocking {
+                repository.upsertFlashcard(
+                    Flashcard("orphan", "missing-deck", "پرسش", "پاسخ"),
+                )
+            }
+        }
+    }
+
+    @Test
+    fun createBackupSnapshot_includesFlashcardCollections() = runBlocking {
+        val deck = FlashcardDeck("backup-deck", "شیمی")
+        val card = Flashcard("backup-card", deck.id, "پرسش", "پاسخ", known = true)
+        repository.upsertExamSheet(ExamSheet(id = "exam-1", name = "آزمون"))
+        repository.upsertFlashcardDeck(deck)
+        repository.upsertFlashcard(card)
+
+        val snapshot = repository.createBackupSnapshot()
+
+        assertEquals(listOf(deck), snapshot.flashcardDecks)
+        assertEquals(listOf(card), snapshot.flashcards)
+    }
+
+    @Test
+    fun replaceAll_restoresFlashcardsAlongsidePlannerAndExamData() = runBlocking {
+        repository.upsertFlashcardDeck(FlashcardDeck("old-deck", "قدیمی"))
+        val task = StudyTask("task-1", "مرور", "ریاضی", dueDate = "2026-11-25")
+        val exam = ExamSheet(id = "exam-1", name = "آزمون")
+        val deck = FlashcardDeck("deck-1", "ریاضی")
+        val card = Flashcard("card-1", deck.id, "پرسش", "پاسخ", known = true)
+        val snapshot = DarsYarSnapshot(
+            tasks = listOf(task),
+            studySessions = emptyList(),
+            exams = listOf(exam),
+            results = emptyList(),
+            activeExamId = exam.id,
+            flashcardDecks = listOf(deck),
+            flashcards = listOf(card),
+        )
+
+        repository.replaceAll(snapshot)
+
+        assertEquals(listOf(task), repository.observeTasks().first())
+        assertEquals(listOf(exam), repository.observeExamSheets().first())
+        assertEquals(listOf(deck), repository.observeFlashcardDecks().first())
+        assertEquals(listOf(card), repository.observeFlashcards().first())
     }
 
     @Test
