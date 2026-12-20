@@ -57,10 +57,10 @@ import androidx.compose.ui.unit.sp
 private fun isDarkPalette(): Boolean = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
 /**
- * Branded clay loading state for a page's first data read: a softly breathing
- * 3D book slab over two quiet skeleton cards. One infinite alpha pulse drives
+ * Branded glass loading state for a page's first data read: a softly breathing
+ * 3D book panel over two quiet skeleton cards. One infinite alpha pulse drives
  * everything, so the wait screen stays cheaper than a bare spinner while
- * reading as the app's own physical material. The pulse settles when
+ * reading as the app's own frosted material. The pulse settles when
  * animations are switched off.
  */
 @Composable
@@ -115,7 +115,7 @@ fun DarsYarLoadingPanel(modifier: Modifier = Modifier) {
     }
 }
 
-/** Quiet sculpted skeleton placeholder card for inline loading rows. */
+/** Quiet frosted skeleton placeholder card for inline loading rows. */
 @Composable
 fun DarsYarSkeletonCard(height: Dp) {
     Box(
@@ -125,7 +125,7 @@ fun DarsYarSkeletonCard(height: Dp) {
             .graphicsLayer { alpha = 0.86f }
             .darsYarSurfaceBackground(
                 shape = RoundedCornerShape(DarsYarTokens.compactCardCornerRadius),
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.72f),
                 depth = DarsYarClayDepth.Flat,
                 elevation = 0.dp,
             ),
@@ -133,9 +133,9 @@ fun DarsYarSkeletonCard(height: Dp) {
 }
 
 /**
- * Shared clay surface background. The supplied colour is painted as-is,
- * including intentional tint alpha; depth and light come from
- * [darsYarClaySurface] using cached vector gradients only.
+ * Shared glass surface background. The supplied colour is painted as a frosted
+ * glass panel, including intentional tint alpha; depth, specular light and cool
+ * shade come from [darsYarClaySurface] using cached vector gradients only.
  */
 @Composable
 fun Modifier.darsYarSurfaceBackground(
@@ -156,9 +156,7 @@ fun Modifier.darsYarSurfaceBackground(
     relief = relief,
 )
 
-/**
- * Sculpted clay content card.
- */
+/** Frosted glass content card. */
 @Composable
 fun DarsYarSurface(
     modifier: Modifier = Modifier,
@@ -186,8 +184,8 @@ fun DarsYarSurface(
 }
 
 /**
- * A sculpted header slab with a raised clay icon well, a bold Persian title
- * and an optional one-line description. A 3D clay icon can be supplied with
+ * A frosted glass header slab with a raised glass icon well, a bold Persian
+ * title and an optional one-line description. A 3D icon can be supplied with
  * [clayIcon]; screens that still use a flat vector icon keep passing [icon].
  */
 @Composable
@@ -299,7 +297,7 @@ fun DarsYarPageHeader(
 @Composable
 fun darsYarPageBottomClearance(): Dp = LocalDarsYarPageBottomClearance.current
 
-/** Primary or secondary clay action button with press compression. */
+/** Primary or secondary glass action button with press compression. */
 @Composable
 fun DarsYarActionButton(
     text: String,
@@ -344,7 +342,7 @@ fun DarsYarActionButton(
     }
 }
 
-/** Icon-only clay control retaining a 48dp target and a meaningful label. */
+/** Icon-only glass control retaining a 48dp target and a meaningful label. */
 @Composable
 fun DarsYarIconButton(
     description: String,
@@ -457,7 +455,7 @@ fun DarsYarBackAction(onClick: () -> Unit) {
     }
 }
 
-/** Shared section heading with a small clay accent and a trailing summary. */
+/** Shared section heading with a small glass accent and a trailing summary. */
 @Composable
 fun DarsYarSectionHeader(
     title: String,

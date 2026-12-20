@@ -59,15 +59,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 
-/** How an object sits against the clay canvas. */
+/** How a frosted glass panel sits against the neutral canvas. */
 enum class DarsYarClayDepth {
-    /** A quiet, almost flat surface that still carries a soft edge light. */
+    /** A quiet, almost flat panel that still carries a soft white edge. */
     Flat,
-    /** A standard raised clay card or control. */
+    /** A standard raised glass card or control. */
     Raised,
-    /** A hero object that floats higher above the canvas. */
+    /** A hero panel that floats higher above the canvas. */
     Floating,
-    /** A pressed control: flatter light and no outer shadow. */
+    /** A pressed control: shallower specular and deeper glass shade. */
     Pressed,
     /** A carved well, such as an input, track or segmented-control base. */
     Recessed,
@@ -99,13 +99,14 @@ internal fun resolveSurfaceContainerColor(requested: Color?): Color {
 }
 
 /**
- * Sculpted clay material, drawn entirely with Compose gradients and outlines.
+ * Liquid Glass material, drawn entirely with Compose gradients and outlines.
  *
  * The light comes from the top-start of the screen (top-right in Persian RTL),
- * so raised objects catch a warm highlight there and fall into a soft shade at
- * the bottom-end. Recessed wells invert that light and deepen their rim. All
- * drawing is vector based, cached by layout size and theme, and uses no blur,
- * shader or 3D engine.
+ * so frosted panels catch a crisp white specular there and fall into a subtle
+ * cool graphite shade at the bottom-end. Panels stay translucent so the bright
+ * neutral backdrop carries through, with a thin bright rim and a clean 3D contact
+ * shadow. All drawing is vector based, cached by layout size and theme, and uses
+ * no blur, shader or 3D engine.
  */
 @Composable
 fun Modifier.darsYarClaySurface(
@@ -136,35 +137,45 @@ fun Modifier.darsYarClaySurface(
     val pressProgress by animateFloatAsState(
         targetValue = if (pressed) 1f else 0f,
         animationSpec = if (animationsEnabled) DarsYarMotion.pressSpec() else snap(),
-        label = "clay-surface-press",
+        label = "glass-surface-press",
     )
     val press = pressProgress.coerceIn(0f, 1f)
     val reliefValue = relief.coerceIn(0f, 1f)
+    val glassAlpha = when (depth) {
+        DarsYarClayDepth.Floating -> if (dark) 0.80f else 0.86f
+        DarsYarClayDepth.Raised -> if (dark) 0.84f else 0.88f
+        DarsYarClayDepth.Flat -> if (dark) 0.80f else 0.84f
+        DarsYarClayDepth.Pressed -> if (dark) 0.84f else 0.88f
+        DarsYarClayDepth.Recessed -> if (dark) 0.70f else 0.76f
+    }
+    val frostedContainer = resolvedContainer.copy(
+        alpha = minOf(resolvedContainer.alpha, glassAlpha),
+    )
 
     val baseHighlightAlpha = when (depth) {
-        DarsYarClayDepth.Floating -> 0.58f
-        DarsYarClayDepth.Raised -> 0.44f
-        DarsYarClayDepth.Flat -> 0.24f
-        DarsYarClayDepth.Pressed -> 0.18f
-        DarsYarClayDepth.Recessed -> 0.22f
+        DarsYarClayDepth.Floating -> 0.78f
+        DarsYarClayDepth.Raised -> 0.62f
+        DarsYarClayDepth.Flat -> 0.36f
+        DarsYarClayDepth.Pressed -> 0.22f
+        DarsYarClayDepth.Recessed -> 0.34f
     }
     val baseShadeAlpha = when (depth) {
-        DarsYarClayDepth.Floating -> 0.32f
-        DarsYarClayDepth.Raised -> 0.24f
-        DarsYarClayDepth.Flat -> 0.14f
-        DarsYarClayDepth.Pressed -> 0.30f
-        DarsYarClayDepth.Recessed -> 0.30f
+        DarsYarClayDepth.Floating -> 0.16f
+        DarsYarClayDepth.Raised -> 0.12f
+        DarsYarClayDepth.Flat -> 0.07f
+        DarsYarClayDepth.Pressed -> 0.14f
+        DarsYarClayDepth.Recessed -> 0.18f
     }
-    val highlightAlpha = baseHighlightAlpha * reliefValue * (1f - 0.42f * press)
-    val shadeAlpha = (baseShadeAlpha * reliefValue * (1f + 0.12f * press)).coerceAtMost(0.5f)
+    val highlightAlpha = baseHighlightAlpha * reliefValue * (1f - 0.35f * press)
+    val shadeAlpha = (baseShadeAlpha * reliefValue * (1f + 0.12f * press)).coerceAtMost(0.42f)
     val shadowAlpha = when (depth) {
-        DarsYarClayDepth.Floating -> 0.34f
-        DarsYarClayDepth.Raised -> 0.18f
+        DarsYarClayDepth.Floating -> 0.22f
+        DarsYarClayDepth.Raised -> 0.13f
         else -> 0f
-    } * reliefValue * (1f - 0.55f * press)
+    } * reliefValue * (1f - 0.50f * press)
     val shadowElevation = when (depth) {
         DarsYarClayDepth.Recessed, DarsYarClayDepth.Pressed -> 0.dp
-        else -> elevation * reliefValue * (1f - 0.60f * press)
+        else -> elevation * reliefValue * (1f - 0.65f * press)
     }
 
     return this
@@ -185,7 +196,7 @@ fun Modifier.darsYarClaySurface(
         .then(
             Modifier.darsYarClayDraw(
                 shape = shape,
-                containerColor = resolvedContainer,
+                containerColor = frostedContainer,
                 highlight = highlight,
                 shade = shade,
                 rimColor = rimColor,
@@ -226,16 +237,16 @@ private fun Modifier.darsYarClayDraw(
         val lightBrush = Brush.linearGradient(
             colorStops = arrayOf(
                 0f to highlight.copy(alpha = highlightAlpha),
-                0.36f to Color.Transparent,
-                0.66f to Color.Transparent,
+                0.30f to highlight.copy(alpha = highlightAlpha * 0.22f),
+                0.58f to Color.Transparent,
                 1f to shade.copy(alpha = shadeAlpha),
             ),
             start = if (recessed) lightEnd else lightStart,
             end = if (recessed) lightStart else lightEnd,
         )
-        val rimHighlightAlpha = (if (recessed) 0.22f else 0.72f) * relief
-        val rimColorAlpha = (if (recessed) 0.62f else 0.48f) * relief
-        val rimShadeAlpha = (if (recessed) 0.64f else 0.42f) * relief
+        val rimHighlightAlpha = (if (recessed) 0.30f else 0.95f) * relief
+        val rimColorAlpha = (if (recessed) 0.56f else 0.62f) * relief
+        val rimShadeAlpha = (if (recessed) 0.56f else 0.36f) * relief
         val rimBrush = Brush.linearGradient(
             colorStops = arrayOf(
                 0f to highlight.copy(alpha = rimHighlightAlpha),
@@ -246,7 +257,7 @@ private fun Modifier.darsYarClayDraw(
             start = if (recessed) lightEnd else lightStart,
             end = if (recessed) lightStart else lightEnd,
         )
-        val rimWidth = if (recessed) 1.6.dp.toPx() else 1.15.dp.toPx()
+        val rimWidth = if (recessed) 1.4.dp.toPx() else 1.1.dp.toPx()
         onDrawBehind {
             drawPath(path = path, color = containerColor)
             drawPath(path = path, brush = lightBrush)
@@ -256,9 +267,10 @@ private fun Modifier.darsYarClayDraw(
 }
 
 /**
- * Dimensional entrance for dialogs, sheets and floating feedback: the slab rises
- * a few dp, settles from a slightly smaller scale and fades in on one short
- * spring. Reduced motion starts settled so the frame appears in its final place.
+ * Dimensional entrance for dialogs, sheets and floating feedback: the glass
+ * slab rises a few dp, settles from a slightly smaller scale and fades in on
+ * one short spring. Reduced motion starts settled so the frame appears in its
+ * final place.
  */
 @Composable
 fun Modifier.darsYarEnterMotion(
@@ -283,7 +295,7 @@ fun Modifier.darsYarEnterMotion(
 }
 
 /**
- * Press compression for clay controls: a short, weighty spring that pushes the
+ * Press compression for glass controls: a short, weighty spring that pushes the
  * surface slightly down and in while pressed, and respects the reduced-motion
  * switch and Android's animator-duration scale.
  */
@@ -311,7 +323,7 @@ fun Modifier.darsYarPressFeedback(
     }
 }
 
-/** Recessed clay progress track with a raised clay fill that springs to value. */
+/** Recessed glass progress track with a raised glass fill that springs to value. */
 @Composable
 fun DarsYarClayProgress(
     progress: Float,
@@ -344,7 +356,7 @@ fun DarsYarClayProgress(
     }
 }
 
-/** Clay text action: compact touch target with a pressed clay pill, no ripple. */
+/** Glass text action: compact touch target with a pressed glass pill, no ripple. */
 @Composable
 fun DarsYarClayTextButton(
     text: String,
@@ -385,7 +397,7 @@ fun DarsYarClayTextButton(
     }
 }
 
-/** Recessed clay input used by task and form dialogs. */
+/** Recessed glass input used by task and form dialogs. */
 @Composable
 fun DarsYarClayTextField(
     value: String,
@@ -426,9 +438,9 @@ fun DarsYarClayTextField(
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-            disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.86f),
+            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.78f),
+            disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.50f),
             focusedBorderColor = MaterialTheme.colorScheme.primary,
             unfocusedBorderColor = MaterialTheme.colorScheme.outline,
             disabledBorderColor = MaterialTheme.colorScheme.outlineVariant,
@@ -439,7 +451,7 @@ fun DarsYarClayTextField(
     )
 }
 
-/** Clay choice chip, ready for exam options and future filters. */
+/** Glass choice chip, ready for exam options and future filters. */
 @Composable
 fun DarsYarClayChip(
     label: String,
@@ -495,7 +507,7 @@ fun DarsYarClayChip(
     }
 }
 
-/** Clay snackbar host: feedback floats as a sculpted pill above the dock. */
+/** Glass snackbar host: feedback floats as a frosted pill above the dock. */
 @Composable
 fun DarsYarSnackbarHost(
     hostState: SnackbarHostState,
@@ -525,7 +537,7 @@ fun DarsYarSnackbarHost(
     }
 }
 
-/** Clay bottom sheet shell, used for future form sheets and dialogs. */
+/** Glass bottom sheet shell, used for future form sheets and dialogs. */
 @Composable
 fun DarsYarBottomSheet(
     onDismissRequest: () -> Unit,

@@ -5,8 +5,8 @@
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
-        <!-- Matches the app's paper background so the launch window never flashes white. -->
-        <item name="android:windowBackground">#FFF5F6F8</item>
+        <!-- Matches the app's neutral-white glass background so the launch window never flashes another tone. -->
+        <item name="android:windowBackground">#FFF2F5FA</item>
         <item name="android:windowActionModeOverlay">true</item>
     </style>
 </resources>

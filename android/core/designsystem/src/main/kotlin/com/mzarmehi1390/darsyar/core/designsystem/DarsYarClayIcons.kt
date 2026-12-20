@@ -25,12 +25,13 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * The original 3D clay icon family for the app's subjects and feature areas.
+ * The app's 3D icon family for subjects and feature areas.
  *
- * Each icon is a small sculpted object with its own volume, top-start light,
+ * Each icon is a small dimensional object with its own volume, top-start light,
  * bottom-end shade and soft contact shadow, drawn as vector Compose shapes so
  * it scales cleanly at every density without shipping 3D renders or a rendering
- * engine. Every glyph shares one light direction and one material ratio.
+ * engine. Every glyph shares one cool neutral-glass light direction and one
+ * material ratio.
  */
 enum class DarsYarClayIcon {
     Home,
@@ -153,7 +154,7 @@ fun DarsYarClayIcon(
     val highlight = if (dark) DarsYarTokens.clayHighlightDark else DarsYarTokens.clayHighlightLight
     val shade = if (dark) DarsYarTokens.clayShadeDark else DarsYarTokens.clayShadeLight
     val shadow = if (dark) DarsYarTokens.clayShadowDark else DarsYarTokens.clayShadowLight
-    val paper = if (dark) Color(0xFFF2E5D5) else Color(0xFFFFF9F1)
+    val paper = if (dark) Color(0xFFE8F1FF) else Color(0xFFF7FAFF)
     val describedModifier = if (contentDescription != null) {
         modifier.semantics { this.contentDescription = contentDescription }
     } else {
@@ -170,7 +171,7 @@ fun DarsYarClayIcon(
 }
 
 /**
- * Sculpted tile that frames one clay icon consistently in headers, cards and
+ * Translucent tile that frames one 3D icon consistently in headers, cards and
  * icon wells across the app.
  */
 @Composable
@@ -205,7 +206,7 @@ fun DarsYarClayIconWell(
 }
 
 /**
- * A color-coded clay subject visual for task rows, session cards and exam
+ * A color-coded glass subject visual for task rows, session cards and exam
  * context. It resolves the existing subject string through
  * [DarsYarSubjectResolver] without changing the stored value, and uses the
  * general-study glyph as the clear fallback for arbitrary subjects.

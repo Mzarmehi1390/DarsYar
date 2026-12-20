@@ -33,12 +33,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 /**
- * The app's floating clay navigation dock.
+ * The app's floating frosted-glass navigation dock.
  *
  * The outer wrapper still fills the full width and reaches the bottom edge so
  * the shell can measure the complete space the navigation area owns above the
- * gesture bar; inside it a sculpted pill floats with breathing room and three
- * dimensional icon tabs. Pages receive the measured height through
+ * gesture bar; inside it a translucent glass pill floats with breathing room and
+ * three dimensional icon tabs. Pages receive the measured height through
  * [LocalDarsYarPageBottomClearance] and end above the dock.
  */
 @Composable
@@ -65,8 +65,9 @@ fun DarsYarBottomBar(
                     .darsYarEnterMotion(fromOffsetY = 24.dp, fromScale = 0.98f)
                     .darsYarClaySurface(
                         shape = RoundedCornerShape(30.dp),
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.82f),
                         depth = DarsYarClayDepth.Floating,
+                        borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
                         elevation = DarsYarTokens.clayFloatingElevation,
                     )
                     .padding(horizontal = 6.dp, vertical = 6.dp),
@@ -78,7 +79,7 @@ fun DarsYarBottomBar(
     }
 }
 
-/** One dock destination: a dimensional clay icon, its label and selected state. */
+/** One dock destination: a dimensional glass icon, its label and selected state. */
 @Composable
 fun RowScope.DarsYarBottomBarItem(
     label: String,
@@ -117,7 +118,7 @@ fun RowScope.DarsYarBottomBarItem(
             .darsYarPressFeedback(interactionSource, pressedScale = 0.96f)
             .darsYarClaySurface(
                 shape = shape,
-                containerColor = scheme.primaryContainer.copy(alpha = 0.64f * selectionProgress),
+                containerColor = scheme.primaryContainer.copy(alpha = 0.72f * selectionProgress),
                 depth = DarsYarClayDepth.Raised,
                 elevation = DarsYarTokens.clayControlElevation,
                 interactionSource = interactionSource,

@@ -3,7 +3,7 @@ package com.mzarmehi1390.darsyar.core.designsystem
 import androidx.compose.ui.graphics.Color
 
 /**
- * One resolved subject identity for the clay icon family.
+ * One resolved subject identity for the 3D icon family.
  *
  * The resolver is presentation-only: it reads the existing subject string and
  * never changes the value stored in Room or backups. Unknown or empty subjects
@@ -31,7 +31,7 @@ data class DarsYarSubjectArt(
 
 /**
  * Maps the existing free-form Persian (and common Latin) subject strings onto
- * the harmonized 3D clay subject glyphs. More specific subjects are matched
+ * the harmonized 3D subject glyphs. More specific subjects are matched
  * before the general science and fallback buckets.
  */
 object DarsYarSubjectResolver {

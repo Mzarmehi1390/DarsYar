@@ -36,11 +36,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * Carved clay segmented selector for top-level sections and preferences.
+ * Carved glass segmented selector for top-level sections and preferences.
  *
- * The track is a recessed well, and the active segment is a raised clay pill
- * that springs under the selection from top-start light to bottom-end shade.
- * Each segment exposes its selected state and accessibility label.
+ * The track is a recessed glass well, and the active segment is a raised glass
+ * pill that springs under the selection from a white top-start specular to a
+ * cool bottom-end shade. Each segment exposes its selected state and
+ * accessibility label.
  */
 @Composable
 fun DarsYarSegmentedControl(

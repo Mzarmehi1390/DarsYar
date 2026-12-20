@@ -23,20 +23,20 @@ import androidx.compose.ui.window.DialogProperties
 /**
  * Tone of the modal the content is drawn in, or null outside a modal.
  *
- * Every card inside a modal paints this tone instead of a lighter surface
- * colour, so the dialog keeps one sculpted material instead of a bright outer
- * shell holding a second, paler panel.
+ * Every panel inside a modal paints this tone instead of a lighter surface
+ * colour, so the dialog keeps one frosted glass material instead of a bright
+ * outer shell holding a second, paler panel.
  */
 val LocalDarsYarModalSurfaceColor = staticCompositionLocalOf<Color?> { null }
 
 /**
- * The app's one clay modal shell.
+ * The app's one frosted-glass modal shell.
  *
- * The dialog window stays transparent and the sculpted clay slab below is the
- * only layer that paints: no platform Surface sits between it and the content,
- * so no white strip appears around the rounded slab. The window keeps the
- * platform's own dim and outside-tap dismissal and still wraps its content, so
- * the system keeps resizing it for the keyboard.
+ * The dialog window stays transparent and the translucent glass slab below is
+ * the only layer that paints: no platform Surface sits between it and the
+ * content, so no white strip appears around the rounded slab. The window keeps
+ * the platform's own dim and outside-tap dismissal and still wraps its content,
+ * so the system keeps resizing it for the keyboard.
  */
 @Composable
 fun DarsYarModal(
@@ -44,7 +44,7 @@ fun DarsYarModal(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+    val containerColor = MaterialTheme.colorScheme.surfaceContainerLow
     val shape = RoundedCornerShape(DarsYarTokens.dialogCornerRadius)
     Dialog(
         onDismissRequest = onDismissRequest,

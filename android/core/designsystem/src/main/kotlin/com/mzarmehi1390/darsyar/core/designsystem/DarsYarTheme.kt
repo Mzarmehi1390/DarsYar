@@ -44,7 +44,7 @@ private val DarsYarShapes = Shapes(
     extraLarge = RoundedCornerShape(DarsYarTokens.dialogCornerRadius),
 )
 
-/** Vazirmatn gives Persian study content a warm, contemporary editorial voice. */
+/** Vazirmatn gives Persian study content a clear, contemporary voice. */
 private val Vazirmatn = FontFamily(
     Font(R.font.vazirmatn_regular, FontWeight.Normal),
     Font(R.font.vazirmatn_medium, FontWeight.Medium),
@@ -55,17 +55,17 @@ private val Vazirmatn = FontFamily(
 
 private val LightColors = lightColorScheme(
     primary = DarsYarTokens.accent,
-    onPrimary = Color(0xFFFFF7F1),
-    primaryContainer = Color(0xFFFFDCC8),
-    onPrimaryContainer = Color(0xFF3B1504),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFDCE9FF),
+    onPrimaryContainer = Color(0xFF0B2B66),
     secondary = DarsYarTokens.secondaryBlue,
-    onSecondary = Color.White,
-    secondaryContainer = Color(0xFFCDEFE7),
-    onSecondaryContainer = Color(0xFF062F29),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFD5F1F6),
+    onSecondaryContainer = Color(0xFF073B46),
     tertiary = DarsYarTokens.tertiaryViolet,
-    onTertiary = Color.White,
-    tertiaryContainer = Color(0xFFE2E0FF),
-    onTertiaryContainer = Color(0xFF1B1B5C),
+    onTertiary = Color(0xFFFFFFFF),
+    tertiaryContainer = Color(0xFFE8E6FF),
+    onTertiaryContainer = Color(0xFF1E1B63),
     background = DarsYarTokens.lightBackground,
     onBackground = DarsYarTokens.lightText,
     surface = DarsYarTokens.lightSurface,
@@ -73,35 +73,35 @@ private val LightColors = lightColorScheme(
     surfaceVariant = DarsYarTokens.lightSurfaceRaised,
     onSurfaceVariant = DarsYarTokens.lightMuted,
     surfaceTint = DarsYarTokens.accent,
-    inverseSurface = Color(0xFF342E29),
-    inverseOnSurface = Color(0xFFFAF1E8),
+    inverseSurface = Color(0xFF1F2937),
+    inverseOnSurface = Color(0xFFF8FAFC),
     inversePrimary = DarsYarTokens.accentLight,
-    error = Color(0xFFB3261E),
+    error = Color(0xFFB42318),
     onError = Color.White,
-    errorContainer = Color(0xFFFDDBD6),
-    onErrorContainer = Color(0xFF410E0B),
+    errorContainer = Color(0xFFFDE4E1),
+    onErrorContainer = Color(0xFF4A0D08),
     outline = DarsYarTokens.lightOutline,
-    outlineVariant = Color(0xFFE4D7C8),
+    outlineVariant = Color(0xFFDCE4EF),
     surfaceContainerLowest = DarsYarTokens.lightCanvas,
-    surfaceContainerLow = Color(0xFFF6EFE4),
-    surfaceContainer = Color(0xFFF1E7D9),
-    surfaceContainerHigh = Color(0xFFEBDFCF),
-    surfaceContainerHighest = Color(0xFFE4D6C3),
+    surfaceContainerLow = Color(0xFFF6F8FC),
+    surfaceContainer = Color(0xFFEEF2F8),
+    surfaceContainerHigh = Color(0xFFE7ECF4),
+    surfaceContainerHighest = Color(0xFFDFE6F0),
 )
 
 private val DarkColors = darkColorScheme(
     primary = DarsYarTokens.accentLight,
-    onPrimary = Color(0xFF3D1A08),
-    primaryContainer = Color(0xFF5A2D16),
-    onPrimaryContainer = Color(0xFFFFDCC8),
-    secondary = Color(0xFF7FD8C6),
-    onSecondary = Color(0xFF003731),
-    secondaryContainer = Color(0xFF164F47),
-    onSecondaryContainer = Color(0xFFC7F4EA),
-    tertiary = Color(0xFFC4C0FF),
-    onTertiary = Color(0xFF28276B),
-    tertiaryContainer = Color(0xFF3E3F94),
-    onTertiaryContainer = Color(0xFFE3E0FF),
+    onPrimary = Color(0xFF0A1E42),
+    primaryContainer = Color(0xFF1C3A70),
+    onPrimaryContainer = Color(0xFFDCE9FF),
+    secondary = Color(0xFF7DD3E0),
+    onSecondary = Color(0xFF06333D),
+    secondaryContainer = Color(0xFF164956),
+    onSecondaryContainer = Color(0xFFD6F4FA),
+    tertiary = Color(0xFFC2BFFF),
+    onTertiary = Color(0xFF25216B),
+    tertiaryContainer = Color(0xFF3A3794),
+    onTertiaryContainer = Color(0xFFE8E6FF),
     background = DarsYarTokens.darkBackground,
     onBackground = DarsYarTokens.darkText,
     surface = DarsYarTokens.darkSurface,
@@ -109,20 +109,20 @@ private val DarkColors = darkColorScheme(
     surfaceVariant = DarsYarTokens.darkSurfaceRaised,
     onSurfaceVariant = DarsYarTokens.darkMuted,
     surfaceTint = DarsYarTokens.accentLight,
-    inverseSurface = Color(0xFFF4EEE5),
-    inverseOnSurface = Color(0xFF342E29),
+    inverseSurface = Color(0xFFEDF3FB),
+    inverseOnSurface = Color(0xFF1B2533),
     inversePrimary = DarsYarTokens.accent,
     error = Color(0xFFFFB4AB),
     onError = Color(0xFF690005),
     errorContainer = Color(0xFF93000A),
     onErrorContainer = Color(0xFFFFDAD6),
     outline = DarsYarTokens.darkOutline,
-    outlineVariant = Color(0xFF2D2838),
+    outlineVariant = Color(0xFF263143),
     surfaceContainerLowest = DarsYarTokens.darkCanvas,
-    surfaceContainerLow = Color(0xFF1F1C26),
-    surfaceContainer = Color(0xFF25212E),
-    surfaceContainerHigh = Color(0xFF2D2836),
-    surfaceContainerHighest = Color(0xFF373141),
+    surfaceContainerLow = Color(0xFF121A27),
+    surfaceContainer = Color(0xFF182131),
+    surfaceContainerHigh = Color(0xFF1F2A3C),
+    surfaceContainerHighest = Color(0xFF283548),
 )
 
 /**
@@ -233,8 +233,9 @@ val LocalDarsYarAnimationsEnabled = compositionLocalOf { true }
 
 /**
  * The one motion system every screen shares: soft, weighty springs that feel
- * like pressing real clay, a slightly livelier press spring, a settled selection
- * spring, a dimensional enter spring and one short fade for content changes.
+ * like pressing flexible glass, a slightly livelier press spring, a settled
+ * selection spring, a dimensional enter spring and one short fade for content
+ * changes.
  * All effects animate only alpha, scale or offset — no blur, shader or
  * continuously moving decoration — so they stay cheap on slow devices and settle
  * immediately with Android's zero animator-duration scale.
@@ -258,7 +259,7 @@ object DarsYarMotion {
 /**
  * Bottom padding a scrolling page reserves after its last card.
  *
- * The navigation shell measures the floating clay dock and the gesture-bar inset
+ * The navigation shell measures the floating glass dock and the gesture-bar inset
  * and provides the live value, so no page has to guess how tall the overlay is.
  * The token keeps the value usable when a screen is composed on its own.
  */
@@ -267,8 +268,8 @@ val LocalDarsYarPageBottomClearance = compositionLocalOf { DarsYarTokens.pageBot
 /**
  * App-wide indication that paints nothing.
  *
- * Press feedback is drawn by the clay components themselves, so a tap never
- * washes a translucent browser-like rectangle over the sculpted surface.
+ * Press feedback is drawn by the glass components themselves, so a tap never
+ * washes a translucent browser-like rectangle over the frosted surface.
  */
 @Suppress("DEPRECATION", "DEPRECATION_ERROR")
 private object NoTapIndication : IndicationNodeFactory {

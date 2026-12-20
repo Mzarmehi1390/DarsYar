@@ -11,10 +11,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 
 /**
- * Static clay-studio backdrop: a warm lit wall with soft, low-alpha ambient
- * color washed in from the top-start and bottom-end. It paints two gradients
- * and three radial washes once, with no blur, shader or animation, so every
- * page feels like it sits in the same physical room at almost no GPU cost.
+ * Static liquid-glass backdrop: a neutral white studio wall with soft, low-alpha
+ * cool glass light washed in from the top-start and quiet graphite depth at the
+ * bottom-end. It paints two gradients and three radial washes once, with no
+ * blur, shader or animation, so every page feels like it sits behind the same
+ * frosted glass at almost no GPU cost.
  */
 @Composable
 fun DarsYarBackdrop(modifier: Modifier = Modifier) {
@@ -23,12 +24,16 @@ fun DarsYarBackdrop(modifier: Modifier = Modifier) {
     val dark = background.luminance() < 0.5f
     val canvas = scheme.surfaceContainerLowest
     val topWash = if (dark) {
-        scheme.primary.copy(alpha = 0.14f)
+        scheme.primary.copy(alpha = 0.20f)
     } else {
-        Color.White.copy(alpha = 0.62f)
+        Color.White.copy(alpha = 0.90f)
     }
-    val startWash = if (dark) scheme.secondary.copy(alpha = 0.10f) else scheme.primary.copy(alpha = 0.09f)
-    val endWash = if (dark) scheme.tertiary.copy(alpha = 0.09f) else scheme.secondary.copy(alpha = 0.08f)
+    val startWash = if (dark) scheme.secondary.copy(alpha = 0.12f) else scheme.primary.copy(alpha = 0.07f)
+    val endWash = if (dark) {
+        scheme.tertiary.copy(alpha = 0.10f)
+    } else {
+        scheme.onSurface.copy(alpha = 0.04f)
+    }
     Canvas(modifier = modifier.fillMaxSize()) {
         drawRect(
             brush = Brush.verticalGradient(
