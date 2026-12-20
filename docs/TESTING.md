@@ -12,6 +12,7 @@
 - Exam sheet operations (`ExamSheetOperationsTest.kt`): creation bounds, rename preservation, resize cleanup, answer/review-mark transitions including clearing a selected option, invalid answer rejection and answer-key filtering.
 - Clay subject resolver (`DarsYarSubjectResolverTest.kt`): every existing subject maps to its own subject glyph and color, specific subjects beat general buckets, Latin/Arabic spelling variants normalize, and arbitrary or blank subjects fall back clearly to general study.
 - Clay motion primitives (`DarsYarMotionTest.kt`): press, content, selection and enter springs keep their tuned damping/stiffness, selection and content springs stay non-bouncy, and the shared transition fade stays a short tween.
+- Planner focus-timer progress (`PlannerFocusTimerProgressTest.kt`): elapsed progress grows with time, clamps to the 0..1 range, and stays safe for idle or out-of-range timer snapshots.
 - Exam-taking operations (`ExamTakingOperationsTest.kt`): bounded question navigation, start/reset behavior, injected-clock deadline calculation, pause/resume, expiry transition and duplicate finish/save guards.
 - Exam-result operations (`ExamResultOperationsTest.kt`): result snapshots, score recalculation after answer-key edits, null percentage for an empty key, synchronization of ID-linked and legacy name-linked results, and result-name updates.
 - Remaining timer coverage: zero-duration behavior, persisted process-recreation contract and clock-change behavior.

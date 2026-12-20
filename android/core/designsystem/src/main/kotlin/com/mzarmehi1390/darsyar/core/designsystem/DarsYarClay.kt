@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -391,7 +392,22 @@ fun DarsYarClayTextField(
     modifier: Modifier = Modifier,
     singleLine: Boolean = true,
     enabled: Boolean = true,
+    placeholder: String? = null,
+    suffix: String? = null,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
 ) {
+    val placeholderText = placeholder
+    val placeholderContent: (@Composable () -> Unit)? = if (placeholderText != null) {
+        { Text(placeholderText) }
+    } else {
+        null
+    }
+    val suffixText = suffix
+    val suffixContent: (@Composable () -> Unit)? = if (suffixText != null) {
+        { Text(suffixText) }
+    } else {
+        null
+    }
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
@@ -400,6 +416,9 @@ fun DarsYarClayTextField(
         singleLine = singleLine,
         shape = RoundedCornerShape(DarsYarTokens.controlCornerRadius),
         label = { Text(label) },
+        placeholder = placeholderContent,
+        suffix = suffixContent,
+        keyboardOptions = keyboardOptions,
         colors = OutlinedTextFieldDefaults.colors(
             focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
             unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,

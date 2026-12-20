@@ -1,67 +1,47 @@
 package com.mzarmehi1390.darsyar.features.planner.presentation
 
-import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSectionTitle
-import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSectionHeader
-import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
-import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
-import com.mzarmehi1390.darsyar.core.designsystem.DarsYarIconButton
-import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayIcon
-import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayIconWell
-import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSubjectVisual
-import com.mzarmehi1390.darsyar.core.designsystem.DarsYarLoadingPanel
-import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSettingsAction
-import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
-import com.mzarmehi1390.darsyar.core.designsystem.darsYarPageBottomClearance
-import com.mzarmehi1390.darsyar.core.designsystem.DarsYarAlertDialog
-
-import com.mzarmehi1390.darsyar.core.designsystem.JalaliDatePickerDialog
-import com.mzarmehi1390.darsyar.core.designsystem.PlannerTaskCard
-import com.mzarmehi1390.darsyar.core.designsystem.TaskEditorDialog
-
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.clickable
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimeInput
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -70,22 +50,61 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.mzarmehi1390.darsyar.core.designsystem.darsYarAnimateContentSize
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mzarmehi1390.darsyar.core.common.JalaliDate
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarActionButton
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarAlertDialog
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayChip
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayDepth
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayIcon
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayIconWell
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayProgress
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayTextButton
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayTextField
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarIconButton
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarLoadingPanel
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarMotion
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarPageHeader
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSectionTitle
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSettingsAction
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSnackbarHost
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSubjectResolver
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSubjectVisual
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarTokens
+import com.mzarmehi1390.darsyar.core.designsystem.JalaliDatePickerDialog
+import com.mzarmehi1390.darsyar.core.designsystem.LocalDarsYarAnimationsEnabled
+import com.mzarmehi1390.darsyar.core.designsystem.PlannerTaskCard
+import com.mzarmehi1390.darsyar.core.designsystem.TaskEditorDialog
+import com.mzarmehi1390.darsyar.core.designsystem.darsYarAnimateContentSize
+import com.mzarmehi1390.darsyar.core.designsystem.darsYarClaySurface
+import com.mzarmehi1390.darsyar.core.designsystem.darsYarEnterMotion
+import com.mzarmehi1390.darsyar.core.designsystem.darsYarPageBottomClearance
+import com.mzarmehi1390.darsyar.core.designsystem.darsYarPressFeedback
+import com.mzarmehi1390.darsyar.core.designsystem.darsYarSurfaceBackground
 import com.mzarmehi1390.darsyar.features.planner.domain.PlannerCalendar
 import com.mzarmehi1390.darsyar.features.planner.domain.PlannerOperations
 import com.mzarmehi1390.darsyar.features.planner.domain.PlannerSummary
+import com.mzarmehi1390.darsyar.features.planner.domain.StudyTimerState
 import com.mzarmehi1390.darsyar.features.planner.domain.TaskOperations
 import com.mzarmehi1390.darsyar.features.planner.domain.TaskStatusFilter
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudySession
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTask
-import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.util.UUID
+import kotlinx.coroutines.launch
 
 @Composable
 fun PlannerScreen(
@@ -93,7 +112,6 @@ fun PlannerScreen(
     onSettings: (() -> Unit)? = null,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val isFocusTimerInProgress = state.timer.hasStarted
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var showTaskEditor by remember { mutableStateOf(false) }
@@ -153,700 +171,940 @@ fun PlannerScreen(
     // Like Flutter, the weekly report card lives inline in the planner; the
     // header only carries the settings action.
     Scaffold(
-    containerColor = Color.Transparent,
-    // The floating pill covers the bottom of the screen, so the snackbar is
-    // lifted above it instead of appearing underneath.
-    snackbarHost = { SnackbarHost(snackbar, modifier = Modifier.padding(bottom = darsYarPageBottomClearance())) },
-) { contentPadding ->
-    Column(
-        modifier = Modifier.fillMaxSize().padding(contentPadding).padding(horizontal = DarsYarTokens.pageHorizontalPadding, vertical = DarsYarTokens.pageVerticalPadding),
-        verticalArrangement = Arrangement.spacedBy(DarsYarTokens.pageContentSpacing),
-    ) {
-        DarsYarPageHeader(
-            title = "برنامه‌ریزی درسی",
-            subtitle = "جلسه‌های مطالعه، وظایف و گزارش هفته",
-            clayIcon = DarsYarClayIcon.Planner,
-            trailing = onSettings?.let { { DarsYarSettingsAction(it) } },
-        )
-        state.errorMessage?.let { message ->
-            DarsYarSurface(
-                modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
-                containerColor = MaterialTheme.colorScheme.errorContainer,
-            ) {
-                Text(
-                    message,
-                    modifier = Modifier.fillMaxWidth().padding(DarsYarTokens.cardSpacing),
-                    color = MaterialTheme.colorScheme.onErrorContainer,
-                )
-            }
-        }
-        if (state.isLoading) {
-            DarsYarLoadingPanel(Modifier.fillMaxWidth().weight(1f))
-        } else {
-            LazyColumn(
-                modifier = Modifier.weight(1f),
-                // The bottom bar floats over the list; without this clearance the
-                // last card sits underneath it.
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                    bottom = darsYarPageBottomClearance(),
+        containerColor = Color.Transparent,
+        // The floating pill covers the bottom of the screen, so the snackbar is
+        // lifted above it instead of appearing underneath.
+        snackbarHost = {
+            DarsYarSnackbarHost(
+                hostState = snackbar,
+                modifier = Modifier.padding(bottom = darsYarPageBottomClearance()),
+            )
+        },
+    ) { contentPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(contentPadding)
+                .padding(
+                    horizontal = DarsYarTokens.pageHorizontalPadding,
+                    vertical = DarsYarTokens.pageVerticalPadding,
                 ),
-                verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing),
-            ) {
-                item {
-                    DarsYarSurface(
-                        modifier = Modifier.fillMaxWidth(),
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                    ) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding),
-                            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.cardContentSpacing),
+            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.pageContentSpacing),
+        ) {
+            DarsYarPageHeader(
+                title = "برنامه‌ریزی درسی",
+                subtitle = "جلسه‌های مطالعه، وظایف و گزارش هفته",
+                clayIcon = DarsYarClayIcon.Planner,
+                trailing = onSettings?.let { { DarsYarSettingsAction(it) } },
+            )
+            state.errorMessage?.let { message -> PlannerErrorCard(message = message) }
+            if (state.isLoading) {
+                DarsYarLoadingPanel(Modifier.fillMaxWidth().weight(1f))
+            } else {
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    // The bottom bar floats over the list; without this clearance the
+                    // last card sits underneath it.
+                    contentPadding = PaddingValues(bottom = darsYarPageBottomClearance()),
+                    verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing),
+                ) {
+                    item {
+                        FocusTimerCard(
+                            timer = state.timer,
+                            focusSubject = focusSubject,
+                            onFocusSubjectChange = { focusSubject = it.take(120) },
+                            focusDurationMinutes = focusDurationMinutes,
+                            customFocusMinutes = customFocusMinutes,
+                            onCustomFocusMinutesChange = { raw ->
+                                val digits = PersianDigits.toLatinDigits(raw)
+                                    .filter(Char::isDigit)
+                                    .take(3)
+                                customFocusMinutes = PersianDigits.toPersianDigits(digits)
+                                digits.toIntOrNull()?.let { minutes ->
+                                    if (minutes in 1..600) focusDurationMinutes = minutes
+                                }
+                            },
+                            onPresetDurationSelected = { focusDurationMinutes = it },
+                            onPause = viewModel::pauseFocusTimer,
+                            onResume = viewModel::resumeFocusTimer,
+                            onStart = {
+                                viewModel.startFocusTimer(focusDurationMinutes * 60, focusSubject)
+                            },
+                            onReset = viewModel::resetFocusTimer,
+                        )
+                    }
+                    item {
+                        WeekNavigator(
+                            weekStart = weekStart,
+                            onPreviousWeek = {
+                                val previousWeekStart = PlannerCalendar.shiftWeek(weekStart, -1)
+                                weekStart = previousWeekStart
+                                selectedDate = previousWeekStart
+                            },
+                            onNextWeek = {
+                                val nextWeekStart = PlannerCalendar.shiftWeek(weekStart, 1)
+                                weekStart = nextWeekStart
+                                selectedDate = nextWeekStart
+                            },
+                            onOpenPicker = { showWeekPicker = true },
+                        )
+                    }
+                    item {
+                        PlannerQuickStats(
+                            totalSessions = weeklySummary.totalSessionCount,
+                            completedSessions = weeklySummary.completedSessionCount,
+                            selectedDayMinutes = selectedDaySessions.sumOf(StudySession::durationMinutes),
+                        )
+                    }
+                    item {
+                        val copyableSessionCount = sessionsInWeek.size
+                        DarsYarClayTextButton(
+                            text = if (isCopyingWeek) "در حال کپی…" else "کپی این هفته به هفته بعد",
+                            enabled = !isCopyingWeek && copyableSessionCount + datedTaskCount > 0,
+                            onClick = { showWeekCopyConfirmation = true },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                    item { DarsYarSectionTitle("انتخاب روز") }
+                    item {
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
                         ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
+                            items(weekDates, key = { it.toString() }) { date ->
+                                val day = PlannerCalendar.weekdayForDate(date)
+                                val jalaliDate = JalaliDate.fromGregorian(date)
+                                val label = "${weekdayName(day)} ${PersianDigits.format(jalaliDate.day)}"
+                                DarsYarClayChip(
+                                    label = label,
+                                    selected = selectedDate == date,
+                                    onClick = { selectedDate = date },
+                                    semanticLabel = "انتخاب $label",
+                                )
+                            }
+                        }
+                    }
+                    item { DarsYarSectionTitle("نمای کلی هفته") }
+                    item {
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing),
+                        ) {
+                            items(weekDates, key = { it.toString() }) { date ->
+                                val day = PlannerCalendar.weekdayForDate(date)
+                                val jalaliDate = JalaliDate.fromGregorian(date)
+                                val summary = sessionSummariesByDate.getValue(date)
+                                val dayName = weekdayName(day)
+                                val displayDate = PersianDigits.toPersianDigits(
+                                    jalaliDate.toDisplayString(),
+                                )
+                                WeekDayCard(
+                                    dayName = dayName,
+                                    dateLabel = "${PersianDigits.format(jalaliDate.day)}/" +
+                                        PersianDigits.format(jalaliDate.month),
+                                    isToday = date == today,
+                                    isSelected = selectedDate == date,
+                                    sessionCount = summary.sessionCount,
+                                    completedSessionCount = summary.completedSessionCount,
+                                    plannedMinutes = summary.plannedMinutes,
+                                    completion = summary.completion,
+                                    accessibilityLabel = if (date == today) {
+                                        "امروز، $dayName، $displayDate"
+                                    } else {
+                                        "انتخاب $dayName، $displayDate"
+                                    },
+                                    onSelect = { selectedDate = date },
+                                )
+                            }
+                        }
+                    }
+                    item { WeeklyPlannerReport(summary = weeklySummary) }
+                    item {
+                        // Header row with the add action, as in Flutter: the page does
+                        // not use a floating button, so nothing is duplicated.
+                        BoxWithConstraints(Modifier.fillMaxWidth()) {
+                            val compact = maxWidth < 340.dp
+                            val openTaskEditor = {
+                                editingTask = null
+                                showTaskEditor = true
+                            }
+                            if (compact) {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalArrangement = Arrangement.spacedBy(
+                                        DarsYarTokens.compactContentSpacing,
+                                    ),
+                                ) {
+                                    PlannerTaskHeader(
+                                        remainingTaskCount = remainingTaskCount,
+                                        visibleTaskCount = visibleTasks.size,
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                    DarsYarActionButton(
+                                        text = "ثبت وظیفه",
+                                        onClick = openTaskEditor,
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                }
+                            } else {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(
+                                        DarsYarTokens.compactContentSpacing,
+                                    ),
+                                ) {
+                                    PlannerTaskHeader(
+                                        remainingTaskCount = remainingTaskCount,
+                                        visibleTaskCount = visibleTasks.size,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    DarsYarActionButton(
+                                        text = "ثبت وظیفه",
+                                        onClick = openTaskEditor,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    item {
+                        DarsYarClayTextField(
+                            value = taskSearchQuery,
+                            onValueChange = { taskSearchQuery = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            label = "جست‌وجوی کار یا درس",
+                            placeholder = "مثلاً ریاضی یا تمرین فصل اول",
+                        )
+                    }
+                    item {
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
+                        ) {
+                            item {
+                                DarsYarClayChip(
+                                    label = "همه",
+                                    selected = taskStatusFilter == TaskStatusFilter.ALL,
+                                    onClick = { taskStatusFilter = TaskStatusFilter.ALL },
+                                )
+                            }
+                            item {
+                                DarsYarClayChip(
+                                    label = "باقی‌مانده",
+                                    selected = taskStatusFilter == TaskStatusFilter.ACTIVE,
+                                    onClick = { taskStatusFilter = TaskStatusFilter.ACTIVE },
+                                )
+                            }
+                            item {
+                                DarsYarClayChip(
+                                    label = "انجام‌شده",
+                                    selected = taskStatusFilter == TaskStatusFilter.COMPLETED,
+                                    onClick = { taskStatusFilter = TaskStatusFilter.COMPLETED },
+                                )
+                            }
+                            item {
+                                DarsYarClayChip(
+                                    label = "عقب‌افتاده",
+                                    selected = taskStatusFilter == TaskStatusFilter.OVERDUE,
+                                    onClick = { taskStatusFilter = TaskStatusFilter.OVERDUE },
+                                )
+                            }
+                        }
+                    }
+                    if (state.tasks.isEmpty()) {
+                        item {
+                            EmptyPlannerCard(
+                                title = "هنوز کاری ثبت نکرده‌ای",
+                                subtitle = "با دکمهٔ «ثبت وظیفه» اولین کارت را اضافه کن.",
+                                icon = DarsYarClayIcon.Tasks,
+                            )
+                        }
+                    } else if (visibleTasks.isEmpty()) {
+                        item {
+                            EmptyPlannerCard(
+                                title = if (taskSearchQuery.isNotBlank()) "موردی پیدا نشد" else "کاری با این وضعیت نیست",
+                                subtitle = if (taskSearchQuery.isNotBlank()) {
+                                    "جست‌وجو یا فیلتر را تغییر بده."
+                                } else {
+                                    "فیلتر وضعیت را عوض کن تا کارهای دیگر را ببینی."
+                                },
+                                icon = DarsYarClayIcon.Tasks,
+                            )
+                        }
+                    } else {
+                        items(visibleTasks, key = { it.id }) { task ->
+                            PlannerTaskCard(
+                                task = task,
+                                onToggle = {
+                                    viewModel.toggleTask(task) { result ->
+                                        if (result !is PlannerActionResult.Success) {
+                                            scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
+                                        }
+                                    }
+                                },
+                                onEdit = {
+                                    editingTask = task
+                                    showTaskEditor = true
+                                },
+                                onDelete = { pendingTaskDeletion = task },
+                            )
+                        }
+                    }
+                    item {
+                        DarsYarSurface(
+                            modifier = Modifier.fillMaxWidth(),
+                            cornerRadius = 28.dp,
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                            depth = DarsYarClayDepth.Raised,
+                            elevation = DarsYarTokens.clayCardElevation,
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(DarsYarTokens.cardContentPadding),
+                                verticalArrangement = Arrangement.spacedBy(
+                                    DarsYarTokens.cardContentSpacing,
+                                ),
                             ) {
                                 Row(
+                                    modifier = Modifier.fillMaxWidth(),
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
+                                    horizontalArrangement = Arrangement.spacedBy(
+                                        DarsYarTokens.compactContentSpacing,
+                                    ),
                                 ) {
                                     DarsYarClayIconWell(
-                                        icon = DarsYarClayIcon.FocusTimer,
-                                        size = 38.dp,
+                                        icon = DarsYarClayIcon.StudySession,
+                                        size = 42.dp,
                                         containerColor = MaterialTheme.colorScheme.secondaryContainer,
                                     )
-                                    Text("تایمر تمرکز", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                                }
-                                Text(
-                                    PersianDigits.toPersianDigits(
-                                        "%02d:%02d".format(state.timer.remainingSeconds / 60, state.timer.remainingSeconds % 60),
-                                    ),
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    fontWeight = FontWeight.Bold,
-                                )
-                            }
-                            OutlinedTextField(
-                                value = focusSubject,
-                                onValueChange = { focusSubject = it.take(120) },
-                                modifier = Modifier.fillMaxWidth(),
-                                enabled = !isFocusTimerInProgress,
-                                singleLine = true,
-                                label = { Text("درس (اختیاری)") },
-                            )
-                            LazyRow(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
-                            ) {
-                                items(listOf(25, 50, 90)) { minutes ->
-                                    FilterChip(
-                                        selected = focusDurationMinutes == minutes,
-                                        onClick = { focusDurationMinutes = minutes },
-                                        enabled = !isFocusTimerInProgress,
-                                        label = { Text("${PersianDigits.format(minutes)} دقیقه") },
-                                    )
-                                }
-                            }
-                            // Custom duration, as in Flutter's session editor:
-                            // any value between 1 and 600 minutes is allowed and
-                            // deselects the presets once it differs from them.
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
-                            ) {
-                                OutlinedTextField(
-                                    value = customFocusMinutes,
-                                    onValueChange = { raw ->
-                                        val digits = PersianDigits.toLatinDigits(raw).filter(Char::isDigit).take(3)
-                                        customFocusMinutes = PersianDigits.toPersianDigits(digits)
-                                        digits.toIntOrNull()?.let { minutes ->
-                                            if (minutes in 1..600) focusDurationMinutes = minutes
-                                        }
-                                    },
-                                    modifier = Modifier.width(110.dp),
-                                    enabled = !isFocusTimerInProgress,
-                                    singleLine = true,
-                                    label = { Text("زمان دلخواه") },
-                                    suffix = { Text("دقیقه") },
-                                )
-                                Text(
-                                    "مجموع انتخابی: ${PersianDigits.format(focusDurationMinutes)} دقیقه",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                when {
-                                    state.timer.isRunning -> Button(
-                                        onClick = viewModel::pauseFocusTimer,
+                                    Column(
                                         modifier = Modifier.weight(1f),
-                                    ) { Text("توقف") }
-                                    state.timer.hasStarted && !state.timer.isComplete -> Button(
-                                            onClick = viewModel::resumeFocusTimer,
-                                            modifier = Modifier.weight(1f),
-                                        ) { Text("ادامه") }
-                                    else -> Button(
-                                        onClick = { viewModel.startFocusTimer(focusDurationMinutes * 60, focusSubject) },
-                                        modifier = Modifier.weight(1f),
-                                    ) { Text(if (state.timer.isComplete) "شروع دوباره" else "شروع مطالعه") }
-                                }
-                                TextButton(
-                                    onClick = viewModel::resetFocusTimer,
-                                    enabled = state.timer.hasStarted,
-                                ) { Text("بازنشانی") }
-                            }
-                            if (state.timer.isComplete) {
-                                Text("زمان تمرکز به پایان رسید", color = MaterialTheme.colorScheme.primary)
-                            }
-                        }
-                    }
-                }
-                item {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        IconButton(onClick = {
-                            val previousWeekStart = PlannerCalendar.shiftWeek(weekStart, -1)
-                            weekStart = previousWeekStart
-                            selectedDate = previousWeekStart
-                        }) {
-                            Icon(
-                                imageVector = Icons.Rounded.ChevronLeft,
-                                contentDescription = "هفتهٔ قبل",
-                            )
-                        }
-                        // The whole week header is one pressable control: it
-                        // opens the Jalali calendar, so picking any date lands
-                        // on that week — no stepping through weeks one by one.
-                        Column(
-                            modifier = Modifier
-                                .weight(1f)
-                                .clickable { showWeekPicker = true }
-                                .padding(vertical = 6.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                DarsYarClayIcon(
-                                    icon = DarsYarClayIcon.Planner,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    size = 20.dp,
-                                )
-                                Spacer(Modifier.width(5.dp))
-                                Text("هفته برنامه‌ریزی", fontWeight = FontWeight.Bold)
-                            }
-                            Text(
-                                "${formatDueDate(weekStart.toString())} تا ${formatDueDate(weekStart.plusDays(6).toString())}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary,
-                                fontWeight = FontWeight.SemiBold,
-                            )
-                        }
-                        IconButton(onClick = {
-                            val nextWeekStart = PlannerCalendar.shiftWeek(weekStart, 1)
-                            weekStart = nextWeekStart
-                            selectedDate = nextWeekStart
-                        }) {
-                            Icon(
-                                imageVector = Icons.Rounded.ChevronRight,
-                                contentDescription = "هفتهٔ بعد",
-                            )
-                        }
-                    }
-                }
-                item {
-                    PlannerQuickStats(
-                        totalSessions = weeklySummary.totalSessionCount,
-                        completedSessions = weeklySummary.completedSessionCount,
-                        selectedDayMinutes = selectedDaySessions.sumOf(StudySession::durationMinutes),
-                    )
-                }
-                item {
-                    val copyableSessionCount = sessionsInWeek.size
-                    TextButton(
-                        enabled = !isCopyingWeek && copyableSessionCount + datedTaskCount > 0,
-                        onClick = { showWeekCopyConfirmation = true },
-                    ) { Text(if (isCopyingWeek) "در حال کپی…" else "کپی این هفته به هفته بعد") }
-                }
-                item {
-                    Text(
-                        "انتخاب روز",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
-                item {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing)) {
-                        items(weekDates, key = { it.toString() }) { date ->
-                            val day = PlannerCalendar.weekdayForDate(date)
-                            val jalaliDate = JalaliDate.fromGregorian(date)
-                            val label = "${weekdayName(day)} ${PersianDigits.format(jalaliDate.day)}"
-                            FilterChip(
-                                selected = selectedDate == date,
-                                onClick = { selectedDate = date },
-                                label = { Text(label) },
-                                modifier = Modifier.semantics {
-                                    contentDescription = "انتخاب $label"
-                                },
-                            )
-                        }
-                    }
-                }
-                item {
-                    Text(
-                        "نمای کلی هفته",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
-                item {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing)) {
-                        items(weekDates, key = { it.toString() }) { date ->
-                            val day = PlannerCalendar.weekdayForDate(date)
-                            val jalaliDate = JalaliDate.fromGregorian(date)
-                            val summary = sessionSummariesByDate.getValue(date)
-                            val isSelected = selectedDate == date
-                            DarsYarSurface(
-                                modifier = Modifier
-                                    .width(168.dp)
-                                    .heightIn(min = 108.dp)
-                                    .clickable(role = Role.Button) { selectedDate = date }
-                                    .semantics {
-                                        contentDescription = if (date == today) {
-                                            "امروز، ${weekdayName(day)}، ${PersianDigits.toPersianDigits(jalaliDate.toDisplayString())}"
-                                        } else {
-                                            "انتخاب ${weekdayName(day)}، ${PersianDigits.toPersianDigits(jalaliDate.toDisplayString())}"
-                                        }
-                                        selected = isSelected
-                                    },
-                                containerColor = if (isSelected) {
-                                    MaterialTheme.colorScheme.secondaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.surfaceContainerLow
-                                },
-                            ) {
-                                Column(
-                                    modifier = Modifier.fillMaxWidth().padding(DarsYarTokens.compactCardContentPadding),
-                                    verticalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
-                                ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically,
+                                        verticalArrangement = Arrangement.spacedBy(
+                                            DarsYarTokens.microContentSpacing,
+                                        ),
                                     ) {
                                         Text(
-                                            if (date == today) "${weekdayName(day)} · امروز" else weekdayName(day),
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer
-                                                else if (date == today) MaterialTheme.colorScheme.primary
-                                                else MaterialTheme.colorScheme.onSurface,
+                                            weekdayName(
+                                                PlannerCalendar.weekdayForDate(selectedDate),
+                                            ),
+                                            style = MaterialTheme.typography.titleLarge,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis,
                                         )
                                         Text(
-                                            "${PersianDigits.format(jalaliDate.day)}/${PersianDigits.format(jalaliDate.month)}",
+                                            formatDueDate(selectedDate.toString()),
                                             style = MaterialTheme.typography.labelMedium,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }
-                                    Text(
-                                        "${PersianDigits.format(summary.sessionCount)} جلسه · ${PersianDigits.format(summary.plannedMinutes)} دقیقه",
-                                        style = MaterialTheme.typography.labelSmall,
-                                    )
-                                    androidx.compose.material3.LinearProgressIndicator(
-                                        progress = summary.completion.toFloat().coerceIn(0f, 1f),
-                                        modifier = Modifier.fillMaxWidth(),
-                                        color = MaterialTheme.colorScheme.primary,
-                                        trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                                    )
-                                    Text(
-                                        if (summary.sessionCount == 0) "بدون برنامه"
-                                        else "${PersianDigits.format(summary.completedSessionCount)} از ${PersianDigits.format(summary.sessionCount)} انجام‌شده",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
+                                    Box {
+                                        DarsYarIconButton(
+                                            description = "کپی برنامه این روز",
+                                            enabled = !isCopyingDay && selectedDaySessions.isNotEmpty(),
+                                            onClick = { showDayCopyMenu = true },
+                                        ) {
+                                            DarsYarClayIcon(
+                                                icon = DarsYarClayIcon.StudySession,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.primary,
+                                                size = 22.dp,
+                                            )
+                                        }
+                                        DropdownMenu(
+                                            expanded = showDayCopyMenu,
+                                            onDismissRequest = { showDayCopyMenu = false },
+                                        ) {
+                                            weekDates.filter { it != selectedDate }.forEach { target ->
+                                                val targetName = weekdayName(
+                                                    PlannerCalendar.weekdayForDate(target),
+                                                )
+                                                DropdownMenuItem(
+                                                    text = { Text("کپی به $targetName") },
+                                                    onClick = {
+                                                        dayCopyTarget = target
+                                                        showDayCopyMenu = false
+                                                    },
+                                                )
+                                            }
+                                        }
+                                    }
                                 }
-                            }
-                        }
-                    }
-                }
-                item { WeeklyPlannerReport(summary = weeklySummary) }
-                item {
-                    // Header row with the add action, as in Flutter: the page does
-                    // not use a floating button, so nothing is duplicated.
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
-                    ) {
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.microContentSpacing),
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
-                            ) {
-                                DarsYarClayIconWell(
-                                    icon = DarsYarClayIcon.Tasks,
-                                    size = 36.dp,
-                                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                                )
-                                Text(
-                                    "فهرست وظایف",
-                                    style = MaterialTheme.typography.titleLarge,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface,
+                                DarsYarActionButton(
+                                    text = "جلسه جدید",
+                                    onClick = {
+                                        editingSession = null
+                                        showSessionEditor = true
+                                    },
+                                    modifier = Modifier.fillMaxWidth(),
                                 )
                             }
-                            Text(
-                                "${remainingTaskCount} کار باقی‌مانده · ${visibleTasks.size} نمایش",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
                         }
-                        Button(onClick = {
-                            editingTask = null
-                            showTaskEditor = true
-                        }) { Text("ثبت وظیفه") }
                     }
-                }
-                item {
-                    OutlinedTextField(
-                        value = taskSearchQuery,
-                        onValueChange = { taskSearchQuery = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                        label = { Text("جست‌وجوی کار یا درس") },
-                        placeholder = { Text("مثلاً ریاضی یا تمرین فصل اول") },
-                    )
-                }
-                item {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing)) {
+                    if (selectedDaySessions.isEmpty()) {
                         item {
-                            FilterChip(
-                                selected = taskStatusFilter == TaskStatusFilter.ALL,
-                                onClick = { taskStatusFilter = TaskStatusFilter.ALL },
-                                label = { Text("همه") },
+                            EmptyPlannerCard(
+                                title = "برای این روز جلسه‌ای نداری",
+                                subtitle = "با دکمهٔ «جلسه جدید» یک زمان مطالعه اضافه کن.",
+                                icon = DarsYarClayIcon.StudySession,
                             )
                         }
-                        item {
-                            FilterChip(
-                                selected = taskStatusFilter == TaskStatusFilter.ACTIVE,
-                                onClick = { taskStatusFilter = TaskStatusFilter.ACTIVE },
-                                label = { Text("باقی‌مانده") },
+                    } else {
+                        items(selectedDaySessions, key = { it.id }) { session ->
+                            SessionCard(
+                                session = session,
+                                onToggle = {
+                                    viewModel.toggleSession(session) { result ->
+                                        if (result !is PlannerActionResult.Success) {
+                                            scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
+                                        }
+                                    }
+                                },
+                                onEdit = {
+                                    editingSession = session
+                                    showSessionEditor = true
+                                },
+                                onDelete = { pendingSessionDeletion = session },
                             )
                         }
-                        item {
-                            FilterChip(
-                                selected = taskStatusFilter == TaskStatusFilter.COMPLETED,
-                                onClick = { taskStatusFilter = TaskStatusFilter.COMPLETED },
-                                label = { Text("انجام‌شده") },
-                            )
-                        }
-                        item {
-                            FilterChip(
-                                selected = taskStatusFilter == TaskStatusFilter.OVERDUE,
-                                onClick = { taskStatusFilter = TaskStatusFilter.OVERDUE },
-                                label = { Text("عقب‌افتاده") },
-                            )
-                        }
-                    }
-                }
-                if (state.tasks.isEmpty()) {
-                    item {
-                        EmptyPlannerCard(
-                            title = "هنوز کاری ثبت نکرده‌ای",
-                            subtitle = "با دکمهٔ «ثبت وظیفه» اولین کارت را اضافه کن.",
-                            icon = DarsYarClayIcon.Tasks,
-                        )
-                    }
-                } else if (visibleTasks.isEmpty()) {
-                    item {
-                        EmptyPlannerCard(
-                            title = if (taskSearchQuery.isNotBlank()) "موردی پیدا نشد" else "کاری با این وضعیت نیست",
-                            subtitle = if (taskSearchQuery.isNotBlank()) {
-                                "جست‌وجو یا فیلتر را تغییر بده."
-                            } else {
-                                "فیلتر وضعیت را عوض کن تا کارهای دیگر را ببینی."
-                            },
-                            icon = DarsYarClayIcon.Tasks,
-                        )
-                    }
-                } else {
-                    items(visibleTasks, key = { it.id }) { task ->
-                        PlannerTaskCard(
-                            task = task,
-                            onToggle = {
-                                viewModel.toggleTask(task) { result ->
-                                    if (result !is PlannerActionResult.Success) scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
-                                }
-                            },
-                            onEdit = {
-                                editingTask = task
-                                showTaskEditor = true
-                            },
-                            onDelete = { pendingTaskDeletion = task },
-                        )
-                    }
-                }
-                item {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DarsYarTokens.microContentSpacing)) {
-                            Text(
-                                weekdayName(PlannerCalendar.weekdayForDate(selectedDate)),
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                            )
-                            Text(
-                                formatDueDate(selectedDate.toString()),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            DarsYarIconButton(
-                                description = "کپی برنامه این روز",
-                                enabled = !isCopyingDay && selectedDaySessions.isNotEmpty(),
-                                onClick = { showDayCopyMenu = true },
-                            ) {
-                                DarsYarClayIcon(
-                                    icon = DarsYarClayIcon.StudySession,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    size = 22.dp,
-                                )
-                            }
-                            DropdownMenu(
-                                expanded = showDayCopyMenu,
-                                onDismissRequest = { showDayCopyMenu = false },
-                            ) {
-                                weekDates.filter { it != selectedDate }.forEach { target ->
-                                    DropdownMenuItem(
-                                        text = { Text("کپی به ${weekdayName(PlannerCalendar.weekdayForDate(target))}") },
-                                        onClick = {
-                                            dayCopyTarget = target
-                                            showDayCopyMenu = false
-                                        },
-                                    )
-                                }
-                            }
-                            Button(onClick = {
-                                editingSession = null
-                                showSessionEditor = true
-                            }) { Text("جلسه جدید") }
-                        }
-                    }
-                }
-                if (selectedDaySessions.isEmpty()) {
-                    item {
-                        EmptyPlannerCard(
-                            title = "برای این روز جلسه‌ای نداری",
-                            subtitle = "با دکمهٔ «جلسه جدید» یک زمان مطالعه اضافه کن.",
-                            icon = DarsYarClayIcon.StudySession,
-                        )
-                    }
-                } else {
-                    items(selectedDaySessions, key = { it.id }) { session ->
-                        SessionCard(
-                            session = session,
-                            onToggle = {
-                                viewModel.toggleSession(session) { result ->
-                                    if (result !is PlannerActionResult.Success) scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
-                                }
-                            },
-                            onEdit = {
-                                editingSession = session
-                                showSessionEditor = true
-                            },
-                            onDelete = { pendingSessionDeletion = session },
-                        )
                     }
                 }
             }
         }
     }
-}
 
-dayCopyTarget?.let { target ->
-    DarsYarAlertDialog(
-        onDismissRequest = { if (!isCopyingDay) dayCopyTarget = null },
-        title = { Text("کپی برنامهٔ روز") },
-        text = {
-            Text(
-                "${selectedDaySessions.size} جلسه از ${formatDueDate(selectedDate.toString())} به " +
-                    "${formatDueDate(target.toString())} کپی می‌شود. وضعیت انجام‌شدن نسخه‌های جدید بازنشانی می‌شود. " +
-                    "اگر روز مقصد برنامه داشته باشد، هیچ تغییری انجام نخواهد شد."
-            )
-        },
-        confirmButton = {
-            Button(
-                enabled = !isCopyingDay,
-                onClick = {
-                    isCopyingDay = true
-                    viewModel.copySelectedDayTo(selectedDate, target) { result ->
-                        isCopyingDay = false
-                        dayCopyTarget = null
-                        scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
-                    }
-                },
-            ) { Text(if (isCopyingDay) "در حال کپی…" else "تأیید کپی") }
-        },
-        dismissButton = {
-            TextButton(enabled = !isCopyingDay, onClick = { dayCopyTarget = null }) {
-                Text("انصراف")
-            }
-        },
-    )
-}
-
-if (showWeekCopyConfirmation) {
-    val datedSessionCount = sessionsInWeek.size
-    DarsYarAlertDialog(
-        onDismissRequest = { if (!isCopyingWeek) showWeekCopyConfirmation = false },
-        title = { Text("کپی برنامهٔ هفتگی") },
-        text = {
-            Text(
-                "$datedSessionCount جلسه و $datedTaskCount کار به هفتهٔ " +
-                    "${formatDueDate(weekStart.plusDays(7).toString())} کپی می‌شود. " +
-                    "وضعیت انجام‌شدن در نسخهٔ جدید بازنشانی می‌شود و برنامهٔ موجود هفتهٔ مقصد جایگزین نخواهد شد."
-            )
-        },
-        confirmButton = {
-            Button(
-                enabled = !isCopyingWeek,
-                onClick = {
-                    isCopyingWeek = true
-                    showWeekCopyConfirmation = false
-                    viewModel.copyWeekToNext(weekStart) { result ->
-                        isCopyingWeek = false
-                        scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
-                        if (result == PlannerActionResult.Success) {
-                            weekStart = weekStart.plusDays(7)
-                            selectedDate = weekStart
-                        }
-                    }
-                },
-            ) { Text("تأیید کپی") }
-        },
-        dismissButton = {
-            TextButton(enabled = !isCopyingWeek, onClick = { showWeekCopyConfirmation = false }) {
-                Text("انصراف")
-            }
-        },
-    )
-}
-
-pendingTaskDeletion?.let { task ->
-    DarsYarAlertDialog(
-        onDismissRequest = { if (!isDeletingTask) pendingTaskDeletion = null },
-        title = { Text("حذف وظیفه") },
-        text = { Text("وظیفه «${task.title}» حذف شود؟") },
-        confirmButton = {
-            TextButton(
-                enabled = !isDeletingTask,
-                onClick = {
-                    if (!isDeletingTask) {
-                        isDeletingTask = true
-                        viewModel.deleteTask(task.id) { result ->
+    dayCopyTarget?.let { target ->
+        DarsYarAlertDialog(
+            onDismissRequest = { if (!isCopyingDay) dayCopyTarget = null },
+            title = {
+                PlannerDialogTitle(
+                    icon = DarsYarClayIcon.StudySession,
+                    title = "کپی برنامهٔ روز",
+                )
+            },
+            text = {
+                Text(
+                    "${selectedDaySessions.size} جلسه از ${formatDueDate(selectedDate.toString())} به " +
+                        "${formatDueDate(target.toString())} کپی می‌شود. وضعیت انجام‌شدن نسخه‌های جدید بازنشانی می‌شود. " +
+                        "اگر روز مقصد برنامه داشته باشد، هیچ تغییری انجام نخواهد شد.",
+                )
+            },
+            confirmButton = {
+                DarsYarActionButton(
+                    text = if (isCopyingDay) "در حال کپی…" else "تأیید کپی",
+                    enabled = !isCopyingDay,
+                    onClick = {
+                        isCopyingDay = true
+                        viewModel.copySelectedDayTo(selectedDate, target) { result ->
+                            isCopyingDay = false
+                            dayCopyTarget = null
                             scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
-                            isDeletingTask = false
-                            if (result == PlannerActionResult.Success) pendingTaskDeletion = null
                         }
-                    }
-                },
-            ) { Text(if (isDeletingTask) "در حال حذف…" else "حذف", color = MaterialTheme.colorScheme.error) }
-        },
-        dismissButton = {
-            TextButton(
-                enabled = !isDeletingTask,
-                onClick = { pendingTaskDeletion = null },
-            ) { Text("انصراف") }
-        },
-    )
-}
+                    },
+                )
+            },
+            dismissButton = {
+                DarsYarClayTextButton(
+                    text = "انصراف",
+                    enabled = !isCopyingDay,
+                    onClick = { dayCopyTarget = null },
+                )
+            },
+        )
+    }
 
-pendingSessionDeletion?.let { session ->
-    DarsYarAlertDialog(
-        onDismissRequest = { if (!isDeletingSession) pendingSessionDeletion = null },
-        title = { Text("حذف جلسه مطالعه") },
-        text = { Text("جلسه «${session.title}» حذف شود؟") },
-        confirmButton = {
-            TextButton(
-                enabled = !isDeletingSession,
-                onClick = {
-                    if (!isDeletingSession) {
-                        isDeletingSession = true
-                        viewModel.deleteSession(session.id) { result ->
+    if (showWeekCopyConfirmation) {
+        val datedSessionCount = sessionsInWeek.size
+        DarsYarAlertDialog(
+            onDismissRequest = { if (!isCopyingWeek) showWeekCopyConfirmation = false },
+            title = {
+                PlannerDialogTitle(
+                    icon = DarsYarClayIcon.Planner,
+                    title = "کپی برنامهٔ هفتگی",
+                )
+            },
+            text = {
+                Text(
+                    "$datedSessionCount جلسه و $datedTaskCount کار به هفتهٔ " +
+                        "${formatDueDate(weekStart.plusDays(7).toString())} کپی می‌شود. " +
+                        "وضعیت انجام‌شدن در نسخهٔ جدید بازنشانی می‌شود و برنامهٔ موجود هفتهٔ مقصد جایگزین نخواهد شد.",
+                )
+            },
+            confirmButton = {
+                DarsYarActionButton(
+                    text = "تأیید کپی",
+                    enabled = !isCopyingWeek,
+                    onClick = {
+                        isCopyingWeek = true
+                        showWeekCopyConfirmation = false
+                        viewModel.copyWeekToNext(weekStart) { result ->
+                            isCopyingWeek = false
                             scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
-                            isDeletingSession = false
-                            if (result == PlannerActionResult.Success) pendingSessionDeletion = null
+                            if (result == PlannerActionResult.Success) {
+                                weekStart = weekStart.plusDays(7)
+                                selectedDate = weekStart
+                            }
+                        }
+                    },
+                )
+            },
+            dismissButton = {
+                DarsYarClayTextButton(
+                    text = "انصراف",
+                    enabled = !isCopyingWeek,
+                    onClick = { showWeekCopyConfirmation = false },
+                )
+            },
+        )
+    }
+
+    pendingTaskDeletion?.let { task ->
+        DarsYarAlertDialog(
+            onDismissRequest = { if (!isDeletingTask) pendingTaskDeletion = null },
+            title = {
+                PlannerDialogTitle(
+                    icon = DarsYarClayIcon.Delete,
+                    title = "حذف وظیفه",
+                    iconContainerColor = MaterialTheme.colorScheme.errorContainer,
+                    iconTint = MaterialTheme.colorScheme.error,
+                    iconAccent = MaterialTheme.colorScheme.error,
+                )
+            },
+            text = { Text("وظیفه «${task.title}» حذف شود؟") },
+            confirmButton = {
+                DarsYarClayTextButton(
+                    text = if (isDeletingTask) "در حال حذف…" else "حذف",
+                    enabled = !isDeletingTask,
+                    contentColor = MaterialTheme.colorScheme.error,
+                    onClick = {
+                        if (!isDeletingTask) {
+                            isDeletingTask = true
+                            viewModel.deleteTask(task.id) { result ->
+                                scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
+                                isDeletingTask = false
+                                if (result == PlannerActionResult.Success) pendingTaskDeletion = null
+                            }
+                        }
+                    },
+                )
+            },
+            dismissButton = {
+                DarsYarClayTextButton(
+                    text = "انصراف",
+                    enabled = !isDeletingTask,
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    onClick = { pendingTaskDeletion = null },
+                )
+            },
+        )
+    }
+
+    pendingSessionDeletion?.let { session ->
+        DarsYarAlertDialog(
+            onDismissRequest = { if (!isDeletingSession) pendingSessionDeletion = null },
+            title = {
+                PlannerDialogTitle(
+                    icon = DarsYarClayIcon.Delete,
+                    title = "حذف جلسه مطالعه",
+                    iconContainerColor = MaterialTheme.colorScheme.errorContainer,
+                    iconTint = MaterialTheme.colorScheme.error,
+                    iconAccent = MaterialTheme.colorScheme.error,
+                )
+            },
+            text = { Text("جلسه «${session.title}» حذف شود؟") },
+            confirmButton = {
+                DarsYarClayTextButton(
+                    text = if (isDeletingSession) "در حال حذف…" else "حذف",
+                    enabled = !isDeletingSession,
+                    contentColor = MaterialTheme.colorScheme.error,
+                    onClick = {
+                        if (!isDeletingSession) {
+                            isDeletingSession = true
+                            viewModel.deleteSession(session.id) { result ->
+                                scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
+                                isDeletingSession = false
+                                if (result == PlannerActionResult.Success) pendingSessionDeletion = null
+                            }
+                        }
+                    },
+                )
+            },
+            dismissButton = {
+                DarsYarClayTextButton(
+                    text = "انصراف",
+                    enabled = !isDeletingSession,
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    onClick = { pendingSessionDeletion = null },
+                )
+            },
+        )
+    }
+
+    if (showTaskEditor) {
+        TaskEditorDialog(
+            task = editingTask,
+            initialDueDate = selectedDate,
+            onDismiss = { showTaskEditor = false },
+            onSave = { task ->
+                viewModel.saveTask(task) { result ->
+                    scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
+                    if (result is PlannerActionResult.Success) showTaskEditor = false
+                }
+            },
+        )
+    }
+
+    if (showSessionEditor) {
+        SessionEditorDialog(
+            session = editingSession,
+            initialDate = selectedDate,
+            onDismiss = { showSessionEditor = false },
+            onSave = { session ->
+                viewModel.saveSession(session) { result ->
+                    scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
+                    if (result is PlannerActionResult.Success) showSessionEditor = false
+                }
+            },
+        )
+    }
+
+    if (showWeekPicker) {
+        // Picking any date in the Jalali calendar selects that whole week; the
+        // day selection jumps to the tapped date so the planner lands visibly.
+        JalaliDatePickerDialog(
+            initialIsoDate = weekStart.toString(),
+            onDismiss = { showWeekPicker = false },
+            onDateSelected = { isoDate ->
+                runCatching { LocalDate.parse(isoDate) }.getOrNull()?.let { date ->
+                    weekStart = PlannerCalendar.startOfWeek(date)
+                    selectedDate = date
+                }
+                showWeekPicker = false
+            },
+        )
+    }
+}
+
+@Composable
+private fun PlannerErrorCard(message: String, modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    DarsYarSurface(
+        modifier = modifier.fillMaxWidth().darsYarAnimateContentSize(),
+        cornerRadius = DarsYarTokens.compactCardCornerRadius,
+        containerColor = scheme.errorContainer,
+        depth = DarsYarClayDepth.Raised,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(DarsYarTokens.cardContentPadding),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
+        ) {
+            DarsYarClayIconWell(
+                icon = DarsYarClayIcon.Flag,
+                size = 38.dp,
+                containerColor = scheme.surfaceContainerLowest.copy(alpha = 0.55f),
+                tint = scheme.error,
+                accent = scheme.error,
+            )
+            Text(
+                text = message,
+                modifier = Modifier.weight(1f),
+                color = scheme.onErrorContainer,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+            )
+        }
+    }
+}
+
+@Composable
+private fun FocusTimerCard(
+    timer: StudyTimerState,
+    focusSubject: String,
+    onFocusSubjectChange: (String) -> Unit,
+    focusDurationMinutes: Int,
+    customFocusMinutes: String,
+    onCustomFocusMinutesChange: (String) -> Unit,
+    onPresetDurationSelected: (Int) -> Unit,
+    onPause: () -> Unit,
+    onResume: () -> Unit,
+    onStart: () -> Unit,
+    onReset: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val timeText = PersianDigits.toPersianDigits(
+        "%02d:%02d".format(timer.remainingSeconds / 60, timer.remainingSeconds % 60),
+    )
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .darsYarAnimateContentSize()
+            .darsYarSurfaceBackground(
+                shape = RoundedCornerShape(30.dp),
+                containerColor = scheme.surfaceContainerLow,
+                borderColor = scheme.secondary.copy(alpha = 0.22f),
+                depth = DarsYarClayDepth.Floating,
+                elevation = DarsYarTokens.clayFloatingElevation,
+            ),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(DarsYarTokens.cardContentPadding),
+            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.cardContentSpacing),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
+            ) {
+                DarsYarClayIconWell(
+                    icon = DarsYarClayIcon.FocusTimer,
+                    size = 44.dp,
+                    containerColor = scheme.secondaryContainer,
+                )
+                Text(
+                    text = "تایمر تمرکز",
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = scheme.onSurface,
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .darsYarClaySurface(
+                        shape = RoundedCornerShape(24.dp),
+                        containerColor = scheme.surfaceContainerLowest.copy(alpha = 0.72f),
+                        depth = DarsYarClayDepth.Recessed,
+                    )
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
+                ) {
+                    Text(
+                        text = timeText,
+                        style = MaterialTheme.typography.headlineLarge,
+                        color = scheme.primary,
+                        fontWeight = FontWeight.ExtraBold,
+                        textAlign = TextAlign.Center,
+                    )
+                    DarsYarClayProgress(
+                        progress = focusTimerProgress(timer.durationSeconds, timer.remainingSeconds),
+                        height = 10.dp,
+                        containerColor = scheme.surfaceContainerHigh,
+                        contentColor = if (timer.isComplete) scheme.primary else scheme.secondary,
+                    )
+                    if (timer.isComplete) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            DarsYarClayIcon(
+                                icon = DarsYarClayIcon.Check,
+                                contentDescription = null,
+                                size = 18.dp,
+                                tint = scheme.primary,
+                                accent = scheme.secondary,
+                            )
+                            Spacer(Modifier.width(DarsYarTokens.tightContentSpacing))
+                            Text(
+                                text = "زمان تمرکز به پایان رسید",
+                                modifier = Modifier.weight(1f, fill = false),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = scheme.primary,
+                                textAlign = TextAlign.Center,
+                            )
                         }
                     }
-                },
-            ) { Text(if (isDeletingSession) "در حال حذف…" else "حذف", color = MaterialTheme.colorScheme.error) }
-        },
-        dismissButton = {
-            TextButton(
-                enabled = !isDeletingSession,
-                onClick = { pendingSessionDeletion = null },
-            ) { Text("انصراف") }
-        },
-    )
-}
-
-if (showTaskEditor) {
-    TaskEditorDialog(
-        task = editingTask,
-        initialDueDate = selectedDate,
-        onDismiss = { showTaskEditor = false },
-        onSave = { task ->
-            viewModel.saveTask(task) { result ->
-                scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
-                if (result is PlannerActionResult.Success) showTaskEditor = false
+                }
             }
-        },
-    )
-}
-
-if (showSessionEditor) {
-    SessionEditorDialog(
-        session = editingSession,
-        initialDate = selectedDate,
-        onDismiss = { showSessionEditor = false },
-        onSave = { session ->
-            viewModel.saveSession(session) { result ->
-                scope.launch { snackbar.showSnackbar(result.toUserMessage()) }
-                if (result is PlannerActionResult.Success) showSessionEditor = false
+            DarsYarClayTextField(
+                value = focusSubject,
+                onValueChange = onFocusSubjectChange,
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !timer.hasStarted,
+                singleLine = true,
+                label = "درس (اختیاری)",
+            )
+            LazyRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
+            ) {
+                items(listOf(25, 50, 90)) { minutes ->
+                    DarsYarClayChip(
+                        label = "${PersianDigits.format(minutes)} دقیقه",
+                        selected = focusDurationMinutes == minutes,
+                        onClick = { onPresetDurationSelected(minutes) },
+                        enabled = !timer.hasStarted,
+                    )
+                }
             }
-        },
-    )
-}
-
-if (showWeekPicker) {
-    // Picking any date in the Jalali calendar selects that whole week; the
-    // day selection jumps to the tapped date so the planner lands visibly.
-    JalaliDatePickerDialog(
-        initialIsoDate = weekStart.toString(),
-        onDismiss = { showWeekPicker = false },
-        onDateSelected = { isoDate ->
-            runCatching { LocalDate.parse(isoDate) }.getOrNull()?.let { date ->
-                weekStart = PlannerCalendar.startOfWeek(date)
-                selectedDate = date
+            // Custom duration, as in Flutter's session editor:
+            // any value between 1 and 600 minutes is allowed and
+            // deselects the presets once it differs from them.
+            DarsYarClayTextField(
+                value = customFocusMinutes,
+                onValueChange = onCustomFocusMinutesChange,
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !timer.hasStarted,
+                singleLine = true,
+                label = "زمان دلخواه",
+                suffix = "دقیقه",
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            )
+            Text(
+                text = "مجموع انتخابی: ${PersianDigits.format(focusDurationMinutes)} دقیقه",
+                style = MaterialTheme.typography.bodySmall,
+                color = scheme.onSurfaceVariant,
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                when {
+                    timer.isRunning -> DarsYarActionButton(
+                        text = "توقف",
+                        onClick = onPause,
+                        modifier = Modifier.weight(1f),
+                    )
+                    timer.hasStarted && !timer.isComplete -> DarsYarActionButton(
+                        text = "ادامه",
+                        onClick = onResume,
+                        modifier = Modifier.weight(1f),
+                    )
+                    else -> DarsYarActionButton(
+                        text = if (timer.isComplete) "شروع دوباره" else "شروع مطالعه",
+                        onClick = onStart,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                DarsYarClayTextButton(
+                    text = "بازنشانی",
+                    onClick = onReset,
+                    enabled = timer.hasStarted,
+                )
             }
-            showWeekPicker = false
-        },
-    )
+        }
+    }
 }
 
+internal fun focusTimerProgress(durationSeconds: Int, remainingSeconds: Int): Float {
+    if (durationSeconds <= 0) return 0f
+    val elapsedSeconds = (durationSeconds - remainingSeconds).coerceAtLeast(0)
+    return (elapsedSeconds.toFloat() / durationSeconds.toFloat()).coerceIn(0f, 1f)
+}
+
+@Composable
+private fun WeekNavigator(
+    weekStart: LocalDate,
+    onPreviousWeek: () -> Unit,
+    onNextWeek: () -> Unit,
+    onOpenPicker: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val centerInteraction = remember { MutableInteractionSource() }
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .darsYarSurfaceBackground(
+                shape = RoundedCornerShape(28.dp),
+                containerColor = scheme.surfaceContainerLow,
+                borderColor = scheme.primary.copy(alpha = 0.18f),
+                depth = DarsYarClayDepth.Floating,
+                elevation = DarsYarTokens.clayFloatingElevation,
+            ),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            DarsYarIconButton(description = "هفتهٔ قبل", onClick = onPreviousWeek) {
+                Icon(
+                    imageVector = Icons.Rounded.ChevronLeft,
+                    contentDescription = null,
+                    tint = scheme.primary,
+                    modifier = Modifier.size(24.dp),
+                )
+            }
+            // The whole week header is one pressable control: it opens the
+            // Jalali calendar, so picking any date lands on that week — no
+            // stepping through weeks one by one.
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .darsYarPressFeedback(centerInteraction, pressedScale = 0.97f)
+                    .darsYarSurfaceBackground(
+                        shape = RoundedCornerShape(DarsYarTokens.controlCornerRadius),
+                        containerColor = scheme.primaryContainer.copy(alpha = 0.42f),
+                        depth = DarsYarClayDepth.Recessed,
+                        elevation = 0.dp,
+                        interactionSource = centerInteraction,
+                    )
+                    .clickable(
+                        interactionSource = centerInteraction,
+                        indication = null,
+                        role = Role.Button,
+                        onClick = onOpenPicker,
+                    )
+                    .padding(horizontal = 10.dp, vertical = 9.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(DarsYarTokens.microContentSpacing),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    DarsYarClayIcon(
+                        icon = DarsYarClayIcon.Planner,
+                        contentDescription = null,
+                        tint = scheme.primary,
+                        size = 20.dp,
+                    )
+                    Spacer(Modifier.width(5.dp))
+                    Text(
+                        text = "هفته برنامه‌ریزی",
+                        modifier = Modifier.weight(1f, fill = false),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = scheme.onSurface,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Text(
+                    text = "${formatDueDate(weekStart.toString())} تا ${formatDueDate(weekStart.plusDays(6).toString())}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = scheme.primary,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            DarsYarIconButton(description = "هفتهٔ بعد", onClick = onNextWeek) {
+                Icon(
+                    imageVector = Icons.Rounded.ChevronRight,
+                    contentDescription = null,
+                    tint = scheme.primary,
+                    modifier = Modifier.size(24.dp),
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -855,6 +1113,7 @@ private fun PlannerQuickStats(
     completedSessions: Int,
     selectedDayMinutes: Int,
 ) {
+    val scheme = MaterialTheme.colorScheme
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
@@ -862,16 +1121,22 @@ private fun PlannerQuickStats(
         PlannerQuickStat(
             label = "جلسه‌ها",
             value = totalSessions,
+            icon = DarsYarClayIcon.StudySession,
+            accentContainer = scheme.secondaryContainer,
             modifier = Modifier.weight(1f),
         )
         PlannerQuickStat(
             label = "انجام‌شده",
             value = completedSessions,
+            icon = DarsYarClayIcon.Check,
+            accentContainer = scheme.primaryContainer,
             modifier = Modifier.weight(1f),
         )
         PlannerQuickStat(
             label = "دقیقهٔ روز",
             value = selectedDayMinutes,
+            icon = DarsYarClayIcon.FocusTimer,
+            accentContainer = scheme.tertiaryContainer,
             modifier = Modifier.weight(1f),
         )
     }
@@ -881,27 +1146,207 @@ private fun PlannerQuickStats(
 private fun PlannerQuickStat(
     label: String,
     value: Int,
+    icon: DarsYarClayIcon,
+    accentContainer: Color,
     modifier: Modifier = Modifier,
 ) {
+    val scheme = MaterialTheme.colorScheme
+    val animationsEnabled = LocalDarsYarAnimationsEnabled.current
+    val animatedValue by animateIntAsState(
+        targetValue = value,
+        animationSpec = if (animationsEnabled) DarsYarMotion.springSpec() else snap(),
+        label = "planner-stat-value",
+    )
     DarsYarSurface(
-        modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = modifier.heightIn(min = 112.dp),
+        cornerRadius = DarsYarTokens.compactCardCornerRadius,
+        containerColor = scheme.surfaceContainerLow,
+        depth = DarsYarClayDepth.Raised,
+        elevation = DarsYarTokens.clayCardElevation,
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 6.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
         ) {
-            Text(
-                PersianDigits.format(value),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
+            DarsYarClayIconWell(
+                icon = icon,
+                size = 34.dp,
+                containerColor = accentContainer,
             )
             Text(
-                label,
+                text = PersianDigits.format(animatedValue),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.ExtraBold,
+                color = scheme.primary,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+            )
+            Text(
+                text = label,
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                color = scheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+            )
+        }
+    }
+}
+
+@Composable
+private fun WeekDayCard(
+    dayName: String,
+    dateLabel: String,
+    isToday: Boolean,
+    isSelected: Boolean,
+    sessionCount: Int,
+    completedSessionCount: Int,
+    plannedMinutes: Int,
+    completion: Float,
+    accessibilityLabel: String,
+    onSelect: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val animationsEnabled = LocalDarsYarAnimationsEnabled.current
+    val selectionProgress by animateFloatAsState(
+        targetValue = if (isSelected) 1f else 0f,
+        animationSpec = if (animationsEnabled) DarsYarMotion.selectionSpec() else snap(),
+        label = "planner-day-selection",
+    )
+    val containerColor by animateColorAsState(
+        targetValue = if (isSelected) scheme.secondaryContainer else scheme.surfaceContainerLow,
+        animationSpec = if (animationsEnabled) DarsYarMotion.selectionSpec() else snap(),
+        label = "planner-day-color",
+    )
+    val elevation by animateDpAsState(
+        targetValue = if (isSelected) {
+            DarsYarTokens.clayCardElevation
+        } else {
+            DarsYarTokens.clayControlElevation
+        },
+        animationSpec = if (animationsEnabled) DarsYarMotion.springSpec() else snap(),
+        label = "planner-day-elevation",
+    )
+    val borderColor by animateColorAsState(
+        targetValue = when {
+            isSelected -> scheme.secondary.copy(alpha = 0.42f)
+            isToday -> scheme.primary.copy(alpha = 0.34f)
+            else -> scheme.outlineVariant.copy(alpha = 0.55f)
+        },
+        animationSpec = if (animationsEnabled) DarsYarMotion.selectionSpec() else snap(),
+        label = "planner-day-border",
+    )
+    val interactionSource = remember { MutableInteractionSource() }
+    Box(
+        modifier = Modifier
+            .width(168.dp)
+            .heightIn(min = 126.dp)
+            .darsYarPressFeedback(interactionSource, pressedScale = 0.96f)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                role = Role.Button,
+                onClick = onSelect,
+            )
+            .semantics {
+                contentDescription = accessibilityLabel
+                selected = isSelected
+            }
+            .darsYarSurfaceBackground(
+                shape = RoundedCornerShape(24.dp),
+                containerColor = containerColor,
+                borderColor = borderColor,
+                depth = DarsYarClayDepth.Raised,
+                elevation = elevation,
+                interactionSource = interactionSource,
+                relief = 0.72f + 0.28f * selectionProgress,
+            ),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(DarsYarTokens.compactCardContentPadding),
+            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top,
+            ) {
+                Text(
+                    text = if (isToday) "$dayName · امروز" else dayName,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = when {
+                        isSelected -> scheme.onSecondaryContainer
+                        isToday -> scheme.primary
+                        else -> scheme.onSurface
+                    },
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.width(DarsYarTokens.tightContentSpacing))
+                Text(
+                    text = dateLabel,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (isSelected) {
+                        scheme.onSecondaryContainer.copy(alpha = 0.8f)
+                    } else {
+                        scheme.onSurfaceVariant
+                    },
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing),
+            ) {
+                DarsYarClayIcon(
+                    icon = when {
+                        sessionCount > 0 && completedSessionCount >= sessionCount ->
+                            DarsYarClayIcon.Check
+                        sessionCount > 0 -> DarsYarClayIcon.StudySession
+                        else -> DarsYarClayIcon.Planner
+                    },
+                    contentDescription = null,
+                    size = 17.dp,
+                    tint = if (isSelected) scheme.primary else scheme.onSurfaceVariant,
+                    accent = scheme.secondary,
+                )
+                Text(
+                    text = "${PersianDigits.format(sessionCount)} جلسه · " +
+                        "${PersianDigits.format(plannedMinutes)} دقیقه",
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (isSelected) scheme.onSecondaryContainer else scheme.onSurface,
+                )
+            }
+            DarsYarClayProgress(
+                progress = completion.coerceIn(0f, 1f),
+                height = 10.dp,
+                containerColor = if (isSelected) {
+                    scheme.onSecondaryContainer.copy(alpha = 0.16f)
+                } else {
+                    scheme.surfaceVariant
+                },
+                contentColor = scheme.primary,
+            )
+            Text(
+                text = if (sessionCount == 0) {
+                    "بدون برنامه"
+                } else {
+                    "${PersianDigits.format(completedSessionCount)} از " +
+                        "${PersianDigits.format(sessionCount)} انجام‌شده"
+                },
+                style = MaterialTheme.typography.labelSmall,
+                color = if (isSelected) {
+                    scheme.onSecondaryContainer.copy(alpha = 0.82f)
+                } else {
+                    scheme.onSurfaceVariant
+                },
             )
         }
     }
@@ -909,63 +1354,204 @@ private fun PlannerQuickStat(
 
 @Composable
 private fun WeeklyPlannerReport(summary: PlannerSummary) {
+    val scheme = MaterialTheme.colorScheme
     val progress = summary.completion.toFloat().coerceIn(0f, 1f)
-    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    DarsYarSurface(
-        modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
-        cornerRadius = 24.dp,
-        containerColor = if (dark) Color(0xFF13244A) else Color(0xFFEAF2FF),
+    val targetPercent = kotlin.math.round(progress * 100).toInt().coerceIn(0, 100)
+    val animationsEnabled = LocalDarsYarAnimationsEnabled.current
+    val animatedPercent by animateIntAsState(
+        targetValue = targetPercent,
+        animationSpec = if (animationsEnabled) DarsYarMotion.springSpec() else snap(),
+        label = "planner-weekly-percent",
+    )
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .darsYarAnimateContentSize()
+            .darsYarSurfaceBackground(
+                shape = RoundedCornerShape(30.dp),
+                containerColor = scheme.primaryContainer,
+                borderColor = scheme.primary.copy(alpha = 0.26f),
+                depth = DarsYarClayDepth.Floating,
+                elevation = DarsYarTokens.clayFloatingElevation,
+            ),
     ) {
         Column(
-            Modifier.fillMaxWidth().padding(DarsYarTokens.cardContentPadding),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(DarsYarTokens.cardContentPadding),
             verticalArrangement = Arrangement.spacedBy(DarsYarTokens.cardContentSpacing),
         ) {
             Row(
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
             ) {
-                DarsYarClayIcon(
+                DarsYarClayIconWell(
                     icon = DarsYarClayIcon.Progress,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    size = 22.dp,
+                    size = 44.dp,
+                    containerColor = scheme.surfaceContainerLowest.copy(alpha = 0.62f),
+                    tint = scheme.primary,
+                    accent = scheme.secondary,
                 )
                 Text(
-                    "گزارش هفتگی مطالعه",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                    text = "گزارش هفتگی مطالعه",
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = scheme.onPrimaryContainer,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing)) {
-                WeeklyMetric("برنامه‌ریزی‌شده", summary.plannedMinutes, Modifier.weight(1f))
-                WeeklyMetric("تکمیل‌شده", summary.completedMinutes, Modifier.weight(1f))
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DarsYarTokens.microContentSpacing)) {
-                    Text("${PersianDigits.format(kotlin.math.round(progress * 100).toInt().coerceIn(0, 100))}٪", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                    Text("پیشرفت", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
-                }
-            }
-            androidx.compose.material3.LinearProgressIndicator(
-                progress = progress,
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-                color = MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                WeeklyMetric(
+                    label = "برنامه‌ریزی‌شده",
+                    minutes = summary.plannedMinutes,
+                    modifier = Modifier.weight(1f),
+                )
+                WeeklyMetric(
+                    label = "تکمیل‌شده",
+                    minutes = summary.completedMinutes,
+                    modifier = Modifier.weight(1f),
+                )
+                WeeklyProgressMetric(
+                    percent = animatedPercent,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            DarsYarClayProgress(
+                progress = progress,
+                height = 12.dp,
+                containerColor = scheme.onPrimaryContainer.copy(alpha = 0.16f),
+                contentColor = scheme.primary,
             )
             Text(
-                if (summary.totalSessionCount == 0) "با افزودن جلسه‌ها، گزارش اینجا نمایش داده می‌شود."
-                else "${summary.completedSessionCount} از ${summary.totalSessionCount} جلسه تکمیل شده است.",
+                text = if (summary.totalSessionCount == 0) {
+                    "با افزودن جلسه‌ها، گزارش اینجا نمایش داده می‌شود."
+                } else {
+                    "${summary.completedSessionCount} از ${summary.totalSessionCount} جلسه تکمیل شده است."
+                },
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = scheme.onPrimaryContainer.copy(alpha = 0.82f),
             )
         }
     }
 }
 
 @Composable
-private fun WeeklyMetric(label: String, minutes: Int, modifier: Modifier = Modifier) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(DarsYarTokens.microContentSpacing)) {
-        Text(PersianDigits.format(minutes), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-        Text("دقیقه", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
-        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+private fun WeeklyMetric(
+    label: String,
+    minutes: Int,
+    modifier: Modifier = Modifier,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Column(
+        modifier = modifier
+            .darsYarClaySurface(
+                shape = RoundedCornerShape(DarsYarTokens.controlCornerRadius),
+                containerColor = scheme.surfaceContainerLowest.copy(alpha = 0.56f),
+                depth = DarsYarClayDepth.Recessed,
+            )
+            .padding(horizontal = 6.dp, vertical = 9.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(DarsYarTokens.microContentSpacing),
+    ) {
+        Text(
+            text = PersianDigits.format(minutes),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.ExtraBold,
+            color = scheme.primary,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+        )
+        Text(
+            text = "دقیقه",
+            style = MaterialTheme.typography.labelSmall,
+            color = scheme.onPrimaryContainer.copy(alpha = 0.78f),
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = scheme.onPrimaryContainer.copy(alpha = 0.78f),
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@Composable
+private fun WeeklyProgressMetric(
+    percent: Int,
+    modifier: Modifier = Modifier,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Column(
+        modifier = modifier
+            .darsYarClaySurface(
+                shape = RoundedCornerShape(DarsYarTokens.controlCornerRadius),
+                containerColor = scheme.surfaceContainerLowest.copy(alpha = 0.56f),
+                depth = DarsYarClayDepth.Recessed,
+            )
+            .padding(horizontal = 6.dp, vertical = 9.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(DarsYarTokens.microContentSpacing),
+    ) {
+        Text(
+            text = "${PersianDigits.format(percent)}٪",
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.ExtraBold,
+            color = scheme.primary,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+        )
+        Text(
+            text = "پیشرفت",
+            style = MaterialTheme.typography.labelSmall,
+            color = scheme.onPrimaryContainer.copy(alpha = 0.78f),
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@Composable
+private fun PlannerTaskHeader(
+    remainingTaskCount: Int,
+    visibleTaskCount: Int,
+    modifier: Modifier = Modifier,
+) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
+    ) {
+        DarsYarClayIconWell(
+            icon = DarsYarClayIcon.Tasks,
+            size = 42.dp,
+            containerColor = scheme.tertiaryContainer,
+        )
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.microContentSpacing),
+        ) {
+            Text(
+                text = "فهرست وظایف",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.ExtraBold,
+                color = scheme.onSurface,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = "$remainingTaskCount کار باقی‌مانده · $visibleTaskCount نمایش",
+                style = MaterialTheme.typography.labelSmall,
+                color = scheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
@@ -976,80 +1562,174 @@ private fun SessionCard(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
 ) {
+    val scheme = MaterialTheme.colorScheme
     val completed = session.completed
+    val subjectArt = DarsYarSubjectResolver.resolve(session.subject)
+    val animationsEnabled = LocalDarsYarAnimationsEnabled.current
+    val doneProgress by animateFloatAsState(
+        targetValue = if (completed) 1f else 0f,
+        animationSpec = if (animationsEnabled) DarsYarMotion.springSpec() else snap(),
+        label = "session-done-progress",
+    )
+    val cardColor by animateColorAsState(
+        targetValue = lerp(scheme.surfaceContainerLow, scheme.primaryContainer, doneProgress * 0.36f),
+        animationSpec = if (animationsEnabled) DarsYarMotion.selectionSpec() else snap(),
+        label = "session-done-color",
+    )
+    val elevation by animateDpAsState(
+        targetValue = if (completed) 1.dp else DarsYarTokens.clayCardElevation,
+        animationSpec = if (animationsEnabled) DarsYarMotion.springSpec() else snap(),
+        label = "session-done-elevation",
+    )
+    val titleColor by animateColorAsState(
+        targetValue = if (completed) scheme.onSurfaceVariant else scheme.onSurface,
+        animationSpec = if (animationsEnabled) DarsYarMotion.selectionSpec() else snap(),
+        label = "session-title-color",
+    )
     DarsYarSurface(
         modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        cornerRadius = DarsYarTokens.compactCardCornerRadius,
+        containerColor = cardColor,
+        depth = DarsYarClayDepth.Raised,
+        elevation = elevation,
+        relief = 1f - 0.55f * doneProgress,
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(DarsYarTokens.compactCardContentPadding),
+            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing),
             ) {
-                TextButton(onClick = onToggle) {
-                    Text(
-                        if (completed) "✓ انجام‌شده" else "○ انجام‌نشده",
-                        color = if (completed) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
                 DarsYarSubjectVisual(
                     subject = session.subject,
-                    size = 44.dp,
+                    size = 48.dp,
+                    art = subjectArt,
                 )
-                Text(
-                    session.title,
+                Column(
                     modifier = Modifier.weight(1f),
-                    fontWeight = FontWeight.SemiBold,
-                    textDecoration = if (completed) androidx.compose.ui.text.style.TextDecoration.LineThrough else null,
-                    color = if (completed) MaterialTheme.colorScheme.onSurfaceVariant
-                        else MaterialTheme.colorScheme.onSurface,
-                    maxLines = 2,
-                )
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(start = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                DarsYarClayIcon(
-                    icon = DarsYarClayIcon.FocusTimer,
-                    contentDescription = null,
-                    size = 15.dp,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                    session.subject.ifBlank { "بدون درس مشخص" },
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text("·", color = MaterialTheme.colorScheme.outline)
-                Text(
-                    formatTime(session.startMinutes),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text("·", color = MaterialTheme.colorScheme.outline)
-                Text(
-                    "${PersianDigits.format(session.durationMinutes)} دقیقه",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-            ) {
-                TextButton(onClick = onEdit) { Text("ویرایش") }
-                TextButton(onClick = onDelete) {
-                    Text("حذف", color = MaterialTheme.colorScheme.error)
+                    verticalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
+                ) {
+                    Text(
+                        text = session.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        textDecoration = if (completed) TextDecoration.LineThrough else null,
+                        color = titleColor,
+                    )
+                    SessionMetaRow(
+                        subjectIcon = subjectArt.icon,
+                        subjectLabel = session.subject.ifBlank { "بدون درس مشخص" },
+                        startTime = formatTime(session.startMinutes),
+                        durationLabel = "${PersianDigits.format(session.durationMinutes)} دقیقه",
+                    )
                 }
             }
+            SessionActionRow(
+                completed = completed,
+                onToggle = onToggle,
+                onEdit = onEdit,
+                onDelete = onDelete,
+            )
         }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SessionMetaRow(
+    subjectIcon: DarsYarClayIcon,
+    subjectLabel: String,
+    startTime: String,
+    durationLabel: String,
+) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
+        verticalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing),
+    ) {
+        SessionMetaPill(
+            icon = subjectIcon,
+            label = subjectLabel,
+        )
+        SessionMetaPill(
+            icon = DarsYarClayIcon.StudySession,
+            label = startTime,
+        )
+        SessionMetaPill(
+            icon = DarsYarClayIcon.FocusTimer,
+            label = durationLabel,
+        )
+    }
+}
+
+@Composable
+private fun SessionMetaPill(
+    icon: DarsYarClayIcon,
+    label: String,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .darsYarClaySurface(
+                shape = RoundedCornerShape(999.dp),
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                depth = DarsYarClayDepth.Recessed,
+            )
+            .padding(horizontal = 9.dp, vertical = 5.dp),
+        horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        DarsYarClayIcon(
+            icon = icon,
+            contentDescription = null,
+            size = 16.dp,
+            tint = MaterialTheme.colorScheme.primary,
+            accent = MaterialTheme.colorScheme.secondary,
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 2,
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SessionActionRow(
+    completed: Boolean,
+    onToggle: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
+        verticalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
+    ) {
+        DarsYarClayTextButton(
+            text = if (completed) "✓ انجام‌شده" else "○ انجام‌نشده",
+            onClick = onToggle,
+            contentColor = if (completed) scheme.primary else scheme.onSurfaceVariant,
+        )
+        DarsYarClayTextButton(
+            text = "ویرایش",
+            onClick = onEdit,
+            contentColor = scheme.onSurfaceVariant,
+        )
+        DarsYarClayTextButton(
+            text = "حذف",
+            onClick = onDelete,
+            contentColor = scheme.error,
+        )
     }
 }
 
@@ -1059,38 +1739,106 @@ private fun EmptyPlannerCard(
     subtitle: String,
     icon: DarsYarClayIcon = DarsYarClayIcon.Planner,
 ) {
+    val scheme = MaterialTheme.colorScheme
     DarsYarSurface(
-        modifier = Modifier.fillMaxWidth().darsYarAnimateContentSize(),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier
+            .fillMaxWidth()
+            .darsYarEnterMotion(fromOffsetY = 12.dp, fromScale = 0.97f),
+        cornerRadius = 28.dp,
+        containerColor = scheme.surfaceContainerLow,
+        depth = DarsYarClayDepth.Raised,
+        elevation = DarsYarTokens.clayCardElevation,
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(DarsYarTokens.cardSpacing),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 18.dp, vertical = 22.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing),
+            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
         ) {
-            DarsYarClayIconWell(
-                icon = icon,
-                size = 58.dp,
-                containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                modifier = Modifier.padding(bottom = DarsYarTokens.smallContentSpacing),
-            )
+            Box(
+                modifier = Modifier
+                    .size(96.dp)
+                    .darsYarClaySurface(
+                        shape = RoundedCornerShape(32.dp),
+                        containerColor = scheme.secondaryContainer.copy(alpha = 0.72f),
+                        depth = DarsYarClayDepth.Recessed,
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                DarsYarClayIcon(
+                    icon = icon,
+                    contentDescription = null,
+                    size = 72.dp,
+                    tint = scheme.primary,
+                    accent = scheme.secondary,
+                )
+            }
             Text(
-                title,
+                text = title,
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                fontWeight = FontWeight.ExtraBold,
+                textAlign = TextAlign.Center,
+                color = scheme.onSurface,
             )
             Text(
-                subtitle,
+                text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                color = scheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
             )
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PlannerDialogTitle(
+    icon: DarsYarClayIcon,
+    title: String,
+    iconContainerColor: Color = MaterialTheme.colorScheme.secondaryContainer,
+    iconTint: Color? = null,
+    iconAccent: Color? = null,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
+    ) {
+        DarsYarClayIconWell(
+            icon = icon,
+            size = 42.dp,
+            containerColor = iconContainerColor,
+            tint = iconTint,
+            accent = iconAccent,
+        )
+        Text(
+            text = title,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.ExtraBold,
+        )
+    }
+}
+
+@Composable
+private fun PlannerValidationMessage(text: String) {
+    val scheme = MaterialTheme.colorScheme
+    Text(
+        text = text,
+        modifier = Modifier
+            .fillMaxWidth()
+            .darsYarClaySurface(
+                shape = RoundedCornerShape(DarsYarTokens.controlCornerRadius),
+                containerColor = scheme.errorContainer.copy(alpha = 0.72f),
+                depth = DarsYarClayDepth.Flat,
+            )
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        color = scheme.onErrorContainer,
+        style = MaterialTheme.typography.bodySmall,
+        fontWeight = FontWeight.Medium,
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 private fun SessionEditorDialog(
     session: StudySession?,
@@ -1127,46 +1875,49 @@ private fun SessionEditorDialog(
     val staysWithinDay = validStartTime && validDuration &&
         parsedDuration!! <= 1440 - parsedTime!!
     val validTime = validStartTime && validDuration && staysWithinDay
+    val scheme = MaterialTheme.colorScheme
 
     DarsYarAlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
-            ) {
-                DarsYarClayIconWell(
-                    icon = DarsYarClayIcon.StudySession,
-                    size = 42.dp,
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                )
-                Text(if (session == null) "جلسهٔ جدید" else "ویرایش جلسه")
-            }
+            PlannerDialogTitle(
+                icon = DarsYarClayIcon.StudySession,
+                title = if (session == null) "جلسهٔ جدید" else "ویرایش جلسه",
+            )
         },
         text = {
             Column(
-                modifier = Modifier.fillMaxWidth().heightIn(max = 480.dp).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing),
             ) {
-                OutlinedTextField(
+                DarsYarClayTextField(
                     value = title,
                     onValueChange = { title = it.take(100) },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("عنوان جلسه") },
                     singleLine = true,
+                    label = "عنوان جلسه",
                 )
-                OutlinedTextField(
+                DarsYarClayTextField(
                     value = subject,
                     onValueChange = { subject = it.take(50) },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("درس (اختیاری)") },
                     singleLine = true,
+                    label = "درس (اختیاری)",
                 )
-                Column(verticalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing)) {
-                    Text("روز هفته", style = MaterialTheme.typography.labelLarge)
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing)) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
+                ) {
+                    Text(
+                        text = "روز هفته",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
+                    ) {
                         items(listOf(6, 0, 1, 2, 3, 4, 5), key = { it }) { day ->
-                            FilterChip(
+                            DarsYarClayChip(
+                                label = weekdayName(day),
                                 selected = weekday == day,
                                 onClick = {
                                     weekday = day
@@ -1177,59 +1928,118 @@ private fun SessionEditorDialog(
                                         ),
                                     )
                                 },
-                                label = { Text(weekdayName(day)) },
                             )
                         }
                     }
                 }
-                Column(verticalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
+                DarsYarSurface(
+                    modifier = Modifier.fillMaxWidth(),
+                    cornerRadius = DarsYarTokens.compactCardCornerRadius,
+                    containerColor = scheme.surfaceContainerLow,
+                    depth = DarsYarClayDepth.Recessed,
+                    elevation = 0.dp,
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(DarsYarTokens.compactCardContentPadding),
+                        verticalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
                     ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(DarsYarTokens.microContentSpacing)) {
-                            Text("ساعت شروع", style = MaterialTheme.typography.labelLarge)
-                            Text(
-                                startTime,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        TextButton(onClick = { showTimePicker = !showTimePicker }) {
-                            Text(if (showTimePicker) "بستن انتخابگر" else "انتخاب ساعت")
-                        }
-                    }
-                    if (showTimePicker) {
-                        DarsYarSurface(
+                        Row(
                             modifier = Modifier.fillMaxWidth(),
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(
+                                DarsYarTokens.compactContentSpacing,
+                            ),
                         ) {
+                            DarsYarClayIconWell(
+                                icon = DarsYarClayIcon.FocusTimer,
+                                size = 38.dp,
+                                containerColor = scheme.secondaryContainer,
+                            )
                             Column(
-                                modifier = Modifier.fillMaxWidth().padding(DarsYarTokens.compactCardContentPadding),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(
+                                    DarsYarTokens.microContentSpacing,
+                                ),
                             ) {
-                                TimePicker(state = timePickerState)
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.End,
+                                Text(
+                                    text = "ساعت شروع",
+                                    style = MaterialTheme.typography.labelLarge,
+                                )
+                                Text(
+                                    text = startTime,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = scheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                        DarsYarClayTextButton(
+                            text = if (showTimePicker) "بستن انتخابگر" else "انتخاب ساعت",
+                            onClick = { showTimePicker = !showTimePicker },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        if (showTimePicker) {
+                            DarsYarSurface(
+                                modifier = Modifier.fillMaxWidth(),
+                                cornerRadius = DarsYarTokens.compactCardCornerRadius,
+                                containerColor = scheme.surfaceContainerLowest,
+                                depth = DarsYarClayDepth.Raised,
+                                elevation = DarsYarTokens.clayControlElevation,
+                            ) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(DarsYarTokens.compactCardContentPadding),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(
+                                        DarsYarTokens.compactContentSpacing,
+                                    ),
                                 ) {
-                                    TextButton(onClick = { showTimePicker = false }) { Text("انصراف") }
-                                    Button(
-                                        onClick = {
-                                            startTime = formatTime(
-                                                timePickerState.hour * 60 + timePickerState.minute,
+                                    BoxWithConstraints(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        if (maxWidth < 264.dp) {
+                                            TimeInput(
+                                                state = timePickerState,
+                                                modifier = Modifier.fillMaxWidth(),
                                             )
-                                            showTimePicker = false
-                                        },
-                                    ) { Text("اعمال ساعت") }
+                                        } else {
+                                            TimePicker(state = timePickerState)
+                                        }
+                                    }
+                                    FlowRow(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(
+                                            DarsYarTokens.smallContentSpacing,
+                                            Alignment.End,
+                                        ),
+                                        verticalArrangement = Arrangement.spacedBy(
+                                            DarsYarTokens.smallContentSpacing,
+                                        ),
+                                    ) {
+                                        DarsYarClayTextButton(
+                                            text = "انصراف",
+                                            onClick = { showTimePicker = false },
+                                            contentColor = scheme.onSurfaceVariant,
+                                        )
+                                        DarsYarActionButton(
+                                            text = "اعمال ساعت",
+                                            onClick = {
+                                                startTime = formatTime(
+                                                    timePickerState.hour * 60 + timePickerState.minute,
+                                                )
+                                                showTimePicker = false
+                                            },
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
                 }
-                OutlinedTextField(
+                DarsYarClayTextField(
                     value = duration,
                     onValueChange = {
                         duration = PersianDigits.toPersianDigits(
@@ -1238,42 +2048,79 @@ private fun SessionEditorDialog(
                     },
                     modifier = Modifier.fillMaxWidth(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    label = { Text("مدت (دقیقه)") },
+                    label = "مدت (دقیقه)",
                     singleLine = true,
                 )
-                Text(
-                    scheduledDate?.let { "تاریخ مشخص: ${formatDueDate(it)}" }
-                        ?: "جلسهٔ هفتگی بر اساس روز انتخاب‌شده",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { showDatePicker = true }) { Text("تعیین تاریخ") }
-                    if (scheduledDate != null) {
-                        TextButton(onClick = { scheduledDate = null }) { Text("حذف تاریخ") }
+                DarsYarSurface(
+                    modifier = Modifier.fillMaxWidth(),
+                    cornerRadius = DarsYarTokens.compactCardCornerRadius,
+                    containerColor = scheme.primaryContainer.copy(alpha = 0.32f),
+                    depth = DarsYarClayDepth.Recessed,
+                    elevation = 0.dp,
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(DarsYarTokens.compactCardContentPadding),
+                        verticalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(
+                                DarsYarTokens.compactContentSpacing,
+                            ),
+                        ) {
+                            DarsYarClayIconWell(
+                                icon = DarsYarClayIcon.Planner,
+                                size = 38.dp,
+                                containerColor = scheme.primaryContainer,
+                            )
+                            Text(
+                                text = scheduledDate?.let { "تاریخ مشخص: ${formatDueDate(it)}" }
+                                    ?: "جلسهٔ هفتگی بر اساس روز انتخاب‌شده",
+                                modifier = Modifier.weight(1f),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = scheme.onSurfaceVariant,
+                            )
+                        }
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(
+                                DarsYarTokens.smallContentSpacing,
+                            ),
+                            verticalArrangement = Arrangement.spacedBy(
+                                DarsYarTokens.smallContentSpacing,
+                            ),
+                        ) {
+                            DarsYarClayTextButton(
+                                text = "تعیین تاریخ",
+                                onClick = { showDatePicker = true },
+                            )
+                            if (scheduledDate != null) {
+                                DarsYarClayTextButton(
+                                    text = "حذف تاریخ",
+                                    onClick = { scheduledDate = null },
+                                    contentColor = scheme.onSurfaceVariant,
+                                )
+                            }
+                        }
                     }
                 }
                 when {
-                    !validStartTime -> Text(
-                        "ساعت شروع معتبر نیست.",
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                    !validDuration -> Text(
+                    !validStartTime -> PlannerValidationMessage("ساعت شروع معتبر نیست.")
+                    !validDuration -> PlannerValidationMessage(
                         "مدت جلسه باید بین ۱ تا ۱۴۴۰ دقیقه باشد.",
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall,
                     )
-                    !staysWithinDay -> Text(
+                    !staysWithinDay -> PlannerValidationMessage(
                         "جلسه نباید از نیمه‌شب عبور کند؛ ساعت شروع یا مدت را تغییر بده.",
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall,
                     )
                 }
             }
         },
         confirmButton = {
-            Button(
+            DarsYarActionButton(
+                text = "ذخیره",
                 enabled = title.isNotBlank() && validTime,
                 onClick = {
                     onSave(
@@ -1289,9 +2136,11 @@ private fun SessionEditorDialog(
                         ),
                     )
                 },
-            ) { Text("ذخیره") }
+            )
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("انصراف") } },
+        dismissButton = {
+            DarsYarClayTextButton(text = "انصراف", onClick = onDismiss)
+        },
     )
 
     if (showDatePicker) {

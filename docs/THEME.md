@@ -36,14 +36,17 @@ Selection and progress use short, non-bouncy springs in `DarsYarMotion`:
 `DarsYarSegmentedControl` springs its indicator with `selectionSpec`, the dock
 item fades and raises its selected clay pill, `DarsYarClayChip` morphs its colour,
 relief and elevation between unselected and selected, task completion animates its
-card tint, relief, elevation and check marker, and dashboard progress animates
-both its bar and percentage. Dialogs, sheets and the snackbar pill enter with
+card tint, relief, elevation and check marker, planner day cards spring their
+selection tint, border, relief and elevation, completed study-session cards animate
+their card tint and relief, and dashboard and planner progress bars and counters
+animate with `springSpec`. Dialogs, sheets and the snackbar pill enter with
 `darsYarEnterMotion` (a short rise, scale and fade). The navigation host uses
 the same springs for its slide and scale with a 160ms fade, and every motion path
 checks `LocalDarsYarAnimationsEnabled` and uses `snap()` when animations are off;
 Android's system animator-duration scale settles the springs at zero automatically.
-Haptics are unchanged: the app currently has no haptic feedback paths, so none
-were added.
+Shared dialog action rows wrap with `FlowRow` so scaled Persian labels keep both
+actions reachable without clipping. Haptics are unchanged: the app currently has
+no haptic feedback paths, so none were added.
 
 Press feedback is drawn by the components themselves, so the app-wide
 `NoTapIndication` still paints no ripple or browser-like wash.

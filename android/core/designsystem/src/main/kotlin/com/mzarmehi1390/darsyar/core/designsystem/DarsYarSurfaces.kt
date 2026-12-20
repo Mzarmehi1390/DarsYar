@@ -2,8 +2,8 @@ package com.mzarmehi1390.darsyar.core.designsystem
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
  * Long bodies scroll here by default; content with its own list can opt out to
  * avoid nested scroll areas.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DarsYarAlertDialog(
     onDismissRequest: () -> Unit,
@@ -49,12 +50,14 @@ fun DarsYarAlertDialog(
             ) {
                 text()
             }
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.dialogActionSpacing),
-                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(
+                    DarsYarTokens.dialogActionSpacing,
+                    Alignment.End,
+                ),
+                verticalArrangement = Arrangement.spacedBy(DarsYarTokens.dialogActionSpacing),
             ) {
-                Spacer(Modifier.weight(1f))
                 confirmButton()
                 dismissButton()
             }
