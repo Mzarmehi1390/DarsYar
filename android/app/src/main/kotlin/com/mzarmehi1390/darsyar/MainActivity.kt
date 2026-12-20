@@ -82,11 +82,13 @@ class MainActivity : ComponentActivity() {
                 )
                 configureNavigationBar()
             }
-            // Compose's window recomposer applies Android's animator-duration
-            // scale, so spring transitions settle immediately when that scale is
-            // zero. Motion itself is always on: one short spring and one fade,
-            // cheap enough to keep without a user-facing switch.
-            DarsYarTheme(darkTheme = darkTheme) {
+            // The stored motion preference reaches every clay spring and
+            // transition, while Android's animator-duration scale still
+            // collapses the remaining timing when the system asks for it.
+            DarsYarTheme(
+                darkTheme = darkTheme,
+                animationsEnabled = preferences.animationsEnabled,
+            ) {
                 val startupState by startupCoordinator.state.collectAsStateWithLifecycle()
                 var retryAttempt by remember { mutableStateOf(0) }
                 LaunchedEffect(startupCoordinator, retryAttempt) { startupCoordinator.ensureReady() }
