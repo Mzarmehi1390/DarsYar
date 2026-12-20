@@ -106,10 +106,6 @@ fun NativeAppNavigation(
         navController.navigate(route) { launchSingleTop = true }
     }
 
-    LaunchedEffect(plannerOpenRequest) {
-        if (plannerOpenRequest > 0) navigateTo(PlannerRoute)
-    }
-
     // The three primary tabs match Flutter's main study destinations. Settings
     // is a header action instead of a bottom-bar destination.
     val destinations = listOf(
@@ -305,6 +301,9 @@ fun NativeAppNavigation(
                         onBack = { navController.popBackStack() },
                     )
                 }
+            }
+            LaunchedEffect(plannerOpenRequest) {
+                if (plannerOpenRequest > 0) navigateTo(PlannerRoute)
             }
             // Settings is a pushed page, not a tab: like Flutter, it shows without
             // the bottom bar and its content clears only the gesture area.
