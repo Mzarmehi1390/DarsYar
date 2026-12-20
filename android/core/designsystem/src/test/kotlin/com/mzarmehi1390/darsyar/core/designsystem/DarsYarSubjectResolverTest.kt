@@ -83,6 +83,7 @@ class DarsYarSubjectResolverTest {
             DarsYarClayIcon.Storage,
             DarsYarClayIcon.Settings,
             DarsYarClayIcon.Search,
+            DarsYarClayIcon.Export,
             DarsYarClayIcon.Key,
             DarsYarClayIcon.Flag,
             DarsYarClayIcon.Review,

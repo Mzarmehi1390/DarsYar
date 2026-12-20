@@ -40,6 +40,7 @@ enum class DarsYarClayIcon {
     Book,
     Settings,
     Search,
+    Export,
     Edit,
     Delete,
     Check,
@@ -112,6 +113,7 @@ fun DarsYarClayIcon(
         DarsYarClayIcon.Book -> scheme.secondary
         DarsYarClayIcon.Settings -> scheme.secondary
         DarsYarClayIcon.Search -> scheme.secondary
+        DarsYarClayIcon.Export -> scheme.secondary
         DarsYarClayIcon.Edit -> scheme.secondary
         DarsYarClayIcon.Delete -> scheme.secondary
         DarsYarClayIcon.Check -> scheme.secondary
@@ -427,6 +429,24 @@ private fun DrawScope.drawClayIcon(
                 style = Stroke(width = fr(0.045f), cap = StrokeCap.Round),
             )
             circle(0.51f, 0.33f, 0.025f, accent.copy(alpha = 0.78f))
+        }
+
+        DarsYarClayIcon.Export -> {
+            ground()
+            rr(0.14f, 0.22f, 0.86f, 0.88f, 0.12f, paper)
+            rr(0.14f, 0.18f, 0.86f, 0.42f, 0.10f, base)
+            rr(0.30f, 0.08f, 0.39f, 0.26f, 0.035f, accent)
+            rr(0.61f, 0.08f, 0.70f, 0.26f, 0.035f, accent)
+            rr(0.26f, 0.52f, 0.44f, 0.56f, 0.018f, base.copy(alpha = 0.58f))
+            rr(0.26f, 0.64f, 0.38f, 0.68f, 0.018f, base.copy(alpha = 0.58f))
+            line(0.64f, 0.50f, 0.64f, 0.75f, accent, fr(0.055f))
+            val arrowHead = Path().apply {
+                moveTo(fx(0.51f), fy(0.68f))
+                lineTo(fx(0.64f), fy(0.80f))
+                lineTo(fx(0.77f), fy(0.68f))
+                close()
+            }
+            clay(arrowHead, 0.68f, 0.80f, accent, fr(0.025f))
         }
 
         DarsYarClayIcon.Edit -> {

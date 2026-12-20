@@ -1,5 +1,8 @@
 package com.mzarmehi1390.darsyar.features.planner.presentation
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -52,6 +55,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -99,13 +103,19 @@ import com.mzarmehi1390.darsyar.features.planner.domain.PlannerCalendar
 import com.mzarmehi1390.darsyar.features.planner.domain.PlannerOperations
 import com.mzarmehi1390.darsyar.features.planner.domain.PlannerSummary
 import com.mzarmehi1390.darsyar.features.planner.domain.StudyTimerState
+import com.mzarmehi1390.darsyar.features.planner.domain.StudyWeekIcsExport
+import com.mzarmehi1390.darsyar.features.planner.domain.StudyWeekIcsExporter
 import com.mzarmehi1390.darsyar.features.planner.domain.TaskOperations
 import com.mzarmehi1390.darsyar.features.planner.domain.TaskStatusFilter
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudySession
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTask
+import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun PlannerScreen(
@@ -120,6 +130,37 @@ fun PlannerScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    var isExportingWeek by remember { mutableStateOf(false) }
+    var pendingWeekExport by remember { mutableStateOf<StudyWeekIcsExport?>(null) }
+    val exportWeekLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/calendar"),
+    ) { uri: Uri? ->
+        val export = pendingWeekExport
+        pendingWeekExport = null
+        if (uri == null || export == null) {
+            isExportingWeek = false
+        } else {
+            scope.launch {
+                try {
+                    withContext(Dispatchers.IO) {
+                        val output = context.contentResolver.openOutputStream(uri)
+                            ?: error("Unable to open selected destination.")
+                        output.bufferedWriter(Charsets.UTF_8).use { it.write(export.content) }
+                    }
+                    snackbar.showSnackbar(
+                        "برنامهٔ هفته در فایل تقویم ذخیره شد (${PersianDigits.format(export.eventCount)} جلسه).",
+                    )
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    snackbar.showSnackbar("ذخیرهٔ فایل تقویم انجام نشد.")
+                } finally {
+                    isExportingWeek = false
+                }
+            }
+        }
+    }
     var showTaskEditor by remember { mutableStateOf(false) }
     var editingTask by remember { mutableStateOf<StudyTask?>(null) }
     var pendingTaskDeletion by remember { mutableStateOf<StudyTask?>(null) }
@@ -275,6 +316,37 @@ fun PlannerScreen(
                                 selectedDate = nextWeekStart
                             },
                             onOpenPicker = { showWeekPicker = true },
+                            isExporting = isExportingWeek,
+                            onExportWeek = {
+                                if (!isExportingWeek) {
+                                    val export = StudyWeekIcsExporter.export(
+                                        weekStart = weekStart,
+                                        sessions = sessionsInWeek,
+                                        generatedAt = Instant.now(),
+                                    )
+                                    if (export.eventCount == 0) {
+                                        scope.launch {
+                                            snackbar.showSnackbar(
+                                                "در این هفته جلسه‌ای برای خروجی وجود ندارد.",
+                                            )
+                                        }
+                                    } else {
+                                        pendingWeekExport = export
+                                        isExportingWeek = true
+                                        try {
+                                            exportWeekLauncher.launch(export.fileName)
+                                        } catch (_: Exception) {
+                                            pendingWeekExport = null
+                                            isExportingWeek = false
+                                            scope.launch {
+                                                snackbar.showSnackbar(
+                                                    "باز کردن پنجرهٔ ذخیرهٔ فایل ممکن نشد.",
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            },
                         )
                     }
                     item {
@@ -1038,10 +1110,12 @@ private fun WeekNavigator(
     onPreviousWeek: () -> Unit,
     onNextWeek: () -> Unit,
     onOpenPicker: () -> Unit,
+    isExporting: Boolean,
+    onExportWeek: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
     val centerInteraction = remember { MutableInteractionSource() }
-    Box(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .darsYarSurfaceBackground(
@@ -1050,12 +1124,12 @@ private fun WeekNavigator(
                 borderColor = scheme.primary.copy(alpha = 0.18f),
                 depth = DarsYarClayDepth.Floating,
                 elevation = DarsYarTokens.clayFloatingElevation,
-            ),
+            )
+            .padding(horizontal = 8.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 8.dp),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
@@ -1131,6 +1205,60 @@ private fun WeekNavigator(
                     modifier = Modifier.size(24.dp),
                 )
             }
+        }
+        WeekExportAction(isExporting = isExporting, onClick = onExportWeek)
+    }
+}
+
+@Composable
+private fun WeekExportAction(
+    isExporting: Boolean,
+    onClick: () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val interaction = remember { MutableInteractionSource() }
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .darsYarPressFeedback(interaction, pressedScale = 0.97f)
+            .darsYarClaySurface(
+                shape = RoundedCornerShape(DarsYarTokens.controlCornerRadius),
+                containerColor = scheme.secondaryContainer.copy(alpha = 0.55f),
+                depth = DarsYarClayDepth.Raised,
+                elevation = DarsYarTokens.clayControlElevation,
+                interactionSource = interaction,
+            )
+            .clickable(
+                interactionSource = interaction,
+                indication = null,
+                enabled = !isExporting,
+                role = Role.Button,
+                onClick = onClick,
+            )
+            .semantics(mergeDescendants = true) {}
+            .padding(horizontal = 12.dp, vertical = 9.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing),
+        ) {
+            DarsYarClayIcon(
+                icon = DarsYarClayIcon.Export,
+                contentDescription = null,
+                size = 22.dp,
+                tint = scheme.primary,
+                accent = scheme.secondary,
+            )
+            Text(
+                text = if (isExporting) "در حال آماده‌سازی خروجی…" else "خروجی تقویم هفته",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Bold,
+                color = scheme.onSecondaryContainer,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
