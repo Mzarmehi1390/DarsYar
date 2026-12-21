@@ -26,3 +26,10 @@ dependencies {
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
+
+// Room reads the existing schema file before exporting. Running the debug and
+// release KSP tasks at the same time let one variant read the other's
+// half-written schema JSON, so the release task waits for debug to finish.
+tasks.matching { it.name == "kspReleaseKotlin" }.configureEach {
+    mustRunAfter("kspDebugKotlin")
+}
