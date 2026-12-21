@@ -21,7 +21,7 @@
 - Today's focus summary (`TodayFocusSummaryTest.kt`, `PlannerViewModelTest.kt`): today-only completed interval counting, focused-minute totals, exclusion of other days, calm empty history, malformed-record safety and persisting a reset interval for the summary.
 - Flashcard decks and review (`FlashcardOperationsTest.kt`, `FlashcardsViewModelTest.kt`): trimmed deck and card creation, blank rejection, card-to-deck linking, order-preserving known updates, per-deck progress and all-known detection, deck rename and delete preserving cards and progress, card text edits preserving known state and order, optional review scheduling with calm due markers, plus ViewModel success, validation and failure feedback.
 - Task operations (`TaskOperationsTest.kt`, `PlannerViewModelTest.kt`): tag normalization on save, tag filtering combined with search and status filters while preserving task order, distinct tag listing and preserving existing tags when an edit omits them.
-- Weekly study goal summary (`DashboardWeeklyGoalSummaryTest.kt`): Saturday-Friday weekly minutes, out-of-week and malformed record exclusion, empty-week calm defaults, goal clamping, seven-day streak calculation and recent-day tracker flags.
+- Weekly study goal summary (`DashboardWeeklyGoalSummaryTest.kt`): Saturday-Friday weekly minutes, out-of-week and malformed record exclusion, unset-goal behavior, goal clamping, seven-day streak calculation and recent-day tracker flags.
 - Global search engine (`GlobalSearchEngineTest.kt`): title, subject, tag, exam name and Persian/ISO date matching, Arabic letter normalization, type filters including the «فلش‌کارت‌ها» decks-and-cards chip, flashcard question/answer/deck-subject matching, multi-token matching, blank-query calm empty results and malformed-date safety.
 - Recent global searches (`RecentSearchQueriesTest.kt`): trimming and whitespace collapsing, blank rejection, newest-first deduplication, bounded history, single removal and newline-safe encode/decode round trips.
 - Study week calendar export (`StudyWeekIcsExporterTest.kt`): visible-week and legacy weekday filtering, fixed UTC+1 fallback conversion, title/subject/Jalali/Gregorian/start/duration details, text escaping, UTF-8 line folding, CRLF endings and empty-week safety.
@@ -49,7 +49,7 @@
 ### DataStore tests
 - Theme mode defaults and persistence.
 - Animation preference defaults and persistence.
-- Weekly study goal default, persistence and bounds validation.
+- Weekly study goal remains unset by default, persists and can be explicitly cleared; bounds validation.
 - Daily study reminder default/off state, time persistence across repository instances and bounds validation.
 - Recent global search history: default empty, newest-first persistence across repository instances, single removal, clearing all, deduplication and bounded size.
 - Legacy preference migration does not overwrite an explicit native preference.
