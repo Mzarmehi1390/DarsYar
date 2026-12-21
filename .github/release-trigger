@@ -3,4 +3,4 @@
 # release build is needed; nothing else has to be clicked on GitHub.
 # The workflow builds DarsYar-<versionName>-release.apk/.aab and publishes the
 # v<versionName> GitHub release with docs/RELEASE_NOTES.md.
-7
+8
