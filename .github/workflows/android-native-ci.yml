@@ -89,7 +89,7 @@ jobs:
           emulator-boot-timeout: 600
           disable-linux-hw-accel: false
           pre-emulator-launch-script: |
-            printf '#!/bin/sh\nexec %s/emulator/emulator-real "$@" -verbose > /tmp/emu-stdout.log 2>/tmp/emu-stderr.log\n' "$ANDROID_HOME" > /tmp/emulator-wrapper.sh && mv "$ANDROID_HOME/emulator/emulator" "$ANDROID_HOME/emulator/emulator-real" && mv /tmp/emulator-wrapper.sh "$ANDROID_HOME/emulator/emulator" && chmod +x "$ANDROID_HOME/emulator/emulator"
+            printf '#!/bin/sh\n%s/emulator/emulator-real "$@" -verbose > /tmp/emu-stdout.log 2>/tmp/emu-stderr.log\necho $? > /tmp/emu-exit-code.txt\n' "$ANDROID_HOME" > /tmp/emulator-wrapper.sh && mv "$ANDROID_HOME/emulator/emulator" "$ANDROID_HOME/emulator/emulator-real" && mv /tmp/emulator-wrapper.sh "$ANDROID_HOME/emulator/emulator" && chmod +x "$ANDROID_HOME/emulator/emulator"
           script: |
             date -u || true
             adb logcat -c || true
@@ -98,8 +98,14 @@ jobs:
             date -u || true
             echo "==== emulator stderr ===="
             tail -n 120 /tmp/emu-stderr.log || true
-            echo "==== emulator stdout ===="
-            tail -n 80 /tmp/emu-stdout.log || true
+            echo "==== emulator exit code ===="
+            cat /tmp/emu-exit-code.txt || true
+            echo "==== emulator stdout errors ===="
+            grep -iE "error|fail|fatal|abort|assert|warn|exit|signal|crash" /tmp/emu-stdout.log | tail -n 80 || true
+            echo "==== emulator stdout size ===="
+            wc -l /tmp/emu-stdout.log || true
+            echo "==== emulator stdout tail ===="
+            tail -n 25 /tmp/emu-stdout.log || true
             echo "==== captured logcat size ===="
             wc -l /tmp/emulator-logcat.txt || true
             echo "==== captured logcat crash lines ===="
