@@ -13,7 +13,9 @@ android {
 }
 
 dependencies {
-    implementation(libs.androidx.room.runtime)
+    // DarsYarDatabase extends RoomDatabase, so every module that opens the
+    // database factory needs the Room runtime on its compile classpath.
+    api(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
 
