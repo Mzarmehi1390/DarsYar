@@ -57,6 +57,7 @@ import com.mzarmehi1390.darsyar.core.common.JalaliDate
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
 import com.mzarmehi1390.darsyar.core.common.TaskPriority
 import com.mzarmehi1390.darsyar.core.common.TaskReminder
+import com.mzarmehi1390.darsyar.core.common.TaskTags
 import com.mzarmehi1390.darsyar.core.common.models.StudyTask
 import java.time.LocalDate
 import java.util.UUID
@@ -242,6 +243,12 @@ fun PlannerTaskCard(
                                 label = "اولویت ${task.priority.label}",
                             )
                         }
+                        task.tags.forEach { tag ->
+                            TaskMetaPill(
+                                icon = DarsYarClayIcon.Tasks,
+                                label = tag,
+                            )
+                        }
                     }
                 }
             }
@@ -373,6 +380,9 @@ fun TaskEditorDialog(
     var subject by remember(task?.id) { mutableStateOf(task?.subject.orEmpty()) }
     var dueDate by remember(task?.id, initialDueDate) { mutableStateOf<String?>(task?.dueDate ?: initialDueDate.toString()) }
     var priority by remember(task?.id) { mutableStateOf(task?.priority ?: TaskPriority.Normal) }
+    var tagsInput by remember(task?.id) {
+        mutableStateOf(task?.tags?.joinToString("، ").orEmpty())
+    }
     var reminderDaysBefore by remember(task?.id) { mutableStateOf(task?.reminderDaysBefore) }
     var reminderError by remember(task?.id) { mutableStateOf<String?>(null) }
     var pendingReminderDays by remember(task?.id) { mutableStateOf<Int?>(null) }
@@ -460,6 +470,21 @@ fun TaskEditorDialog(
                     value = subject,
                     onValueChange = { subject = it.take(50) },
                     label = "درس (اختیاری)",
+                )
+                DarsYarClayTextField(
+                    modifier = Modifier.fillMaxWidth(),
+                    value = tagsInput,
+                    onValueChange = { tagsInput = it.take(140) },
+                    label = "برچسب‌ها (اختیاری)",
+                    placeholder = "مثلاً مرور، مهم؛ با ویرگول جدا کن",
+                    singleLine = true,
+                )
+                Text(
+                    text = "برچسب‌ها فقط برای فیلتر کردن کارها در برنامه‌ریز استفاده می‌شوند.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = scheme.onSurfaceVariant,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 DarsYarSurface(
                     modifier = Modifier.fillMaxWidth(),
@@ -698,6 +723,7 @@ fun TaskEditorDialog(
                                 dueDate = dueDate,
                                 reminderDaysBefore = reminderDaysBefore.takeIf { dueDate != null },
                                 priority = priority,
+                                tags = TaskTags.normalize(tagsInput),
                             ),
                         )
                     }

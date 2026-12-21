@@ -3,6 +3,8 @@ package com.mzarmehi1390.darsyar.search
 import com.mzarmehi1390.darsyar.core.common.JalaliDate
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
 import com.mzarmehi1390.darsyar.core.common.calendar.PlannerCalendar
+import com.mzarmehi1390.darsyar.core.common.models.Flashcard
+import com.mzarmehi1390.darsyar.core.common.models.FlashcardDeck
 import com.mzarmehi1390.darsyar.features.exams.domain.ExamHistoryDateTime
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamResult
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamSheet
@@ -17,6 +19,7 @@ enum class SearchFilter {
     Sessions,
     ExamSheets,
     ExamResults,
+    Flashcards,
 }
 
 data class GlobalSearchResults(
@@ -24,9 +27,12 @@ data class GlobalSearchResults(
     val sessions: List<StudySession> = emptyList(),
     val examSheets: List<ExamSheet> = emptyList(),
     val examResults: List<ExamResult> = emptyList(),
+    val flashcardDecks: List<FlashcardDeck> = emptyList(),
+    val flashcards: List<Flashcard> = emptyList(),
 ) {
     val totalCount: Int
-        get() = tasks.size + sessions.size + examSheets.size + examResults.size
+        get() = tasks.size + sessions.size + examSheets.size + examResults.size +
+            flashcardDecks.size + flashcards.size
 }
 
 /**
@@ -56,9 +62,12 @@ object GlobalSearchEngine {
         sessions: List<StudySession>,
         examSheets: List<ExamSheet>,
         examResults: List<ExamResult>,
+        flashcardDecks: List<FlashcardDeck> = emptyList(),
+        flashcards: List<Flashcard> = emptyList(),
     ): GlobalSearchResults {
         val tokens = normalizeQuery(query).split(' ').filter { it.isNotEmpty() }
         if (tokens.isEmpty()) return GlobalSearchResults()
+        val deckSubjectById = flashcardDecks.associate { deck -> deck.id to deck.subject }
 
         return GlobalSearchResults(
             tasks = if (filter == SearchFilter.All || filter == SearchFilter.Tasks) {
@@ -69,6 +78,7 @@ object GlobalSearchEngine {
                             task.title,
                             task.subject,
                             dateText(task.dueDate),
+                            task.tags.joinToString(" "),
                         ),
                     )
                 }
@@ -97,6 +107,27 @@ object GlobalSearchEngine {
             examResults = if (filter == SearchFilter.All || filter == SearchFilter.ExamResults) {
                 examResults.filter { result ->
                     matches(tokens, joinFields(result.examName, instantText(result.completedAt)))
+                }
+            } else {
+                emptyList()
+            },
+            flashcardDecks = if (filter == SearchFilter.All || filter == SearchFilter.Flashcards) {
+                flashcardDecks.filter { deck ->
+                    matches(tokens, joinFields(deck.subject, dateText(deck.reviewDate)))
+                }
+            } else {
+                emptyList()
+            },
+            flashcards = if (filter == SearchFilter.All || filter == SearchFilter.Flashcards) {
+                flashcards.filter { card ->
+                    matches(
+                        tokens,
+                        joinFields(
+                            card.question,
+                            card.answer,
+                            deckSubjectById[card.deckId],
+                        ),
+                    )
                 }
             } else {
                 emptyList()

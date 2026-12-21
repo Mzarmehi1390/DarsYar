@@ -50,6 +50,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -178,6 +179,7 @@ fun PlannerScreen(
     var focusDurationMinutes by remember { mutableStateOf(25) }
     var customFocusMinutes by remember { mutableStateOf("") }
     var taskStatusFilter by remember { mutableStateOf(TaskStatusFilter.ALL) }
+    var taskTagFilter by rememberSaveable { mutableStateOf("") }
     var showSessionEditor by remember { mutableStateOf(false) }
     var showWeekPicker by remember { mutableStateOf(false) }
     var showWeekCopyConfirmation by remember { mutableStateOf(false) }
@@ -205,12 +207,29 @@ fun PlannerScreen(
     val todayFocusSummary = remember(state.studyRecords, today) {
         TodayFocusSummaryOperations.from(state.studyRecords, today)
     }
-    val visibleTasks = remember(state.tasks, taskSearchQuery, taskStatusFilter, today) {
+    val availableTaskTags = remember(state.tasks) {
+        TaskOperations.allTags(state.tasks)
+    }
+    LaunchedEffect(availableTaskTags, taskTagFilter) {
+        if (taskTagFilter.isNotBlank() &&
+            availableTaskTags.none { it.equals(taskTagFilter, ignoreCase = true) }
+        ) {
+            taskTagFilter = ""
+        }
+    }
+    val visibleTasks = remember(
+        state.tasks,
+        taskSearchQuery,
+        taskStatusFilter,
+        taskTagFilter,
+        today,
+    ) {
         TaskOperations.filter(
             tasks = state.tasks,
             query = taskSearchQuery,
             status = taskStatusFilter,
             today = today,
+            tag = taskTagFilter.ifBlank { null },
         )
     }
     val remainingTaskCount = remember(state.tasks) { state.tasks.count { !it.done } }
@@ -528,6 +547,33 @@ fun PlannerScreen(
                             }
                         }
                     }
+                    if (availableTaskTags.isNotEmpty()) {
+                        item {
+                            LazyRow(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(
+                                    DarsYarTokens.compactContentSpacing,
+                                ),
+                            ) {
+                                item {
+                                    DarsYarClayChip(
+                                        label = "همهٔ برچسب‌ها",
+                                        selected = taskTagFilter.isBlank(),
+                                        onClick = { taskTagFilter = "" },
+                                        semanticLabel = "همهٔ برچسب‌ها",
+                                    )
+                                }
+                                items(availableTaskTags, key = { tag -> "tag-$tag" }) { tag ->
+                                    DarsYarClayChip(
+                                        label = tag,
+                                        selected = taskTagFilter.equals(tag, ignoreCase = true),
+                                        onClick = { taskTagFilter = tag },
+                                        semanticLabel = "فیلتر برچسب $tag",
+                                    )
+                                }
+                            }
+                        }
+                    }
                     if (state.tasks.isEmpty()) {
                         item {
                             EmptyPlannerCard(
@@ -538,9 +584,11 @@ fun PlannerScreen(
                         }
                     } else if (visibleTasks.isEmpty()) {
                         item {
+                            val hasActiveFilters =
+                                taskSearchQuery.isNotBlank() || taskTagFilter.isNotBlank()
                             EmptyPlannerCard(
-                                title = if (taskSearchQuery.isNotBlank()) "موردی پیدا نشد" else "کاری با این وضعیت نیست",
-                                subtitle = if (taskSearchQuery.isNotBlank()) {
+                                title = if (hasActiveFilters) "موردی پیدا نشد" else "کاری با این وضعیت نیست",
+                                subtitle = if (hasActiveFilters) {
                                     "جست‌وجو یا فیلتر را تغییر بده."
                                 } else {
                                     "فیلتر وضعیت را عوض کن تا کارهای دیگر را ببینی."

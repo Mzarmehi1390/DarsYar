@@ -3,6 +3,7 @@ package com.mzarmehi1390.darsyar.features.planner.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mzarmehi1390.darsyar.core.common.TaskReminder
+import com.mzarmehi1390.darsyar.core.common.TaskTags
 import com.mzarmehi1390.darsyar.features.planner.domain.PlannerCalendar
 import com.mzarmehi1390.darsyar.features.planner.domain.PlannerDayCopyService
 import com.mzarmehi1390.darsyar.features.planner.domain.PlannerDayCopyResult
@@ -178,6 +179,7 @@ class PlannerViewModel @Inject constructor(
         val normalizedTask = task.copy(
             title = task.title.trim(),
             subject = task.subject.trim().ifBlank { "عمومی" },
+            tags = TaskTags.sanitize(task.tags),
         )
         val invalid = validateTask(normalizedTask)
         if (invalid != null) {

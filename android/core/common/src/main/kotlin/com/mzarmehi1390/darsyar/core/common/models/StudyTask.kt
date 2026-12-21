@@ -13,4 +13,6 @@ data class StudyTask(
     /** Days before [dueDate] to remind the learner, null when reminders are off. */
     val reminderDaysBefore: Int? = null,
     val priority: TaskPriority = TaskPriority.Normal,
+    /** Optional short labels used to filter tasks in the planner. */
+    val tags: List<String> = emptyList(),
 )

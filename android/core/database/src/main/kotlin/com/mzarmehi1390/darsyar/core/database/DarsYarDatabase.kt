@@ -29,7 +29,7 @@ import com.mzarmehi1390.darsyar.core.database.entity.StudyTaskEntity
         FlashcardDeckEntity::class,
         FlashcardCardEntity::class,
     ],
-    version = 8,
+    version = 9,
     exportSchema = true,
 )
 abstract class DarsYarDatabase : RoomDatabase() {

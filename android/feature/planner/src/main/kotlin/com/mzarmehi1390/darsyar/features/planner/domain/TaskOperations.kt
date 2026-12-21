@@ -1,6 +1,7 @@
 package com.mzarmehi1390.darsyar.features.planner.domain
 
 import com.mzarmehi1390.darsyar.core.common.TaskPriority
+import com.mzarmehi1390.darsyar.core.common.TaskTags
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTask
 
 enum class TaskStatusFilter { ALL, ACTIVE, COMPLETED, OVERDUE }
@@ -16,13 +17,18 @@ object TaskOperations {
         query: String = "",
         status: TaskStatusFilter = TaskStatusFilter.ALL,
         today: java.time.LocalDate,
+        tag: String? = null,
     ): List<StudyTask> {
         val normalizedQuery = query.trim()
         return tasks.filter { task ->
             val matchesQuery = normalizedQuery.isEmpty() ||
                 task.title.contains(normalizedQuery, ignoreCase = true) ||
-                task.subject.contains(normalizedQuery, ignoreCase = true)
+                task.subject.contains(normalizedQuery, ignoreCase = true) ||
+                task.tags.any { it.contains(normalizedQuery, ignoreCase = true) }
             if (!matchesQuery) return@filter false
+            if (tag != null && task.tags.none { TaskTags.same(it, tag) }) {
+                return@filter false
+            }
             when (status) {
                 TaskStatusFilter.ALL -> true
                 TaskStatusFilter.ACTIVE -> !task.done
@@ -34,6 +40,15 @@ object TaskOperations {
             }
         }
     }
+
+    /** Distinct tags in first-seen order, ready for the planner filter chips. */
+    fun allTags(tasks: Iterable<StudyTask>): List<String> =
+        tasks.asSequence()
+            .flatMap { it.tags.asSequence() }
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .distinctBy { it.lowercase() }
+            .toList()
     fun completedCount(tasks: Iterable<StudyTask>): Int = tasks.count(StudyTask::done)
 
     fun toggleCompletion(task: StudyTask): StudyTask = task.copy(done = !task.done)
@@ -51,6 +66,7 @@ object TaskOperations {
         createId: () -> String,
         reminderDaysBefore: Int? = null,
         priority: TaskPriority? = null,
+        tags: List<String>? = null,
     ): List<StudyTask> {
         val normalizedSubject = subject.ifEmpty { "عمومی" }
         val current = tasks.toList()
@@ -63,6 +79,7 @@ object TaskOperations {
                 dueDate = dueDate,
                 reminderDaysBefore = reminderDaysBefore,
                 priority = priority ?: TaskPriority.default,
+                tags = TaskTags.sanitize(tags ?: emptyList()),
             )
         }
         val index = current.indexOfFirst { it.id == existingId }
@@ -74,6 +91,7 @@ object TaskOperations {
                 dueDate = dueDate,
                 reminderDaysBefore = reminderDaysBefore,
                 priority = priority ?: updated[index].priority,
+                tags = tags?.let(TaskTags::sanitize) ?: updated[index].tags,
             )
         }
     }

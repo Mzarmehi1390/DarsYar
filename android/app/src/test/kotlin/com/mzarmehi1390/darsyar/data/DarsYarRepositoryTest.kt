@@ -724,6 +724,50 @@ class DarsYarRepositoryTest {
     }
 
     @Test
+    fun flashcardDeckAndCardEditsDeletesAndReviewSchedulePersistWithoutReordering() = runBlocking {
+        val deck = FlashcardDeck("deck-1", "ریاضی", reviewDate = "2026-11-26")
+        repository.upsertFlashcardDeck(deck)
+        val first = Flashcard("first", deck.id, "یک", "پاسخ")
+        val second = Flashcard("second", deck.id, "دو", "پاسخ", known = true)
+        repository.upsertFlashcard(first)
+        repository.upsertFlashcard(second)
+
+        val renamed = deck.copy(subject = "هندسه")
+        repository.upsertFlashcardDeck(renamed)
+        assertEquals(listOf(renamed), repository.observeFlashcardDecks().first())
+
+        val edited = first.copy(question = "ویرایش شده")
+        repository.upsertFlashcard(edited)
+        assertEquals(listOf(edited, second), repository.observeFlashcards().first())
+
+        val clearedSchedule = renamed.copy(reviewDate = null)
+        repository.upsertFlashcardDeck(clearedSchedule)
+        assertEquals(listOf(clearedSchedule), repository.observeFlashcardDecks().first())
+
+        repository.deleteFlashcard(first.id)
+        assertEquals(listOf(second), repository.observeFlashcards().first())
+
+        repository.deleteFlashcardDeck(deck.id)
+        assertTrue(repository.observeFlashcardDecks().first().isEmpty())
+        assertTrue(repository.observeFlashcards().first().isEmpty())
+    }
+
+    @Test
+    fun taskTagsRoundTripAndNormalizeWithoutChangingRowPosition() = runBlocking {
+        val first = StudyTask("first", "اول", "عمومی", tags = listOf("مرور", "مهم"))
+        val second = StudyTask("second", "دوم", "ریاضی")
+        repository.upsertTask(first)
+        repository.upsertTask(second)
+
+        assertEquals(listOf("مرور", "مهم"), repository.observeTasks().first().first().tags)
+
+        repository.upsertTask(first.copy(tags = listOf(" #فردا ", "فردا")))
+        val tasks = repository.observeTasks().first()
+        assertEquals(listOf("first", "second"), tasks.map(StudyTask::id))
+        assertEquals(listOf("فردا"), tasks.first().tags)
+    }
+
+    @Test
     fun createBackupSnapshot_includesFlashcardCollections() = runBlocking {
         val deck = FlashcardDeck("backup-deck", "شیمی")
         val card = Flashcard("backup-card", deck.id, "پرسش", "پاسخ", known = true)

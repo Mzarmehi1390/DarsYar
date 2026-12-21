@@ -102,6 +102,7 @@ class DatabaseMigrationsTest {
             MIGRATION_5_6,
             MIGRATION_6_7,
             MIGRATION_7_8,
+            MIGRATION_8_9,
         ).build()
 
         try {
@@ -141,6 +142,17 @@ class DatabaseMigrationsTest {
             database.query("SELECT priority FROM study_tasks WHERE id = 'task-1'").use { cursor ->
                 assertTrue(cursor.moveToFirst())
                 assertEquals("normal", cursor.getString(0))
+            }
+            database.query("SELECT tags FROM study_tasks WHERE id = 'task-1'").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals("", cursor.getString(0))
+            }
+            database.query("PRAGMA table_info(flashcard_decks)").use { cursor ->
+                var hasReviewDate = false
+                while (cursor.moveToNext()) {
+                    if (cursor.getString(1) == "reviewDate") hasReviewDate = true
+                }
+                assertTrue(hasReviewDate)
             }
             database.query("SELECT COUNT(*) FROM study_records").use { cursor ->
                 assertTrue(cursor.moveToFirst())

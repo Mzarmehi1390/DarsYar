@@ -1,6 +1,6 @@
 # Native Android Testing Strategy
 
-> وضعیت مشاهده‌شده در شاخهٔ `feat/native-android-rebuild`: ۵۱ فایل تست Kotlin واحد در ماژول‌های app/core/feature، پنج تست Compose UI در ماژول `:app` و دو سناریوی Macrobenchmark وجود دارد. پوشش domain و persistence از پوشش کامل تعاملات صفحه‌ای بیشتر است.
+> وضعیت مشاهده‌شده در شاخهٔ `feat/native-android-rebuild`: ۵۲ فایل تست Kotlin واحد در ماژول‌های app/core/feature، پنج تست Compose UI در ماژول `:app` و دو سناریوی Macrobenchmark وجود دارد. پوشش domain و persistence از پوشش کامل تعاملات صفحه‌ای بیشتر است.
 
 ## Test layers
 
@@ -19,30 +19,32 @@
 - Planner focus-timer progress (`PlannerFocusTimerProgressTest.kt`): elapsed progress grows with time, clamps to the 0..1 range, and stays safe for idle or out-of-range timer snapshots.
 - Planner focus break cycles (`StudyTimerOperationsTest.kt`, `PlannerViewModelTest.kt`): optional break after a completed focus interval, break length choices and sanitizing, focus/break phase transitions, history-preserving expiry, locked settings while a timer runs and clearing a break without extra records.
 - Today's focus summary (`TodayFocusSummaryTest.kt`, `PlannerViewModelTest.kt`): today-only completed interval counting, focused-minute totals, exclusion of other days, calm empty history, malformed-record safety and persisting a reset interval for the summary.
-- Flashcard decks and review (`FlashcardOperationsTest.kt`, `FlashcardsViewModelTest.kt`): trimmed deck and card creation, blank rejection, card-to-deck linking, order-preserving known updates, per-deck progress and all-known detection, plus ViewModel success, validation and failure feedback.
+- Flashcard decks and review (`FlashcardOperationsTest.kt`, `FlashcardsViewModelTest.kt`): trimmed deck and card creation, blank rejection, card-to-deck linking, order-preserving known updates, per-deck progress and all-known detection, deck rename and delete preserving cards and progress, card text edits preserving known state and order, optional review scheduling with calm due markers, plus ViewModel success, validation and failure feedback.
+- Task operations (`TaskOperationsTest.kt`, `PlannerViewModelTest.kt`): tag normalization on save, tag filtering combined with search and status filters while preserving task order, distinct tag listing and preserving existing tags when an edit omits them.
 - Weekly study goal summary (`DashboardWeeklyGoalSummaryTest.kt`): Saturday-Friday weekly minutes, out-of-week and malformed record exclusion, empty-week calm defaults, goal clamping, seven-day streak calculation and recent-day tracker flags.
-- Global search engine (`GlobalSearchEngineTest.kt`): title, subject, exam name and Persian/ISO date matching, Arabic letter normalization, type filters, multi-token matching, blank-query calm empty results and malformed-date safety.
+- Global search engine (`GlobalSearchEngineTest.kt`): title, subject, tag, exam name and Persian/ISO date matching, Arabic letter normalization, type filters including the «فلش‌کارت‌ها» decks-and-cards chip, flashcard question/answer/deck-subject matching, multi-token matching, blank-query calm empty results and malformed-date safety.
 - Recent global searches (`RecentSearchQueriesTest.kt`): trimming and whitespace collapsing, blank rejection, newest-first deduplication, bounded history, single removal and newline-safe encode/decode round trips.
 - Study week calendar export (`StudyWeekIcsExporterTest.kt`): visible-week and legacy weekday filtering, fixed UTC+1 fallback conversion, title/subject/Jalali/Gregorian/start/duration details, text escaping, UTF-8 line folding, CRLF endings and empty-week safety.
 - Study insights (`StudyInsightsEngineTest.kt`): week/month/all-time filtering, Jalali month boundaries, subject and weekly study aggregation, task completion rates, recency-limited exam-score trends, independent weekly goal progress and calm empty history.
 - Daily study reminder scheduling (`StudyReminderSchedulerTest.kt`): next wall-clock trigger today or tomorrow, midnight rollover, local-timezone interpretation and invalid-time fallback.
 - Task due reminder timing (`TaskReminderTest.kt`): fixed 09:00 local trigger before the due date, timezone handling, valid lead-day choices, invalid input safety and Persian labels.
+- Task tags (`TaskTagsTest.kt`): comma and Persian separator splitting, leading-hash trimming, blank/duplicate removal, length and count caps, local comma storage round trips and case-insensitive comparison.
 - Exam-taking operations (`ExamTakingOperationsTest.kt`): bounded question navigation, start/reset behavior, injected-clock deadline calculation, pause/resume, expiry transition and duplicate finish/save guards.
 - Exam-result operations (`ExamResultOperationsTest.kt`): result snapshots, score recalculation after answer-key edits, null percentage for an empty key, synchronization of ID-linked and legacy name-linked results, and result-name updates.
 - Remaining timer coverage: zero-duration behavior, persisted process-recreation contract and clock-change behavior.
 - Planner calendar: Saturday-Friday boundaries, weekday compatibility, date-only normalization and leap dates.
 - Session overlap: adjacent sessions, same-day overlap, different dates, legacy weekday fallback.
 - Week/day copy: new IDs, due-date offsets, completion reset and conflict policy.
-- Backup codec: v1 valid payloads, malformed JSON, duplicate IDs, invalid ranges, stale active ID, legacy task priority defaulting to normal and legacy flashcard defaults plus malformed deck/card rejection.
+- Backup codec: v1 valid payloads, malformed JSON, duplicate IDs, invalid ranges, stale active ID, legacy task priority defaulting to normal, legacy task tags defaulting to empty, task tag array round trips and validation, legacy flashcard defaults, deck review-date round trips and validation, plus malformed deck/card rejection.
 
 ### Room and repository tests
 - Entity/mapper round trips.
 - DAO ordering and filtering.
 - Transaction rollback for multi-table exam updates and backup restore.
 - Deletion of a sheet and its ID-linked plus legacy name-linked results.
-- Schema migration tests using exported Room schema JSON, including normal priority defaults for older tasks.
+- Schema migration tests using exported Room schema JSON, including normal priority and empty tag defaults for older tasks, optional deck review dates, and preserving legacy rows through every migration.
 - Legacy Flutter import idempotence and mixed/corrupt-key behavior.
-- Flashcard deck and card Room round trips, known-progress persistence, deck linking validation, backup snapshot inclusion and restore alongside tasks and exams.
+- Flashcard deck and card Room round trips, known-progress persistence, deck linking validation, deck rename/delete and card edit/delete preserving order and progress, optional review schedule persistence, task tag normalization and row-position preservation, backup snapshot inclusion and restore alongside tasks and exams.
 
 ### DataStore tests
 - Theme mode defaults and persistence.
@@ -57,7 +59,7 @@
 - `NativeExamCreationPanelTest` validates the inline exam setup form, checks that Save stays disabled until the name is valid, saves with the optional answer-key follow-up switched off, and asserts the new sheet is listed from durable state.
 - `NativeExamSessionRecoveryTest` seeds a paused exam, opens the inline taking screen, asserts the paused remaining time, returns to the answer sheet and recreates the Activity, then reopens the exam and asserts the same restored remaining time.
 - `NativeExamAnswerToggleTest` seeds a paused exam, opens the inline taking screen, selects an option and taps it again, asserting that the chip is no longer selected so a chosen answer can be cleared.
-- `NativeFlashcardsTest` opens the dashboard's flashcards quick action, creates a subject deck, adds a question-and-answer card, reveals the answer, marks it «بلدم», checks the calm completion state and confirms the deck list progress on return.
+- `NativeFlashcardsTest` opens the dashboard's flashcards quick action, creates a subject deck, adds a question-and-answer card, reveals the answer, marks it «بلدم», checks the calm completion state and confirms the deck list progress on return; a second case renames and schedules a deck for review with its calm due marker, opens it, edits a card, deletes the card and finally deletes the deck.
 - `ExamProcessRecoveryTest` seeds an exam sheet plus a paused session snapshot with the debug-only `EmulatorStateSeedReceiver`, then verifies after a cold process restart that the sheet is active again and the timer shows the persisted remaining time (`20:00`). Seeding keeps the recovery check independent of form input and focuses it on durable state.
 - `EmulatorStateSeedReceiver` writes only through the app's own repository API, is compiled into debug builds only, and is not part of the shipped application.
 - Remaining screen-level coverage: RTL semantics and focus behavior; task/session creation, edit, completion and deletion; week/day selection and copy confirmations; exam answer switching, review marks, timer pause/resume and finish; answer-key editing and history recalculation; backup validation/replacement/error paths; theme and reduced-motion; compact viewport and enlarged font scale.

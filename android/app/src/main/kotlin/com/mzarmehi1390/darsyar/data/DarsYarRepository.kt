@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.withTransaction
 import com.mzarmehi1390.darsyar.core.database.DarsYarDatabase
 import com.mzarmehi1390.darsyar.core.database.entity.AppStateEntity
+import com.mzarmehi1390.darsyar.core.common.TaskTags
 import com.mzarmehi1390.darsyar.core.common.models.Flashcard
 import com.mzarmehi1390.darsyar.core.common.models.FlashcardDeck
 import com.mzarmehi1390.darsyar.flashcards.domain.FlashcardRepository
@@ -156,6 +157,20 @@ class DarsYarRepository @Inject constructor(
         if (dao.findCardById(card.id) == null) dao.insertCard(entity) else dao.updateCard(entity)
     }
 
+    override suspend fun deleteFlashcardDeck(deckId: String) {
+        if (deckId.isBlank()) return
+        database.withTransaction {
+            val dao = database.flashcardDao()
+            dao.deleteCardsByDeckId(deckId)
+            dao.deleteDeckById(deckId)
+        }
+    }
+
+    override suspend fun deleteFlashcard(cardId: String) {
+        if (cardId.isBlank()) return
+        database.flashcardDao().deleteCardById(cardId)
+    }
+
     override fun observeExamSession(): Flow<ExamSessionSnapshot?> =
         database.appStateDao().observe().map { state ->
             val id = state?.activeExamId ?: return@map null
@@ -175,7 +190,7 @@ class DarsYarRepository @Inject constructor(
         var hadExistingTask = false
         database.withTransaction {
             val dao = database.studyTaskDao()
-            val entity = task.toEntity()
+            val entity = task.copy(tags = TaskTags.sanitize(task.tags)).toEntity()
             val existing = dao.findById(task.id)
             hadExistingTask = existing != null
             previousReminderDaysBefore = existing?.reminderDaysBefore

@@ -2,6 +2,7 @@ package com.mzarmehi1390.darsyar.flashcards.domain
 
 import com.mzarmehi1390.darsyar.core.common.models.Flashcard
 import com.mzarmehi1390.darsyar.core.common.models.FlashcardDeck
+import java.time.LocalDate
 
 data class FlashcardDeckProgress(
     val knownCount: Int = 0,
@@ -50,6 +51,40 @@ object FlashcardOperations {
     }
 
     fun updateKnown(card: Flashcard, known: Boolean): Flashcard = card.copy(known = known)
+
+    /** Renames a deck without changing its cards, progress or review schedule. */
+    fun renameDeck(deck: FlashcardDeck, subject: String): FlashcardDeck {
+        val normalized = normalizeSubject(subject)
+        require(normalized.isNotBlank()) { "نام درس دسته نمی‌تواند خالی باشد" }
+        return deck.copy(subject = normalized)
+    }
+
+    /** Edits card text while preserving its identity, known progress and row order. */
+    fun updateCard(card: Flashcard, question: String, answer: String): Flashcard {
+        val normalizedQuestion = normalizeCardText(question)
+        val normalizedAnswer = normalizeCardText(answer)
+        require(normalizedQuestion.isNotBlank()) { "متن پرسش نمی‌تواند خالی باشد" }
+        require(normalizedAnswer.isNotBlank()) { "متن پاسخ نمی‌تواند خالی باشد" }
+        return card.copy(question = normalizedQuestion, answer = normalizedAnswer)
+    }
+
+    /** Schedules a deck for review or clears the schedule with null. */
+    fun scheduleReview(deck: FlashcardDeck, date: LocalDate?): FlashcardDeck =
+        deck.copy(reviewDate = date?.toString())
+
+    /** The deck's next review date, or null when unscheduled or unreadable. */
+    fun reviewDate(deck: FlashcardDeck): LocalDate? =
+        deck.reviewDate?.takeIf { it.isNotBlank() }?.let { raw ->
+            runCatching { LocalDate.parse(raw) }.getOrNull()
+        }
+
+    /** True when the deck has a review date today or earlier. */
+    fun isReviewDue(deck: FlashcardDeck, today: LocalDate): Boolean =
+        reviewDate(deck)?.let { !it.isAfter(today) } == true
+
+    /** True only when a review date is explicitly set for a future day. */
+    fun hasUpcomingReview(deck: FlashcardDeck, today: LocalDate): Boolean =
+        reviewDate(deck)?.isAfter(today) == true
 
     fun cardsForDeck(cards: Iterable<Flashcard>, deckId: String): List<Flashcard> =
         cards.filter { it.deckId == deckId }

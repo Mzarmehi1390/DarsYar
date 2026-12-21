@@ -3,6 +3,7 @@ package com.mzarmehi1390.darsyar.data
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamResult
 import com.mzarmehi1390.darsyar.core.common.TaskPriority
 import com.mzarmehi1390.darsyar.core.common.TaskReminder
+import com.mzarmehi1390.darsyar.core.common.TaskTags
 import com.mzarmehi1390.darsyar.core.common.models.Flashcard
 import com.mzarmehi1390.darsyar.core.common.models.FlashcardDeck
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamSheet
@@ -68,6 +69,12 @@ internal object DarsYarBackupCodec {
                         }
                         if (task.priority != TaskPriority.Normal) {
                             put("priority", JsonPrimitive(task.priority.storageValue))
+                        }
+                        val tags = TaskTags.sanitize(task.tags)
+                        if (tags.isNotEmpty()) {
+                            put("tags", buildJsonArray {
+                                tags.forEach { tag -> add(JsonPrimitive(tag)) }
+                            })
                         }
                     })
                 }
@@ -141,6 +148,8 @@ internal object DarsYarBackupCodec {
                     add(buildJsonObject {
                         put("id", JsonPrimitive(deck.id))
                         put("subject", JsonPrimitive(deck.subject))
+                        val reviewDate = deck.reviewDate
+                        if (reviewDate != null) put("reviewDate", JsonPrimitive(reviewDate))
                     })
                 }
             })
@@ -194,6 +203,7 @@ internal object DarsYarBackupCodec {
             val priority = item.optionalString("priority", "tasks[$index]")?.let { raw ->
                 TaskPriority.parseOrNull(raw) ?: invalid("tasks[$index].priority")
             } ?: TaskPriority.default
+            val tags = decodeTaskTags(item, "tasks[$index]")
             StudyTask(
                 id = item.requiredString("id", "tasks[$index]"),
                 title = item.requiredString("title", "tasks[$index]"),
@@ -202,6 +212,7 @@ internal object DarsYarBackupCodec {
                 dueDate = dueDate,
                 reminderDaysBefore = reminderDaysBefore,
                 priority = priority,
+                tags = tags,
             )
         }
         validateUniqueIds(tasks.map { it.id }, "tasks")
@@ -343,9 +354,12 @@ internal object DarsYarBackupCodec {
         val flashcardDecks = deckElements.mapIndexed { index, element ->
             val scope = "flashcardDecks[$index]"
             val item = element.objectValue(scope)
+            val reviewDate = item.optionalString("reviewDate", scope)
+            validateDate(reviewDate, "$scope.reviewDate")
             FlashcardDeck(
                 id = item.requiredString("id", scope),
                 subject = item.requiredString("subject", scope),
+                reviewDate = reviewDate,
             )
         }
         validateUniqueIds(flashcardDecks.map { it.id }, "flashcardDecks")
@@ -392,6 +406,25 @@ internal object DarsYarBackupCodec {
         null -> JsonArray(emptyList())
         is JsonArray -> element
         else -> invalid(key)
+    }
+
+    /** Missing tags files are legacy backups and restore with no task tags. */
+    private fun decodeTaskTags(item: JsonObject, scope: String): List<String> {
+        val element = item["tags"] ?: return emptyList()
+        if (element === JsonNull) return emptyList()
+        val array = element as? JsonArray ?: invalid("$scope.tags")
+        val rawTags = array.mapIndexed { tagIndex, raw ->
+            val primitive = raw as? JsonPrimitive
+                ?: invalid("$scope.tags[$tagIndex]")
+            if (!primitive.isString) invalid("$scope.tags[$tagIndex]")
+            val content = primitive.content
+            if (content.isBlank() || content.trim().removePrefix("#").trim().length > TaskTags.MAX_TAG_LENGTH) {
+                invalid("$scope.tags[$tagIndex]")
+            }
+            content
+        }
+        if (rawTags.size > TaskTags.MAX_TAGS) invalid("$scope.tags")
+        return TaskTags.sanitize(rawTags)
     }
 
     private fun JsonObject.requiredArray(key: String): JsonArray =

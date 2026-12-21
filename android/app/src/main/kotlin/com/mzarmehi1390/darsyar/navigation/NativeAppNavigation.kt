@@ -91,6 +91,7 @@ fun NativeAppNavigation(
     var pendingOpenPlannerDateIso by remember { mutableStateOf<String?>(null) }
     var pendingOpenExamSheetId by remember { mutableStateOf<String?>(null) }
     var pendingOpenExamResultId by remember { mutableStateOf<String?>(null) }
+    var pendingOpenFlashcardDeckId by remember { mutableStateOf<String?>(null) }
 
     fun navigateTo(route: Any) {
         navController.navigate(route) {
@@ -321,6 +322,10 @@ fun NativeAppNavigation(
                             pendingOpenExamResultId = resultId
                             openFromSearch(ExamsRoute)
                         },
+                        onOpenFlashcardDeck = { deckId ->
+                            pendingOpenFlashcardDeckId = deckId
+                            openFromSearch(FlashcardsRoute)
+                        },
                     )
                 }
                 composable<InsightsRoute> {
@@ -335,6 +340,8 @@ fun NativeAppNavigation(
                     FlashcardsScreen(
                         viewModel = flashcardsViewModel,
                         onBack = { navController.popBackStack() },
+                        openDeckId = pendingOpenFlashcardDeckId,
+                        onOpenDeckHandled = { pendingOpenFlashcardDeckId = null },
                     )
                 }
                 composable<SettingsRoute> {

@@ -1,6 +1,7 @@
 package com.mzarmehi1390.darsyar.data
 
 import com.mzarmehi1390.darsyar.core.common.TaskPriority
+import com.mzarmehi1390.darsyar.core.common.TaskTags
 import com.mzarmehi1390.darsyar.core.database.entity.ExamResultEntity
 import com.mzarmehi1390.darsyar.core.database.entity.ExamSheetEntity
 import com.mzarmehi1390.darsyar.core.database.entity.FlashcardCardEntity
@@ -26,6 +27,7 @@ internal fun StudyTask.toEntity() = StudyTaskEntity(
     dueDate = dueDate,
     reminderDaysBefore = reminderDaysBefore,
     priority = priority.storageValue,
+    tags = TaskTags.toStorage(tags),
 )
 
 internal fun StudyTaskEntity.toDomain() = StudyTask(
@@ -36,6 +38,7 @@ internal fun StudyTaskEntity.toDomain() = StudyTask(
     dueDate = dueDate,
     reminderDaysBefore = reminderDaysBefore,
     priority = TaskPriority.fromStorage(priority),
+    tags = TaskTags.fromStorage(tags),
 )
 
 internal fun StudySession.toEntity() = StudySessionEntity(
@@ -170,11 +173,13 @@ internal fun StudyRecordEntity.toDomain() = StudyRecord(
 internal fun FlashcardDeck.toEntity() = FlashcardDeckEntity(
     id = id,
     subject = subject,
+    reviewDate = reviewDate,
 )
 
 internal fun FlashcardDeckEntity.toDomain() = FlashcardDeck(
     id = id,
     subject = subject,
+    reviewDate = reviewDate,
 )
 
 internal fun Flashcard.toEntity() = FlashcardCardEntity(

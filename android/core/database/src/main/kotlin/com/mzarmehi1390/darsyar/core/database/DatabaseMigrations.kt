@@ -79,6 +79,17 @@ val MIGRATION_7_8 = object : Migration(7, 8) {
     }
 }
 
+/**
+ * Adds optional task tags and a flashcard deck review schedule while
+ * preserving every existing task, deck, card and progress row.
+ */
+val MIGRATION_8_9 = object : Migration(8, 9) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE study_tasks ADD COLUMN tags TEXT NOT NULL DEFAULT ''")
+        db.execSQL("ALTER TABLE flashcard_decks ADD COLUMN reviewDate TEXT DEFAULT NULL")
+    }
+}
+
 /** Stores real study intervals separately from planned study_sessions. */
 val MIGRATION_3_4 = object : Migration(3, 4) {
     override fun migrate(db: SupportSQLiteDatabase) {

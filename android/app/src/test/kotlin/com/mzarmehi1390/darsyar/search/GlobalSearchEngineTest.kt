@@ -2,6 +2,8 @@ package com.mzarmehi1390.darsyar.search
 
 import com.mzarmehi1390.darsyar.core.common.JalaliDate
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
+import com.mzarmehi1390.darsyar.core.common.models.Flashcard
+import com.mzarmehi1390.darsyar.core.common.models.FlashcardDeck
 import com.mzarmehi1390.darsyar.features.exams.domain.ExamHistoryDateTime
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamResult
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamSheet
@@ -65,6 +67,15 @@ class GlobalSearchEngineTest {
         ),
     )
 
+    private val flashcardDecks = listOf(
+        FlashcardDeck("deck-math", "ریاضی", reviewDate = "2026-11-26"),
+        FlashcardDeck("deck-chem", "شیمی"),
+    )
+    private val flashcards = listOf(
+        Flashcard("card-1", "deck-math", "قضیه فیثاغورس", "a²+b²=c²"),
+        Flashcard("card-2", "deck-math", "مشتق", "نرخ تغییر", known = true),
+    )
+
     private fun search(query: String, filter: SearchFilter = SearchFilter.All) =
         GlobalSearchEngine.search(
             query = query,
@@ -73,6 +84,8 @@ class GlobalSearchEngineTest {
             sessions = sessions,
             examSheets = examSheets,
             examResults = examResults,
+            flashcardDecks = flashcardDecks,
+            flashcards = flashcards,
         )
 
     @Test
@@ -174,5 +187,31 @@ class GlobalSearchEngineTest {
 
         assertEquals(listOf("task-bad"), found.tasks.map(StudyTask::id))
         assertEquals(listOf("result-bad"), found.examResults.map(ExamResult::id))
+    }
+
+    @Test
+    fun searchesFlashcardDecksAndCardsAndScopesTheFlashcardsFilter() {
+        val bySubject = search("ریاضی")
+        assertEquals(listOf("deck-math"), bySubject.flashcardDecks.map(FlashcardDeck::id))
+        assertEquals(listOf("card-1", "card-2"), bySubject.flashcards.map(Flashcard::id))
+
+        val byQuestion = search("فیثاغورس", SearchFilter.Flashcards)
+        assertEquals(listOf("card-1"), byQuestion.flashcards.map(Flashcard::id))
+        assertTrue(byQuestion.flashcardDecks.isEmpty())
+        assertTrue(byQuestion.tasks.isEmpty())
+
+        val byAnswer = search("نرخ تغییر", SearchFilter.Flashcards)
+        assertEquals(listOf("card-2"), byAnswer.flashcards.map(Flashcard::id))
+
+        val byReviewDate = search("2026-11-26")
+        assertEquals(listOf("deck-math"), byReviewDate.flashcardDecks.map(FlashcardDeck::id))
+        assertTrue(byReviewDate.flashcards.isEmpty())
+
+        val byDeckName = search("شیمی", SearchFilter.Flashcards)
+        assertEquals(listOf("deck-chem"), byDeckName.flashcardDecks.map(FlashcardDeck::id))
+        assertTrue(byDeckName.flashcards.isEmpty())
+
+        assertTrue(search("ریاضی", SearchFilter.Tasks).flashcards.isEmpty())
+        assertTrue(search("فیثاغورس", SearchFilter.ExamSheets).flashcards.isEmpty())
     }
 }

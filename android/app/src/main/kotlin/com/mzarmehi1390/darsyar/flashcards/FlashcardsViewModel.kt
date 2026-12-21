@@ -7,6 +7,7 @@ import com.mzarmehi1390.darsyar.core.common.models.FlashcardDeck
 import com.mzarmehi1390.darsyar.flashcards.domain.FlashcardOperations
 import com.mzarmehi1390.darsyar.flashcards.domain.FlashcardRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.LocalDate
 import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
@@ -103,6 +104,74 @@ class FlashcardsViewModel @Inject constructor(
     ) {
         val updated = FlashcardOperations.updateKnown(card, known)
         performAction(onResult) { repository.upsertFlashcard(updated) }
+    }
+
+    fun renameDeck(
+        deck: FlashcardDeck,
+        subject: String,
+        onResult: (FlashcardActionResult) -> Unit = {},
+    ) {
+        val updated = try {
+            FlashcardOperations.renameDeck(deck, subject)
+        } catch (invalid: IllegalArgumentException) {
+            onResult(
+                FlashcardActionResult.Invalid(
+                    invalid.message ?: "نام درس دسته معتبر نیست",
+                ),
+            )
+            return
+        }
+        performAction(onResult) { repository.upsertFlashcardDeck(updated) }
+    }
+
+    fun deleteDeck(
+        deckId: String,
+        onResult: (FlashcardActionResult) -> Unit = {},
+    ) {
+        if (deckId.isBlank()) {
+            onResult(FlashcardActionResult.Invalid("شناسهٔ دسته معتبر نیست"))
+            return
+        }
+        performAction(onResult) { repository.deleteFlashcardDeck(deckId) }
+    }
+
+    fun scheduleDeckReview(
+        deck: FlashcardDeck,
+        date: LocalDate?,
+        onResult: (FlashcardActionResult) -> Unit = {},
+    ) {
+        val updated = FlashcardOperations.scheduleReview(deck, date)
+        performAction(onResult) { repository.upsertFlashcardDeck(updated) }
+    }
+
+    fun updateCard(
+        card: Flashcard,
+        question: String,
+        answer: String,
+        onResult: (FlashcardActionResult) -> Unit = {},
+    ) {
+        val updated = try {
+            FlashcardOperations.updateCard(card, question, answer)
+        } catch (invalid: IllegalArgumentException) {
+            onResult(
+                FlashcardActionResult.Invalid(
+                    invalid.message ?: "کارت فلش‌کارت معتبر نیست",
+                ),
+            )
+            return
+        }
+        performAction(onResult) { repository.upsertFlashcard(updated) }
+    }
+
+    fun deleteCard(
+        cardId: String,
+        onResult: (FlashcardActionResult) -> Unit = {},
+    ) {
+        if (cardId.isBlank()) {
+            onResult(FlashcardActionResult.Invalid("شناسهٔ کارت معتبر نیست"))
+            return
+        }
+        performAction(onResult) { repository.deleteFlashcard(cardId) }
     }
 
     private fun performAction(

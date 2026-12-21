@@ -330,6 +330,26 @@ class PlannerViewModelTest {
     }
 
     @Test
+    fun saveTask_normalizesOptionalTagsBeforePersistence() = runTest(mainDispatcher) {
+        val repository = FakePlannerRepository()
+        val viewModel = PlannerViewModel(repository)
+        var result: PlannerActionResult? = null
+
+        viewModel.saveTask(
+            StudyTask(
+                id = "task-tags",
+                title = "تمرین برچسب‌دار",
+                subject = "ریاضی",
+                tags = listOf(" #مرور ", "مرور", "مهم", " "),
+            ),
+        ) { result = it }
+        advanceUntilIdle()
+
+        assertEquals(PlannerActionResult.Success, result)
+        assertEquals(listOf("مرور", "مهم"), repository.tasks.value.single().tags)
+    }
+
+    @Test
     fun concurrentOverlappingSessionSaves_areSerializedAndOnlyOnePersists() = runTest(mainDispatcher) {
         val repository = FakePlannerRepository()
         val viewModel = PlannerViewModel(repository)

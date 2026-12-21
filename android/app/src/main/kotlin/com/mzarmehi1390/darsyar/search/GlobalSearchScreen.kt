@@ -45,6 +45,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mzarmehi1390.darsyar.core.common.JalaliDate
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
 import com.mzarmehi1390.darsyar.core.common.calendar.PlannerCalendar
+import com.mzarmehi1390.darsyar.core.common.models.FlashcardDeck
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarBackAction
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayChip
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayDepth
@@ -80,6 +81,7 @@ private val searchFilters = listOf(
     SearchFilter.Sessions to "جلسه‌ها",
     SearchFilter.ExamSheets to "آزمون‌ها",
     SearchFilter.ExamResults to "نتایج",
+    SearchFilter.Flashcards to "فلش‌کارت‌ها",
 )
 
 @Composable
@@ -90,6 +92,7 @@ fun GlobalSearchScreen(
     onOpenPlannerDate: (String) -> Unit,
     onOpenExamSheet: (String) -> Unit,
     onOpenExamResult: (String) -> Unit,
+    onOpenFlashcardDeck: (String) -> Unit,
 ) {
     val data by viewModel.uiState.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf("") }
@@ -100,6 +103,8 @@ fun GlobalSearchScreen(
         data.sessions,
         data.examSheets,
         data.examResults,
+        data.flashcardDecks,
+        data.flashcards,
         query,
         filter,
     ) {
@@ -110,7 +115,12 @@ fun GlobalSearchScreen(
             sessions = data.sessions,
             examSheets = data.examSheets,
             examResults = data.examResults,
+            flashcardDecks = data.flashcardDecks,
+            flashcards = data.flashcards,
         )
+    }
+    val flashcardDeckSubjects = remember(data.flashcardDecks) {
+        data.flashcardDecks.associate { deck -> deck.id to deck.subject }
     }
     val recentQueries = data.recentQueries
 
@@ -311,6 +321,69 @@ fun GlobalSearchScreen(
                                 onClick = {
                                     viewModel.recordSearch(query)
                                     onOpenExamResult(result.id)
+                                },
+                            )
+                        }
+                    }
+                    if (results.flashcardDecks.isNotEmpty()) {
+                        item(key = "decks-heading") {
+                            DarsYarSectionHeader(
+                                title = "دسته‌های فلش‌کارت",
+                                detail = "${PersianDigits.format(results.flashcardDecks.size)} نتیجه",
+                            )
+                        }
+                        items(results.flashcardDecks, key = { "deck-${it.id}" }) { deck ->
+                            val subjectArt = DarsYarSubjectResolver.resolve(deck.subject)
+                            SearchResultCard(
+                                title = deck.subject,
+                                meta = listOf(
+                                    subjectArt.icon to "دستهٔ فلش‌کارت",
+                                    DarsYarClayIcon.Reminder to deckReviewLabel(deck),
+                                ),
+                                leading = {
+                                    DarsYarSubjectVisual(
+                                        subject = deck.subject,
+                                        size = 44.dp,
+                                        art = subjectArt,
+                                    )
+                                },
+                                onClick = {
+                                    viewModel.recordSearch(query)
+                                    onOpenFlashcardDeck(deck.id)
+                                },
+                            )
+                        }
+                    }
+                    if (results.flashcards.isNotEmpty()) {
+                        item(key = "flashcards-heading") {
+                            DarsYarSectionHeader(
+                                title = "کارت‌های فلش‌کارت",
+                                detail = "${PersianDigits.format(results.flashcards.size)} نتیجه",
+                            )
+                        }
+                        items(results.flashcards, key = { "card-${it.id}" }) { card ->
+                            val deckSubject = flashcardDeckSubjects[card.deckId].orEmpty()
+                            val subjectArt = DarsYarSubjectResolver.resolve(deckSubject)
+                            SearchResultCard(
+                                title = card.question,
+                                meta = listOf(
+                                    subjectArt.icon to deckSubject.ifBlank { "دستهٔ نامشخص" },
+                                    DarsYarClayIcon.Flashcards to if (card.known) {
+                                        "بلدم"
+                                    } else {
+                                        "برای مرور"
+                                    },
+                                ),
+                                leading = {
+                                    DarsYarSubjectVisual(
+                                        subject = deckSubject,
+                                        size = 44.dp,
+                                        art = subjectArt,
+                                    )
+                                },
+                                onClick = {
+                                    viewModel.recordSearch(query)
+                                    onOpenFlashcardDeck(card.deckId)
                                 },
                             )
                         }
@@ -765,6 +838,9 @@ private fun examResultPercentageLabel(result: ExamResult): String =
     result.percentage?.let { percentage ->
         "درصد: ${PersianDigits.toPersianDigits("${percentage.roundToInt()}٪")}"
     } ?: "بدون کلید"
+
+private fun deckReviewLabel(deck: FlashcardDeck): String =
+    deck.reviewDate?.let { "مرور: ${formatSearchDateKey(it)}" } ?: "بدون زمان‌بندی مرور"
 
 private val weekdayNames = listOf(
     "یکشنبه",

@@ -35,6 +35,15 @@ interface FlashcardDao {
     @Update
     suspend fun updateCard(item: FlashcardCardEntity)
 
+    @Query("DELETE FROM flashcard_cards WHERE deckId = :deckId")
+    suspend fun deleteCardsByDeckId(deckId: String)
+
+    @Query("DELETE FROM flashcard_decks WHERE id = :id")
+    suspend fun deleteDeckById(id: String)
+
+    @Query("DELETE FROM flashcard_cards WHERE id = :id")
+    suspend fun deleteCardById(id: String)
+
     /** Bulk replacement is reserved for transactional import/restore on cleared tables. */
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertDecks(items: List<FlashcardDeckEntity>)

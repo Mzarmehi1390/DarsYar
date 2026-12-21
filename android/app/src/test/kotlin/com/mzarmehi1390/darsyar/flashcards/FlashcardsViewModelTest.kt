@@ -123,6 +123,92 @@ class FlashcardsViewModelTest {
         assertEquals("ذخیره ممکن نشد", failure?.cause?.message)
     }
 
+    @Test
+    fun renameDeckKeepsCardsProgressAndReviewDate() = runTest(mainDispatcher) {
+        val repository = FakeFlashcardRepository()
+        val viewModel = FlashcardsViewModel(repository)
+        val deck = FlashcardDeck("deck-1", "ریاضی", reviewDate = "2026-11-26")
+        var result: FlashcardActionResult? = null
+
+        viewModel.renameDeck(deck, "  هندسه  ") { result = it }
+        advanceUntilIdle()
+
+        assertEquals(FlashcardActionResult.Success, result)
+        assertEquals(deck.copy(subject = "هندسه"), repository.savedDecks.single())
+    }
+
+    @Test
+    fun deleteDeckCallsRepositoryAndRejectsBlankIds() = runTest(mainDispatcher) {
+        val repository = FakeFlashcardRepository()
+        val viewModel = FlashcardsViewModel(repository)
+        var result: FlashcardActionResult? = null
+
+        viewModel.deleteDeck("deck-1") { result = it }
+        advanceUntilIdle()
+        assertEquals(FlashcardActionResult.Success, result)
+        assertEquals(listOf("deck-1"), repository.deletedDeckIds)
+
+        viewModel.deleteDeck("  ") { result = it }
+        advanceUntilIdle()
+        assertTrue(result is FlashcardActionResult.Invalid)
+    }
+
+    @Test
+    fun scheduleDeckReviewSavesAndClearsTheReviewDate() = runTest(mainDispatcher) {
+        val repository = FakeFlashcardRepository()
+        val viewModel = FlashcardsViewModel(repository)
+        val deck = FlashcardDeck("deck-1", "ریاضی")
+        val date = java.time.LocalDate.parse("2026-11-26")
+        var result: FlashcardActionResult? = null
+
+        viewModel.scheduleDeckReview(deck, date) { result = it }
+        advanceUntilIdle()
+        assertEquals(FlashcardActionResult.Success, result)
+        assertEquals("2026-11-26", repository.savedDecks.last().reviewDate)
+
+        viewModel.scheduleDeckReview(deck.copy(reviewDate = "2026-11-26"), null) { result = it }
+        advanceUntilIdle()
+        assertEquals(FlashcardActionResult.Success, result)
+        assertEquals(null, repository.savedDecks.last().reviewDate)
+    }
+
+    @Test
+    fun updateCardPreservesKnownStateAndRejectsBlankText() = runTest(mainDispatcher) {
+        val repository = FakeFlashcardRepository()
+        val viewModel = FlashcardsViewModel(repository)
+        val card = Flashcard("card-1", "deck-1", "پرسش", "پاسخ", known = true)
+        var result: FlashcardActionResult? = null
+
+        viewModel.updateCard(card, "  پرسش تازه  ", "  پاسخ تازه  ") { result = it }
+        advanceUntilIdle()
+
+        assertEquals(FlashcardActionResult.Success, result)
+        val saved = repository.savedCards.single()
+        assertEquals("پرسش تازه", saved.question)
+        assertEquals("پاسخ تازه", saved.answer)
+        assertTrue(saved.known)
+
+        viewModel.updateCard(card, " ", "پاسخ") { result = it }
+        advanceUntilIdle()
+        assertTrue(result is FlashcardActionResult.Invalid)
+    }
+
+    @Test
+    fun deleteCardCallsRepositoryAndRejectsBlankIds() = runTest(mainDispatcher) {
+        val repository = FakeFlashcardRepository()
+        val viewModel = FlashcardsViewModel(repository)
+        var result: FlashcardActionResult? = null
+
+        viewModel.deleteCard("card-1") { result = it }
+        advanceUntilIdle()
+        assertEquals(FlashcardActionResult.Success, result)
+        assertEquals(listOf("card-1"), repository.deletedCardIds)
+
+        viewModel.deleteCard(" ") { result = it }
+        advanceUntilIdle()
+        assertTrue(result is FlashcardActionResult.Invalid)
+    }
+
     private class FakeFlashcardRepository : FlashcardRepository {
         private val decks = MutableStateFlow<List<FlashcardDeck>>(emptyList())
         private val cards = MutableStateFlow<List<Flashcard>>(emptyList())
@@ -145,5 +231,21 @@ class FlashcardsViewModelTest {
             savedCards += card
             cards.value = cards.value.filterNot { it.id == card.id } + card
         }
+
+        override suspend fun deleteFlashcardDeck(deckId: String) {
+            failure?.let { throw it }
+            deletedDeckIds += deckId
+            decks.value = decks.value.filterNot { it.id == deckId }
+            cards.value = cards.value.filterNot { it.deckId == deckId }
+        }
+
+        override suspend fun deleteFlashcard(cardId: String) {
+            failure?.let { throw it }
+            deletedCardIds += cardId
+            cards.value = cards.value.filterNot { it.id == cardId }
+        }
+
+        val deletedDeckIds = mutableListOf<String>()
+        val deletedCardIds = mutableListOf<String>()
     }
 }

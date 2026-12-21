@@ -240,4 +240,80 @@ class TaskOperationsTest {
                 .map(StudyTask::id),
         )
     }
+
+    @Test
+    fun tagFilterKeepsOriginalOrderAndCombinesWithStatusAndSearch() {
+        val today = LocalDate.parse("2026-11-26")
+        val tasks = listOf(
+            StudyTask("first", "تمرین", "ریاضی", tags = listOf("مرور", "مهم")),
+            StudyTask("second", "آزمون", "ریاضی", done = true, tags = listOf("مهم")),
+            StudyTask("third", "مرور فصل", "علوم", tags = listOf("فردا")),
+            StudyTask("untagged", "بدون برچسب", "علوم"),
+        )
+
+        assertEquals(
+            listOf("first", "second"),
+            TaskOperations.filter(tasks, today = today, tag = "مهم").map(StudyTask::id),
+        )
+        assertEquals(
+            listOf("first"),
+            TaskOperations.filter(tasks, today = today, tag = "مهم", status = TaskStatusFilter.ACTIVE)
+                .map(StudyTask::id),
+        )
+        assertEquals(
+            listOf("third"),
+            TaskOperations.filter(tasks, query = "فصل", today = today, tag = "فردا")
+                .map(StudyTask::id),
+        )
+        // Searching by a tag name finds the tasks that carry it.
+        assertEquals(
+            listOf("third"),
+            TaskOperations.filter(tasks, query = "فردا", today = today).map(StudyTask::id),
+        )
+    }
+
+    @Test
+    fun allTagsListsDistinctTagsInFirstSeenOrder() {
+        val tasks = listOf(
+            StudyTask("1", "الف", "عمومی", tags = listOf("مرور", "مهم")),
+            StudyTask("2", "ب", "عمومی", tags = listOf("مرور", "فردا")),
+        )
+
+        assertEquals(listOf("مرور", "مهم", "فردا"), TaskOperations.allTags(tasks))
+    }
+
+    @Test
+    fun upsertNormalizesTagsAndPreservesExistingTagsWhenOmitted() {
+        val created = TaskOperations.upsert(
+            tasks = emptyList(),
+            title = "تمرین",
+            subject = "ریاضی",
+            dueDate = null,
+            existingId = null,
+            createId = { "tagged" },
+            tags = listOf(" #مرور ", "مرور", "مهم"),
+        ).single()
+        assertEquals(listOf("مرور", "مهم"), created.tags)
+
+        val editedWithoutTags = TaskOperations.upsert(
+            tasks = listOf(created),
+            title = "ویرایش",
+            subject = "ریاضی",
+            dueDate = null,
+            existingId = created.id,
+            createId = { "unused" },
+        ).single()
+        assertEquals(listOf("مرور", "مهم"), editedWithoutTags.tags)
+
+        val cleared = TaskOperations.upsert(
+            tasks = listOf(created),
+            title = "ویرایش",
+            subject = "ریاضی",
+            dueDate = null,
+            existingId = created.id,
+            createId = { "unused" },
+            tags = emptyList(),
+        ).single()
+        assertTrue(cleared.tags.isEmpty())
+    }
 }

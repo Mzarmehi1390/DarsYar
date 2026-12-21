@@ -441,6 +441,70 @@ class DarsYarBackupCodecTest {
         }
     }
 
+    @Test
+    fun taskTagsRoundTripAndLegacyBackupsRestoreWithoutTags() {
+        val legacy = validBackup().replace(
+            """"tasks": []""",
+            """"tasks": [{"id":"legacy-task","title":"Task"}]""",
+        )
+        assertTrue(DarsYarBackupCodec.decode(legacy).tasks.single().tags.isEmpty())
+
+        val withTags = validBackup().replace(
+            """"tasks": []""",
+            """"tasks": [{"id":"tagged","title":"Task","tags":["#مرور","مهم"]}]""",
+        )
+        val decoded = DarsYarBackupCodec.decode(withTags)
+        assertEquals(listOf("مرور", "مهم"), decoded.tasks.single().tags)
+
+        val encoded = DarsYarBackupCodec.encode(decoded, "2026-11-24T12:00:00Z")
+        assertEquals(decoded, DarsYarBackupCodec.decode(encoded))
+
+        val invalidType = validBackup().replace(
+            """"tasks": []""",
+            """"tasks": [{"id":"bad","title":"Task","tags":"مرور"}]""",
+        )
+        assertThrows(BackupFormatException::class.java) {
+            DarsYarBackupCodec.decode(invalidType)
+        }
+        val blankTag = validBackup().replace(
+            """"tasks": []""",
+            """"tasks": [{"id":"bad","title":"Task","tags":[" "]}]""",
+        )
+        assertThrows(BackupFormatException::class.java) {
+            DarsYarBackupCodec.decode(blankTag)
+        }
+    }
+
+    @Test
+    fun deckReviewScheduleRoundTripsAndStaysOptionalForOlderBackups() {
+        val legacy = validBackup().replace(
+            """"results": []""",
+            """"results": [],
+              "flashcardDecks": [{"id":"deck-1","subject":"ریاضی"}]""",
+        )
+        assertNull(DarsYarBackupCodec.decode(legacy).flashcardDecks.single().reviewDate)
+
+        val scheduled = validBackup().replace(
+            """"results": []""",
+            """"results": [],
+              "flashcardDecks": [{"id":"deck-1","subject":"ریاضی","reviewDate":"2026-11-26"}]""",
+        )
+        val decoded = DarsYarBackupCodec.decode(scheduled)
+        assertEquals("2026-11-26", decoded.flashcardDecks.single().reviewDate)
+
+        val encoded = DarsYarBackupCodec.encode(decoded, "2026-11-24T12:00:00Z")
+        assertEquals(decoded, DarsYarBackupCodec.decode(encoded))
+
+        val invalidDate = validBackup().replace(
+            """"results": []""",
+            """"results": [],
+              "flashcardDecks": [{"id":"deck-1","subject":"ریاضی","reviewDate":"2026-02-30"}]""",
+        )
+        assertThrows(BackupFormatException::class.java) {
+            DarsYarBackupCodec.decode(invalidDate)
+        }
+    }
+
     private fun validBackup() = """
         {
           "app": "DarsYar",

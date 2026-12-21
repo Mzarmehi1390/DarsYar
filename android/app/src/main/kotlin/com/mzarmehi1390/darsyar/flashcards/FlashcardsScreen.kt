@@ -5,13 +5,17 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -38,6 +42,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mzarmehi1390.darsyar.core.common.JalaliDate
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
 import com.mzarmehi1390.darsyar.core.common.models.Flashcard
 import com.mzarmehi1390.darsyar.core.common.models.FlashcardDeck
@@ -51,6 +56,7 @@ import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayIconWell
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayProgress
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayTextButton
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarClayTextField
+import com.mzarmehi1390.darsyar.core.designsystem.DarsYarIconButton
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarLoadingPanel
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSubjectVisual
 import com.mzarmehi1390.darsyar.core.designsystem.DarsYarSurface
@@ -63,17 +69,25 @@ import com.mzarmehi1390.darsyar.core.designsystem.darsYarPressFeedback
 import com.mzarmehi1390.darsyar.core.designsystem.darsYarSurfaceBackground
 import com.mzarmehi1390.darsyar.flashcards.domain.FlashcardDeckProgress
 import com.mzarmehi1390.darsyar.flashcards.domain.FlashcardOperations
+import java.time.LocalDate
 
 @Composable
 fun FlashcardsScreen(
     viewModel: FlashcardsViewModel,
     onBack: () -> Unit,
+    openDeckId: String? = null,
+    onOpenDeckHandled: () -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var selectedDeckId by rememberSaveable { mutableStateOf<String?>(null) }
     val selectedDeck = state.decks.firstOrNull { it.id == selectedDeckId }
     var showNewDeckDialog by rememberSaveable { mutableStateOf(false) }
     var showAddCardDialog by rememberSaveable { mutableStateOf(false) }
+    var renamingDeck by remember { mutableStateOf<FlashcardDeck?>(null) }
+    var deletingDeck by remember { mutableStateOf<FlashcardDeck?>(null) }
+    var schedulingDeck by remember { mutableStateOf<FlashcardDeck?>(null) }
+    var editingCard by remember { mutableStateOf<Flashcard?>(null) }
+    var deletingCard by remember { mutableStateOf<Flashcard?>(null) }
     var reviewIndex by rememberSaveable(selectedDeckId) { mutableStateOf(0) }
     var revealed by rememberSaveable(selectedDeckId, reviewIndex) { mutableStateOf(false) }
     var isAnswering by remember(selectedDeckId) { mutableStateOf(false) }
@@ -94,6 +108,19 @@ fun FlashcardsScreen(
             answerError = null
             isAnswering = false
         }
+    }
+
+    LaunchedEffect(openDeckId, state.decks, state.isLoading) {
+        val requested = openDeckId ?: return@LaunchedEffect
+        if (state.isLoading) return@LaunchedEffect
+        if (state.decks.any { it.id == requested }) {
+            selectedDeckId = requested
+            reviewIndex = 0
+            revealed = false
+            answerError = null
+            isAnswering = false
+        }
+        onOpenDeckHandled()
     }
 
     Column(
@@ -174,6 +201,11 @@ fun FlashcardsScreen(
                     isAnswering = false
                 },
                 onAddCard = { showAddCardDialog = true },
+                onEditDeck = { renamingDeck = selectedDeck },
+                onDeleteDeck = { deletingDeck = selectedDeck },
+                onScheduleReview = { schedulingDeck = selectedDeck },
+                onEditCard = { editingCard = it },
+                onDeleteCard = { deletingCard = it },
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
@@ -211,6 +243,9 @@ fun FlashcardsScreen(
                     isAnswering = false
                     answerError = null
                 },
+                onRenameDeck = { renamingDeck = it },
+                onDeleteDeck = { deletingDeck = it },
+                onScheduleReview = { schedulingDeck = it },
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
@@ -234,6 +269,82 @@ fun FlashcardsScreen(
             onDismiss = { showAddCardDialog = false },
             onSave = { question, answer, onComplete ->
                 viewModel.addCard(selectedDeck.id, question, answer) { result ->
+                    onComplete(result.messageOrNull())
+                }
+            },
+        )
+    }
+
+    renamingDeck?.let { deck ->
+        RenameFlashcardDeckDialog(
+            deck = deck,
+            onDismiss = { renamingDeck = null },
+            onSave = { subject, onComplete ->
+                viewModel.renameDeck(deck, subject) { result ->
+                    onComplete(result.messageOrNull())
+                }
+            },
+        )
+    }
+
+    deletingDeck?.let { deck ->
+        DeleteFlashcardDeckDialog(
+            deck = deck,
+            onDismiss = { deletingDeck = null },
+            onConfirm = { onComplete ->
+                viewModel.deleteDeck(deck.id) { result ->
+                    if (result is FlashcardActionResult.Success && selectedDeckId == deck.id) {
+                        selectedDeckId = null
+                        reviewIndex = 0
+                        revealed = false
+                        answerError = null
+                        isAnswering = false
+                    }
+                    onComplete(result.messageOrNull())
+                }
+            },
+        )
+    }
+
+    schedulingDeck?.let { deck ->
+        ScheduleDeckReviewDialog(
+            deck = deck,
+            onDismiss = { schedulingDeck = null },
+            onSchedule = { date, onComplete ->
+                viewModel.scheduleDeckReview(deck, date) { result ->
+                    onComplete(result.messageOrNull())
+                }
+            },
+        )
+    }
+
+    editingCard?.let { card ->
+        EditFlashcardDialog(
+            card = card,
+            onDismiss = { editingCard = null },
+            onSave = { question, answer, onComplete ->
+                viewModel.updateCard(card, question, answer) { result ->
+                    onComplete(result.messageOrNull())
+                }
+            },
+        )
+    }
+
+    deletingCard?.let { card ->
+        DeleteFlashcardDialog(
+            card = card,
+            onDismiss = { deletingCard = null },
+            onConfirm = { onComplete ->
+                viewModel.deleteCard(card.id) { result ->
+                    if (result is FlashcardActionResult.Success) {
+                        val remaining = deckCards.count { it.id != card.id }
+                        reviewIndex = if (remaining <= 0) {
+                            0
+                        } else {
+                            reviewIndex.coerceAtMost(remaining - 1)
+                        }
+                        revealed = false
+                    }
                     onComplete(result.messageOrNull())
                 }
             },
@@ -298,6 +409,9 @@ private fun FlashcardsDeckList(
     cards: List<Flashcard>,
     onCreateDeck: () -> Unit,
     onOpenDeck: (FlashcardDeck) -> Unit,
+    onRenameDeck: (FlashcardDeck) -> Unit,
+    onDeleteDeck: (FlashcardDeck) -> Unit,
+    onScheduleReview: (FlashcardDeck) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
@@ -320,33 +434,30 @@ private fun FlashcardsDeckList(
                 deck = deck,
                 progress = progress,
                 onClick = { onOpenDeck(deck) },
+                onRename = { onRenameDeck(deck) },
+                onDelete = { onDeleteDeck(deck) },
+                onScheduleReview = { onScheduleReview(deck) },
             )
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FlashcardDeckCard(
     deck: FlashcardDeck,
     progress: FlashcardDeckProgress,
     onClick: () -> Unit,
+    onRename: () -> Unit,
+    onDelete: () -> Unit,
+    onScheduleReview: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
     val interactionSource = remember { MutableInteractionSource() }
     DarsYarSurface(
         modifier = Modifier
             .fillMaxWidth()
-            .darsYarEnterMotion(fromOffsetY = 10.dp, fromScale = 0.98f)
-            .darsYarPressFeedback(interactionSource, pressedScale = 0.98f)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                role = Role.Button,
-                onClick = onClick,
-            )
-            .semantics(mergeDescendants = true) {
-                contentDescription = "دستهٔ ${deck.subject}"
-            },
+            .darsYarEnterMotion(fromOffsetY = 10.dp, fromScale = 0.98f),
         cornerRadius = 28.dp,
         containerColor = scheme.surfaceContainerLow,
         depth = DarsYarClayDepth.Raised,
@@ -360,7 +471,16 @@ private fun FlashcardDeckCard(
             verticalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .darsYarPressFeedback(interactionSource, pressedScale = 0.98f)
+                    .clickable(
+                        interactionSource = interactionSource,
+                        indication = null,
+                        role = Role.Button,
+                        onClick = onClick,
+                    )
+                    .semantics { contentDescription = "دستهٔ ${deck.subject}" },
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
             ) {
@@ -400,7 +520,107 @@ private fun FlashcardDeckCard(
                 containerColor = scheme.surfaceContainerHigh,
                 contentColor = if (progress.allKnown) scheme.primary else scheme.secondary,
             )
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
+                verticalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing),
+            ) {
+                DeckReviewPill(deck = deck)
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                DarsYarIconButton(
+                    description = "زمان‌بندی مرور دستهٔ ${deck.subject}",
+                    onClick = onScheduleReview,
+                ) {
+                    DarsYarClayIcon(
+                        icon = DarsYarClayIcon.Reminder,
+                        contentDescription = null,
+                        size = 22.dp,
+                        tint = scheme.primary,
+                        accent = scheme.secondary,
+                    )
+                }
+                Spacer(Modifier.width(DarsYarTokens.smallContentSpacing))
+                DarsYarIconButton(
+                    description = "تغییر نام دستهٔ ${deck.subject}",
+                    onClick = onRename,
+                ) {
+                    DarsYarClayIcon(
+                        icon = DarsYarClayIcon.Edit,
+                        contentDescription = null,
+                        size = 22.dp,
+                        tint = scheme.primary,
+                        accent = scheme.secondary,
+                    )
+                }
+                Spacer(Modifier.width(DarsYarTokens.smallContentSpacing))
+                DarsYarIconButton(
+                    description = "حذف دستهٔ ${deck.subject}",
+                    onClick = onDelete,
+                ) {
+                    DarsYarClayIcon(
+                        icon = DarsYarClayIcon.Delete,
+                        contentDescription = null,
+                        size = 22.dp,
+                        tint = scheme.onSurfaceVariant,
+                        accent = scheme.secondary,
+                    )
+                }
+            }
         }
+    }
+}
+
+/**
+ * Calm review schedule marker: quiet glass pill for future dates and a soft
+ * tertiary glass pill once the deck's review day is today or past.
+ */
+@Composable
+private fun DeckReviewPill(deck: FlashcardDeck, modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    val today = LocalDate.now()
+    val reviewDate = FlashcardOperations.reviewDate(deck)
+    val due = FlashcardOperations.isReviewDue(deck, today)
+    val isToday = due && deck.reviewDate == today.toString()
+    val label = when {
+        reviewDate == null -> "بدون زمان‌بندی مرور"
+        isToday -> "نوبت مرور امروز"
+        due -> "نوبت مرور رسیده"
+        else -> "مرور: ${formatFlashcardReviewDate(reviewDate)}"
+    }
+    Row(
+        modifier = modifier
+            .darsYarClaySurface(
+                shape = RoundedCornerShape(999.dp),
+                containerColor = if (due) {
+                    scheme.tertiaryContainer.copy(alpha = 0.72f)
+                } else {
+                    scheme.surfaceContainerHigh
+                },
+                depth = DarsYarClayDepth.Recessed,
+            )
+            .padding(horizontal = 9.dp, vertical = 5.dp),
+        horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        DarsYarClayIcon(
+            icon = DarsYarClayIcon.Reminder,
+            contentDescription = null,
+            size = 16.dp,
+            tint = if (due) scheme.tertiary else scheme.primary,
+            accent = scheme.secondary,
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = scheme.onSurfaceVariant,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -418,6 +638,11 @@ private fun FlashcardsDeckContent(
     onReviewAgain: () -> Unit,
     onBackToDecks: () -> Unit,
     onAddCard: () -> Unit,
+    onEditDeck: () -> Unit,
+    onDeleteDeck: () -> Unit,
+    onScheduleReview: () -> Unit,
+    onEditCard: (Flashcard) -> Unit,
+    onDeleteCard: (Flashcard) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
@@ -430,6 +655,9 @@ private fun FlashcardsDeckContent(
                 deck = deck,
                 progress = progress,
                 onAddCard = onAddCard,
+                onEditDeck = onEditDeck,
+                onDeleteDeck = onDeleteDeck,
+                onScheduleReview = onScheduleReview,
             )
         }
         when {
@@ -462,6 +690,8 @@ private fun FlashcardsDeckContent(
                             answerError = answerError,
                             onReveal = onReveal,
                             onAnswer = onAnswer,
+                            onEditCard = { onEditCard(card) },
+                            onDeleteCard = { onDeleteCard(card) },
                         )
                     }
                 }
@@ -477,11 +707,15 @@ private fun FlashcardsDeckContent(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FlashcardDeckHeader(
     deck: FlashcardDeck,
     progress: FlashcardDeckProgress,
     onAddCard: () -> Unit,
+    onEditDeck: () -> Unit,
+    onDeleteDeck: () -> Unit,
+    onScheduleReview: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
     DarsYarSurface(
@@ -538,6 +772,13 @@ private fun FlashcardDeckHeader(
                 containerColor = scheme.surfaceContainerHigh,
                 contentColor = if (progress.allKnown) scheme.primary else scheme.secondary,
             )
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
+                verticalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing),
+            ) {
+                DeckReviewPill(deck = deck)
+            }
             DarsYarActionButton(
                 text = "افزودن کارت",
                 onClick = onAddCard,
@@ -546,6 +787,33 @@ private fun FlashcardDeckHeader(
                     .fillMaxWidth()
                     .semantics { contentDescription = "darsyar_flashcard_add_card" },
             )
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing),
+                verticalArrangement = Arrangement.spacedBy(DarsYarTokens.tightContentSpacing),
+            ) {
+                DarsYarClayTextButton(
+                    text = "زمان‌بندی مرور",
+                    onClick = onScheduleReview,
+                    modifier = Modifier.semantics {
+                        contentDescription = "darsyar_flashcard_schedule_deck"
+                    },
+                )
+                DarsYarClayTextButton(
+                    text = "تغییر نام",
+                    onClick = onEditDeck,
+                    modifier = Modifier.semantics {
+                        contentDescription = "darsyar_flashcard_rename_deck"
+                    },
+                )
+                DarsYarClayTextButton(
+                    text = "حذف دسته",
+                    onClick = onDeleteDeck,
+                    modifier = Modifier.semantics {
+                        contentDescription = "darsyar_flashcard_delete_deck"
+                    },
+                )
+            }
         }
     }
 }
@@ -560,6 +828,8 @@ private fun FlashcardReviewCard(
     answerError: String?,
     onReveal: () -> Unit,
     onAnswer: (Boolean) -> Unit,
+    onEditCard: () -> Unit,
+    onDeleteCard: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
     DarsYarSurface(
@@ -598,6 +868,32 @@ private fun FlashcardReviewCard(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
+                DarsYarIconButton(
+                    description = "ویرایش کارت ${PersianDigits.format(index + 1)}",
+                    onClick = onEditCard,
+                    enabled = !isAnswering,
+                ) {
+                    DarsYarClayIcon(
+                        icon = DarsYarClayIcon.Edit,
+                        contentDescription = null,
+                        size = 22.dp,
+                        tint = scheme.primary,
+                        accent = scheme.secondary,
+                    )
+                }
+                DarsYarIconButton(
+                    description = "حذف کارت ${PersianDigits.format(index + 1)}",
+                    onClick = onDeleteCard,
+                    enabled = !isAnswering,
+                ) {
+                    DarsYarClayIcon(
+                        icon = DarsYarClayIcon.Delete,
+                        contentDescription = null,
+                        size = 22.dp,
+                        tint = scheme.onSurfaceVariant,
+                        accent = scheme.secondary,
+                    )
+                }
             }
             FlashcardTextPanel(
                 label = "پرسش",
@@ -1140,6 +1436,430 @@ private fun AddFlashcardDialog(
         },
     )
 }
+
+@Composable
+private fun RenameFlashcardDeckDialog(
+    deck: FlashcardDeck,
+    onDismiss: () -> Unit,
+    onSave: (String, (String?) -> Unit) -> Unit,
+) {
+    var subject by remember(deck.id) { mutableStateOf(deck.subject) }
+    var isSaving by remember(deck.id) { mutableStateOf(false) }
+    var errorMessage by remember(deck.id) { mutableStateOf<String?>(null) }
+    val scheme = MaterialTheme.colorScheme
+    val canSave = subject.trim().isNotBlank() && !isSaving
+
+    DarsYarAlertDialog(
+        onDismissRequest = { if (!isSaving) onDismiss() },
+        modifier = Modifier.testTag("darsyar_flashcard_rename_deck_dialog"),
+        title = {
+            FlashcardsDialogTitle(
+                icon = DarsYarClayIcon.Edit,
+                title = "تغییر نام دسته",
+                subtitle = "کارت‌ها و پیشرفت مرور حفظ می‌شوند",
+            )
+        },
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing),
+            ) {
+                DarsYarClayTextField(
+                    value = subject,
+                    onValueChange = {
+                        subject = it.take(FlashcardOperations.MAX_SUBJECT_LENGTH)
+                    },
+                    label = "درس دسته",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .semantics { contentDescription = "darsyar_flashcard_rename_deck_subject" },
+                    enabled = !isSaving,
+                    singleLine = true,
+                )
+                Text(
+                    text = "نام درس فقط در این دسته عوض می‌شود؛ ترتیب کارت‌ها و «بلدم»ها تغییر نمی‌کند.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = scheme.onSurfaceVariant,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                errorMessage?.let { message ->
+                    FlashcardsFeedback(message = message, isError = true)
+                }
+            }
+        },
+        confirmButton = {
+            DarsYarActionButton(
+                text = if (isSaving) "در حال ذخیره…" else "ذخیرهٔ نام",
+                onClick = {
+                    if (canSave) {
+                        isSaving = true
+                        errorMessage = null
+                        onSave(subject) { error ->
+                            isSaving = false
+                            if (error == null) onDismiss() else errorMessage = error
+                        }
+                    }
+                },
+                enabled = canSave,
+                modifier = Modifier.semantics {
+                    contentDescription = "darsyar_flashcard_save_deck_rename"
+                },
+            )
+        },
+        dismissButton = {
+            DarsYarClayTextButton(
+                text = "انصراف",
+                onClick = onDismiss,
+                enabled = !isSaving,
+            )
+        },
+    )
+}
+
+@Composable
+private fun DeleteFlashcardDeckDialog(
+    deck: FlashcardDeck,
+    onDismiss: () -> Unit,
+    onConfirm: ((String?) -> Unit) -> Unit,
+) {
+    var isDeleting by remember(deck.id) { mutableStateOf(false) }
+    var errorMessage by remember(deck.id) { mutableStateOf<String?>(null) }
+    val scheme = MaterialTheme.colorScheme
+
+    DarsYarAlertDialog(
+        onDismissRequest = { if (!isDeleting) onDismiss() },
+        modifier = Modifier.testTag("darsyar_flashcard_delete_deck_dialog"),
+        title = {
+            FlashcardsDialogTitle(
+                icon = DarsYarClayIcon.Delete,
+                title = "حذف دسته",
+                subtitle = "کارت‌های این دسته هم حذف می‌شوند",
+            )
+        },
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing),
+            ) {
+                Text(
+                    text = "دستهٔ «${deck.subject}» و همهٔ کارت‌هایش حذف شود؟",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = scheme.onSurface,
+                    maxLines = 4,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                errorMessage?.let { message ->
+                    FlashcardsFeedback(message = message, isError = true)
+                }
+            }
+        },
+        confirmButton = {
+            DarsYarActionButton(
+                text = if (isDeleting) "در حال حذف…" else "حذف دسته",
+                onClick = {
+                    if (!isDeleting) {
+                        isDeleting = true
+                        errorMessage = null
+                        onConfirm { error ->
+                            isDeleting = false
+                            if (error == null) onDismiss() else errorMessage = error
+                        }
+                    }
+                },
+                enabled = !isDeleting,
+                modifier = Modifier.semantics {
+                    contentDescription = "darsyar_flashcard_confirm_delete_deck"
+                },
+            )
+        },
+        dismissButton = {
+            DarsYarClayTextButton(
+                text = "انصراف",
+                onClick = onDismiss,
+                enabled = !isDeleting,
+            )
+        },
+    )
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ScheduleDeckReviewDialog(
+    deck: FlashcardDeck,
+    onDismiss: () -> Unit,
+    onSchedule: (LocalDate?, (String?) -> Unit) -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val today = remember(deck.id) { LocalDate.now() }
+    val current = FlashcardOperations.reviewDate(deck)
+    var isSaving by remember(deck.id) { mutableStateOf(false) }
+    var errorMessage by remember(deck.id) { mutableStateOf<String?>(null) }
+    val choices = remember(today) {
+        listOf(
+            "امروز" to today,
+            "فردا" to today.plusDays(1),
+            "سه روز بعد" to today.plusDays(3),
+            "هفتهٔ بعد" to today.plusDays(7),
+        )
+    }
+
+    fun schedule(date: LocalDate?) {
+        if (isSaving) return
+        isSaving = true
+        errorMessage = null
+        onSchedule(date) { error ->
+            isSaving = false
+            if (error == null) onDismiss() else errorMessage = error
+        }
+    }
+
+    DarsYarAlertDialog(
+        onDismissRequest = { if (!isSaving) onDismiss() },
+        modifier = Modifier.testTag("darsyar_flashcard_schedule_dialog"),
+        title = {
+            FlashcardsDialogTitle(
+                icon = DarsYarClayIcon.Reminder,
+                title = "زمان‌بندی مرور",
+                subtitle = "برای دستهٔ ${deck.subject}",
+            )
+        },
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing),
+            ) {
+                Text(
+                    text = if (current == null) {
+                        "مرور این دسته زمان‌بندی نشده است."
+                    } else {
+                        "زمان‌بندی فعلی: ${formatFlashcardReviewDate(current)}"
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = scheme.onSurfaceVariant,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
+                    verticalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
+                ) {
+                    choices.forEach { (label, date) ->
+                        DarsYarClayChip(
+                            label = label,
+                            selected = current == date,
+                            onClick = { schedule(date) },
+                            enabled = !isSaving,
+                            semanticLabel = "مرور $label",
+                        )
+                    }
+                }
+                Text(
+                    text = "در فهرست دسته‌ها، روز رسیدن موعد با نشانه‌ای آرام نمایش داده می‌شود.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = scheme.onSurfaceVariant,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (isSaving) {
+                    Text(
+                        text = "در حال ذخیره…",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = scheme.onSurfaceVariant,
+                    )
+                }
+                errorMessage?.let { message ->
+                    FlashcardsFeedback(message = message, isError = true)
+                }
+            }
+        },
+        confirmButton = {
+            DarsYarActionButton(
+                text = "بستن",
+                onClick = onDismiss,
+                enabled = !isSaving,
+                modifier = Modifier.semantics {
+                    contentDescription = "darsyar_flashcard_close_schedule"
+                },
+            )
+        },
+        dismissButton = {
+            DarsYarClayTextButton(
+                text = "پاک‌کردن زمان‌بندی",
+                onClick = { schedule(null) },
+                enabled = !isSaving && current != null,
+                modifier = Modifier.semantics {
+                    contentDescription = "darsyar_flashcard_clear_review_schedule"
+                },
+            )
+        },
+    )
+}
+
+@Composable
+private fun EditFlashcardDialog(
+    card: Flashcard,
+    onDismiss: () -> Unit,
+    onSave: (String, String, (String?) -> Unit) -> Unit,
+) {
+    var question by remember(card.id) { mutableStateOf(card.question) }
+    var answer by remember(card.id) { mutableStateOf(card.answer) }
+    var isSaving by remember(card.id) { mutableStateOf(false) }
+    var errorMessage by remember(card.id) { mutableStateOf<String?>(null) }
+    val canSave = question.trim().isNotBlank() && answer.trim().isNotBlank() && !isSaving
+
+    DarsYarAlertDialog(
+        onDismissRequest = { if (!isSaving) onDismiss() },
+        modifier = Modifier.testTag("darsyar_flashcard_edit_card_dialog"),
+        title = {
+            FlashcardsDialogTitle(
+                icon = DarsYarClayIcon.Edit,
+                title = "ویرایش کارت",
+                subtitle = "پرسش و پاسخ را ویرایش کن",
+            )
+        },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 480.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing),
+            ) {
+                DarsYarClayTextField(
+                    value = question,
+                    onValueChange = {
+                        question = it.take(FlashcardOperations.MAX_CARD_TEXT_LENGTH)
+                    },
+                    label = "پرسش",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .semantics { contentDescription = "darsyar_flashcard_edit_question" },
+                    enabled = !isSaving,
+                    singleLine = false,
+                )
+                DarsYarClayTextField(
+                    value = answer,
+                    onValueChange = {
+                        answer = it.take(FlashcardOperations.MAX_CARD_TEXT_LENGTH)
+                    },
+                    label = "پاسخ",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .semantics { contentDescription = "darsyar_flashcard_edit_answer" },
+                    enabled = !isSaving,
+                    singleLine = false,
+                )
+                Text(
+                    text = "ترتیب کارت و وضعیت «بلدم» حفظ می‌شود.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                errorMessage?.let { message ->
+                    FlashcardsFeedback(message = message, isError = true)
+                }
+            }
+        },
+        confirmButton = {
+            DarsYarActionButton(
+                text = if (isSaving) "در حال ذخیره…" else "ذخیرهٔ تغییرات",
+                onClick = {
+                    if (canSave) {
+                        isSaving = true
+                        errorMessage = null
+                        onSave(question, answer) { error ->
+                            isSaving = false
+                            if (error == null) onDismiss() else errorMessage = error
+                        }
+                    }
+                },
+                enabled = canSave,
+                modifier = Modifier.semantics {
+                    contentDescription = "darsyar_flashcard_save_edit_card"
+                },
+            )
+        },
+        dismissButton = {
+            DarsYarClayTextButton(
+                text = "انصراف",
+                onClick = onDismiss,
+                enabled = !isSaving,
+            )
+        },
+    )
+}
+
+@Composable
+private fun DeleteFlashcardDialog(
+    card: Flashcard,
+    onDismiss: () -> Unit,
+    onConfirm: ((String?) -> Unit) -> Unit,
+) {
+    var isDeleting by remember(card.id) { mutableStateOf(false) }
+    var errorMessage by remember(card.id) { mutableStateOf<String?>(null) }
+    val scheme = MaterialTheme.colorScheme
+
+    DarsYarAlertDialog(
+        onDismissRequest = { if (!isDeleting) onDismiss() },
+        modifier = Modifier.testTag("darsyar_flashcard_delete_card_dialog"),
+        title = {
+            FlashcardsDialogTitle(
+                icon = DarsYarClayIcon.Delete,
+                title = "حذف کارت",
+                subtitle = "این کارت از دسته حذف می‌شود",
+            )
+        },
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing),
+            ) {
+                Text(
+                    text = "کارت «${card.question}» حذف شود؟",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = scheme.onSurface,
+                    maxLines = 4,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                errorMessage?.let { message ->
+                    FlashcardsFeedback(message = message, isError = true)
+                }
+            }
+        },
+        confirmButton = {
+            DarsYarActionButton(
+                text = if (isDeleting) "در حال حذف…" else "حذف کارت",
+                onClick = {
+                    if (!isDeleting) {
+                        isDeleting = true
+                        errorMessage = null
+                        onConfirm { error ->
+                            isDeleting = false
+                            if (error == null) onDismiss() else errorMessage = error
+                        }
+                    }
+                },
+                enabled = !isDeleting,
+                modifier = Modifier.semantics {
+                    contentDescription = "darsyar_flashcard_confirm_delete_card"
+                },
+            )
+        },
+        dismissButton = {
+            DarsYarClayTextButton(
+                text = "انصراف",
+                onClick = onDismiss,
+                enabled = !isDeleting,
+            )
+        },
+    )
+}
+
+private fun formatFlashcardReviewDate(value: LocalDate): String =
+    PersianDigits.toPersianDigits(JalaliDate.fromGregorian(value).toDisplayString())
 
 private fun FlashcardActionResult.messageOrNull(): String? = when (this) {
     FlashcardActionResult.Success -> null
