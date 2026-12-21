@@ -123,9 +123,11 @@ jobs:
 
             adb shell cmd uimode night yes
             adb shell settings put system font_scale 1.5
-            # 840px at 420dpi gives a deterministic 320dp compact viewport.
-            adb shell wm density 420
-            adb shell wm size 840x1600
+            # Pixel 2's 1080px width at 480dpi gives a compact 360dp viewport.
+            adb shell wm size reset
+            adb shell wm density 480
+            adb shell wm density
+            adb shell wm size
             adb shell settings put global animator_duration_scale 0
             adb shell am force-stop com.mzarmehi1390.darsyar
             gradle --no-daemon --console=plain -p android :app:connectedDebugAndroidTest \
