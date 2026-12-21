@@ -22,6 +22,8 @@ class AppBackupSettingsGateway @Inject constructor(
                 studyRecordCount = summary.studyRecordCount,
                 examCount = summary.examCount,
                 resultCount = summary.resultCount,
+                flashcardDeckCount = summary.flashcardDeckCount,
+                flashcardCount = summary.flashcardCount,
             ),
         )
     }

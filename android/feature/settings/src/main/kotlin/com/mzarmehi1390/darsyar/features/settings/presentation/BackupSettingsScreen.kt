@@ -343,8 +343,10 @@ fun BackupSettingsScreen(
                         text = "این فایل شامل ${backup.summary.taskCount} کار، " +
                             "${backup.summary.studySessionCount} جلسهٔ برنامه‌ریزی‌شده، " +
                             "${backup.summary.studyRecordCount} سابقهٔ مطالعهٔ واقعی، " +
-                            "${backup.summary.examCount} آزمون و " +
-                            "${backup.summary.resultCount} نتیجه است. " +
+                            "${backup.summary.examCount} آزمون، " +
+                            "${backup.summary.resultCount} نتیجه، " +
+                            "${backup.summary.flashcardDeckCount} دستهٔ فلش‌کارت و " +
+                            "${backup.summary.flashcardCount} کارت فلش‌کارت است. " +
                             "با ادامه، اطلاعات فعلی برنامه با اطلاعات این فایل جایگزین می‌شود.",
                         modifier = Modifier
                             .fillMaxWidth()

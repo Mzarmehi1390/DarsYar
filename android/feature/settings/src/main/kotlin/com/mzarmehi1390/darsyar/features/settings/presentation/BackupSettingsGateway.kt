@@ -8,6 +8,8 @@ data class BackupSettingsSummary(
     val studyRecordCount: Int,
     val examCount: Int,
     val resultCount: Int,
+    val flashcardDeckCount: Int,
+    val flashcardCount: Int,
 )
 
 data class ValidatedBackup(

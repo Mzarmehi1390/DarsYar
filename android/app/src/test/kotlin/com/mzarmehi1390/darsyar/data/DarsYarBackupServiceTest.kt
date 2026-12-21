@@ -3,6 +3,8 @@ package com.mzarmehi1390.darsyar.data
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import com.mzarmehi1390.darsyar.core.common.models.Flashcard
+import com.mzarmehi1390.darsyar.core.common.models.FlashcardDeck
 import com.mzarmehi1390.darsyar.core.database.DarsYarDatabase
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamResult
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamSheet
@@ -60,6 +62,10 @@ class DarsYarBackupServiceTest {
         repository.upsertExamSheet(exam)
         repository.completeExam(exam.id, "result-1", "2026-11-24T12:00:00Z")
         repository.setActiveExam(exam.id)
+        val deck = FlashcardDeck("deck-1", "ریاضی", reviewDate = "2026-11-27")
+        val card = Flashcard("card-1", deck.id, "پرسش", "پاسخ", known = true)
+        repository.upsertFlashcardDeck(deck)
+        repository.upsertFlashcard(card)
         val original = repository.createBackupSnapshot()
 
         val backup = backupService.exportBackup()
@@ -70,6 +76,8 @@ class DarsYarBackupServiceTest {
                 studyRecordCount = 1,
                 examCount = 1,
                 resultCount = 1,
+                flashcardDeckCount = 1,
+                flashcardCount = 1,
             ),
             backupService.validateBackup(backup),
         )
@@ -77,6 +85,8 @@ class DarsYarBackupServiceTest {
         repository.upsertTask(task.copy(title = "مقدار تغییریافته"))
         repository.upsertStudySession(session.copy(title = "جلسهٔ تغییریافته"))
         repository.upsertExamSheet(exam.copy(name = "آزمون تغییریافته"))
+        repository.upsertFlashcardDeck(deck.copy(subject = "تغییریافته"))
+        repository.deleteFlashcard(card.id)
 
         backupService.restoreBackup(backup)
 

@@ -35,6 +35,8 @@ class DarsYarBackupService @Inject constructor(
             studyRecordCount = snapshot.studyRecords.size,
             examCount = snapshot.exams.size,
             resultCount = snapshot.results.size,
+            flashcardDeckCount = snapshot.flashcardDecks.size,
+            flashcardCount = snapshot.flashcards.size,
         )
     }
 
@@ -60,6 +62,8 @@ data class DarsYarBackupSummary(
     val studyRecordCount: Int,
     val examCount: Int,
     val resultCount: Int,
+    val flashcardDeckCount: Int,
+    val flashcardCount: Int,
 )
 
 
