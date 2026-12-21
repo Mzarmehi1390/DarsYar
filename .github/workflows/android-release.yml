@@ -272,6 +272,12 @@ jobs:
             gh release edit "$TAG" \
               --title "درس‌یار ${TAG}" \
               --notes-file docs/RELEASE_NOTES.md
+            # The derived version tag follows the commit this run built.
+            if [ -z "${{ inputs.tag }}" ] && [[ "$GITHUB_REF" != refs/tags/* ]]; then
+              gh api --method PATCH "repos/${GITHUB_REPOSITORY}/git/refs/tags/${TAG}" \
+                -f "sha=${GITHUB_SHA}" -F "force=true" >/dev/null ||
+                echo "::warning title=Version tag not moved::The ${TAG} tag could not be moved to ${GITHUB_SHA}; the release assets and notes were updated."
+            fi
           else
             gh release create "$TAG" \
               "$APK#DarsYar-${APP_VERSION}-release.apk" \

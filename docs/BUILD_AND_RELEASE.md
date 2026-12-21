@@ -61,7 +61,8 @@ The Flutter version lives on the `flutter` branch with its own CI and is kept as
    number in `.github/release-trigger`. Without an explicit tag or a `v*` tag ref,
    the run publishes the GitHub release `v<versionName>` for the current commit
    (for this version `v2.0.0`) and takes its notes from `docs/RELEASE_NOTES.md`.
-   A rerun replaces the assets and notes of an existing release.
+   A rerun replaces the assets and notes of an existing release, and when no
+   explicit tag was given it moves that version tag to the commit the run built.
 2. The run uploads one artifact, `darsyar-native-release`, holding the versioned
    `DarsYar-<versionName>-release.apk`, `DarsYar-<versionName>-release.aab`,
    `DarsYar-<versionName>-mapping.txt` and `RELEASE_NOTES.md`. Keep the mapping
