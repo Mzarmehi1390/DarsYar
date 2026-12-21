@@ -57,7 +57,3 @@
 ## وضعیت بررسی
 
 GitHub Actions وضعیت این شاخه را با سه workflow می‌سنجد: «Architecture, unit tests and lint»، «Native Android Full CI» و «Native Android Release». نسخهٔ Flutter روی شاخهٔ `flutter` همان workflow خودش را دارد. تا زمانی که یک اجرای موفق در بخش Actions ثبت نشده باشد، نباید وضعیت build یا تست را موفق فرض کرد.
-
-## روند توسعه
-
-ترتیب مرحله‌های باز، چرخهٔ پیاده‌سازی، معیارهای تست و شیوهٔ تحویل در [روند توسعهٔ اندروید نیتیو](docs/DEVELOPMENT_WORKFLOW.md) آمده است.
