@@ -15,8 +15,8 @@ The native Android Gradle project is rooted at `android/`. The legacy Flutter so
 | minSdk | 23 (Android 6.0) |
 | compileSdk | 37 |
 | targetSdk | 36 |
-| versionCode | 3 |
-| versionName | 1.2.0 |
+| versionCode | 4 |
+| versionName | 2.0.0 |
 | JDK | 17 |
 | Gradle | 9.6.0 |
 | Android Gradle Plugin | 9.5.0 |
@@ -45,11 +45,11 @@ The repository currently contains Gradle wrapper properties but does not yet tra
 
 Two workflows gate `main`, where the native app lives:
 
-`.github/workflows/android-fast-ci.yml` runs the feature-boundary script, `:app:assembleDebug`, `:app:assembleRelease`, `:app:compileDebugAndroidTestKotlin`, `:macrobenchmark:assembleDebug`, all unit tests and Lint. The release build there is a validation artifact signed with the debug keystore and unminified; it is uploaded as `darsyar-native-release-validation` for hands-on review and is not distributable.
+`.github/workflows/android-fast-ci.yml` runs the feature-boundary script, `:app:assembleDebug`, `:app:assembleRelease`, `:app:compileDebugAndroidTestKotlin`, `:macrobenchmark:assembleDebug`, all unit tests and Lint. The release build there is a validation artifact shrunk with R8 like the release build and signed with the debug keystore because no signing secrets are supplied; it is uploaded as `darsyar-native-release-validation` for hands-on review, not as the published release.
 
 `.github/workflows/android-native-ci.yml` (Full CI) repeats the build, unit tests and Lint, then enables KVM and runs `:app:connectedDebugAndroidTest` and `:macrobenchmark:connectedCheck` on an API 35 emulator, annotates JUnit failures, uploads emulator diagnostics, verifies the committed Room schema snapshots and uploads the debug APK. It builds the release APK and AAB too, so a green run always leaves the debug-signed validation artifact `darsyar-native-release-validation`.
 
-`.github/workflows/android-release.yml` builds the installable release on demand, for a `v*` tag, or when `.github/release-trigger` changes; it publishes a GitHub release when a tag is given, creates the signing key on its first run, and retries only dependency downloads. See Release build and Create the signing key below.
+`.github/workflows/android-release.yml` builds the installable release on demand, for a `v*` tag, or when `.github/release-trigger` changes; it publishes a GitHub release for the app's `versionName` (or the given tag) with `docs/RELEASE_NOTES.md`, creates the signing key on its first run, and retries only dependency downloads. Its versioned files are `DarsYar-<versionName>-release.apk`, `DarsYar-<versionName>-release.aab` and `DarsYar-<versionName>-mapping.txt`. See Release build and Create the signing key below.
 
 The Flutter version lives on the `flutter` branch with its own CI and is kept as the behavioural reference; it is not evidence of native build health.
 
@@ -58,12 +58,15 @@ The Flutter version lives on the `flutter` branch with its own CI and is kept as
 `.github/workflows/android-release.yml` produces the installable native release.
 
 1. Run it from **Actions → Native Android Release → Run workflow**, or change the
-   number in `.github/release-trigger`. Entering a tag publishes a GitHub release
-   with the files attached; without one the run only uploads the artifacts.
-2. The run uploads one artifact, `darsyar-native-release`, holding
-   `app-release.apk`, `app-release.aab` and `mapping.txt`. Keep the mapping file:
-   the release build is shrunk with R8, and a crash report can only be read back
-   with it.
+   number in `.github/release-trigger`. Without an explicit tag or a `v*` tag ref,
+   the run publishes the GitHub release `v<versionName>` for the current commit
+   (for this version `v2.0.0`) and takes its notes from `docs/RELEASE_NOTES.md`.
+   A rerun replaces the assets and notes of an existing release.
+2. The run uploads one artifact, `darsyar-native-release`, holding the versioned
+   `DarsYar-<versionName>-release.apk`, `DarsYar-<versionName>-release.aab`,
+   `DarsYar-<versionName>-mapping.txt` and `RELEASE_NOTES.md`. Keep the mapping
+   file: the release build is shrunk with R8, and a crash report can only be read
+   back with it. The published release attaches the APK and AAB.
 3. Download the artifact, unzip it on the phone and open the APK to install it.
 
 The workflow retries only dependency downloads, because Maven Central and Google

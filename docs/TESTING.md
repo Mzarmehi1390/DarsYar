@@ -27,7 +27,7 @@
 - Study week calendar export (`StudyWeekIcsExporterTest.kt`): visible-week and legacy weekday filtering, fixed UTC+1 fallback conversion, title/subject/Jalali/Gregorian/start/duration details, text escaping, UTF-8 line folding, CRLF endings and empty-week safety.
 - Study insights (`StudyInsightsEngineTest.kt`): week/month/all-time filtering, Jalali month boundaries, subject and weekly study aggregation, task completion rates, recency-limited exam-score trends, independent weekly goal progress and calm empty history.
 - Daily study reminder scheduling (`StudyReminderSchedulerTest.kt`): next wall-clock trigger today or tomorrow, midnight rollover, local-timezone interpretation and invalid-time fallback.
-- Task due reminder timing (`TaskReminderTest.kt`): fixed 09:00 local trigger before the due date, timezone handling, valid lead-day choices, invalid input safety and Persian labels.
+- Task due reminder timing (`TaskReminderTest.kt`, `StudyReminderSchedulerTest.kt`): fixed 09:00 local trigger before the due date, timezone handling, valid lead-day choices, invalid input safety, Persian labels and the pending-task filter that re-arms only incomplete tasks whose due date has not passed after boot, clock, time-zone or package-update broadcasts.
 - Task tags (`TaskTagsTest.kt`): comma and Persian separator splitting, leading-hash trimming, blank/duplicate removal, length and count caps, local comma storage round trips and case-insensitive comparison.
 - Exam-taking operations (`ExamTakingOperationsTest.kt`): bounded question navigation, start/reset behavior, injected-clock deadline calculation, pause/resume, expiry transition and duplicate finish/save guards.
 - Exam-result operations (`ExamResultOperationsTest.kt`): result snapshots, score recalculation after answer-key edits, null percentage for an empty key, synchronization of ID-linked and legacy name-linked results, and result-name updates.
@@ -44,7 +44,7 @@
 - Deletion of a sheet and its ID-linked plus legacy name-linked results.
 - Schema migration tests using exported Room schema JSON, including normal priority and empty tag defaults for older tasks, optional deck review dates, and preserving legacy rows through every migration.
 - Legacy Flutter import idempotence and mixed/corrupt-key behavior.
-- Flashcard deck and card Room round trips, known-progress persistence, deck linking validation, deck rename/delete and card edit/delete preserving order and progress, optional review schedule persistence, task tag normalization and row-position preservation, backup snapshot inclusion and restore alongside tasks and exams.
+- Flashcard deck and card Room round trips, known-progress persistence, deck linking validation, deck rename/delete and card edit/delete preserving order and progress, optional review schedule persistence, task tag normalization and row-position preservation, backup snapshot inclusion (including decks and cards in the restore summary counts) and restore alongside tasks and exams.
 
 ### DataStore tests
 - Theme mode defaults and persistence.
@@ -74,7 +74,7 @@
 
 ## CI gates
 
-Fast CI runs the feature-boundary check, `:app:assembleDebug`, UI-test Kotlin compilation, the macrobenchmark APK build, unit tests and Lint; compiling the benchmark module there keeps a compile error out of the emulator job. Full CI additionally runs `:app:connectedDebugAndroidTest` and `:macrobenchmark:connectedCheck` on an API 35 emulator, then verifies the committed Room schema and uploads the debug APK. Emulator/UI validation is counted only after the Full CI job passes; a green debug build alone is not feature-complete validation.
+Fast CI runs the feature-boundary check, `:app:assembleDebug`, UI-test Kotlin compilation, the macrobenchmark APK build, unit tests and Lint; compiling the benchmark module there keeps a compile error out of the emulator job. Full CI additionally runs `:app:connectedDebugAndroidTest` and `:macrobenchmark:connectedCheck` on an API 35 emulator, then verifies the committed Room schema and uploads the debug APK. Emulator/UI validation is counted only after the Full CI job passes; a green debug build alone is not feature-complete validation. The Native Android Release workflow builds the signed release APK and AAB from the app's version and publishes the `v<versionName>` GitHub release with `docs/RELEASE_NOTES.md`.
 
 ## Test data policy
 

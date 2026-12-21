@@ -4,9 +4,11 @@ name: Native Android Release
 # an AAB for store uploads.
 #
 # It runs when .github/release-trigger changes, for a v* tag, or by hand from
-# Actions. The signing keystore is created on the first run from the repository
-# secrets and then kept in a draft release, so the key never lives in the
-# repository; see docs/BUILD_AND_RELEASE.md.
+# Actions. The trigger file publishes the release for the app's current
+# versionName; a tag or a tag input publishes that tag instead. The signing
+# keystore is created on the first run from the repository secrets and then kept
+# in a draft release, so the key never lives in the repository; see
+# docs/BUILD_AND_RELEASE.md.
 
 on:
   push:
@@ -19,7 +21,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "GitHub release tag, for example v1.2.0. Leave empty to build and upload the artifacts only."
+        description: "GitHub release tag, for example v2.0.0. Leave empty to publish the app's current versionName; a tag ref also publishes that tag."
         required: false
         default: ""
 
@@ -36,6 +38,22 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Read the app version
+        shell: bash
+        run: |
+          VERSION="$(grep -m1 'versionName' android/app/build.gradle.kts | cut -d'"' -f2)"
+          CODE="$(grep -m1 'versionCode' android/app/build.gradle.kts | awk '{print $3}')"
+          if [ -z "$VERSION" ] || [ -z "$CODE" ]; then
+            echo "::error title=App version not found::versionName or versionCode could not be read from android/app/build.gradle.kts."
+            exit 1
+          fi
+          # The publish step names the release from this version and the files below.
+          {
+            echo "APP_VERSION=$VERSION"
+            echo "APP_VERSION_CODE=$CODE"
+          } >> "$GITHUB_ENV"
+          echo "App version: $VERSION (versionCode $CODE)"
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -210,33 +228,55 @@ jobs:
           CERTIFICATE="$("$APKSIGNER" verify --print-certs "$APK" | grep -m1 'certificate DN' || true)"
           echo "$CERTIFICATE"
           if echo "$CERTIFICATE" | grep -qi 'Android Debug'; then
-            echo "::warning title=Debug-signed APK::This release APK is signed with the Android debug key. Add DARSHYAR_KEYSTORE_PASSWORD, DARSHYAR_KEY_ALIAS and DARSHYAR_KEY_PASSWORD and run again to sign it with the app key."
+            echo "::warning title=Debug-signed APK::This release APK is signed with the Android debug key. Add DARSYAR_KEYSTORE_PASSWORD, DARSYAR_KEY_ALIAS and DARSYAR_KEY_PASSWORD and run again to sign it with the app key."
           fi
           ls -lh "$APK" android/app/build/outputs/bundle/release/app-release.aab
+
+      - name: Prepare the versioned release files
+        shell: bash
+        run: |
+          test -f docs/RELEASE_NOTES.md
+          mkdir -p release-artifacts
+          cp android/app/build/outputs/apk/release/app-release.apk "release-artifacts/DarsYar-${APP_VERSION}-release.apk"
+          cp android/app/build/outputs/bundle/release/app-release.aab "release-artifacts/DarsYar-${APP_VERSION}-release.aab"
+          cp android/app/build/outputs/mapping/release/mapping.txt "release-artifacts/DarsYar-${APP_VERSION}-mapping.txt"
+          cp docs/RELEASE_NOTES.md "release-artifacts/RELEASE_NOTES.md"
+          ls -lh release-artifacts
 
       - name: Upload the release APK and AAB
         uses: actions/upload-artifact@v4
         with:
           name: darsyar-native-release
-          path: |
-            android/app/build/outputs/apk/release/app-release.apk
-            android/app/build/outputs/bundle/release/app-release.aab
-            android/app/build/outputs/mapping/release/mapping.txt
+          path: release-artifacts/
           if-no-files-found: error
 
       - name: Publish the GitHub release
-        if: startsWith(github.ref, 'refs/tags/') || inputs.tag != ''
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${{ inputs.tag }}"
-          if [ -z "$TAG" ]; then
+          if [ -z "$TAG" ] && [[ "$GITHUB_REF" == refs/tags/* ]]; then
             TAG="${GITHUB_REF_NAME}"
           fi
-          VERSION="$(grep -m1 'versionName' android/app/build.gradle.kts | cut -d'"' -f2)"
-          gh release create "$TAG" \
-            "android/app/build/outputs/apk/release/app-release.apk#DarsYar-${TAG}-release.apk" \
-            "android/app/build/outputs/bundle/release/app-release.aab#DarsYar-${TAG}-release.aab" \
-            --title "درس‌یار ${TAG}" \
-            --notes "نسخهٔ نیتیو کاتلین درس‌یار ${TAG} (versionName ${VERSION})."
+          if [ -z "$TAG" ]; then
+            TAG="v${APP_VERSION}"
+          fi
+          APK="release-artifacts/DarsYar-${APP_VERSION}-release.apk"
+          AAB="release-artifacts/DarsYar-${APP_VERSION}-release.aab"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            # A rerun replaces the assets and notes of an existing release.
+            gh release upload "$TAG" \
+              "$APK#DarsYar-${APP_VERSION}-release.apk" \
+              "$AAB#DarsYar-${APP_VERSION}-release.aab" --clobber
+            gh release edit "$TAG" \
+              --title "درس‌یار ${TAG}" \
+              --notes-file docs/RELEASE_NOTES.md
+          else
+            gh release create "$TAG" \
+              "$APK#DarsYar-${APP_VERSION}-release.apk" \
+              "$AAB#DarsYar-${APP_VERSION}-release.aab" \
+              --target "${GITHUB_SHA}" \
+              --title "درس‌یار ${TAG}" \
+              --notes-file docs/RELEASE_NOTES.md
+          fi

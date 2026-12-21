@@ -1,4 +1,6 @@
 # Pushing this file starts the Native Android Release workflow.
 # Change the number below (or ask the assistant to change it) whenever a new
 # release build is needed; nothing else has to be clicked on GitHub.
-6
+# The workflow builds DarsYar-<versionName>-release.apk/.aab and publishes the
+# v<versionName> GitHub release with docs/RELEASE_NOTES.md.
+7
