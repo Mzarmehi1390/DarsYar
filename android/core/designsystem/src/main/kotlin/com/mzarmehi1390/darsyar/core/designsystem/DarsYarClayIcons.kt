@@ -955,14 +955,14 @@ private fun DrawScope.drawGlassIcon(
             }
             drawArc(
                 brush = Brush.linearGradient(
-                    colorStops = arrayOf(
-                        0f to ink.highlight.copy(
+                    colors = listOf(
+                        ink.highlight.copy(
                             alpha = DarsYarGlassIconMaterial.PRISM_HIGHLIGHT_ALPHA * tone,
                         ),
-                        0.45f to base.copy(
+                        base.copy(
                             alpha = tone * DarsYarGlassIconMaterial.bodyAlpha(ink.dark),
                         ),
-                        1f to ink.shade.copy(
+                        ink.shade.copy(
                             alpha = DarsYarGlassIconMaterial.RIM_SHADE_ALPHA * tone,
                         ),
                     ),
@@ -1018,47 +1018,40 @@ private fun glassRimWidth(shortEdge: Float): Float = maxOf(
     shortEdge * DarsYarGlassIconMaterial.RIM_WIDTH_RATIO,
 )
 
-/** Translucent top-start facet with a diagonal prism band and cool shade. */
+/**
+ * Translucent top-start facet fading through clear glass into the cool
+ * bottom-end shade. Three colors keep Skia on its uniform gradient path,
+ * which every device renderer draws without a gradient texture.
+ */
 private fun glassSheen(
     ink: DarsYarGlassInk,
     tone: Float,
     start: Offset,
     end: Offset,
 ): Brush = Brush.linearGradient(
-    colorStops = arrayOf(
-        0f to ink.highlight.copy(
-            alpha = DarsYarGlassIconMaterial.PRISM_HIGHLIGHT_ALPHA * tone,
-        ),
-        0.20f to ink.highlight.copy(
-            alpha = DarsYarGlassIconMaterial.FACET_HIGHLIGHT_ALPHA * tone,
-        ),
-        0.38f to Color.Transparent,
-        0.54f to ink.highlight.copy(
-            alpha = DarsYarGlassIconMaterial.FACET_HIGHLIGHT_ALPHA * 0.55f * tone,
-        ),
-        0.64f to Color.Transparent,
-        1f to ink.shade.copy(alpha = DarsYarGlassIconMaterial.FACET_SHADE_ALPHA * tone),
+    colors = listOf(
+        ink.highlight.copy(alpha = DarsYarGlassIconMaterial.PRISM_HIGHLIGHT_ALPHA * tone),
+        Color.Transparent,
+        ink.shade.copy(alpha = DarsYarGlassIconMaterial.FACET_SHADE_ALPHA * tone),
     ),
     start = start,
     end = end,
 )
 
-/** White prism rim fading through transparent into the cool bottom-end shade. */
+/**
+ * White prism rim fading through clear glass into the cool bottom-end shade.
+ * Three colors keep Skia on its uniform gradient path, like [glassSheen].
+ */
 private fun glassRim(
     ink: DarsYarGlassInk,
     tone: Float,
     start: Offset,
     end: Offset,
 ): Brush = Brush.linearGradient(
-    colorStops = arrayOf(
-        0f to ink.highlight.copy(
-            alpha = DarsYarGlassIconMaterial.RIM_HIGHLIGHT_ALPHA * tone,
-        ),
-        0.32f to ink.highlight.copy(
-            alpha = DarsYarGlassIconMaterial.FACET_HIGHLIGHT_ALPHA * tone,
-        ),
-        0.62f to Color.Transparent,
-        1f to ink.shade.copy(alpha = DarsYarGlassIconMaterial.RIM_SHADE_ALPHA * tone),
+    colors = listOf(
+        ink.highlight.copy(alpha = DarsYarGlassIconMaterial.RIM_HIGHLIGHT_ALPHA * tone),
+        Color.Transparent,
+        ink.shade.copy(alpha = DarsYarGlassIconMaterial.RIM_SHADE_ALPHA * tone),
     ),
     start = start,
     end = end,
@@ -1185,30 +1178,11 @@ private fun DrawScope.paintGlassLine(
         strokeWidth = width,
         cap = StrokeCap.Round,
     )
-    drawLine(
-        brush = Brush.linearGradient(
-            colorStops = arrayOf(
-                0f to ink.highlight.copy(
-                    alpha = DarsYarGlassIconMaterial.PRISM_HIGHLIGHT_ALPHA * tone,
-                ),
-                0.5f to ink.highlight.copy(
-                    alpha = DarsYarGlassIconMaterial.FACET_HIGHLIGHT_ALPHA * 0.7f * tone,
-                ),
-                1f to ink.shade.copy(
-                    alpha = DarsYarGlassIconMaterial.FACET_SHADE_ALPHA * tone,
-                ),
-            ),
-            start = start,
-            end = end,
-        ),
-        start = start,
-        end = end,
-        strokeWidth = width,
-        cap = StrokeCap.Round,
-    )
+    // Bright inner glass streak: a solid light core instead of a shader, so
+    // even long connectors stay on the simple solid-color draw path.
     drawLine(
         color = ink.highlight.copy(
-            alpha = DarsYarGlassIconMaterial.FACET_HIGHLIGHT_ALPHA * tone,
+            alpha = DarsYarGlassIconMaterial.FACET_HIGHLIGHT_ALPHA * 0.9f * tone,
         ),
         start = start,
         end = end,
@@ -1247,14 +1221,14 @@ private fun DrawScope.paintGlassOvalStroke(
     }
     drawOval(
         brush = Brush.linearGradient(
-            colorStops = arrayOf(
-                0f to ink.highlight.copy(
+            colors = listOf(
+                ink.highlight.copy(
                     alpha = DarsYarGlassIconMaterial.RIM_HIGHLIGHT_ALPHA * tone,
                 ),
-                0.45f to color.copy(
+                color.copy(
                     alpha = tone * DarsYarGlassIconMaterial.bodyAlpha(ink.dark),
                 ),
-                1f to ink.shade.copy(
+                ink.shade.copy(
                     alpha = DarsYarGlassIconMaterial.RIM_SHADE_ALPHA * tone,
                 ),
             ),
