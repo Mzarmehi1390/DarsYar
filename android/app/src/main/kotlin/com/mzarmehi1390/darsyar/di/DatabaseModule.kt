@@ -2,15 +2,8 @@ package com.mzarmehi1390.darsyar.di
 
 import android.content.Context
 import androidx.room.Room
+import com.mzarmehi1390.darsyar.core.database.ALL_MIGRATIONS
 import com.mzarmehi1390.darsyar.core.database.DarsYarDatabase
-import com.mzarmehi1390.darsyar.core.database.MIGRATION_1_2
-import com.mzarmehi1390.darsyar.core.database.MIGRATION_2_3
-import com.mzarmehi1390.darsyar.core.database.MIGRATION_3_4
-import com.mzarmehi1390.darsyar.core.database.MIGRATION_4_5
-import com.mzarmehi1390.darsyar.core.database.MIGRATION_5_6
-import com.mzarmehi1390.darsyar.core.database.MIGRATION_6_7
-import com.mzarmehi1390.darsyar.core.database.MIGRATION_7_8
-import com.mzarmehi1390.darsyar.core.database.MIGRATION_8_9
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -30,15 +23,6 @@ object DatabaseModule {
         DarsYarDatabase::class.java,
         DarsYarDatabase.DATABASE_NAME,
     )
-        .addMigrations(
-            MIGRATION_1_2,
-            MIGRATION_2_3,
-            MIGRATION_3_4,
-            MIGRATION_4_5,
-            MIGRATION_5_6,
-            MIGRATION_6_7,
-            MIGRATION_7_8,
-            MIGRATION_8_9,
-        )
+        .addMigrations(*ALL_MIGRATIONS)
         .build()
 }

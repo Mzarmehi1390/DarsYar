@@ -16,9 +16,12 @@ import com.mzarmehi1390.darsyar.core.common.DailyStudyReminder
 import com.mzarmehi1390.darsyar.core.common.JalaliDate
 import com.mzarmehi1390.darsyar.core.common.PersianDigits
 import com.mzarmehi1390.darsyar.core.common.TaskReminder
+import com.mzarmehi1390.darsyar.core.common.calendar.PlannerCalendar
 import com.mzarmehi1390.darsyar.core.common.models.StudyTask
+import com.mzarmehi1390.darsyar.core.database.DarsYarDatabaseFactory
 import com.mzarmehi1390.darsyar.core.datastore.DarsYarPreferencesRepository
 import com.mzarmehi1390.darsyar.feature.settings.R
+import java.time.LocalDate
 import java.util.Calendar
 import java.util.TimeZone
 import kotlinx.coroutines.CancellationException
@@ -129,6 +132,30 @@ object StudyReminderScheduler {
             manager?.cancel(taskNotificationTag(taskId), TASK_NOTIFICATION_ID)
         } catch (_: Exception) {
             // Notification cleanup must never block task persistence.
+        }
+    }
+
+    /**
+     * Incomplete tasks with a reminder whose due date has not passed yet.
+     * Alarms are cleared on device reboot, so these are the ones to re-arm.
+     */
+    fun pendingTaskReminders(tasks: Iterable<StudyTask>, today: LocalDate): List<StudyTask> =
+        tasks.filter { task ->
+            !task.done &&
+                task.reminderDaysBefore != null &&
+                PlannerCalendar.parseDateKey(task.dueDate)
+                    ?.let { dueDate -> !dueDate.isBefore(today) } == true &&
+                TaskReminder.triggerAtMillis(task.dueDate, task.reminderDaysBefore) != null
+        }
+
+    /** Re-arms every upcoming task reminder after a reboot or clock change. */
+    fun rescheduleTaskReminders(
+        context: Context,
+        tasks: Iterable<StudyTask>,
+        today: LocalDate = LocalDate.now(),
+    ) {
+        pendingTaskReminders(tasks, today).forEach { task ->
+            scheduleTaskReminder(context, task)
         }
     }
 
@@ -345,6 +372,13 @@ class StudyReminderReceiver : BroadcastReceiver() {
                 } else {
                     StudyReminderScheduler.cancel(appContext)
                 }
+                if (action in TASK_REMINDER_REPAIR_ACTIONS) {
+                    try {
+                        repairTaskReminders(appContext)
+                    } catch (_: Exception) {
+                        // Task reminder repair is independent of the daily reminder.
+                    }
+                }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
@@ -353,5 +387,34 @@ class StudyReminderReceiver : BroadcastReceiver() {
                 pendingResult.finish()
             }
         }
+    }
+
+    /** Re-arms stored task reminders, which the system clears on reboot and clock changes. */
+    private suspend fun repairTaskReminders(context: Context) {
+        val database = DarsYarDatabaseFactory.create(context)
+        try {
+            val tasks = database.studyTaskDao().observeAll().first().map { row ->
+                StudyTask(
+                    id = row.id,
+                    title = row.title,
+                    subject = row.subject,
+                    done = row.isDone,
+                    dueDate = row.dueDate,
+                    reminderDaysBefore = row.reminderDaysBefore,
+                )
+            }
+            StudyReminderScheduler.rescheduleTaskReminders(context, tasks)
+        } finally {
+            runCatching { database.close() }
+        }
+    }
+
+    private companion object {
+        val TASK_REMINDER_REPAIR_ACTIONS = setOf(
+            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_TIME_CHANGED,
+            Intent.ACTION_TIMEZONE_CHANGED,
+            Intent.ACTION_MY_PACKAGE_REPLACED,
+        )
     }
 }

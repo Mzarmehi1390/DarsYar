@@ -111,3 +111,19 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
         db.execSQL("CREATE INDEX IF NOT EXISTS index_study_records_subject_startedAtEpochMillis ON study_records (subject, startedAtEpochMillis)")
     }
 }
+
+/**
+ * Every migration from version 1 to the current database version. Both the app's
+ * dependency graph and the background reminder receiver open the database with
+ * this list, so an older install never drops or fails to open its data.
+ */
+val ALL_MIGRATIONS: Array<Migration> = arrayOf(
+    MIGRATION_1_2,
+    MIGRATION_2_3,
+    MIGRATION_3_4,
+    MIGRATION_4_5,
+    MIGRATION_5_6,
+    MIGRATION_6_7,
+    MIGRATION_7_8,
+    MIGRATION_8_9,
+)

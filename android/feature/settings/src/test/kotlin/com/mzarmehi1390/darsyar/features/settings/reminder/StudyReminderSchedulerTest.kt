@@ -1,6 +1,8 @@
 package com.mzarmehi1390.darsyar.features.settings.reminder
 
 import com.mzarmehi1390.darsyar.core.common.DailyStudyReminder
+import com.mzarmehi1390.darsyar.core.common.models.StudyTask
+import java.time.LocalDate
 import java.util.Calendar
 import java.util.TimeZone
 import org.junit.Assert.assertEquals
@@ -86,6 +88,25 @@ class StudyReminderSchedulerTest {
         assertEquals(
             expected,
             StudyReminderScheduler.nextTriggerAtMillis(24 * 60 + 99, now, utc),
+        )
+    }
+
+    @Test
+    fun pendingTaskRemindersKeepOnlyIncompleteTasksWhoseDueDateHasNotPassed() {
+        val today = LocalDate.parse("2026-11-26")
+        val tasks = listOf(
+            StudyTask("future", "فردا", "ریاضی", dueDate = "2026-11-28", reminderDaysBefore = 1),
+            StudyTask("today", "امروز", "ریاضی", dueDate = "2026-11-26", reminderDaysBefore = 1),
+            StudyTask("done", "انجام‌شده", "ریاضی", done = true, dueDate = "2026-11-28", reminderDaysBefore = 1),
+            StudyTask("no-reminder", "بدون یادآور", "ریاضی", dueDate = "2026-11-28"),
+            StudyTask("past", "گذشته", "ریاضی", dueDate = "2026-11-25", reminderDaysBefore = 1),
+            StudyTask("bad-date", "تاریخ نامعتبر", "ریاضی", dueDate = "نامعتبر", reminderDaysBefore = 1),
+            StudyTask("bad-days", "روز نامعتبر", "ریاضی", dueDate = "2026-11-28", reminderDaysBefore = 99),
+        )
+
+        assertEquals(
+            listOf("future", "today"),
+            StudyReminderScheduler.pendingTaskReminders(tasks, today).map(StudyTask::id),
         )
     }
 }

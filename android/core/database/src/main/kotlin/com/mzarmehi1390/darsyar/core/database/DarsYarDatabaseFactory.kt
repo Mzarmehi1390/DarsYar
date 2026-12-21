@@ -10,5 +10,6 @@ object DarsYarDatabaseFactory {
             DarsYarDatabase::class.java,
             DarsYarDatabase.DATABASE_NAME,
         )
+            .addMigrations(*ALL_MIGRATIONS)
             .build()
 }
