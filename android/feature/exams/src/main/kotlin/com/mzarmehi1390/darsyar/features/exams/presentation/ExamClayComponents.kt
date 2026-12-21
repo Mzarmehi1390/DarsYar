@@ -178,6 +178,7 @@ internal fun ExamCompactChoiceChip(
             style = MaterialTheme.typography.labelMedium,
             fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }

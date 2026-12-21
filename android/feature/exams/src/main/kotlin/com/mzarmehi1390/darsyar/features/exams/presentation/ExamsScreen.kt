@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -1309,7 +1308,7 @@ private fun ExamHistorySummaryCard(summary: ExamHistorySummary) {
                         ) {
                             Text(
                                 text = (index + 1).toString(),
-                                modifier = Modifier.width(22.dp),
+                                modifier = Modifier.widthIn(min = 22.dp),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = scheme.onTertiaryContainer.copy(alpha = 0.78f),
                             )
@@ -1322,7 +1321,7 @@ private fun ExamHistorySummaryCard(summary: ExamHistorySummary) {
                             )
                             Text(
                                 text = "${value.toInt()}٪",
-                                modifier = Modifier.width(46.dp),
+                                modifier = Modifier.widthIn(min = 46.dp),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = scheme.onTertiaryContainer,
