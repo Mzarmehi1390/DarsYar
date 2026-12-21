@@ -123,11 +123,16 @@ jobs:
 
             adb shell cmd uimode night yes
             adb shell settings put system font_scale 1.5
-            # Pixel 2's 1080px width at 480dpi gives a compact 360dp viewport.
-            adb shell wm size reset
+            # Force a compact portrait display independently of the emulator's physical density.
+            # At 864px wide this stays within 280..360dp at both 420dpi and 480dpi.
+            adb shell wm size 864x1536
             adb shell wm density 480
-            adb shell wm density
-            adb shell wm size
+            display_size="$(adb shell wm size | tr -d '\r')"
+            display_density="$(adb shell wm density | tr -d '\r')"
+            printf 'Effective emulator display size:\n%s\n' "$display_size"
+            printf 'Effective emulator display density:\n%s\n' "$display_density"
+            grep -Fq 'Override size: 864x1536' <<< "$display_size"
+            grep -Fq 'Override density: 480' <<< "$display_density"
             adb shell settings put global animator_duration_scale 0
             adb shell am force-stop com.mzarmehi1390.darsyar
             gradle --no-daemon --console=plain -p android :app:connectedDebugAndroidTest \
