@@ -53,7 +53,8 @@ private val Vazirmatn = FontFamily(
     Font(R.font.vazirmatn_extrabold, FontWeight.ExtraBold),
 )
 
-private val LightColors = lightColorScheme(
+/** Bright glass color scheme, shared with the icon contrast presentation tests. */
+internal val LightColors = lightColorScheme(
     primary = DarsYarTokens.accent,
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFDCE9FF),
@@ -89,7 +90,8 @@ private val LightColors = lightColorScheme(
     surfaceContainerHighest = Color(0xFFDFE6F0),
 )
 
-private val DarkColors = darkColorScheme(
+/** Cool graphite glass color scheme, shared with the icon contrast presentation tests. */
+internal val DarkColors = darkColorScheme(
     primary = DarsYarTokens.accentLight,
     onPrimary = Color(0xFF0A1E42),
     primaryContainer = Color(0xFF1C3A70),

@@ -1,6 +1,6 @@
 # Native Android Testing Strategy
 
-> وضعیت مشاهده‌شده در شاخهٔ `feat/native-android-rebuild`: ۵۰ فایل تست Kotlin واحد در ماژول‌های app/core/feature، پنج تست Compose UI در ماژول `:app` و دو سناریوی Macrobenchmark وجود دارد. پوشش domain و persistence از پوشش کامل تعاملات صفحه‌ای بیشتر است.
+> وضعیت مشاهده‌شده در شاخهٔ `feat/native-android-rebuild`: ۵۱ فایل تست Kotlin واحد در ماژول‌های app/core/feature، پنج تست Compose UI در ماژول `:app` و دو سناریوی Macrobenchmark وجود دارد. پوشش domain و persistence از پوشش کامل تعاملات صفحه‌ای بیشتر است.
 
 ## Test layers
 
@@ -14,6 +14,7 @@
 - Exam answer-key paste parser (`AnswerKeyPasteParserTest.kt`): numbered Persian and Latin keys, plain and compact option sequences, separator tolerance, malformed or out-of-range entry ignoring, numbered-versus-plain token handling and blank input safety.
 - Clay subject resolver (`DarsYarSubjectResolverTest.kt`): every existing subject maps to its own subject glyph and color, specific subjects beat general buckets, Latin/Arabic spelling variants normalize, and arbitrary or blank subjects fall back clearly to general study.
 - Liquid Glass palette (`DarsYarLiquidGlassPaletteTest.kt`): neutral bright-white light surfaces, cool graphite dark surfaces, cool glass accents, white specular highlights and no warm tint across base surfaces or subject visuals.
+- 3D Liquid Glass icons (`DarsYarGlassIconsTest.kt`): every app icon lives in the glass family, the shared material stays translucent with white prism highlights, rim light and neutral cool shadows, every icon tint and accent keeps readable contrast in both themes, and subject visuals keep the clear general-study fallback.
 - Clay motion primitives (`DarsYarMotionTest.kt`): press, content, selection and enter springs keep their tuned damping/stiffness, selection and content springs stay non-bouncy, and the shared transition fade stays a short tween.
 - Planner focus-timer progress (`PlannerFocusTimerProgressTest.kt`): elapsed progress grows with time, clamps to the 0..1 range, and stays safe for idle or out-of-range timer snapshots.
 - Planner focus break cycles (`StudyTimerOperationsTest.kt`, `PlannerViewModelTest.kt`): optional break after a completed focus interval, break length choices and sanitizing, focus/break phase transitions, history-preserving expiry, locked settings while a timer runs and clearing a break without extra records.
