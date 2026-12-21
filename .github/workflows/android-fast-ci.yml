@@ -13,6 +13,8 @@ on:
       - 'scripts/**'
       - '.github/workflows/android-fast-ci.yml'
       - '.github/workflows/android-native-ci.yml'
+      - '.github/workflows/android-release.yml'
+      - '.github/release-trigger'
   pull_request:
     branches:
       - main
@@ -21,6 +23,8 @@ on:
       - 'scripts/**'
       - '.github/workflows/android-fast-ci.yml'
       - '.github/workflows/android-native-ci.yml'
+      - '.github/workflows/android-release.yml'
+      - '.github/release-trigger'
 
 permissions:
   contents: read

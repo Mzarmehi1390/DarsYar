@@ -63,7 +63,7 @@
 - `NativeFlashcardsTest` opens the dashboard's flashcards quick action, creates a subject deck, adds a question-and-answer card, reveals the answer, marks it «بلدم», checks the calm completion state and confirms the deck list progress on return; a second case renames and schedules a deck for review with its calm due marker, opens it, edits a card, deletes the card and finally deletes the deck.
 - `ExamProcessRecoveryTest` seeds an exam sheet plus a paused session snapshot with the debug-only `EmulatorStateSeedReceiver`, then verifies after a cold process restart that the sheet is active again and the timer shows the persisted remaining time (`20:00`). Seeding keeps the recovery check independent of form input and focuses it on durable state.
 - `EmulatorStateSeedReceiver` writes only through the app's own repository API, is compiled into debug builds only, and is not part of the shipped application.
-- Remaining screen-level coverage: RTL semantics and focus behavior; task/session creation, edit, completion and deletion; week/day selection and copy confirmations; exam answer switching, review marks, timer pause/resume and finish; answer-key editing and history recalculation; backup validation/replacement/error paths; theme and reduced-motion; compact viewport and enlarged font scale.
+- Remaining screen-level coverage not currently enforced by CI: RTL semantics and focus behavior; task/session creation, edit, completion and deletion; week/day selection and copy confirmations; exam answer switching, review marks, timer pause/resume and finish; answer-key editing and history recalculation; backup validation/replacement/error paths; theme and reduced-motion; compact viewport and enlarged font scale. The API 35 Full CI suite covers the named smoke, recovery and flashcard scenarios above, not these broader conditions.
 
 ### Performance tests
 - Macrobenchmark cold/warm startup.
@@ -75,7 +75,7 @@
 
 ## CI gates
 
-Fast CI runs the feature-boundary check, debug and release-validation APK builds, UI-test Kotlin compilation, the macrobenchmark APK build, unit tests and Lint. Full CI repeats the build/test/lint gates, runs `:app:connectedDebugAndroidTest` and `:macrobenchmark:connectedCheck` on an API 35 emulator, verifies the committed Room schema and uploads validation artifacts. Emulator/UI validation counts only after Full CI passes on the same commit; a green build alone is not release stability. `Native Android Release` builds signed release APK/AAB files and publishes a versioned GitHub release in the same run, so it is used only after Fast and Full CI pass and publication is explicitly requested.
+Fast CI runs the feature-boundary check, debug and release-validation APK builds, UI-test Kotlin compilation, the macrobenchmark APK build, unit tests and Lint. Full CI waits for Fast CI on the same commit, repeats the build/test/lint gates, runs `:app:connectedDebugAndroidTest` and `:macrobenchmark:connectedCheck` on an API 35 emulator, verifies the committed Room schema and uploads validation artifacts. Emulator/UI validation counts only after Full CI passes on the same commit; a green build alone is not release stability. `Native Android Release` also requires both gates on the exact commit, then validates signed APK/AAB identity, version progression and API 35 install/update behavior. A manual run is validation-only by default; versioned publication requires the explicit publish input or a release-trigger change after all checks pass.
 
 ## Test data policy
 
