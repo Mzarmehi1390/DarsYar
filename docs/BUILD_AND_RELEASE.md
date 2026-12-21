@@ -56,7 +56,7 @@ The Android workflows validate only the Native Kotlin/Compose application.
 ### Required validation order for 2.1.0
 
 1. Push the reviewed source change and require **Architecture, unit tests and lint** (Fast CI) to pass. The Full CI job waits for that exact commit's Fast CI result before building or testing.
-2. Require **Native Android Full CI** to pass on the same commit, including API 35 navigation/process-recovery instrumentation, macrobenchmark and committed Room schema checks. Its unit suite covers Room persistence, full/selective backup and restore, and reminder compatibility. If either gate is red, diagnose it before proceeding; an emulator infrastructure failure is not a pass.
+2. Require **Native Android Full CI** to pass on the same commit, including API 35 navigation/process-recovery and compact/dark/high-text compatibility instrumentation, macrobenchmark and committed Room schema checks. Its test suite covers Room persistence, full/selective backup and restore, reminder scheduling and the granted notification-permission path. If either gate is red, diagnose it before proceeding; an emulator infrastructure failure is not a pass.
 3. Only after both gates pass, run **Native Android Release** with **Publish release** unchecked. It validates version/signing continuity, installs published v2.0.0, then updates to the candidate on API 35, and uploads signed APK/AAB artifacts without publishing. Publish only in a later, explicitly requested run after inspecting those results. Fast/Full CI artifacts are debug-key-signed validation builds, not distributable releases.
 
 A successful build alone does not establish release stability, signing continuity with the previously published app, or device-level data-migration readiness.

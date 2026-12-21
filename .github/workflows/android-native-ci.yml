@@ -116,7 +116,19 @@ jobs:
           profile: pixel_2
           emulator-boot-timeout: 600
           disable-linux-hw-accel: false
-          script: gradle --no-daemon --console=plain -p android :app:connectedDebugAndroidTest :macrobenchmark:connectedCheck
+          script: |
+            set -euo pipefail
+            adb shell cmd uimode night no
+            gradle --no-daemon --console=plain -p android :app:connectedDebugAndroidTest :macrobenchmark:connectedCheck
+
+            adb shell cmd uimode night yes
+            adb shell settings put system font_scale 1.5
+            adb shell wm size 840x1600
+            adb shell settings put global animator_duration_scale 0
+            adb shell pm grant com.mzarmehi1390.darsyar android.permission.POST_NOTIFICATIONS
+            adb shell am force-stop com.mzarmehi1390.darsyar
+            gradle --no-daemon --console=plain -p android :app:connectedDebugAndroidTest \
+              -Pandroid.testInstrumentationRunnerArguments.class=com.mzarmehi1390.darsyar.NativeDisplayCompatibilityTest
 
       - name: Annotate emulator test failure details
         if: failure()
