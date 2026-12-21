@@ -88,12 +88,18 @@ jobs:
           profile: pixel_2
           emulator-boot-timeout: 600
           disable-linux-hw-accel: false
+          pre-emulator-launch-script: |
+            printf '#!/bin/sh\nexec %s/emulator/emulator-real "$@" -verbose > /tmp/emu-stdout.log 2>/tmp/emu-stderr.log\n' "$ANDROID_HOME" > /tmp/emulator-wrapper.sh && mv "$ANDROID_HOME/emulator/emulator" "$ANDROID_HOME/emulator/emulator-real" && mv /tmp/emulator-wrapper.sh "$ANDROID_HOME/emulator/emulator" && chmod +x "$ANDROID_HOME/emulator/emulator"
           script: |
             date -u || true
             adb logcat -c || true
             (adb logcat -v time > /tmp/emulator-logcat.txt 2>&1 &); gradle --no-daemon --console=plain -p android :app:connectedDebugAndroidTest :macrobenchmark:connectedCheck; echo $? > /tmp/emulator-gradle-status.txt
             echo "==== captured time ===="
             date -u || true
+            echo "==== emulator stderr ===="
+            tail -n 120 /tmp/emu-stderr.log || true
+            echo "==== emulator stdout ===="
+            tail -n 80 /tmp/emu-stdout.log || true
             echo "==== captured logcat size ===="
             wc -l /tmp/emulator-logcat.txt || true
             echo "==== captured logcat crash lines ===="
