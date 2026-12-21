@@ -117,7 +117,10 @@ fun BackupSettingsScreen(
     var statusMessage by remember { mutableStateOf<String?>(null) }
     var statusIsError by remember { mutableStateOf(false) }
     var pendingBackup by remember { mutableStateOf<ValidatedBackup?>(null) }
-    var backupRestoreSelection by remember { mutableStateOf(BackupRestoreSelection.ALL) }
+    var backupRestoreSelection by remember { mutableStateOf(BackupCategorySelection.ALL) }
+    var showBackupExportDialog by remember { mutableStateOf(false) }
+    var backupExportSelection by remember { mutableStateOf(BackupCategorySelection.ALL) }
+    var pendingManualBackupExportSelection by remember { mutableStateOf(BackupCategorySelection.ALL) }
     var pendingEncryptedBackup by remember { mutableStateOf<String?>(null) }
     var importBackupPassword by remember { mutableStateOf("") }
     var importBackupPasswordError by remember { mutableStateOf<String?>(null) }
@@ -147,7 +150,7 @@ fun BackupSettingsScreen(
     }
 
     fun acceptValidatedBackup(backup: ValidatedBackup) {
-        backupRestoreSelection = BackupRestoreSelection.ALL
+        backupRestoreSelection = backup.summary.includedCategories
         pendingBackup = backup
     }
 
@@ -190,7 +193,7 @@ fun BackupSettingsScreen(
             updateStatus(null)
             try {
                 withContext(Dispatchers.IO) {
-                    val json = gateway.exportBackup()
+                    val json = gateway.exportBackup(pendingManualBackupExportSelection)
                     val output = context.contentResolver.openOutputStream(uri)
                         ?: error("Unable to open selected destination.")
                     output.bufferedWriter(Charsets.UTF_8).use { it.write(json) }
@@ -686,6 +689,108 @@ fun BackupSettingsScreen(
         )
     }
 
+    if (showBackupExportDialog) {
+        DarsYarAlertDialog(
+            onDismissRequest = { if (!busy) showBackupExportDialog = false },
+            title = {
+                SettingsDialogTitle(
+                    icon = DarsYarClayIcon.Backup,
+                    title = "بخش‌های نسخهٔ پشتیبان",
+                )
+            },
+            text = {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
+                ) {
+                    Text(
+                        text = "فقط بخش‌های انتخاب‌شده در فایل ذخیره می‌شوند. همهٔ بخش‌ها به‌طور پیش‌فرض انتخاب شده‌اند.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    DarsYarSurface(
+                        modifier = Modifier.fillMaxWidth(),
+                        cornerRadius = DarsYarTokens.compactCardCornerRadius,
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.68f),
+                        depth = DarsYarClayDepth.Recessed,
+                        elevation = 0.dp,
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(DarsYarTokens.compactCardContentPadding),
+                            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.microContentSpacing),
+                        ) {
+                            BackupCategorySelectionRow(
+                                title = "وظایف",
+                                detail = "وظایف، مهلت‌ها و یادآورها",
+                                selected = backupExportSelection.tasks,
+                                enabled = !busy,
+                                onSelectedChange = { backupExportSelection = backupExportSelection.copy(tasks = it) },
+                            )
+                            BackupCategorySelectionRow(
+                                title = "برنامهٔ مطالعه",
+                                detail = "جلسه‌های برنامه‌ریزی‌شده",
+                                selected = backupExportSelection.studySessions,
+                                enabled = !busy,
+                                onSelectedChange = { backupExportSelection = backupExportSelection.copy(studySessions = it) },
+                            )
+                            BackupCategorySelectionRow(
+                                title = "سوابق مطالعه",
+                                detail = "سابقه‌های مطالعهٔ انجام‌شده",
+                                selected = backupExportSelection.studyRecords,
+                                enabled = !busy,
+                                onSelectedChange = { backupExportSelection = backupExportSelection.copy(studyRecords = it) },
+                            )
+                            BackupCategorySelectionRow(
+                                title = "آزمون‌ها و نتایج",
+                                detail = "برگه‌ها و نتیجه‌های آزمون",
+                                selected = backupExportSelection.exams,
+                                enabled = !busy,
+                                onSelectedChange = { backupExportSelection = backupExportSelection.copy(exams = it) },
+                            )
+                            BackupCategorySelectionRow(
+                                title = "فلش‌کارت‌ها",
+                                detail = "دسته‌ها و کارت‌ها",
+                                selected = backupExportSelection.flashcards,
+                                enabled = !busy,
+                                onSelectedChange = { backupExportSelection = backupExportSelection.copy(flashcards = it) },
+                            )
+                        }
+                    }
+                    if (!backupExportSelection.hasSelectedCategory) {
+                        Text(
+                            text = "برای ساخت نسخه باید دست‌کم یک بخش را انتخاب کنی.",
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                SettingsClayActionButton(
+                    text = "انتخاب محل ذخیره",
+                    icon = DarsYarClayIcon.Backup,
+                    primary = true,
+                    enabled = !busy && backupExportSelection.hasSelectedCategory,
+                    onClick = {
+                        pendingManualBackupExportSelection = backupExportSelection
+                        showBackupExportDialog = false
+                        exportLauncher.launch("darsyar-backup.json")
+                    },
+                )
+            },
+            dismissButton = {
+                DarsYarClayTextButton(
+                    text = "انصراف",
+                    enabled = !busy,
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    onClick = { showBackupExportDialog = false },
+                )
+            },
+        )
+    }
+
     pendingBackup?.let { backup ->
         DarsYarAlertDialog(
             onDismissRequest = { if (!busy) pendingBackup = null },
@@ -718,41 +823,61 @@ fun BackupSettingsScreen(
                                 .padding(DarsYarTokens.compactCardContentPadding),
                             verticalArrangement = Arrangement.spacedBy(DarsYarTokens.microContentSpacing),
                         ) {
-                            BackupRestoreCategoryRow(
+                            BackupCategorySelectionRow(
                                 title = "وظایف",
-                                detail = formatBackupCount(backup.summary.taskCount, "کار"),
+                                detail = if (backup.summary.includedCategories.tasks) {
+                                    formatBackupCount(backup.summary.taskCount, "کار")
+                                } else {
+                                    "در این فایل وجود ندارد"
+                                },
                                 selected = backupRestoreSelection.tasks,
-                                enabled = !busy,
+                                enabled = !busy && backup.summary.includedCategories.tasks,
                                 onSelectedChange = { backupRestoreSelection = backupRestoreSelection.copy(tasks = it) },
                             )
-                            BackupRestoreCategoryRow(
+                            BackupCategorySelectionRow(
                                 title = "برنامهٔ مطالعه",
-                                detail = formatBackupCount(backup.summary.studySessionCount, "جلسه"),
+                                detail = if (backup.summary.includedCategories.studySessions) {
+                                    formatBackupCount(backup.summary.studySessionCount, "جلسه")
+                                } else {
+                                    "در این فایل وجود ندارد"
+                                },
                                 selected = backupRestoreSelection.studySessions,
-                                enabled = !busy,
+                                enabled = !busy && backup.summary.includedCategories.studySessions,
                                 onSelectedChange = { backupRestoreSelection = backupRestoreSelection.copy(studySessions = it) },
                             )
-                            BackupRestoreCategoryRow(
+                            BackupCategorySelectionRow(
                                 title = "سوابق مطالعه",
-                                detail = formatBackupCount(backup.summary.studyRecordCount, "سابقه"),
+                                detail = if (backup.summary.includedCategories.studyRecords) {
+                                    formatBackupCount(backup.summary.studyRecordCount, "سابقه")
+                                } else {
+                                    "در این فایل وجود ندارد"
+                                },
                                 selected = backupRestoreSelection.studyRecords,
-                                enabled = !busy,
+                                enabled = !busy && backup.summary.includedCategories.studyRecords,
                                 onSelectedChange = { backupRestoreSelection = backupRestoreSelection.copy(studyRecords = it) },
                             )
-                            BackupRestoreCategoryRow(
+                            BackupCategorySelectionRow(
                                 title = "آزمون‌ها و نتایج",
-                                detail = "${formatBackupCount(backup.summary.examCount, "آزمون")}، " +
-                                    formatBackupCount(backup.summary.resultCount, "نتیجه"),
+                                detail = if (backup.summary.includedCategories.exams) {
+                                    "${formatBackupCount(backup.summary.examCount, "آزمون")}، " +
+                                        formatBackupCount(backup.summary.resultCount, "نتیجه")
+                                } else {
+                                    "در این فایل وجود ندارد"
+                                },
                                 selected = backupRestoreSelection.exams,
-                                enabled = !busy,
+                                enabled = !busy && backup.summary.includedCategories.exams,
                                 onSelectedChange = { backupRestoreSelection = backupRestoreSelection.copy(exams = it) },
                             )
-                            BackupRestoreCategoryRow(
+                            BackupCategorySelectionRow(
                                 title = "فلش‌کارت‌ها",
-                                detail = "${formatBackupCount(backup.summary.flashcardDeckCount, "دسته")}، " +
-                                    formatBackupCount(backup.summary.flashcardCount, "کارت"),
+                                detail = if (backup.summary.includedCategories.flashcards) {
+                                    "${formatBackupCount(backup.summary.flashcardDeckCount, "دسته")}، " +
+                                        formatBackupCount(backup.summary.flashcardCount, "کارت")
+                                } else {
+                                    "در این فایل وجود ندارد"
+                                },
                                 selected = backupRestoreSelection.flashcards,
-                                enabled = !busy,
+                                enabled = !busy && backup.summary.includedCategories.flashcards,
                                 onSelectedChange = { backupRestoreSelection = backupRestoreSelection.copy(flashcards = it) },
                             )
                         }
@@ -931,7 +1056,10 @@ fun BackupSettingsScreen(
             onAutomaticBackupRetentionCountChange = { count -> setAutomaticBackupRetentionCount(count) },
             onRestoreAutomaticBackup = { uri -> restoreAutomaticBackup(uri) },
             onRequestDeleteAutomaticBackup = { backup -> pendingAutomaticBackupDeletion = backup },
-            onExport = { exportLauncher.launch("darsyar-backup.json") },
+            onExport = {
+                backupExportSelection = BackupCategorySelection.ALL
+                showBackupExportDialog = true
+            },
             onImport = { importLauncher.launch(arrayOf("application/json")) },
         )
     }
@@ -1493,7 +1621,7 @@ private fun BackupPasswordErrorText(message: String) {
 }
 
 @Composable
-private fun BackupRestoreCategoryRow(
+private fun BackupCategorySelectionRow(
     title: String,
     detail: String,
     selected: Boolean,

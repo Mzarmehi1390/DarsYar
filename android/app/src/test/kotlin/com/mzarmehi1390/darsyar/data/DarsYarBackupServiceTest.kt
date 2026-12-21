@@ -94,6 +94,88 @@ class DarsYarBackupServiceTest {
     }
 
     @Test
+    fun exportBackup_includesOnlySelectedCollectionsAndValidatesPartialFiles() = runBlocking {
+        val task = StudyTask("task-1", "کار انتخاب‌شده", "ریاضی")
+        val session = StudySession("session-secret", "جلسهٔ خصوصی", "علوم", 2, 600, 45)
+        val record = StudyRecord("record-1", "ریاضی", 1000, 2000, 1, "2026-11-24")
+        val exam = ExamSheet(id = "exam-secret", name = "آزمون خصوصی")
+        val deck = FlashcardDeck("deck-secret", "فلش‌کارت خصوصی")
+        repository.upsertTask(task)
+        repository.upsertStudySession(session)
+        repository.insertStudyRecord(record)
+        repository.upsertExamSheet(exam)
+        repository.upsertFlashcardDeck(deck)
+        repository.upsertFlashcard(Flashcard("card-secret", deck.id, "پرسش خصوصی", "پاسخ خصوصی"))
+        val selection = DarsYarRestoreSelection(
+            tasks = true,
+            studySessions = false,
+            studyRecords = true,
+            exams = false,
+            flashcards = false,
+        )
+
+        val backup = backupService.exportBackup(selection)
+        val summary = backupService.validateBackup(backup)
+
+        assertEquals(selection, summary.includedCategories)
+        assertEquals(1, summary.taskCount)
+        assertEquals(0, summary.studySessionCount)
+        assertEquals(1, summary.studyRecordCount)
+        assertEquals(0, summary.examCount)
+        assertEquals(0, summary.resultCount)
+        assertEquals(0, summary.flashcardDeckCount)
+        assertEquals(0, summary.flashcardCount)
+        assertEquals(false, backup.contains("جلسهٔ خصوصی"))
+        assertEquals(false, backup.contains("آزمون خصوصی"))
+        assertEquals(false, backup.contains("پرسش خصوصی"))
+    }
+
+    @Test
+    fun partialBackupCannotRestoreUnavailableCategoriesAndRestoresOnlySelectedData() = runBlocking {
+        val oldTask = StudyTask("old-task", "کار فعلی", "ریاضی")
+        val oldSession = StudySession("old-session", "جلسهٔ فعلی", "علوم", 2, 600, 45)
+        val oldExam = ExamSheet(id = "old-exam", name = "آزمون فعلی")
+        repository.upsertTask(oldTask)
+        repository.upsertStudySession(oldSession)
+        repository.upsertExamSheet(oldExam)
+        repository.setActiveExam(oldExam.id)
+        val before = repository.createBackupSnapshot()
+
+        val replacementTask = StudyTask("new-task", "کار نسخه", "فیزیک")
+        val included = DarsYarRestoreSelection(
+            tasks = true,
+            studySessions = false,
+            studyRecords = false,
+            exams = false,
+            flashcards = false,
+        )
+        val partialBackup = DarsYarBackupCodec.encode(
+            snapshot = DarsYarSnapshot(
+                tasks = listOf(replacementTask),
+                studySessions = emptyList(),
+                exams = emptyList(),
+                results = emptyList(),
+                activeExamId = null,
+            ),
+            exportedAt = "2026-11-24T12:00:00Z",
+            includedCategories = included,
+        )
+
+        assertThrows(IllegalArgumentException::class.java) {
+            runBlocking { backupService.restoreBackup(partialBackup) }
+        }
+        assertEquals(before, repository.createBackupSnapshot())
+
+        backupService.restoreBackup(partialBackup, selection = included)
+
+        val restored = repository.createBackupSnapshot()
+        assertEquals(listOf(replacementTask), restored.tasks)
+        assertEquals(before.studySessions, restored.studySessions)
+        assertEquals(before.exams, restored.exams)
+        assertEquals(before.activeExamId, restored.activeExamId)
+    }
+
+    @Test
     fun restoreBackup_preservesEveryHistoricalResultWhenLegacyIdsCollide() = runBlocking {
         val snapshot = DarsYarSnapshot(
             tasks = emptyList(),

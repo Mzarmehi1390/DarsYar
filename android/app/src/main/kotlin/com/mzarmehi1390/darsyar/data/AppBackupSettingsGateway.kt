@@ -1,6 +1,6 @@
 package com.mzarmehi1390.darsyar.data
 
-import com.mzarmehi1390.darsyar.features.settings.presentation.BackupRestoreSelection
+import com.mzarmehi1390.darsyar.features.settings.presentation.BackupCategorySelection
 import com.mzarmehi1390.darsyar.features.settings.presentation.BackupSettingsGateway
 import com.mzarmehi1390.darsyar.features.settings.presentation.BackupSettingsSummary
 import com.mzarmehi1390.darsyar.features.settings.presentation.ValidatedBackup
@@ -14,8 +14,18 @@ class AppBackupSettingsGateway @Inject constructor(
     private val backupProtection: DarsYarBackupProtection,
     private val automaticBackupStore: LocalAutomaticBackupStore,
 ) : BackupSettingsGateway {
-    override suspend fun exportBackup(): String = withContext(Dispatchers.IO) {
-        backupProtection.encryptForExport(backupService.exportBackup())
+    override suspend fun exportBackup(selection: BackupCategorySelection): String = withContext(Dispatchers.IO) {
+        backupProtection.encryptForExport(
+            backupService.exportBackup(
+                DarsYarRestoreSelection(
+                    tasks = selection.tasks,
+                    studySessions = selection.studySessions,
+                    studyRecords = selection.studyRecords,
+                    exams = selection.exams,
+                    flashcards = selection.flashcards,
+                ),
+            ),
+        )
     }
 
     override suspend fun readBackup(input: InputStream): String = withContext(Dispatchers.IO) {
@@ -38,6 +48,13 @@ class AppBackupSettingsGateway @Inject constructor(
                     resultCount = summary.resultCount,
                     flashcardDeckCount = summary.flashcardDeckCount,
                     flashcardCount = summary.flashcardCount,
+                    includedCategories = BackupCategorySelection(
+                        tasks = summary.includedCategories.tasks,
+                        studySessions = summary.includedCategories.studySessions,
+                        studyRecords = summary.includedCategories.studyRecords,
+                        exams = summary.includedCategories.exams,
+                        flashcards = summary.includedCategories.flashcards,
+                    ),
                 ),
             )
         }
@@ -54,7 +71,7 @@ class AppBackupSettingsGateway @Inject constructor(
         backupProtection.clearPassword()
     }
 
-    override suspend fun restoreBackup(json: String, selection: BackupRestoreSelection) {
+    override suspend fun restoreBackup(json: String, selection: BackupCategorySelection) {
         backupService.restoreBackup(
             raw = json,
             selection = DarsYarRestoreSelection(

@@ -40,11 +40,11 @@
 - ساخت نسخه پشتیبان JSON از وظایف، برنامه مطالعه، آزمون‌ها، نتایج و فلش‌کارت‌ها
 - بازیابی نسخه پشتیبان پس از اعتبارسنجی قالب و تأیید جایگزینی اطلاعات، با نمایش تعداد بخش‌ها
 
-یادداشت‌های انتشار نسخهٔ پایدار ۲٫۰٫۰ در [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md) آمده است.
+یادداشت‌های تغییرات آماده‌سازی‌شدهٔ نسخهٔ ۲٫۱٫۰ (منتشرنشده) در [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md) آمده است.
 
 ## نسخهٔ نیتیو اندروید (Kotlin)
 
-این شاخه نسخهٔ نیتیو است و کد آن در پوشهٔ `android` قرار دارد. برای گرفتن فایل نصب، در GitHub به Actions برو، «Native Android Release» را انتخاب کن و Run workflow را بزن (یا عدد داخل `.github/release-trigger` عوض شود)؛ فایل‌های نسخه‌دار `DarsYar-<versionName>-release.apk` و `DarsYar-<versionName>-release.aab` همراه با یادداشت‌های انتشار آماده و در همان اجرا به‌صورت یک GitHub release منتشر می‌شوند.
+این شاخه نسخهٔ نیتیو است و کد آن در پوشهٔ `android` قرار دارد. مسیر تثبیت نسخهٔ ۲٫۱٫۰ این است: ابتدا «Architecture, unit tests and lint» (Fast CI)، سپس «Native Android Full CI» روی همان commit؛ هر دو باید سبز شوند. Workflow «Native Android Release» فایل APK/AAB را می‌سازد و GitHub Release را منتشر می‌کند، بنابراین فقط پس از عبور از دو دروازه و با درخواست صریح انتشار اجرا شود. جزئیات در [راهنمای ساخت و انتشار](docs/BUILD_AND_RELEASE.md) است.
 
 برای ساختن کلید امضا یک بار این سه مقدار را در Settings → Secrets and variables → Actions → Secrets بساز: `DARSYAR_KEYSTORE_PASSWORD` (دست‌کم ۶ نویسه)، `DARSYAR_KEY_ALIAS` (مثلاً `darsyar`) و `DARSYAR_KEY_PASSWORD` (می‌تواند همان رمز اول باشد). نام‌های `DARSHYAR_...` یا `KEYSTORE_PASSWORD` و `KEY_ALIAS` و `KEY_PASSWORD` هم قبول است. اولین اجرای release با این سه مقدار، خودش کلید را می‌سازد، در یک draft release خصوصی نگه می‌دارد و به‌صورت artifact با نام `darshyar-signing-key` هم می‌دهد؛ یک نسخه از آن فایل را جای امنی برای خودت نگه دار. رمزها و فایل کلید را هرگز در چت یا فایل‌های پروژه نگذار.
 

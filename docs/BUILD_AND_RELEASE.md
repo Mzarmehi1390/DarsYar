@@ -53,6 +53,14 @@ Two workflows gate `main`, where the native app lives:
 
 The Android workflows validate only the Native Kotlin/Compose application.
 
+### Required validation order for 2.1.0
+
+1. Push the reviewed source change and wait for **Architecture, unit tests and lint** (Fast CI).
+2. Require **Native Android Full CI** to pass on the exact same commit, including the API 35 emulator tests and Room schema check. If either gate is red, diagnose it before proceeding; an emulator infrastructure failure is not a pass.
+3. Only after both gates pass, consider the signed release build. **Native Android Release** builds the APK/AAB and publishes a GitHub Release in the same run; it may also initialize the release signing identity on its first configured run. Do not run it merely as a validation step or publish until the checks pass and publication is explicitly requested. Fast/Full CI artifacts are debug-key-signed validation builds, not distributable releases.
+
+A successful build alone does not establish release stability, signing continuity with the previously published app, or device-level data-migration readiness.
+
 ## Release build (APK and AAB)
 
 `.github/workflows/android-release.yml` produces the installable native release.

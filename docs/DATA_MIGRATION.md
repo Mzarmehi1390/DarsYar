@@ -138,25 +138,17 @@ Implementation status: implemented for the current native baseline; keep the fol
 
 ## 5. Backup v1 compatibility
 
-The v1 JSON envelope is:
+The JSON envelope remains at `schemaVersion = 1` for compatibility:
 - `app`: `DarsYar`
 - `schemaVersion`: `1`
 - `exportedAt`: ISO timestamp
-- `activeExamId`: string
-- `tasks`, `studySessions`, `exams`, `results`: arrays of objects
+- `activeExamId`: string or null
+- `tasks`, `studySessions`, `studyRecords`, `exams`, `results`, `flashcardDecks`, `flashcards`: arrays of objects
+- `includedCategories`: optional list of category names (`tasks`, `studySessions`, `studyRecords`, `exams`, `flashcards`) for selective exports. Its absence means the file is a legacy/full backup containing all categories. Exam results and the active exam ID belong to `exams`.
 
-The Flutter codec performs strict validation. The native codec must reproduce the accepted field constraints and normalization behavior. At minimum validate:
-- Collection shapes and required fields.
-- Unique task/session/exam IDs where required by the old codec.
-- Question count 1..200 and valid option indices 0..3.
-- Answer and key question numbers within question count.
-- Duration bounds.
-- Valid local date fields.
-- Result count/percentage ranges.
-- At least one exam and unique non-empty exam IDs.
-- Active exam ID normalization to the first sheet.
+A partial file contains data only for the named categories. Restore must preserve local data for categories not present in the file, and the user may restore only a subset of the categories it declares. Unknown, duplicate, empty or malformed category metadata is rejected. A declared category may contain an empty collection, except that a backup declaring `exams` still requires at least one exam sheet.
 
-Do not deserialize untrusted backup input directly into Room entities without validation.
+The native codec validates before any database mutation. At minimum it checks collection shapes and required fields; unique task/session/exam IDs; question count 1..200 and valid option indices 0..3; answer/key question bounds; duration limits; local dates; result count/percentage ranges; non-empty unique exam IDs; and active exam ID normalization to a valid sheet. Do not deserialize untrusted backup input directly into Room entities without validation.
 
 ## 6. Required migration test fixtures
 

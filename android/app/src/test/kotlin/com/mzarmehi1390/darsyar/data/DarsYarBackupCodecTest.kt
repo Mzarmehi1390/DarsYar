@@ -66,6 +66,98 @@ class DarsYarBackupCodecTest {
     }
 
     @Test
+    fun selectiveExportContainsOnlyChosenCategoriesAndRestoresItsAvailability() {
+        val exam = ExamSheet(id = "exam-secret", name = "آزمون خصوصی")
+        val deck = FlashcardDeck("deck-secret", "فلش‌کارت خصوصی")
+        val snapshot = DarsYarSnapshot(
+            tasks = listOf(StudyTask("task-1", "کار انتخاب‌شده", "ریاضی")),
+            studySessions = listOf(StudySession("session-secret", "جلسهٔ خصوصی", "علوم", 1, 480, 30)),
+            studyRecords = listOf(StudyRecord("record-1", "ریاضی", 1000, 2000, 1, "2026-11-24")),
+            exams = listOf(exam),
+            results = listOf(
+                ExamResult(
+                    id = "result-secret",
+                    examId = exam.id,
+                    examName = exam.name,
+                    completedAt = "2026-11-24T12:00:00Z",
+                    questionCount = 1,
+                    correct = 1,
+                    wrong = 0,
+                    unanswered = 0,
+                    keyedQuestions = 1,
+                    percentage = 100.0,
+                ),
+            ),
+            activeExamId = exam.id,
+            flashcardDecks = listOf(deck),
+            flashcards = listOf(Flashcard("card-secret", deck.id, "پرسش خصوصی", "پاسخ خصوصی")),
+        )
+        val selection = DarsYarRestoreSelection(
+            tasks = true,
+            studySessions = false,
+            studyRecords = true,
+            exams = false,
+            flashcards = false,
+        )
+
+        val encoded = DarsYarBackupCodec.encode(snapshot, "2026-11-24T12:00:00Z", selection)
+        val document = DarsYarBackupCodec.decodeDocument(encoded)
+
+        assertEquals(selection, document.includedCategories)
+        assertEquals(snapshot.tasks, document.snapshot.tasks)
+        assertEquals(emptyList<StudySession>(), document.snapshot.studySessions)
+        assertEquals(snapshot.studyRecords, document.snapshot.studyRecords)
+        assertEquals(emptyList<ExamSheet>(), document.snapshot.exams)
+        assertEquals(emptyList<ExamResult>(), document.snapshot.results)
+        assertEquals(null, document.snapshot.activeExamId)
+        assertEquals(emptyList<FlashcardDeck>(), document.snapshot.flashcardDecks)
+        assertEquals(emptyList<Flashcard>(), document.snapshot.flashcards)
+        assertTrue("کار انتخاب‌شده" in encoded)
+        assertTrue("جلسهٔ خصوصی" !in encoded)
+        assertTrue("آزمون خصوصی" !in encoded)
+        assertTrue("پرسش خصوصی" !in encoded)
+    }
+
+    @Test
+    fun selectiveExportRejectsAnEmptyCategorySelection() {
+        assertThrows(IllegalArgumentException::class.java) {
+            DarsYarBackupCodec.encode(
+                snapshot = DarsYarSnapshot(
+                    tasks = emptyList(),
+                    studySessions = emptyList(),
+                    exams = emptyList(),
+                    results = emptyList(),
+                    activeExamId = null,
+                ),
+                exportedAt = "2026-11-24T12:00:00Z",
+                includedCategories = DarsYarRestoreSelection(
+                    tasks = false,
+                    studySessions = false,
+                    studyRecords = false,
+                    exams = false,
+                    flashcards = false,
+                ),
+            )
+        }
+    }
+
+    @Test
+    fun decode_rejectsUnknownAndEmptyIncludedCategoryMetadata() {
+        val unknown = validBackup().replace(
+            "\"activeExamId\": \"exam-1\",",
+            "\"includedCategories\": [\"tasks\", \"futureCategory\"],\n" +
+                "  \"activeExamId\": \"exam-1\",",
+        )
+        val empty = validBackup().replace(
+            "\"activeExamId\": \"exam-1\",",
+            "\"includedCategories\": [],\n  \"activeExamId\": \"exam-1\",",
+        )
+
+        assertThrows(BackupFormatException::class.java) { DarsYarBackupCodec.decode(unknown) }
+        assertThrows(BackupFormatException::class.java) { DarsYarBackupCodec.decode(empty) }
+    }
+
+    @Test
     fun validateExportSize_acceptsExactLimitAndRejectsLargerUtf8Payloads() {
         val atLimit = "a".repeat(DarsYarBackupCodec.MAX_BACKUP_BYTES)
         DarsYarBackupCodec.validateExportSize(atLimit)

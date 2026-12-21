@@ -16,11 +16,15 @@ import javax.inject.Singleton
 class DarsYarBackupService @Inject constructor(
     private val repository: DarsYarRepository,
 ) {
-    suspend fun exportBackup(): String {
+    suspend fun exportBackup(
+        selection: DarsYarRestoreSelection = DarsYarRestoreSelection.ALL,
+    ): String {
+        require(selection.hasSelectedCategory) { "Select at least one backup category to export." }
         val snapshot = repository.createBackupSnapshot()
         val backup = DarsYarBackupCodec.encode(
             snapshot = snapshot,
             exportedAt = Instant.now().toString(),
+            includedCategories = selection,
         )
         // Every exported file must remain importable by this app's bounded reader.
         DarsYarBackupCodec.validateExportSize(backup)
@@ -28,7 +32,8 @@ class DarsYarBackupService @Inject constructor(
     }
 
     fun validateBackup(raw: String): DarsYarBackupSummary {
-        val snapshot = DarsYarBackupCodec.decode(raw)
+        val document = DarsYarBackupCodec.decodeDocument(raw)
+        val snapshot = document.snapshot
         return DarsYarBackupSummary(
             taskCount = snapshot.tasks.size,
             studySessionCount = snapshot.studySessions.size,
@@ -37,6 +42,7 @@ class DarsYarBackupService @Inject constructor(
             resultCount = snapshot.results.size,
             flashcardDeckCount = snapshot.flashcardDecks.size,
             flashcardCount = snapshot.flashcards.size,
+            includedCategories = document.includedCategories,
         )
     }
 
@@ -50,10 +56,13 @@ class DarsYarBackupService @Inject constructor(
         // starts; malformed input can never partially replace existing data.
         // Match the Flutter importer: legacy weekday-only sessions are materialized
         // into the Saturday-based week containing the restore date.
-        val decoded = DarsYarBackupCodec.decode(raw)
-        val snapshot = decoded.copy(
+        val document = DarsYarBackupCodec.decodeDocument(raw)
+        require(selection.isSubsetOf(document.includedCategories)) {
+            "The backup does not include every selected category."
+        }
+        val snapshot = document.snapshot.copy(
             studySessions = PlannerOperations.migrateLegacySessions(
-                decoded.studySessions,
+                document.snapshot.studySessions,
                 referenceDate,
             ),
         )
@@ -69,6 +78,7 @@ data class DarsYarBackupSummary(
     val resultCount: Int,
     val flashcardDeckCount: Int,
     val flashcardCount: Int,
+    val includedCategories: DarsYarRestoreSelection = DarsYarRestoreSelection.ALL,
 )
 
 

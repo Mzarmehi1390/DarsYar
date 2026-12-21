@@ -54,6 +54,13 @@ data class DarsYarRestoreSelection(
     val hasSelectedCategory: Boolean
         get() = tasks || studySessions || studyRecords || exams || flashcards
 
+    fun isSubsetOf(available: DarsYarRestoreSelection): Boolean =
+        (!tasks || available.tasks) &&
+            (!studySessions || available.studySessions) &&
+            (!studyRecords || available.studyRecords) &&
+            (!exams || available.exams) &&
+            (!flashcards || available.flashcards)
+
     companion object {
         val ALL = DarsYarRestoreSelection()
     }

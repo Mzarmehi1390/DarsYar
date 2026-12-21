@@ -1,7 +1,6 @@
 package com.mzarmehi1390.darsyar
 
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -114,7 +113,7 @@ class NativeNavigationSmokeTest {
             composeRule.onAllNodesWithTag("darsyar_flashcard_mastery")
                 .fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithTag("darsyar_flashcard_mastery").assertExists()
+        composeRule.onAllNodesWithTag("darsyar_flashcard_mastery").assertCountEquals(1)
     }
 
     private fun waitForNavigation() {

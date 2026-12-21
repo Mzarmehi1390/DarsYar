@@ -35,7 +35,8 @@
 - Planner calendar: Saturday-Friday boundaries, weekday compatibility, date-only normalization and leap dates.
 - Session overlap: adjacent sessions, same-day overlap, different dates, legacy weekday fallback.
 - Week/day copy: new IDs, due-date offsets, completion reset and conflict policy.
-- Backup codec: v1 valid payloads, malformed JSON, duplicate IDs, invalid ranges, stale active ID, legacy task priority defaulting to normal, legacy task tags defaulting to empty, task tag array round trips and validation, legacy flashcard defaults, deck review-date round trips and validation, plus malformed deck/card rejection.
+- Backup codec: legacy/full v1 compatibility, selective category exports, partial-file category metadata validation, excluded-data filtering, malformed JSON, duplicate IDs, invalid ranges, stale active ID, legacy task priority/tag defaults, tag round trips, flashcard defaults, deck review-date validation, and malformed deck/card rejection.
+- Backup service/repository: partial-file validation and restore safety, rejection of unavailable categories, and preservation of unselected local collections.
 
 ### Room and repository tests
 - Entity/mapper round trips.
@@ -74,7 +75,7 @@
 
 ## CI gates
 
-Fast CI runs the feature-boundary check, `:app:assembleDebug`, UI-test Kotlin compilation, the macrobenchmark APK build, unit tests and Lint; compiling the benchmark module there keeps a compile error out of the emulator job. Full CI additionally runs `:app:connectedDebugAndroidTest` and `:macrobenchmark:connectedCheck` on an API 35 emulator, then verifies the committed Room schema and uploads the debug APK. Emulator/UI validation is counted only after the Full CI job passes; a green debug build alone is not feature-complete validation. The Native Android Release workflow builds the signed release APK and AAB from the app's version and publishes the `v<versionName>` GitHub release with `docs/RELEASE_NOTES.md`.
+Fast CI runs the feature-boundary check, debug and release-validation APK builds, UI-test Kotlin compilation, the macrobenchmark APK build, unit tests and Lint. Full CI repeats the build/test/lint gates, runs `:app:connectedDebugAndroidTest` and `:macrobenchmark:connectedCheck` on an API 35 emulator, verifies the committed Room schema and uploads validation artifacts. Emulator/UI validation counts only after Full CI passes on the same commit; a green build alone is not release stability. `Native Android Release` builds signed release APK/AAB files and publishes a versioned GitHub release in the same run, so it is used only after Fast and Full CI pass and publication is explicitly requested.
 
 ## Test data policy
 
