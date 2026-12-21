@@ -14,6 +14,7 @@ on:
       - ".github/workflows/android-native-ci.yml"
       - ".github/workflows/android-release.yml"
       - ".github/release-trigger"
+      - "docs/TESTING.md"
       - "scripts/check-feature-dependencies.sh"
   workflow_dispatch:
 
