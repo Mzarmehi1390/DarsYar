@@ -123,9 +123,10 @@ jobs:
 
             adb shell cmd uimode night yes
             adb shell settings put system font_scale 1.5
+            # 840px at 420dpi gives a deterministic 320dp compact viewport.
+            adb shell wm density 420
             adb shell wm size 840x1600
             adb shell settings put global animator_duration_scale 0
-            adb shell pm grant com.mzarmehi1390.darsyar android.permission.POST_NOTIFICATIONS
             adb shell am force-stop com.mzarmehi1390.darsyar
             gradle --no-daemon --console=plain -p android :app:connectedDebugAndroidTest \
               -Pandroid.testInstrumentationRunnerArguments.class=com.mzarmehi1390.darsyar.NativeDisplayCompatibilityTest

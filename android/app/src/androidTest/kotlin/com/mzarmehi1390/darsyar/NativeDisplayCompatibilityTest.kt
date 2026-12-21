@@ -17,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -31,7 +32,10 @@ class NativeDisplayCompatibilityTest {
     @Test
     fun compactDarkLargeTextAndReducedMotionKeepRtlNavigationUsable() {
         val configuration = composeRule.activity.resources.configuration
-        assertTrue("Compatibility run must use a compact viewport", configuration.screenWidthDp in 280..360)
+        assertTrue(
+            "Compatibility run must use a compact viewport; received ${configuration.screenWidthDp}dp",
+            configuration.screenWidthDp in 280..360,
+        )
         assertTrue("Compatibility run must use enlarged text", configuration.fontScale >= 1.45f)
         assertEquals(
             Configuration.UI_MODE_NIGHT_YES,
@@ -79,9 +83,18 @@ class NativeDisplayCompatibilityTest {
 
     @Test
     fun notificationPermissionAllowsDailyReminderToBeScheduledAndDisabled() {
+        val activity = composeRule.activity
+        if (activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            InstrumentationRegistry.getInstrumentation().uiAutomation.grantRuntimePermission(
+                activity.packageName,
+                Manifest.permission.POST_NOTIFICATIONS,
+            )
+        }
         assertEquals(
             PackageManager.PERMISSION_GRANTED,
-            composeRule.activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS),
+            activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS),
         )
         waitForNavigation()
 

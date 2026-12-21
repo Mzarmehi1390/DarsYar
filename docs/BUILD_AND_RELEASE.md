@@ -49,7 +49,7 @@ Two workflows gate `main`, where the native app lives:
 
 `.github/workflows/android-native-ci.yml` (Full CI) repeats the build, unit tests and Lint, then enables KVM and runs `:app:connectedDebugAndroidTest` and `:macrobenchmark:connectedCheck` on an API 35 emulator, annotates JUnit failures, uploads emulator diagnostics, verifies the committed Room schema snapshots and uploads the debug APK. It builds the release APK and AAB too, so a green run always leaves the debug-signed validation artifact `darsyar-native-release-validation`.
 
-`.github/workflows/android-release.yml` first requires Fast CI and Full CI to pass for the exact commit, then builds the signed APK/AAB, checks the published signing identity and version progression, and verifies install/update from v2.0.0 on an API 35 emulator. A manual run is validation-only by default and uploads artifacts without publishing; publishing requires the explicit `Publish release` input. The release-trigger file remains an explicit publish request. The original keystore and passwords are supplied as GitHub Actions secrets and are not created, committed, or uploaded as artifacts by this workflow. Its versioned files are `DarsYar-<versionName>-release.apk`, `DarsYar-<versionName>-release.aab` and `DarsYar-<versionName>-mapping.txt`. See Release build and Signing identity below.
+`.github/workflows/android-release.yml` first requires Fast CI and Full CI to pass for the exact commit, then builds the signed APK/AAB, checks the published signing identity and version progression, and verifies install/update from v2.0.0 on an API 35 emulator. A manual run is validation-only by default and uploads artifacts without publishing; publishing requires the explicit `Publish release` input. The release-trigger file remains an explicit publish request. The original keystore is fetched from the unpublished signing-key draft into runner temporary storage; passwords and alias remain in Actions secrets. The keystore is never committed or uploaded as a build artifact. Its versioned files are `DarsYar-<versionName>-release.apk`, `DarsYar-<versionName>-release.aab` and `DarsYar-<versionName>-mapping.txt`. See Release build and Signing identity below.
 
 The Android workflows validate only the Native Kotlin/Compose application.
 
@@ -76,24 +76,26 @@ shrink failure stops the run instead of being retried.
 ## Signing identity
 
 The 2.1.0 candidate must update the published 2.0.0 app in place, so use the
-original v2.0.0 keystore and do not generate a replacement key. The release
-workflow never creates, commits, or uploads the keystore. It decodes the Actions
-secret only into the runner's temporary directory and stops if the original key
-or its credentials are missing or invalid.
+original v2.0.0 keystore and do not generate a replacement key. The keystore is
+attached as `darshyar-release.keystore` to the unpublished GitHub draft release
+named **DarsYar signing key**. The release workflow downloads it only to the
+runner's temporary directory, validates it with `keytool`, and never copies it
+into the checkout or a build artifact. Keep this signing-key release as a draft.
 
-In **Settings → Secrets and variables → Actions → New repository secret**, add:
+In **Settings → Secrets and variables → Actions → Secrets**, keep these original
+values:
 
 | Value | Accepted secret names | Notes |
 |---|---|---|
-| Base64 of the original keystore | `DARSYAR_KEYSTORE_BASE64`, `DARSHYAR_KEYSTORE_BASE64`, `KEYSTORE_BASE64` | Encode the original v2.0.0 keystore locally; do not use a third-party converter. |
 | Store password | `DARSYAR_KEYSTORE_PASSWORD`, `DARSHYAR_KEYSTORE_PASSWORD`, `KEYSTORE_PASSWORD` | The original store password. |
-| Key alias | `DARSYAR_KEY_ALIAS`, `DARSHYAR_KEY_ALIAS`, `KEY_ALIAS` | The alias in that keystore. |
+| Key alias | `DARSYAR_KEY_ALIAS`, `DARSHYAR_KEY_ALIAS`, `KEY_ALIAS` | The alias in the keystore. |
 | Key password | `DARSYAR_KEY_PASSWORD`, `DARSHYAR_KEY_PASSWORD`, `KEY_PASSWORD` | The original key password. |
 
 Keep an offline backup of the original keystore. Never put the file or any secret
-value in chat, source files, workflow logs, or build artifacts. If the published
-key cannot be recovered, stop: a new key will not update existing installs.
-When a value is missing, verify it was added under **Secrets**, not **Variables**.
+value in chat, source files, workflow logs, or build artifacts. Do not publish or
+delete the signing-key draft. If the original key or its credentials cannot be
+recovered, stop: a new key will not update existing installs. Keep passwords and
+the alias under **Secrets**, not **Variables**.
 
 ## Signing and in-place upgrade risk
 
@@ -129,7 +131,7 @@ app, install the release APK and restore the JSON from «بازیابی از ف�
 - [ ] Published v2.0.0 versionCode 4 is verified; current v2.1.0 versionCode 5 is greater.
 - [ ] Native Android Release verifies the signing identity and in-place update on API 35 without publishing.
 - [ ] minSdk/targetSdk support policy confirmed.
-- [ ] The original release keystore is preserved outside GitHub and supplied only as an Actions secret; never generate a replacement key for an in-place update.
+- [ ] The unpublished signing-key draft retains the original keystore asset; its passwords and alias are Actions secrets, and no replacement key is generated.
 - [ ] Data migration and update from the currently installed app tested on a device.
 - [ ] Backup export and restore tested end-to-end on a real Android device.
 - [ ] Release APK and AAB built and install-tested on supported Android versions.
