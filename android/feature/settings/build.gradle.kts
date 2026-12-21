@@ -10,10 +10,17 @@ android {
     namespace = "com.mzarmehi1390.darsyar.feature.settings"
     compileSdk = 37
     defaultConfig { minSdk = 23 }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+        // The reminder receiver compares task due dates with java.time on API 23-25.
+        isCoreLibraryDesugaringEnabled = true
+    }
     buildFeatures { compose = true }
 }
 
 dependencies {
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation(project(":core:common"))
     implementation(project(":core:database"))
     implementation(project(":core:datastore"))
