@@ -88,7 +88,16 @@ jobs:
           profile: pixel_2
           emulator-boot-timeout: 600
           disable-linux-hw-accel: false
-          script: gradle --no-daemon --console=plain -p android :app:connectedDebugAndroidTest :macrobenchmark:connectedCheck
+          script: |
+            set +e
+            adb logcat -c || true
+            adb logcat -v time > /tmp/emulator-logcat.txt 2>&1 &
+            gradle --no-daemon --console=plain -p android :app:connectedDebugAndroidTest :macrobenchmark:connectedCheck
+            status=$?
+            echo "==== captured logcat tail ===="
+            tail -n 400 /tmp/emulator-logcat.txt || true
+            echo "==== end captured logcat ===="
+            exit $status
 
       - name: Annotate emulator test failure details
         if: failure()
