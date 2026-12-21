@@ -157,6 +157,25 @@ class DarsYarRepository @Inject constructor(
         if (dao.findCardById(card.id) == null) dao.insertCard(entity) else dao.updateCard(entity)
     }
 
+    override suspend fun insertFlashcards(cards: List<Flashcard>) {
+        require(cards.isNotEmpty()) { "برای افزودن گروهی، دست‌کم یک کارت لازم است" }
+        val deckId = cards.first().deckId
+        require(deckId.isNotBlank()) { "شناسهٔ دستهٔ کارت معتبر نیست" }
+        require(cards.all { card ->
+            card.id.isNotBlank() && card.deckId == deckId &&
+                card.question.isNotBlank() && card.answer.isNotBlank()
+        }) { "کارت‌های گروهی معتبر نیستند" }
+        require(cards.map(Flashcard::id).distinct().size == cards.size) {
+            "شناسهٔ کارت‌های گروهی باید یکتا باشد"
+        }
+
+        database.withTransaction {
+            val dao = database.flashcardDao()
+            require(dao.findDeckById(deckId) != null) { "دستهٔ کارت پیدا نشد" }
+            dao.insertCards(cards.map { it.toEntity() })
+        }
+    }
+
     override suspend fun deleteFlashcardDeck(deckId: String) {
         if (deckId.isBlank()) return
         database.withTransaction {

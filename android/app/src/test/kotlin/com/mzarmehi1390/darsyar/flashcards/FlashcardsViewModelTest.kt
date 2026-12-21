@@ -2,6 +2,7 @@ package com.mzarmehi1390.darsyar.flashcards
 
 import com.mzarmehi1390.darsyar.core.common.models.Flashcard
 import com.mzarmehi1390.darsyar.core.common.models.FlashcardDeck
+import com.mzarmehi1390.darsyar.flashcards.domain.FlashcardBulkEntry
 import com.mzarmehi1390.darsyar.flashcards.domain.FlashcardRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -79,6 +80,41 @@ class FlashcardsViewModelTest {
         assertEquals("پرسش", card.question)
         assertEquals("پاسخ", card.answer)
         assertFalse(card.known)
+    }
+
+    @Test
+    fun addCardsPersistsEntriesInOrderAndKeepsDuplicateContentAsSeparateCards() = runTest(mainDispatcher) {
+        val repository = FakeFlashcardRepository()
+        val viewModel = FlashcardsViewModel(repository)
+        val entries = listOf(
+            FlashcardBulkEntry(1, "اول", "پاسخ اول"),
+            FlashcardBulkEntry(2, "تکراری", "پاسخ"),
+            FlashcardBulkEntry(3, "تکراری", "پاسخ"),
+        )
+        var result: FlashcardActionResult? = null
+
+        viewModel.addCards("deck-1", entries) { result = it }
+        advanceUntilIdle()
+
+        assertEquals(FlashcardActionResult.Success, result)
+        assertEquals(
+            entries.map { it.question to it.answer },
+            repository.savedCards.map { it.question to it.answer },
+        )
+        assertEquals(3, repository.savedCards.map(Flashcard::id).toSet().size)
+    }
+
+    @Test
+    fun addCardsRejectsEmptyEntriesWithoutCallingRepository() = runTest(mainDispatcher) {
+        val repository = FakeFlashcardRepository()
+        val viewModel = FlashcardsViewModel(repository)
+        var result: FlashcardActionResult? = null
+
+        viewModel.addCards("deck-1", emptyList()) { result = it }
+        advanceUntilIdle()
+
+        assertTrue(result is FlashcardActionResult.Invalid)
+        assertTrue(repository.savedCards.isEmpty())
     }
 
     @Test
@@ -230,6 +266,12 @@ class FlashcardsViewModelTest {
             failure?.let { throw it }
             savedCards += card
             cards.value = cards.value.filterNot { it.id == card.id } + card
+        }
+
+        override suspend fun insertFlashcards(cardsToInsert: List<Flashcard>) {
+            failure?.let { throw it }
+            savedCards += cardsToInsert
+            cards.value = cards.value + cardsToInsert
         }
 
         override suspend fun deleteFlashcardDeck(deckId: String) {
