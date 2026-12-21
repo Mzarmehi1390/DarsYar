@@ -114,25 +114,52 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_2
+          avd-name: darsyar-api35-compact
           emulator-boot-timeout: 600
           disable-linux-hw-accel: false
+          pre-emulator-launch-script: |
+            set -euo pipefail
+            avd_home="${ANDROID_AVD_HOME:-$HOME/.android/avd}"
+            config="$avd_home/darsyar-api35-compact.avd/config.ini"
+            test -f "$config"
+            python3 - "$config" <<'PY'
+            import sys
+            from pathlib import Path
+
+            config = Path(sys.argv[1])
+            settings = {
+                "hw.lcd.width": "864",
+                "hw.lcd.height": "1536",
+                "hw.lcd.density": "420",
+            }
+            lines = config.read_text().splitlines()
+            for key, value in settings.items():
+                prefix = f"{key}="
+                replacement = f"{prefix}{value}"
+                for index, line in enumerate(lines):
+                    if line.startswith(prefix):
+                        lines[index] = replacement
+                        break
+                else:
+                    lines.append(replacement)
+            config.write_text(chr(10).join(lines) + chr(10))
+            print(f"Configured compact AVD display in {config}:")
+            for key, value in settings.items():
+                print(f"{key}={value}")
+            PY
           script: |
             set -euo pipefail
+            display_size="$(adb shell wm size | tr -d '\r')"
+            display_density="$(adb shell wm density | tr -d '\r')"
+            printf 'Booted emulator display size:\n%s\n' "$display_size"
+            printf 'Booted emulator display density:\n%s\n' "$display_density"
+            grep -Eq '(Physical|Override) size: 864x1536' <<< "$display_size"
+            grep -Eq '(Physical|Override) density: 420' <<< "$display_density"
             adb shell cmd uimode night no
             gradle --no-daemon --console=plain -p android :app:connectedDebugAndroidTest :macrobenchmark:connectedCheck
 
             adb shell cmd uimode night yes
             adb shell settings put system font_scale 1.5
-            # Force a compact portrait display independently of the emulator's physical density.
-            # At 864px wide this stays within 280..360dp at both 420dpi and 480dpi.
-            adb shell wm size 864x1536
-            adb shell wm density 480
-            display_size="$(adb shell wm size | tr -d '\r')"
-            display_density="$(adb shell wm density | tr -d '\r')"
-            printf 'Effective emulator display size:\n%s\n' "$display_size"
-            printf 'Effective emulator display density:\n%s\n' "$display_density"
-            grep -Fq 'Override size: 864x1536' <<< "$display_size"
-            grep -Fq 'Override density: 480' <<< "$display_density"
             adb shell settings put global animator_duration_scale 0
             adb shell am force-stop com.mzarmehi1390.darsyar
             gradle --no-daemon --console=plain -p android :app:connectedDebugAndroidTest \
