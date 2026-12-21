@@ -14,6 +14,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -32,10 +33,14 @@ import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimeInput
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -384,9 +389,17 @@ fun TaskEditorDialog(
         mutableStateOf(task?.tags?.joinToString("، ").orEmpty())
     }
     var reminderDaysBefore by remember(task?.id) { mutableStateOf(task?.reminderDaysBefore) }
+    var reminderMinuteOfDay by remember(task?.id) {
+        mutableStateOf(
+            TaskReminder.sanitizeMinuteOfDay(
+                task?.reminderMinuteOfDay ?: TaskReminder.DEFAULT_MINUTE_OF_DAY,
+            ),
+        )
+    }
     var reminderError by remember(task?.id) { mutableStateOf<String?>(null) }
     var pendingReminderDays by remember(task?.id) { mutableStateOf<Int?>(null) }
     var showDatePicker by remember { mutableStateOf(false) }
+    var showReminderTimePicker by remember { mutableStateOf(false) }
     val scheme = MaterialTheme.colorScheme
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
@@ -623,7 +636,7 @@ fun TaskEditorDialog(
                                             "برای یادآور، ابتدا تاریخ سررسید را انتخاب کن."
                                         reminderDaysBefore == null -> "یادآور این کار خاموش است."
                                         else ->
-                                            "ساعت ${TaskReminder.timeLabel()}، " +
+                                            "ساعت ${TaskReminder.timeLabel(reminderMinuteOfDay)}، " +
                                                 "${TaskReminder.label(reminderDaysBefore)} از سررسید"
                                     },
                                     style = MaterialTheme.typography.bodySmall,
@@ -651,6 +664,27 @@ fun TaskEditorDialog(
                                     enabled = !isSaving && dueDate != null,
                                     semanticLabel = "یادآور ${TaskReminder.label(days)} قبل از سررسید",
                                 )
+                            }
+                        }
+                        if (reminderDaysBefore != null && dueDate != null) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column(Modifier.weight(1f)) {
+                                    Text("ساعت یادآور", style = MaterialTheme.typography.labelMedium)
+                                    Text(
+                                        TaskReminder.timeLabel(reminderMinuteOfDay),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = scheme.onSurfaceVariant,
+                                    )
+                                }
+                                TextButton(
+                                    onClick = { showReminderTimePicker = true },
+                                    enabled = !isSaving,
+                                ) {
+                                    Text("انتخاب ساعت")
+                                }
                             }
                         }
                     }
@@ -724,6 +758,7 @@ fun TaskEditorDialog(
                                 reminderDaysBefore = reminderDaysBefore.takeIf { dueDate != null },
                                 priority = priority,
                                 tags = TaskTags.normalize(tagsInput),
+                                reminderMinuteOfDay = TaskReminder.sanitizeMinuteOfDay(reminderMinuteOfDay),
                             ),
                         )
                     }
@@ -750,6 +785,79 @@ fun TaskEditorDialog(
             },
         )
     }
+    if (showReminderTimePicker) {
+        TaskReminderTimePickerDialog(
+            initialMinuteOfDay = reminderMinuteOfDay,
+            onDismiss = { showReminderTimePicker = false },
+            onConfirm = { selected ->
+                reminderMinuteOfDay = TaskReminder.sanitizeMinuteOfDay(selected)
+                showReminderTimePicker = false
+            },
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TaskReminderTimePickerDialog(
+    initialMinuteOfDay: Int,
+    onDismiss: () -> Unit,
+    onConfirm: (Int) -> Unit,
+) {
+    val timePickerState = rememberTimePickerState(
+        initialHour = initialMinuteOfDay / 60,
+        initialMinute = initialMinuteOfDay % 60,
+        is24Hour = true,
+    )
+    val scheme = MaterialTheme.colorScheme
+    DarsYarAlertDialog(
+        onDismissRequest = onDismiss,
+        scrollBodyContent = false,
+        title = {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
+            ) {
+                DarsYarClayIcon(
+                    icon = DarsYarClayIcon.Reminder,
+                    contentDescription = null,
+                    size = 26.dp,
+                    tint = scheme.primary,
+                    accent = scheme.secondary,
+                )
+                Text(
+                    text = "ساعت یادآور",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+        },
+        text = {
+            BoxWithConstraints(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (maxWidth < 264.dp) {
+                    TimeInput(state = timePickerState, modifier = Modifier.fillMaxWidth())
+                } else {
+                    TimePicker(state = timePickerState)
+                }
+            }
+        },
+        confirmButton = {
+            DarsYarActionButton(
+                text = "ذخیرهٔ ساعت",
+                onClick = { onConfirm(timePickerState.hour * 60 + timePickerState.minute) },
+            )
+        },
+        dismissButton = {
+            DarsYarClayTextButton(
+                text = "انصراف",
+                onClick = onDismiss,
+                contentColor = scheme.onSurfaceVariant,
+            )
+        },
+    )
 }
 
 private fun formatTaskDueDate(value: String): String =

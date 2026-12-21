@@ -214,6 +214,8 @@ class PlannerViewModel @Inject constructor(
             "یادآور کار معتبر نیست"
         task.reminderDaysBefore != null && task.dueDate == null ->
             "برای یادآور، تاریخ سررسید را انتخاب کن"
+        !TaskReminder.isValidMinuteOfDay(task.reminderMinuteOfDay) ->
+            "ساعت یادآور معتبر نیست"
         else -> null
     }
 

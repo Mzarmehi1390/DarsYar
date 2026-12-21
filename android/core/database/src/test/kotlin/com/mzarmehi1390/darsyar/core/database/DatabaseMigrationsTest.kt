@@ -103,6 +103,7 @@ class DatabaseMigrationsTest {
             MIGRATION_6_7,
             MIGRATION_7_8,
             MIGRATION_8_9,
+            MIGRATION_9_10,
         ).build()
 
         try {
@@ -146,6 +147,12 @@ class DatabaseMigrationsTest {
             database.query("SELECT tags FROM study_tasks WHERE id = 'task-1'").use { cursor ->
                 assertTrue(cursor.moveToFirst())
                 assertEquals("", cursor.getString(0))
+            }
+            database.query(
+                "SELECT reminderMinuteOfDay FROM study_tasks WHERE id = 'task-1'",
+            ).use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(540, cursor.getInt(0))
             }
             database.query("PRAGMA table_info(flashcard_decks)").use { cursor ->
                 var hasReviewDate = false
@@ -287,6 +294,47 @@ class DatabaseMigrationsTest {
             assertEquals("2026-11-28", cursor.getString(3))
             assertEquals(2, cursor.getInt(4))
             assertEquals("normal", cursor.getString(5))
+        }
+    }
+
+    @Test
+    fun migration9To10_defaultsExistingTaskReminderTimesToNine() {
+        val database = openVersionOneDatabase()
+        database.execSQL(
+            """
+            CREATE TABLE study_tasks (
+                id TEXT NOT NULL PRIMARY KEY,
+                title TEXT NOT NULL,
+                subject TEXT NOT NULL,
+                isDone INTEGER NOT NULL,
+                dueDate TEXT,
+                reminderDaysBefore INTEGER DEFAULT NULL,
+                priority TEXT NOT NULL DEFAULT 'normal',
+                tags TEXT NOT NULL DEFAULT ''
+            )
+            """.trimIndent(),
+        )
+        database.execSQL(
+            """
+            INSERT INTO study_tasks (
+                id, title, subject, isDone, dueDate, reminderDaysBefore, priority, tags
+            ) VALUES ('task-1', 'Legacy task', 'Math', 0, '2026-11-28', 2, 'high', 'important')
+            """.trimIndent(),
+        )
+
+        MIGRATION_9_10.migrate(database)
+
+        database.query(
+            "SELECT title, dueDate, reminderDaysBefore, priority, tags, reminderMinuteOfDay " +
+                "FROM study_tasks WHERE id = 'task-1'",
+        ).use { cursor ->
+            assertTrue(cursor.moveToFirst())
+            assertEquals("Legacy task", cursor.getString(0))
+            assertEquals("2026-11-28", cursor.getString(1))
+            assertEquals(2, cursor.getInt(2))
+            assertEquals("high", cursor.getString(3))
+            assertEquals("important", cursor.getString(4))
+            assertEquals(540, cursor.getInt(5))
         }
     }
 

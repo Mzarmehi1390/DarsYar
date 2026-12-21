@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.withTransaction
 import com.mzarmehi1390.darsyar.core.database.DarsYarDatabase
 import com.mzarmehi1390.darsyar.core.database.entity.AppStateEntity
+import com.mzarmehi1390.darsyar.core.common.TaskReminder
 import com.mzarmehi1390.darsyar.core.common.TaskTags
 import com.mzarmehi1390.darsyar.core.common.models.Flashcard
 import com.mzarmehi1390.darsyar.core.common.models.FlashcardDeck
@@ -205,6 +206,7 @@ class DarsYarRepository @Inject constructor(
         }
 
     override suspend fun upsertTask(task: StudyTask) {
+        require(TaskReminder.isValidMinuteOfDay(task.reminderMinuteOfDay))
         var previousReminderDaysBefore: Int? = null
         var hadExistingTask = false
         database.withTransaction {

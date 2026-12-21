@@ -1,6 +1,7 @@
 package com.mzarmehi1390.darsyar.data
 
 import com.mzarmehi1390.darsyar.core.common.TaskPriority
+import com.mzarmehi1390.darsyar.core.common.TaskReminder
 import com.mzarmehi1390.darsyar.core.common.models.Flashcard
 import com.mzarmehi1390.darsyar.core.common.models.FlashcardDeck
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamResult
@@ -171,6 +172,7 @@ class DarsYarBackupCodecTest {
         val legacyTask = DarsYarBackupCodec.decode(legacy).tasks.single()
         assertEquals("legacy-task", legacyTask.id)
         assertNull(legacyTask.reminderDaysBefore)
+        assertEquals(TaskReminder.DEFAULT_MINUTE_OF_DAY, legacyTask.reminderMinuteOfDay)
 
         val withReminder = validBackup().replace(
             """"tasks": []""",
@@ -195,6 +197,31 @@ class DarsYarBackupCodecTest {
         )
         assertThrows(BackupFormatException::class.java) {
             DarsYarBackupCodec.decode(reminderWithoutDueDate)
+        }
+    }
+
+    @Test
+    fun taskReminderTimeRoundTripsAndRejectsOutOfRangeValues() {
+        val customMinuteOfDay = 8 * 60 + 15
+        val withCustomTime = validBackup().replace(
+            """"tasks": []""",
+            """"tasks": [{"id":"timed-task","title":"Task","reminderMinuteOfDay":495}]""",
+        )
+        val decoded = DarsYarBackupCodec.decode(withCustomTime)
+        assertEquals(customMinuteOfDay, decoded.tasks.single().reminderMinuteOfDay)
+
+        val encoded = DarsYarBackupCodec.encode(decoded, "2026-11-24T12:00:00Z")
+        assertTrue(encoded.contains("\"reminderMinuteOfDay\": 495"))
+        assertEquals(decoded, DarsYarBackupCodec.decode(encoded))
+
+        listOf(-1, 24 * 60).forEach { invalidMinute ->
+            val invalid = validBackup().replace(
+                """"tasks": []""",
+                """"tasks": [{"id":"bad","title":"Task","reminderMinuteOfDay":$invalidMinute}]""",
+            )
+            assertThrows(BackupFormatException::class.java) {
+                DarsYarBackupCodec.decode(invalid)
+            }
         }
     }
 

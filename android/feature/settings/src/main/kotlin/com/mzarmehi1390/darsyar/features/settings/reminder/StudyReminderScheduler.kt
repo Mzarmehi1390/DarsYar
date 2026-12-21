@@ -101,7 +101,11 @@ object StudyReminderScheduler {
         cancelTaskReminder(context, task.id)
         val daysBefore = task.reminderDaysBefore ?: return
         if (task.done) return
-        val triggerAt = TaskReminder.triggerAtMillis(task.dueDate, daysBefore) ?: return
+        val triggerAt = TaskReminder.triggerAtMillis(
+            dueDateIso = task.dueDate,
+            daysBefore = daysBefore,
+            minuteOfDay = task.reminderMinuteOfDay,
+        ) ?: return
         val title = task.title.trim().ifBlank { "وظیفه" }
         val dueLabel = task.dueDate
             ?.let { PersianDigits.toPersianDigits(JalaliDate.formatIsoDateKey(it)) }
@@ -145,7 +149,11 @@ object StudyReminderScheduler {
                 task.reminderDaysBefore != null &&
                 PlannerCalendar.parseDateKey(task.dueDate)
                     ?.let { dueDate -> !dueDate.isBefore(today) } == true &&
-                TaskReminder.triggerAtMillis(task.dueDate, task.reminderDaysBefore) != null
+                TaskReminder.triggerAtMillis(
+                    dueDateIso = task.dueDate,
+                    daysBefore = task.reminderDaysBefore,
+                    minuteOfDay = task.reminderMinuteOfDay,
+                ) != null
         }
 
     /** Re-arms every upcoming task reminder after a reboot or clock change. */
@@ -401,6 +409,7 @@ class StudyReminderReceiver : BroadcastReceiver() {
                     done = row.isDone,
                     dueDate = row.dueDate,
                     reminderDaysBefore = row.reminderDaysBefore,
+                    reminderMinuteOfDay = row.reminderMinuteOfDay,
                 )
             }
             StudyReminderScheduler.rescheduleTaskReminders(context, tasks)

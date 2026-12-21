@@ -18,4 +18,6 @@ data class StudyTaskEntity(
     val priority: String = "normal",
     @ColumnInfo(defaultValue = "''")
     val tags: String = "",
+    @ColumnInfo(defaultValue = "540")
+    val reminderMinuteOfDay: Int = 540,
 )

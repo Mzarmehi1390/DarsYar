@@ -67,6 +67,9 @@ internal object DarsYarBackupCodec {
                         if (reminderDaysBefore != null) {
                             put("reminderDaysBefore", JsonPrimitive(reminderDaysBefore))
                         }
+                        if (task.reminderMinuteOfDay != TaskReminder.DEFAULT_MINUTE_OF_DAY) {
+                            put("reminderMinuteOfDay", JsonPrimitive(task.reminderMinuteOfDay))
+                        }
                         if (task.priority != TaskPriority.Normal) {
                             put("priority", JsonPrimitive(task.priority.storageValue))
                         }
@@ -200,6 +203,12 @@ internal object DarsYarBackupCodec {
                 }
                 if (dueDate == null) invalid("tasks[$index].reminderDaysBefore")
             }
+            val reminderMinuteOfDay = item["reminderMinuteOfDay"]
+                ?.intValue("tasks[$index].reminderMinuteOfDay")
+                ?: TaskReminder.DEFAULT_MINUTE_OF_DAY
+            if (!TaskReminder.isValidMinuteOfDay(reminderMinuteOfDay)) {
+                invalid("tasks[$index].reminderMinuteOfDay")
+            }
             val priority = item.optionalString("priority", "tasks[$index]")?.let { raw ->
                 TaskPriority.parseOrNull(raw) ?: invalid("tasks[$index].priority")
             } ?: TaskPriority.default
@@ -213,6 +222,7 @@ internal object DarsYarBackupCodec {
                 reminderDaysBefore = reminderDaysBefore,
                 priority = priority,
                 tags = tags,
+                reminderMinuteOfDay = reminderMinuteOfDay,
             )
         }
         validateUniqueIds(tasks.map { it.id }, "tasks")
