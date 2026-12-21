@@ -288,7 +288,7 @@ fun ExamsScreen(
                     verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing),
                 ) {
                     item {
-                        if (state.activeExamId != null) {
+                        if (selectedExamSection == 0) {
                             activeSheet?.let { activeSheet ->
                                 ActiveExamCard(
                                     sheetName = activeSheet.name,
@@ -350,6 +350,7 @@ fun ExamsScreen(
                                     SavedExamCard(
                                         sheet = sheet,
                                         latestResult = latestResult,
+                                        isActive = state.activeExamId == sheet.id,
                                         menuExpanded = savedSheetMenuId == sheet.id,
                                         canDelete = state.sheets.size > 1,
                                         onToggleMenu = {
@@ -666,6 +667,7 @@ private fun ActiveExamCard(
 private fun SavedExamCard(
     sheet: ExamSheet,
     latestResult: ExamResult?,
+    isActive: Boolean,
     menuExpanded: Boolean,
     canDelete: Boolean,
     onToggleMenu: () -> Unit,
@@ -892,11 +894,20 @@ private fun SavedExamCard(
                 }
             } else {
                 DarsYarActionButton(
-                    text = if (sheet.answers.isEmpty()) "شروع آزمون" else "ادامه آزمون",
+                    text = savedExamActionLabel(
+                        isActive = isActive,
+                        hasAnswers = sheet.answers.isNotEmpty(),
+                    ),
                     onClick = onStart,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .semantics { contentDescription = "darsyar_exam_start" },
+                        .semantics {
+                            contentDescription = if (isActive) {
+                                "darsyar_exam_resume"
+                            } else {
+                                "darsyar_exam_start"
+                            }
+                        },
                 )
             }
         }
@@ -1832,4 +1843,10 @@ private fun ExamActionResult.toMessage(): String = when (this) {
     ExamActionResult.CannotDeleteLastSheet -> "آخرین برگهٔ آزمون قابل حذف نیست"
     is ExamActionResult.Invalid -> reason
     is ExamActionResult.Failure -> cause.message ?: "عملیات ناموفق بود"
+}
+
+internal fun savedExamActionLabel(isActive: Boolean, hasAnswers: Boolean): String = when {
+    isActive -> "بازگشت به آزمون"
+    hasAnswers -> "ادامه آزمون"
+    else -> "شروع آزمون"
 }

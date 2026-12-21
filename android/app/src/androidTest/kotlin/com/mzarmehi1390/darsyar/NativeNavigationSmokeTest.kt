@@ -14,6 +14,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -68,6 +69,23 @@ class NativeNavigationSmokeTest {
             .performScrollToNode(hasText("پاسخ‌برگ آزمون"))
         composeRule.onNode(hasText("پاسخ‌برگ آزمون") and hasClickAction()).performClick()
         composeRule.onAllNodesWithText("پاسخ‌برگ آزمون").assertCountEquals(1)
+    }
+
+    @Test
+    fun dashboardViewportEndsAboveTheBottomDock() {
+        waitForNavigation()
+
+        val viewport = composeRule
+            .onNodeWithTag("darsyar_dashboard_scroll_container")
+            .fetchSemanticsNode()
+        val bar = composeRule
+            .onNodeWithTag("darsyar_bottom_navigation")
+            .fetchSemanticsNode()
+
+        assertTrue(
+            "Dashboard scroll viewport must not extend underneath the bottom dock",
+            viewport.boundsInRoot.bottom <= bar.boundsInRoot.top + 1f,
+        )
     }
 
     @Test

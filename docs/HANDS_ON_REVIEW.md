@@ -19,26 +19,31 @@ below that is marked as unverified has not been demonstrated on a device.
 
 ## What to look at
 
-1. **First launch.** The app should open on the dashboard with no dialog and no
-   running exam. The exams tab lists one default sheet named `آزمون اول` because
-   the Flutter app also starts with one; it must not be counting down.
+1. **First launch.** The app should open on the dashboard with no dialog or
+   running exam. No sample exam is created; the exams tab stays empty until the
+   learner creates an exam, while any genuinely imported legacy exam data remains.
 2. **Dashboard.** Task progress, the next scheduled exam, today's sessions and
-   tasks, and the two quick actions that jump to the planner and to the exams.
+   tasks, and the quick actions that jump to the planner and to the exams. The
+   weekly goal remains unset until the learner chooses one; a saved goal can be
+   changed or explicitly cleared without altering study records.
 3. **Planner.** Task and study-session creation, editing, completion, deletion,
-   the seven-day overview, week navigation, day/week copy, and the study focus
-   timer.
+   the seven-day overview, week navigation, day/week copy, and the compact focus
+   timer, including its selected duration before starting.
 4. **Exams.** Create a sheet from the inline form (name, 1–200 questions,
    duration, optional negative marking and schedule date), start it, answer and
    mark questions, pause and resume, then return to the answer sheet and reopen it
-   to confirm the remaining time is preserved. Finish it to see history and score.
+   to confirm the remaining time is preserved. The active attempt should appear
+   once in each relevant view, with a clear resume action. Finish it to see history
+   and score.
 5. **Statistics.** Study minutes, task and session counts, exam average and the
    recent-result trend.
 6. **Settings and motion.** Theme mode, the local-storage note, and backup
    export/import. Check the spring-based tab, route and progress transitions; Android's
    system animator-duration scale should collapse them when set to zero. There is no
    app-level animation switch.
-7. **Navigation.** The detached pill should overlay page content, tint the selected
-   one of three primary tabs and keep Settings available from the page header.
+7. **Navigation.** The floating dock should stay clear of scrollable page content,
+   tint the selected one of three primary tabs and keep Settings available from the
+   page header.
 8. **Process death.** With an exam open and paused, swipe the app away from
    recents, reopen it, then tap `بازگشت به آزمون` on the exams tab: the timer must
    come back where you left it.

@@ -100,7 +100,7 @@ import kotlinx.coroutines.launch
 data class DashboardUiState(
     val tasks: List<StudyTask> = emptyList(),
     val studyEntries: List<DashboardStudyEntry> = emptyList(),
-    val weeklyGoalMinutes: Int = WeeklyStudyGoal.DEFAULT_MINUTES,
+    val weeklyGoalMinutes: Int? = null,
     val isLoading: Boolean = true,
     val errorMessage: String? = null,
 )
@@ -137,6 +137,7 @@ fun DashboardScreen(
     onRescheduleTaskTomorrow: ((StudyTask, (DashboardActionResult) -> Unit) -> Unit)? = null,
     onRescheduleTaskNextWeek: ((StudyTask, (DashboardActionResult) -> Unit) -> Unit)? = null,
     onWeeklyGoalChange: (Int) -> Unit = {},
+    onClearWeeklyGoal: () -> Unit = {},
 ) {
     val tasks = state.tasks
     val errorMessage = state.errorMessage
@@ -206,11 +207,15 @@ fun DashboardScreen(
                     totalCount = summary.totalCount,
                     progress = summary.progress,
                     progressPercent = summary.progressPercent,
-                    goalMinutes = weeklyGoalSummary.goalMinutes,
-                    onEditGoal = { showGoalDialog = true },
                 )
             }
-            item { WeeklyGoalCard(summary = weeklyGoalSummary, onOpenInsights = onInsights) }
+            item {
+                WeeklyGoalCard(
+                    summary = weeklyGoalSummary,
+                    onEditGoal = { showGoalDialog = true },
+                    onOpenInsights = onInsights,
+                )
+            }
             item { DarsYarSectionTitle("دسترسی سریع") }
             item {
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -371,6 +376,10 @@ fun DashboardScreen(
                 onWeeklyGoalChange(minutes)
                 showGoalDialog = false
             },
+            onClear = {
+                onClearWeeklyGoal()
+                showGoalDialog = false
+            },
         )
     }
 
@@ -480,8 +489,6 @@ private fun DashboardHeroCard(
     totalCount: Int,
     progress: Float,
     progressPercent: Int,
-    goalMinutes: Int,
-    onEditGoal: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(32.dp)
@@ -511,8 +518,6 @@ private fun DashboardHeroCard(
                         totalCount = totalCount,
                         progress = progress,
                         progressPercent = progressPercent,
-                        goalMinutes = goalMinutes,
-                        onEditGoal = onEditGoal,
                         modifier = Modifier.weight(1f),
                     )
                     HeroProgressScene(modifier = Modifier.size(112.dp))
@@ -548,11 +553,6 @@ private fun DashboardHeroCard(
                         progress = progress,
                         progressPercent = progressPercent,
                     )
-                    HeroGoalPill(
-                        goalMinutes = goalMinutes,
-                        onClick = onEditGoal,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
                 }
             }
         }
@@ -565,8 +565,6 @@ private fun HeroTextColumn(
     totalCount: Int,
     progress: Float,
     progressPercent: Int,
-    goalMinutes: Int,
-    onEditGoal: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -586,67 +584,6 @@ private fun HeroTextColumn(
             totalCount = totalCount,
             progress = progress,
             progressPercent = progressPercent,
-        )
-        HeroGoalPill(
-            goalMinutes = goalMinutes,
-            onClick = onEditGoal,
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
-}
-
-/** Sculpted goal pill in the progress hero that opens the weekly goal editor. */
-@Composable
-private fun HeroGoalPill(
-    goalMinutes: Int,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val scheme = MaterialTheme.colorScheme
-    val interactionSource = remember { MutableInteractionSource() }
-    Row(
-        modifier = modifier
-            .darsYarPressFeedback(interactionSource, pressedScale = 0.97f)
-            .darsYarClaySurface(
-                shape = RoundedCornerShape(999.dp),
-                containerColor = scheme.surfaceContainerLowest.copy(alpha = 0.72f),
-                depth = DarsYarClayDepth.Raised,
-                elevation = DarsYarTokens.clayControlElevation,
-                interactionSource = interactionSource,
-            )
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                role = Role.Button,
-                onClick = onClick,
-            )
-            .semantics(mergeDescendants = true) {
-                contentDescription = "ویرایش هدف هفتگی"
-            }
-            .padding(horizontal = 10.dp, vertical = 7.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
-    ) {
-        DarsYarClayIcon(
-            icon = DarsYarClayIcon.Progress,
-            contentDescription = null,
-            size = 18.dp,
-            tint = scheme.primary,
-        )
-        Text(
-            text = "هدف هفتگی: ${PersianDigits.format(goalMinutes)} دقیقه",
-            modifier = Modifier.weight(1f, fill = false),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
-            color = scheme.primary,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        DarsYarClayIcon(
-            icon = DarsYarClayIcon.Edit,
-            contentDescription = null,
-            size = 16.dp,
-            tint = scheme.primary,
         )
     }
 }
@@ -987,6 +924,7 @@ private fun DashboardErrorCard(message: String) {
 @Composable
 private fun WeeklyGoalCard(
     summary: DashboardWeeklyGoalSummary,
+    onEditGoal: () -> Unit,
     onOpenInsights: (() -> Unit)? = null,
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -1027,48 +965,63 @@ private fun WeeklyGoalCard(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = "هدف: ${PersianDigits.format(summary.goalMinutes)} دقیقه در هفته",
+                        text = summary.goalMinutes?.let {
+                            "هدف: ${PersianDigits.format(it)} دقیقه در هفته"
+                        } ?: "هنوز هدفی تنظیم نشده است.",
                         style = MaterialTheme.typography.bodySmall,
                         color = scheme.onSurfaceVariant,
                     )
                 }
+                DarsYarClayTextButton(
+                    text = if (summary.goalMinutes == null) "تنظیم" else "ویرایش",
+                    onClick = onEditGoal,
+                    contentColor = scheme.primary,
+                )
             }
-            BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val stacked = maxWidth < 300.dp || fontScale >= 1.5f
-                if (stacked) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
-                    ) {
-                        ClayGoalProgressRing(
-                            progress = summary.progress,
-                            progressPercent = summary.progressPercent,
-                            modifier = Modifier.size(104.dp),
-                        )
-                        GoalRemainingText(
-                            summary = summary,
-                            centered = true,
+            if (summary.goalMinutes != null) {
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val stacked = maxWidth < 300.dp || fontScale >= 1.5f
+                    if (stacked) {
+                        Column(
                             modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-                } else {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(14.dp),
-                    ) {
-                        ClayGoalProgressRing(
-                            progress = summary.progress,
-                            progressPercent = summary.progressPercent,
-                            modifier = Modifier.size(96.dp),
-                        )
-                        GoalRemainingText(
-                            summary = summary,
-                            modifier = Modifier.weight(1f),
-                        )
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
+                        ) {
+                            ClayGoalProgressRing(
+                                progress = summary.progress,
+                                progressPercent = summary.progressPercent,
+                                modifier = Modifier.size(104.dp),
+                            )
+                            GoalRemainingText(
+                                summary = summary,
+                                centered = true,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        ) {
+                            ClayGoalProgressRing(
+                                progress = summary.progress,
+                                progressPercent = summary.progressPercent,
+                                modifier = Modifier.size(96.dp),
+                            )
+                            GoalRemainingText(
+                                summary = summary,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
                     }
                 }
+            } else {
+                Text(
+                    text = "این هفته ${PersianDigits.format(summary.studiedMinutes)} دقیقه مطالعه شده است.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = scheme.onSurfaceVariant,
+                )
             }
             StreakTracker(summary = summary)
             if (onOpenInsights != null) {
@@ -1088,6 +1041,8 @@ private fun GoalRemainingText(
     modifier: Modifier = Modifier,
     centered: Boolean = false,
 ) {
+    val goalMinutes = requireNotNull(summary.goalMinutes)
+    val remainingMinutes = requireNotNull(summary.remainingMinutes)
     val scheme = MaterialTheme.colorScheme
     val textAlign = if (centered) TextAlign.Center else TextAlign.Start
     val alignment = if (centered) Alignment.CenterHorizontally else Alignment.Start
@@ -1100,7 +1055,7 @@ private fun GoalRemainingText(
             text = if (summary.goalReached) {
                 "هدف هفتگی تکمیل شد"
             } else {
-                "باقی‌مانده تا هدف: ${PersianDigits.format(summary.remainingMinutes)} دقیقه"
+                "باقی‌مانده تا هدف: ${PersianDigits.format(remainingMinutes)} دقیقه"
             },
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.ExtraBold,
@@ -1110,8 +1065,7 @@ private fun GoalRemainingText(
         val supporting = when {
             !summary.hasStudyRecords -> "هنوز مطالعه‌ای ثبت نشده؛ با یک جلسهٔ تمرکز شروع کن."
             summary.studiedMinutes == 0 -> "در این هفته هنوز دقیقهٔ مطالعه‌ای ثبت نشده است."
-            else -> "${PersianDigits.format(summary.studiedMinutes)} دقیقه از " +
-                "${PersianDigits.format(summary.goalMinutes)} دقیقه مطالعه شده است."
+            else -> "${PersianDigits.format(summary.studiedMinutes)} دقیقه در این هفته مطالعه شده است."
         }
         Text(
             text = supporting,
@@ -1290,13 +1244,14 @@ private fun StreakTracker(summary: DashboardWeeklyGoalSummary) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun WeeklyGoalDialog(
-    currentGoalMinutes: Int,
+    currentGoalMinutes: Int?,
     onDismiss: () -> Unit,
     onSave: (Int) -> Unit,
+    onClear: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
     var minutesText by remember(currentGoalMinutes) {
-        mutableStateOf(PersianDigits.format(currentGoalMinutes))
+        mutableStateOf(currentGoalMinutes?.let(PersianDigits::format).orEmpty())
     }
     val parsedMinutes = PersianDigits.toLatinDigits(minutesText).toIntOrNull()
     val validGoal = parsedMinutes != null && WeeklyStudyGoal.isValid(parsedMinutes)
@@ -1328,8 +1283,12 @@ private fun WeeklyGoalDialog(
                 verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing),
             ) {
                 Text(
-                    text = "هدف زمان مطالعه در هفته را بر حسب دقیقه انتخاب کن. " +
-                        "هدف فعلی: ${PersianDigits.format(currentGoalMinutes)} دقیقه.",
+                    text = if (currentGoalMinutes == null) {
+                        "هدف زمان مطالعه در هفته را بر حسب دقیقه انتخاب کن. هنوز هدفی تنظیم نشده است."
+                    } else {
+                        "هدف زمان مطالعه در هفته را بر حسب دقیقه انتخاب کن. " +
+                            "هدف فعلی: ${PersianDigits.format(currentGoalMinutes)} دقیقه."
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = scheme.onSurfaceVariant,
                 )
@@ -1359,6 +1318,14 @@ private fun WeeklyGoalDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                 )
+                if (currentGoalMinutes != null) {
+                    DarsYarClayTextButton(
+                        text = "حذف هدف هفتگی",
+                        onClick = onClear,
+                        modifier = Modifier.fillMaxWidth(),
+                        contentColor = scheme.error,
+                    )
+                }
                 Text(
                     text = "هدف باید بین ${PersianDigits.format(WeeklyStudyGoal.MIN_MINUTES)} تا " +
                         "${PersianDigits.format(WeeklyStudyGoal.MAX_MINUTES)} دقیقه باشد.",

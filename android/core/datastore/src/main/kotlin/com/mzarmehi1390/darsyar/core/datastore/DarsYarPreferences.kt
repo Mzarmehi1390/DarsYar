@@ -113,7 +113,7 @@ internal val Context.darsYarPreferencesDataStore: DataStore<Preferences> by pref
 data class DarsYarPreferences(
     val themeMode: String = "system",
     val animationsEnabled: Boolean = true,
-    val weeklyGoalMinutes: Int = WeeklyStudyGoal.DEFAULT_MINUTES,
+    val weeklyGoalMinutes: Int? = null,
     val dailyReminderEnabled: Boolean = false,
     val dailyReminderMinuteOfDay: Int = DailyStudyReminder.DEFAULT_MINUTE_OF_DAY,
     val recentSearchQueries: List<String> = emptyList(),
@@ -131,8 +131,7 @@ class DarsYarPreferencesRepository(context: Context) {
                 themeMode = values[themeModeKey]?.takeIf { it in setOf("light", "dark", "system") } ?: "system",
                 animationsEnabled = values[animationsEnabledKey] ?: true,
                 weeklyGoalMinutes = values[weeklyGoalMinutesKey]
-                    ?.takeIf(WeeklyStudyGoal::isValid)
-                    ?: WeeklyStudyGoal.DEFAULT_MINUTES,
+                    ?.takeIf(WeeklyStudyGoal::isValid),
                 dailyReminderEnabled = values[dailyReminderEnabledKey] ?: false,
                 dailyReminderMinuteOfDay = values[dailyReminderMinuteKey]
                     ?.takeIf(DailyStudyReminder::isValid)
@@ -157,6 +156,10 @@ class DarsYarPreferencesRepository(context: Context) {
             "Weekly goal must be between ${WeeklyStudyGoal.MIN_MINUTES} and ${WeeklyStudyGoal.MAX_MINUTES} minutes."
         }
         store.edit { it[weeklyGoalMinutesKey] = minutes }
+    }
+
+    suspend fun clearWeeklyGoalMinutes() {
+        store.edit { values -> values.remove(weeklyGoalMinutesKey) }
     }
 
     suspend fun setDailyReminderEnabled(enabled: Boolean) {

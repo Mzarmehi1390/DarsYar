@@ -76,24 +76,20 @@ class LegacyPreferencesImporter @Inject constructor(
         val tasks = readCollection(TASKS_KEY, ::parseTask)
         val sessions = readCollection(SESSIONS_KEY, ::parseSession)
         val results = readCollection(RESULTS_KEY, ::parseResult)
-        val examsKeyExists = preferences.contains(prefKey(EXAMS_KEY))
-        val exams = if (examsKeyExists) {
-            readCollection(EXAMS_KEY, ::parseExam)
-        } else {
-            listOf(parseLegacySingleExam())
-        }.ifEmpty { listOf(defaultExam()) }
-
-        // readCollection already rejects duplicate IDs; avoid a second full
-        // traversal/allocation for exam sheets after validation.
-        val safeExams = exams.ifEmpty { listOf(defaultExam()) }
+        val examCollection = readString(EXAMS_KEY)?.let { readCollection(EXAMS_KEY, ::parseExam) }
+        val exams = when {
+            !examCollection.isNullOrEmpty() -> examCollection
+            hasLegacySingleExamData() -> listOf(parseLegacySingleExam())
+            else -> examCollection.orEmpty()
+        }
         val requestedActiveId = readString(ACTIVE_EXAM_KEY)
         val activeExamId = requestedActiveId
-            ?.takeIf { requested -> safeExams.any { it.id == requested } }
-            ?: safeExams.first().id
+            ?.takeIf { requested -> exams.any { it.id == requested } }
+            ?: exams.firstOrNull()?.id
 
         database.studyTaskDao().upsertAll(tasks)
         database.studySessionDao().upsertAll(sessions)
-        database.examSheetDao().upsertAll(safeExams)
+        database.examSheetDao().upsertAll(exams)
         database.examResultDao().upsertAll(results)
 
         database.appStateDao().upsert(
@@ -101,7 +97,7 @@ class LegacyPreferencesImporter @Inject constructor(
                 activeExamId = activeExamId,
                 // A migrated active exam has no persisted deadline yet; it must
                 // enter the native flow as a valid paused session snapshot.
-                activeExamIsPaused = true,
+                activeExamIsPaused = activeExamId != null,
                 legacyImportCompleted = true,
                 updatedAtEpochMillis = System.currentTimeMillis(),
             ),
@@ -262,14 +258,22 @@ class LegacyPreferencesImporter @Inject constructor(
         )
     }
 
+    private fun hasLegacySingleExamData(): Boolean {
+        val values = preferences.all
+        return values[prefKey(LEGACY_EXAM_COUNT_KEY)] is Int ||
+            values[prefKey(LEGACY_ANSWERS_KEY)] is String ||
+            values[prefKey(LEGACY_ANSWER_KEY_KEY)] is String ||
+            values[prefKey(LEGACY_MARKED_KEY)] is String
+    }
+
     private fun parseLegacySingleExam(): ExamSheetEntity {
-        val count = readInt("darsyar.count", 20).coerceIn(1, 200)
-        val answers = readJsonObject("darsyar.answers")
-        val answerKey = readJsonObject("darsyar.answerKey")
-        val marked = readJsonArray("darsyar.marked")
+        val count = readInt(LEGACY_EXAM_COUNT_KEY, 20).coerceIn(1, 200)
+        val answers = readJsonObject(LEGACY_ANSWERS_KEY)
+        val answerKey = readJsonObject(LEGACY_ANSWER_KEY_KEY)
+        val marked = readJsonArray(LEGACY_MARKED_KEY)
         return ExamSheetEntity(
             id = "default",
-            name = "آزمون اول",
+            name = "آزمون",
             questionCount = count,
             durationSeconds = 1800,
             negativeMarking = false,
@@ -279,18 +283,6 @@ class LegacyPreferencesImporter @Inject constructor(
             markedJson = filteredMarked(marked, count).toJson(),
         )
     }
-
-    private fun defaultExam() = ExamSheetEntity(
-        id = "default",
-        name = "آزمون اول",
-        questionCount = 20,
-        durationSeconds = 1800,
-        negativeMarking = false,
-        isCompleted = false,
-        answersJson = "{}",
-        answerKeyJson = "{}",
-        markedJson = "[]",
-    )
 
     private fun parseResult(json: JSONObject, index: Int): ExamResultEntity? {
         val rawId = (json.opt("id") as? String)?.takeIf(String::isNotEmpty)
@@ -436,6 +428,10 @@ class LegacyPreferencesImporter @Inject constructor(
         private const val SESSIONS_KEY = "darsyar.studySessions"
         private const val RESULTS_KEY = "darsyar.results"
         private const val EXAMS_KEY = "darsyar.exams"
+        private const val LEGACY_EXAM_COUNT_KEY = "darsyar.count"
+        private const val LEGACY_ANSWERS_KEY = "darsyar.answers"
+        private const val LEGACY_ANSWER_KEY_KEY = "darsyar.answerKey"
+        private const val LEGACY_MARKED_KEY = "darsyar.marked"
         private const val ACTIVE_EXAM_KEY = "darsyar.activeExamId"
     }
 }

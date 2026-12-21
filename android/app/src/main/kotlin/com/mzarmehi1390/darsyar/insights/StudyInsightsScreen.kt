@@ -112,7 +112,10 @@ fun StudyInsightsScreen(
                 message = data.errorMessage.orEmpty(),
                 modifier = Modifier.weight(1f),
             )
-            !insights.hasHistory -> InsightsEmptyState(modifier = Modifier.weight(1f))
+            !insights.hasHistory -> InsightsEmptyState(
+                hasWeeklyGoal = insights.weeklyGoalMinutes != null,
+                modifier = Modifier.weight(1f),
+            )
             else -> LazyColumn(
                 modifier = Modifier
                     .weight(1f)
@@ -261,47 +264,61 @@ private fun InsightsSummaryCard(insights: StudyInsights) {
                         .padding(DarsYarTokens.compactCardContentPadding),
                     verticalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
-                    ) {
+                    if (insights.weeklyGoalMinutes == null) {
                         Text(
-                            text = "پیشرفت هدف هفتگی",
-                            modifier = Modifier.weight(1f),
+                            text = "هدف هفتگی تنظیم نشده است.",
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
                             color = scheme.onSurface,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            text = "${PersianDigits.format(insights.weeklyGoalPercent)}٪",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = scheme.primary,
-                            maxLines = 2,
+                            text = "این هفته ${PersianDigits.format(insights.weeklyStudiedMinutes)} دقیقه مطالعه شده است.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = scheme.onSurfaceVariant,
+                        )
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
+                        ) {
+                            Text(
+                                text = "پیشرفت هدف هفتگی",
+                                modifier = Modifier.weight(1f),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = scheme.onSurface,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                text = "${PersianDigits.format(insights.weeklyGoalPercent)}٪",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = scheme.primary,
+                                maxLines = 2,
+                            )
+                        }
+                        DarsYarClayProgress(
+                            progress = insights.weeklyGoalProgress,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .semantics {
+                                    contentDescription = "پیشرفت هدف هفتگی"
+                                    progressBarRangeInfo = ProgressBarRangeInfo(
+                                        insights.weeklyGoalProgress,
+                                        0f..1f,
+                                    )
+                                },
+                            height = 10.dp,
+                        )
+                        Text(
+                            text = "${PersianDigits.format(insights.weeklyStudiedMinutes)} دقیقه از " +
+                                "${PersianDigits.format(insights.weeklyGoalMinutes)} دقیقه در این هفته",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = scheme.onSurfaceVariant,
                         )
                     }
-                    DarsYarClayProgress(
-                        progress = insights.weeklyGoalProgress,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .semantics {
-                                contentDescription = "پیشرفت هدف هفتگی"
-                                progressBarRangeInfo = ProgressBarRangeInfo(
-                                    insights.weeklyGoalProgress,
-                                    0f..1f,
-                                )
-                            },
-                        height = 10.dp,
-                    )
-                    Text(
-                        text = "${PersianDigits.format(insights.weeklyStudiedMinutes)} دقیقه از " +
-                            "${PersianDigits.format(insights.weeklyGoalMinutes)} دقیقه در این هفته",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = scheme.onSurfaceVariant,
-                    )
                 }
             }
         }
@@ -721,7 +738,10 @@ private fun InsightsCardHeader(
 }
 
 @Composable
-private fun InsightsEmptyState(modifier: Modifier = Modifier) {
+private fun InsightsEmptyState(
+    hasWeeklyGoal: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val scheme = MaterialTheme.colorScheme
     Box(
         modifier = modifier.fillMaxWidth(),
@@ -774,6 +794,15 @@ private fun InsightsEmptyState(modifier: Modifier = Modifier) {
                     color = scheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
+                if (!hasWeeklyGoal) {
+                    Text(
+                        text = "هدف هفتگی تنظیم نشده است.",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = scheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                }
             }
         }
     }

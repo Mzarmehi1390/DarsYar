@@ -21,7 +21,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "GitHub release tag, for example v2.0.0. Leave empty to publish the app's current versionName; a tag ref also publishes that tag."
+        description: "GitHub release tag, for example v2.1.0. Leave empty to publish the app's current versionName; a tag ref also publishes that tag."
         required: false
         default: ""
 

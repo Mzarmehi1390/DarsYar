@@ -2,7 +2,6 @@ package com.mzarmehi1390.darsyar.insights
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.mzarmehi1390.darsyar.core.common.WeeklyStudyGoal
 import com.mzarmehi1390.darsyar.core.datastore.DarsYarPreferencesRepository
 import com.mzarmehi1390.darsyar.features.exams.domain.ExamRepository
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamResult
@@ -22,7 +21,7 @@ data class StudyInsightsData(
     val records: List<StudyRecord> = emptyList(),
     val tasks: List<StudyTask> = emptyList(),
     val examResults: List<ExamResult> = emptyList(),
-    val weeklyGoalMinutes: Int = WeeklyStudyGoal.DEFAULT_MINUTES,
+    val weeklyGoalMinutes: Int? = null,
     val isLoading: Boolean = true,
     val errorMessage: String? = null,
 )

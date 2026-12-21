@@ -1,10 +1,10 @@
 # Build and Release — Native Android
 
-> The native build foundation is under construction. This document records current configuration, not a release-ready claim.
+> این سند تنظیمات و روند ساخت نسخهٔ Native اندروید درس‌یار را ثبت می‌کند.
 
 ## Project layout
 
-The native Android Gradle project is rooted at `android/`. The legacy Flutter source remains in the repository as the functional reference and migration source; the new Gradle settings no longer include the Flutter Gradle plugin.
+The native Android Gradle project is rooted at `android/` and is implemented with Kotlin and Jetpack Compose.
 
 ## Current Android configuration
 
@@ -15,8 +15,8 @@ The native Android Gradle project is rooted at `android/`. The legacy Flutter so
 | minSdk | 23 (Android 6.0) |
 | compileSdk | 37 |
 | targetSdk | 36 |
-| versionCode | 4 |
-| versionName | 2.0.0 |
+| versionCode | 5 |
+| versionName | 2.1.0 |
 | JDK | 17 |
 | Gradle | 9.6.0 |
 | Android Gradle Plugin | 9.5.0 |
@@ -51,7 +51,7 @@ Two workflows gate `main`, where the native app lives:
 
 `.github/workflows/android-release.yml` builds the installable release on demand, for a `v*` tag, or when `.github/release-trigger` changes; it publishes a GitHub release for the app's `versionName` (or the given tag) with `docs/RELEASE_NOTES.md`, creates the signing key on its first run, and retries only dependency downloads. Its versioned files are `DarsYar-<versionName>-release.apk`, `DarsYar-<versionName>-release.aab` and `DarsYar-<versionName>-mapping.txt`. See Release build and Create the signing key below.
 
-The Flutter version lives on the `flutter` branch with its own CI and is kept as the behavioural reference; it is not evidence of native build health.
+The Android workflows validate only the Native Kotlin/Compose application.
 
 ## Release build (APK and AAB)
 
@@ -60,7 +60,7 @@ The Flutter version lives on the `flutter` branch with its own CI and is kept as
 1. Run it from **Actions → Native Android Release → Run workflow**, or change the
    number in `.github/release-trigger`. Without an explicit tag or a `v*` tag ref,
    the run publishes the GitHub release `v<versionName>` for the current commit
-   (for this version `v2.0.0`) and takes its notes from `docs/RELEASE_NOTES.md`.
+   (for this version `v2.1.0`) and takes its notes from `docs/RELEASE_NOTES.md`.
    A rerun replaces the assets and notes of an existing release, and when no
    explicit tag was given it moves that version tag to the commit the run built.
 2. The run uploads one artifact, `darsyar-native-release`, holding the versioned
@@ -132,8 +132,8 @@ or `DARSHYAR_KEYSTORE_PASSWORD`, `DARSHYAR_KEY_ALIAS` and
 `DARSHYAR_KEY_PASSWORD`. Without them the run stops at its first step and names
 the value it did not receive, instead of quietly signing with the debug key.
 
-When the release APK has a different signing identity than the installed Flutter
-build, Android refuses the update. Keep the data: in the installed app open
+When the release APK has a different signing identity than the installed app,
+Android refuses the update. Keep the data: in the installed app open
 «تنظیمات» → «ساخت نسخهٔ پشتیبان», copy the JSON somewhere safe, uninstall the
 app, install the release APK and restore the JSON from «بازیابی از فایل».
 
@@ -148,7 +148,7 @@ produce a build that can replace the published app in place, provided
 - [ ] Fast CI and manually dispatched Full CI both pass on the final commit.
 - [ ] minSdk/targetSdk support policy confirmed.
 - [ ] Signing key created by a release run, and a copy kept outside GitHub.
-- [ ] Migration from the last Flutter release tested on a device.
+- [ ] Data migration and update from the currently installed app tested on a device.
 - [ ] Backup export and restore tested end-to-end on a real Android device.
 - [ ] Release APK and AAB built and install-tested on supported Android versions.
-- [ ] No Flutter runtime or Dart build step is required by native CI.
+- [ ] Native CI builds and validates the Kotlin/Compose app without a secondary runtime.

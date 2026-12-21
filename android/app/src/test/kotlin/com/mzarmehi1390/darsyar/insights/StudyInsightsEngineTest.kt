@@ -1,7 +1,6 @@
 package com.mzarmehi1390.darsyar.insights
 
 import com.mzarmehi1390.darsyar.core.common.JalaliDate
-import com.mzarmehi1390.darsyar.core.common.WeeklyStudyGoal
 import com.mzarmehi1390.darsyar.core.common.calendar.PlannerCalendar
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamResult
 import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyRecord
@@ -9,6 +8,7 @@ import com.mzarmehi1390.darsyar.features.planner.domain.models.StudyTask
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -126,7 +126,7 @@ class StudyInsightsEngineTest {
             examResults = emptyList(),
             range = InsightsRange.Month,
             today = today,
-            weeklyGoalMinutes = WeeklyStudyGoal.DEFAULT_MINUTES,
+            weeklyGoalMinutes = null,
         )
         val allTime = StudyInsightsEngine.calculate(
             records = records,
@@ -134,7 +134,7 @@ class StudyInsightsEngineTest {
             examResults = emptyList(),
             range = InsightsRange.AllTime,
             today = today,
-            weeklyGoalMinutes = WeeklyStudyGoal.DEFAULT_MINUTES,
+            weeklyGoalMinutes = null,
         )
 
         assertEquals(50, month.totalStudyMinutes)
@@ -186,7 +186,7 @@ class StudyInsightsEngineTest {
             examResults = emptyList(),
             range = InsightsRange.AllTime,
             today = today,
-            weeklyGoalMinutes = WeeklyStudyGoal.DEFAULT_MINUTES,
+            weeklyGoalMinutes = null,
         )
 
         assertEquals(6, insights.weeks.size)
@@ -217,7 +217,7 @@ class StudyInsightsEngineTest {
             examResults = results,
             range = InsightsRange.AllTime,
             today = today,
-            weeklyGoalMinutes = WeeklyStudyGoal.DEFAULT_MINUTES,
+            weeklyGoalMinutes = null,
         )
         val week = StudyInsightsEngine.calculate(
             records = emptyList(),
@@ -225,7 +225,7 @@ class StudyInsightsEngineTest {
             examResults = results,
             range = InsightsRange.Week,
             today = today,
-            weeklyGoalMinutes = WeeklyStudyGoal.DEFAULT_MINUTES,
+            weeklyGoalMinutes = null,
         )
 
         assertEquals(7, allTime.examScores.size)
@@ -245,20 +245,20 @@ class StudyInsightsEngineTest {
     }
 
     @Test
-    fun emptyHistoryProducesCalmZeroSummaryAndSanitizesTheGoal() {
+    fun emptyHistoryDoesNotInventAWeeklyGoal() {
         val insights = StudyInsightsEngine.calculate(
             records = listOf(record("bad", "ریاضی", "not-a-date", 600)),
             tasks = emptyList(),
             examResults = emptyList(),
             range = InsightsRange.AllTime,
             today = today,
-            weeklyGoalMinutes = 0,
+            weeklyGoalMinutes = null,
         )
 
         assertFalse(insights.hasHistory)
         assertEquals(0, insights.totalStudyMinutes)
         assertEquals(0, insights.weeklyStudiedMinutes)
-        assertEquals(WeeklyStudyGoal.DEFAULT_MINUTES, insights.weeklyGoalMinutes)
+        assertNull(insights.weeklyGoalMinutes)
         assertEquals(0f, insights.weeklyGoalProgress, 0.001f)
         assertEquals(0, insights.weeklyGoalPercent)
         assertEquals(0, insights.completedTaskCount)

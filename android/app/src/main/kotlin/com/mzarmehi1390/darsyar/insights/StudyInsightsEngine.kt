@@ -41,7 +41,7 @@ data class ExamScoreInsight(
 data class StudyInsights(
     val range: InsightsRange,
     val totalStudyMinutes: Int,
-    val weeklyGoalMinutes: Int,
+    val weeklyGoalMinutes: Int?,
     val weeklyStudiedMinutes: Int,
     val weeklyGoalProgress: Float,
     val weeklyGoalPercent: Int,
@@ -69,7 +69,7 @@ object StudyInsightsEngine {
         examResults: List<ExamResult>,
         range: InsightsRange,
         today: LocalDate,
-        weeklyGoalMinutes: Int,
+        weeklyGoalMinutes: Int?,
     ): StudyInsights {
         val window = windowFor(range, today)
         val currentWeekStart = PlannerCalendar.startOfWeek(today)
@@ -159,7 +159,7 @@ object StudyInsightsEngine {
 
         val goal = WeeklyStudyGoal.sanitize(weeklyGoalMinutes)
         val weeklyStudiedMinutes = toMinutes(currentWeekSeconds)
-        val weeklyProgress = if (goal <= 0) {
+        val weeklyProgress = if (goal == null) {
             0f
         } else {
             (weeklyStudiedMinutes.toFloat() / goal.toFloat()).coerceIn(0f, 1f)

@@ -148,17 +148,24 @@ class DarsYarPreferencesRepositoryTest {
     }
 
     @Test
-    fun weeklyGoalDefaultsToTenHoursAndPersistsAcrossRepositoryInstances() = runBlocking {
+    fun weeklyGoalRemainsUnsetUntilSavedAndPersistsAcrossRepositoryInstances() = runBlocking {
         val repository = DarsYarPreferencesRepository(context)
-        assertEquals(
-            WeeklyStudyGoal.DEFAULT_MINUTES,
-            repository.preferences.first().weeklyGoalMinutes,
-        )
+        assertNull(repository.preferences.first().weeklyGoalMinutes)
 
         repository.setWeeklyGoalMinutes(900)
 
         val restored = DarsYarPreferencesRepository(context).preferences.first()
         assertEquals(900, restored.weeklyGoalMinutes)
+    }
+
+    @Test
+    fun weeklyGoalCanBeClearedAfterBeingSaved() = runBlocking {
+        val repository = DarsYarPreferencesRepository(context)
+        repository.setWeeklyGoalMinutes(600)
+
+        repository.clearWeeklyGoalMinutes()
+
+        assertNull(DarsYarPreferencesRepository(context).preferences.first().weeklyGoalMinutes)
     }
 
     @Test
