@@ -1,6 +1,7 @@
 package com.mzarmehi1390.darsyar
 
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -100,6 +101,20 @@ class NativeNavigationSmokeTest {
         assertEquals(root.size.width.toFloat(), bar.size.width.toFloat(), 1f)
         assertEquals(0f, bar.boundsInRoot.left, 1f)
         assertEquals(root.size.height.toFloat(), bar.boundsInRoot.bottom, 1f)
+    }
+
+    @Test
+    fun insightsIncludesFlashcardMasteryCard() {
+        waitForNavigation()
+
+        composeRule.onNodeWithTag("darsyar_dashboard_scroll_container")
+            .performScrollToNode(hasText("مشاهدهٔ بینش مطالعه"))
+        composeRule.onNode(hasText("مشاهدهٔ بینش مطالعه") and hasClickAction()).performClick()
+        composeRule.waitUntil(timeoutMillis = 15_000) {
+            composeRule.onAllNodesWithTag("darsyar_flashcard_mastery")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("darsyar_flashcard_mastery").assertExists()
     }
 
     private fun waitForNavigation() {
