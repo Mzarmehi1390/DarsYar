@@ -88,43 +88,7 @@ jobs:
           profile: pixel_2
           emulator-boot-timeout: 600
           disable-linux-hw-accel: false
-          pre-emulator-launch-script: |
-            printf '#!/bin/sh\n%s/emulator/emulator-real "$@" -verbose > /tmp/emu-stdout.log 2>/tmp/emu-stderr.log\necho $? > /tmp/emu-exit-code.txt\n' "$ANDROID_HOME" > /tmp/emulator-wrapper.sh && mv "$ANDROID_HOME/emulator/emulator" "$ANDROID_HOME/emulator/emulator-real" && mv /tmp/emulator-wrapper.sh "$ANDROID_HOME/emulator/emulator" && chmod +x "$ANDROID_HOME/emulator/emulator"
-          script: |
-            date -u || true
-            adb logcat -c || true
-            (adb logcat -v time > /tmp/emulator-logcat.txt 2>&1 &); gradle --no-daemon --console=plain -p android :app:connectedDebugAndroidTest :macrobenchmark:connectedCheck; echo $? > /tmp/emulator-gradle-status.txt
-            echo "==== captured time ===="
-            date -u || true
-            echo "==== emulator stderr ===="
-            tail -n 120 /tmp/emu-stderr.log || true
-            echo "==== emulator exit code ===="
-            cat /tmp/emu-exit-code.txt || true
-            echo "==== emulator stdout errors ===="
-            grep -iE "error|fail|fatal|abort|assert|warn|exit|signal|crash" /tmp/emu-stdout.log | tail -n 80 || true
-            echo "==== emulator stdout size ===="
-            wc -l /tmp/emu-stdout.log || true
-            echo "==== emulator stdout tail ===="
-            tail -n 25 /tmp/emu-stdout.log || true
-            echo "==== captured logcat size ===="
-            wc -l /tmp/emulator-logcat.txt || true
-            echo "==== captured logcat crash lines ===="
-            grep -E "FATAL|AndroidRuntime|SIGSEGV|SIGABRT|SIGILL|Debuggerd|tombstone|hwui|OpenGLRenderer|EGL|SwiftShader|AndroidJUnitRunner|TestRunner|Instrumentation|am_crash|am_anr|Process crashed|Watchdog|WATCHDOG|system_server|lmkd|has died|died|reboot|Reboot|panic|Panic" /tmp/emulator-logcat.txt | grep -v "AppsFilter" | tail -n 200 || true
-            echo "==== captured logcat last 60 lines ===="
-            tail -n 60 /tmp/emulator-logcat.txt || true
-            echo "==== end captured logcat ===="
-            echo "==== adb devices ===="
-            adb devices -l || true
-            echo "==== processes ===="
-            ps -eo pid,ppid,stat,etime,pcpu,pmem,cmd | grep -iE "qemu|emulator|adb" | grep -v grep | head -n 20 || true
-            echo "==== host memory ===="
-            free -m || true
-            echo "==== disk ===="
-            df -h / /home/runner 2>/dev/null || df -h || true
-            echo "==== host kernel ===="
-            sudo dmesg -T | grep -iE "oom|kill|segfault|qemu|kvm|emulator|traps|memory" | tail -n 30 || true
-            echo "==== end diagnostics ===="
-            exit $(cat /tmp/emulator-gradle-status.txt)
+          script: gradle --no-daemon --console=plain -p android :app:connectedDebugAndroidTest :macrobenchmark:connectedCheck
 
       - name: Annotate emulator test failure details
         if: failure()
