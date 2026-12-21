@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.preferencesDataStore
@@ -29,6 +30,11 @@ private val animationsEnabledKey = booleanPreferencesKey("animations_enabled")
 private val weeklyGoalMinutesKey = intPreferencesKey("weekly_goal_minutes")
 private val dailyReminderEnabledKey = booleanPreferencesKey("daily_reminder_enabled")
 private val dailyReminderMinuteKey = intPreferencesKey("daily_reminder_minute")
+private val automaticBackupEnabledKey = booleanPreferencesKey("automatic_backup_enabled")
+private val automaticBackupFolderUriKey = stringPreferencesKey("automatic_backup_folder_uri")
+private val automaticBackupRetentionCountKey = intPreferencesKey("automatic_backup_retention_count")
+private val lastAutomaticBackupAtKey = longPreferencesKey("last_automatic_backup_at")
+private val automaticBackupErrorKey = booleanPreferencesKey("automatic_backup_error")
 private val recentSearchQueriesKey = stringPreferencesKey("recent_search_queries")
 private val legacyAppearanceMigratedKey = booleanPreferencesKey("legacy_appearance_migrated")
 
@@ -110,12 +116,24 @@ internal val Context.darsYarPreferencesDataStore: DataStore<Preferences> by pref
     },
 )
 
+object AutomaticBackupRetention {
+    const val DEFAULT_COUNT = 5
+    val SUPPORTED_COUNTS = listOf(3, 5, 10)
+
+    fun isSupported(count: Int): Boolean = count in SUPPORTED_COUNTS
+}
+
 data class DarsYarPreferences(
     val themeMode: String = "system",
     val animationsEnabled: Boolean = true,
     val weeklyGoalMinutes: Int? = null,
     val dailyReminderEnabled: Boolean = false,
     val dailyReminderMinuteOfDay: Int = DailyStudyReminder.DEFAULT_MINUTE_OF_DAY,
+    val automaticBackupEnabled: Boolean = false,
+    val automaticBackupFolderUri: String? = null,
+    val automaticBackupRetentionCount: Int = AutomaticBackupRetention.DEFAULT_COUNT,
+    val lastAutomaticBackupAtEpochMillis: Long? = null,
+    val automaticBackupError: Boolean = false,
     val recentSearchQueries: List<String> = emptyList(),
 )
 
@@ -136,6 +154,15 @@ class DarsYarPreferencesRepository(context: Context) {
                 dailyReminderMinuteOfDay = values[dailyReminderMinuteKey]
                     ?.takeIf(DailyStudyReminder::isValid)
                     ?: DailyStudyReminder.DEFAULT_MINUTE_OF_DAY,
+                automaticBackupEnabled = values[automaticBackupEnabledKey] ?: false,
+                automaticBackupFolderUri = values[automaticBackupFolderUriKey]
+                    ?.takeIf(String::isNotBlank),
+                automaticBackupRetentionCount = values[automaticBackupRetentionCountKey]
+                    ?.takeIf { AutomaticBackupRetention.isSupported(it) }
+                    ?: AutomaticBackupRetention.DEFAULT_COUNT,
+                lastAutomaticBackupAtEpochMillis = values[lastAutomaticBackupAtKey]
+                    ?.takeIf { it >= 0L },
+                automaticBackupError = values[automaticBackupErrorKey] ?: false,
                 recentSearchQueries = RecentSearchQueries.decode(values[recentSearchQueriesKey]),
             )
         }
@@ -172,6 +199,55 @@ class DarsYarPreferencesRepository(context: Context) {
                 "${DailyStudyReminder.MAX_MINUTE_OF_DAY}."
         }
         store.edit { it[dailyReminderMinuteKey] = minuteOfDay }
+    }
+
+    suspend fun setAutomaticBackupFolderUri(uri: String?) {
+        require(uri == null || uri.isNotBlank()) { "Automatic backup folder URI cannot be blank." }
+        store.edit { values ->
+            if (values[automaticBackupFolderUriKey] != uri) {
+                values.remove(lastAutomaticBackupAtKey)
+            }
+            if (uri == null) values.remove(automaticBackupFolderUriKey)
+            else values[automaticBackupFolderUriKey] = uri
+            values[automaticBackupErrorKey] = false
+        }
+    }
+
+    suspend fun setAutomaticBackupEnabled(enabled: Boolean) {
+        store.edit { values ->
+            require(!enabled || !values[automaticBackupFolderUriKey].isNullOrBlank()) {
+                "Choose an automatic backup folder before enabling automatic backups."
+            }
+            values[automaticBackupEnabledKey] = enabled
+            if (!enabled) values[automaticBackupErrorKey] = false
+        }
+    }
+
+    suspend fun setAutomaticBackupRetentionCount(count: Int) {
+        require(AutomaticBackupRetention.isSupported(count)) {
+            "Automatic backup retention must be one of ${AutomaticBackupRetention.SUPPORTED_COUNTS}."
+        }
+        store.edit { it[automaticBackupRetentionCountKey] = count }
+    }
+
+    suspend fun recordAutomaticBackupSuccess(timestampEpochMillis: Long) {
+        require(timestampEpochMillis >= 0L)
+        store.edit { values ->
+            values[lastAutomaticBackupAtKey] = timestampEpochMillis
+            values[automaticBackupErrorKey] = false
+        }
+    }
+
+    suspend fun recordAutomaticBackupFailure() {
+        store.edit { it[automaticBackupErrorKey] = true }
+    }
+
+    suspend fun setLastAutomaticBackupAt(timestampEpochMillis: Long?) {
+        require(timestampEpochMillis == null || timestampEpochMillis >= 0L)
+        store.edit { values ->
+            if (timestampEpochMillis == null) values.remove(lastAutomaticBackupAtKey)
+            else values[lastAutomaticBackupAtKey] = timestampEpochMillis
+        }
     }
 
     suspend fun recordRecentSearch(query: String) {

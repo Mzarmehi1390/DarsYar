@@ -40,7 +40,12 @@ class DarsYarBackupService @Inject constructor(
         )
     }
 
-    suspend fun restoreBackup(raw: String, referenceDate: LocalDate = LocalDate.now()) {
+    suspend fun restoreBackup(
+        raw: String,
+        referenceDate: LocalDate = LocalDate.now(),
+        selection: DarsYarRestoreSelection = DarsYarRestoreSelection.ALL,
+    ) {
+        require(selection.hasSelectedCategory) { "Select at least one backup category to restore." }
         // Decode and validate the complete document before the transaction
         // starts; malformed input can never partially replace existing data.
         // Match the Flutter importer: legacy weekday-only sessions are materialized
@@ -52,7 +57,7 @@ class DarsYarBackupService @Inject constructor(
                 referenceDate,
             ),
         )
-        repository.replaceAll(snapshot)
+        repository.restoreSelected(snapshot, selection)
     }
 }
 

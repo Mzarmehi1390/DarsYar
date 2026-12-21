@@ -3,6 +3,7 @@ package com.mzarmehi1390.darsyar.core.datastore
 import android.content.Context
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.test.core.app.ApplicationProvider
 import com.mzarmehi1390.darsyar.core.common.DailyStudyReminder
 import com.mzarmehi1390.darsyar.core.common.RecentSearchQueries
@@ -207,6 +208,88 @@ class DarsYarPreferencesRepositoryTest {
         }
         assertThrows(IllegalArgumentException::class.java) {
             runBlocking { repository.setDailyReminderMinuteOfDay(24 * 60) }
+        }
+    }
+
+    @Test
+    fun automaticBackupSettingsAndStatusPersistAcrossRepositoryInstances() = runBlocking {
+        val repository = DarsYarPreferencesRepository(context)
+        repository.setAutomaticBackupFolderUri("content://provider/tree/backup")
+        repository.setAutomaticBackupEnabled(true)
+        repository.recordAutomaticBackupSuccess(1_800_000_000_000L)
+        repository.recordAutomaticBackupFailure()
+
+        val restored = DarsYarPreferencesRepository(context).preferences.first()
+        assertEquals("content://provider/tree/backup", restored.automaticBackupFolderUri)
+        assertEquals(true, restored.automaticBackupEnabled)
+        assertEquals(1_800_000_000_000L, restored.lastAutomaticBackupAtEpochMillis)
+        assertEquals(true, restored.automaticBackupError)
+
+        repository.recordAutomaticBackupSuccess(1_800_000_000_100L)
+        val recovered = DarsYarPreferencesRepository(context).preferences.first()
+        assertEquals(1_800_000_000_100L, recovered.lastAutomaticBackupAtEpochMillis)
+        assertFalse(recovered.automaticBackupError)
+
+        repository.setAutomaticBackupFolderUri("content://provider/tree/another-backup")
+        assertNull(DarsYarPreferencesRepository(context).preferences.first().lastAutomaticBackupAtEpochMillis)
+
+        repository.setLastAutomaticBackupAt(1_800_000_000_200L)
+        assertEquals(
+            1_800_000_000_200L,
+            DarsYarPreferencesRepository(context).preferences.first().lastAutomaticBackupAtEpochMillis,
+        )
+        repository.setLastAutomaticBackupAt(null)
+        assertNull(DarsYarPreferencesRepository(context).preferences.first().lastAutomaticBackupAtEpochMillis)
+    }
+
+    @Test
+    fun automaticBackupRetentionDefaultsToFiveAndPersistsSupportedValues() = runBlocking {
+        val repository = DarsYarPreferencesRepository(context)
+        assertEquals(
+            AutomaticBackupRetention.DEFAULT_COUNT,
+            repository.preferences.first().automaticBackupRetentionCount,
+        )
+
+        repository.setAutomaticBackupRetentionCount(3)
+        assertEquals(
+            3,
+            DarsYarPreferencesRepository(context).preferences.first().automaticBackupRetentionCount,
+        )
+
+        repository.setAutomaticBackupRetentionCount(10)
+        assertEquals(
+            10,
+            DarsYarPreferencesRepository(context).preferences.first().automaticBackupRetentionCount,
+        )
+    }
+
+    @Test
+    fun automaticBackupRetentionRejectsUnsupportedCounts() {
+        val repository = DarsYarPreferencesRepository(context)
+
+        assertThrows(IllegalArgumentException::class.java) {
+            runBlocking { repository.setAutomaticBackupRetentionCount(4) }
+        }
+    }
+
+    @Test
+    fun unsupportedStoredAutomaticBackupRetentionFallsBackToDefault() = runBlocking {
+        context.darsYarPreferencesDataStore.edit {
+            it[intPreferencesKey("automatic_backup_retention_count")] = 4
+        }
+
+        assertEquals(
+            AutomaticBackupRetention.DEFAULT_COUNT,
+            DarsYarPreferencesRepository(context).preferences.first().automaticBackupRetentionCount,
+        )
+    }
+
+    @Test
+    fun automaticBackupCannotBeEnabledWithoutASelectedFolder() {
+        val repository = DarsYarPreferencesRepository(context)
+
+        assertThrows(IllegalArgumentException::class.java) {
+            runBlocking { repository.setAutomaticBackupEnabled(true) }
         }
     }
 

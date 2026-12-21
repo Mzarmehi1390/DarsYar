@@ -17,9 +17,37 @@ data class ValidatedBackup(
     val summary: BackupSettingsSummary,
 )
 
+data class BackupRestoreSelection(
+    val tasks: Boolean = true,
+    val studySessions: Boolean = true,
+    val studyRecords: Boolean = true,
+    val exams: Boolean = true,
+    val flashcards: Boolean = true,
+) {
+    val hasSelectedCategory: Boolean
+        get() = tasks || studySessions || studyRecords || exams || flashcards
+
+    companion object {
+        val ALL = BackupRestoreSelection()
+    }
+}
+
+data class AutomaticBackupFile(
+    val uri: String,
+    val createdAtEpochMillis: Long,
+)
+
 /** Boundary between the settings feature and the app's backup implementation. */
 interface BackupSettingsGateway {
     suspend fun exportBackup(): String
-    suspend fun readAndValidateBackup(input: InputStream): ValidatedBackup
-    suspend fun restoreBackup(json: String)
+    suspend fun readBackup(input: InputStream): String
+    fun isEncryptedBackup(raw: String): Boolean
+    suspend fun validateBackup(raw: String, password: String? = null): ValidatedBackup
+    suspend fun hasBackupPassword(): Boolean
+    suspend fun setBackupPassword(password: String)
+    suspend fun clearBackupPassword()
+    suspend fun restoreBackup(json: String, selection: BackupRestoreSelection)
+    suspend fun listAutomaticBackups(folderUri: String): List<AutomaticBackupFile>
+    suspend fun pruneAutomaticBackups(folderUri: String, keepCount: Int): List<AutomaticBackupFile>
+    suspend fun deleteAutomaticBackup(folderUri: String, backupUri: String): List<AutomaticBackupFile>
 }

@@ -44,6 +44,21 @@ data class DarsYarSnapshot(
     val flashcards: List<Flashcard> = emptyList(),
 )
 
+data class DarsYarRestoreSelection(
+    val tasks: Boolean = true,
+    val studySessions: Boolean = true,
+    val studyRecords: Boolean = true,
+    val exams: Boolean = true,
+    val flashcards: Boolean = true,
+) {
+    val hasSelectedCategory: Boolean
+        get() = tasks || studySessions || studyRecords || exams || flashcards
+
+    companion object {
+        val ALL = DarsYarRestoreSelection()
+    }
+}
+
 @Singleton
 class DarsYarRepository @Inject constructor(
     private val database: DarsYarDatabase,
@@ -550,45 +565,86 @@ class DarsYarRepository @Inject constructor(
     }
 
     suspend fun replaceAll(snapshot: DarsYarSnapshot) {
-        require(snapshot.exams.isNotEmpty()) { "A backup must contain at least one exam sheet." }
-        val activeId = snapshot.activeExamId
-            ?.takeIf { requested -> snapshot.exams.any { it.id == requested } }
-            ?: snapshot.exams.first().id
-        val previousTasks = database.studyTaskDao().observeAll().first().map { it.toDomain() }
+        restoreSelected(snapshot, DarsYarRestoreSelection.ALL)
+    }
+
+    suspend fun restoreSelected(
+        snapshot: DarsYarSnapshot,
+        selection: DarsYarRestoreSelection,
+    ) {
+        require(selection.hasSelectedCategory) { "Select at least one backup category to restore." }
+        if (selection.exams) {
+            require(snapshot.exams.isNotEmpty()) { "A backup must contain at least one exam sheet." }
+        }
+        val activeId = if (selection.exams) {
+            snapshot.activeExamId
+                ?.takeIf { requested -> snapshot.exams.any { it.id == requested } }
+                ?: snapshot.exams.first().id
+        } else {
+            null
+        }
+        var previousTasks = emptyList<StudyTask>()
 
         database.withTransaction {
-            database.studyTaskDao().deleteAll()
-            database.studySessionDao().deleteAll()
-            database.studyRecordDao().deleteAll()
-            database.examResultDao().deleteAll()
-            database.examSheetDao().deleteAll()
-            database.flashcardDao().deleteAllCards()
-            database.flashcardDao().deleteAllDecks()
-            database.studyTaskDao().upsertAll(snapshot.tasks.map { it.toEntity() })
-            database.studySessionDao().upsertAll(snapshot.studySessions.map { it.toEntity() })
-            database.studyRecordDao().upsertAll(snapshot.studyRecords.map { it.toEntity() })
-            database.examSheetDao().upsertAll(snapshot.exams.map { it.toEntity() })
-            database.examResultDao().upsertAll(snapshot.results.map { it.toEntity() })
-            database.flashcardDao().upsertDecks(snapshot.flashcardDecks.map { it.toEntity() })
-            database.flashcardDao().upsertCards(snapshot.flashcards.map { it.toEntity() })
-            val current = database.appStateDao().get()
-            database.appStateDao().upsert(
-                AppStateEntity(
-                    activeExamId = activeId,
-                    activeExamIsPaused = true,
-                    legacyImportCompleted = current?.legacyImportCompleted ?: false,
-                    updatedAtEpochMillis = System.currentTimeMillis(),
-                ),
-            )
-        }
-        previousTasks.forEach { task ->
-            if (task.reminderDaysBefore != null) {
-                StudyReminderScheduler.cancelTaskReminder(context, task.id)
+            if (selection.tasks) {
+                previousTasks = database.studyTaskDao().observeAll().first().map { it.toDomain() }
+                database.studyTaskDao().deleteAll()
+                database.studyTaskDao().upsertAll(snapshot.tasks.map { it.toEntity() })
+            }
+            if (selection.studySessions) {
+                database.studySessionDao().deleteAll()
+                database.studySessionDao().upsertAll(snapshot.studySessions.map { it.toEntity() })
+            }
+            if (selection.studyRecords) {
+                database.studyRecordDao().deleteAll()
+                database.studyRecordDao().upsertAll(snapshot.studyRecords.map { it.toEntity() })
+            }
+            if (selection.exams) {
+                database.examResultDao().deleteAll()
+                database.examSheetDao().deleteAll()
+                database.examSheetDao().upsertAll(snapshot.exams.map { it.toEntity() })
+                database.examResultDao().upsertAll(snapshot.results.map { it.toEntity() })
+
+                val current = database.appStateDao().get()
+                val updatedAt = System.currentTimeMillis()
+                val restoredState = if (selection == DarsYarRestoreSelection.ALL) {
+                    AppStateEntity(
+                        activeExamId = activeId,
+                        activeExamIsPaused = true,
+                        legacyImportCompleted = current?.legacyImportCompleted ?: false,
+                        updatedAtEpochMillis = updatedAt,
+                    )
+                } else {
+                    (current ?: AppStateEntity(activeExamId = activeId, updatedAtEpochMillis = updatedAt))
+                        .copy(
+                            activeExamId = activeId,
+                            activeExamQuestionNumber = 1,
+                            activeExamDeadlineEpochMillis = null,
+                            activeExamRemainingSeconds = 0,
+                            activeExamIsPaused = true,
+                            updatedAtEpochMillis = updatedAt,
+                        )
+                }
+                database.appStateDao().upsert(restoredState)
+            }
+            if (selection.flashcards) {
+                database.flashcardDao().deleteAllCards()
+                database.flashcardDao().deleteAllDecks()
+                database.flashcardDao().upsertDecks(snapshot.flashcardDecks.map { it.toEntity() })
+                database.flashcardDao().upsertCards(snapshot.flashcards.map { it.toEntity() })
             }
         }
-        snapshot.tasks.forEach { task ->
-            if (task.reminderDaysBefore != null) {
-                StudyReminderScheduler.scheduleTaskReminder(context, task)
+
+        if (selection.tasks) {
+            previousTasks.forEach { task ->
+                if (task.reminderDaysBefore != null) {
+                    StudyReminderScheduler.cancelTaskReminder(context, task.id)
+                }
+            }
+            snapshot.tasks.forEach { task ->
+                if (task.reminderDaysBefore != null) {
+                    StudyReminderScheduler.scheduleTaskReminder(context, task)
+                }
             }
         }
     }
