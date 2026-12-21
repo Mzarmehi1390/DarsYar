@@ -89,21 +89,28 @@ jobs:
           emulator-boot-timeout: 600
           disable-linux-hw-accel: false
           script: |
+            date -u || true
             adb logcat -c || true
             (adb logcat -v time > /tmp/emulator-logcat.txt 2>&1 &); gradle --no-daemon --console=plain -p android :app:connectedDebugAndroidTest :macrobenchmark:connectedCheck; echo $? > /tmp/emulator-gradle-status.txt
+            echo "==== captured time ===="
+            date -u || true
             echo "==== captured logcat size ===="
             wc -l /tmp/emulator-logcat.txt || true
             echo "==== captured logcat crash lines ===="
-            grep -E "FATAL|AndroidRuntime|SIGSEGV|SIGABRT|SIGILL|DEBUG|darsyar|mzarmehi|Debuggerd|tombstone|hwui|OpenGLRenderer|EGL|SwiftShader|AndroidJUnitRunner|TestRunner|Instrumentation|am_crash|am_anr|Process crashed" /tmp/emulator-logcat.txt | tail -n 300 || true
-            echo "==== captured logcat last 80 lines ===="
-            tail -n 80 /tmp/emulator-logcat.txt || true
+            grep -E "FATAL|AndroidRuntime|SIGSEGV|SIGABRT|SIGILL|Debuggerd|tombstone|hwui|OpenGLRenderer|EGL|SwiftShader|AndroidJUnitRunner|TestRunner|Instrumentation|am_crash|am_anr|Process crashed|Watchdog|WATCHDOG|system_server|lmkd|has died|died|reboot|Reboot|panic|Panic" /tmp/emulator-logcat.txt | grep -v "AppsFilter" | tail -n 200 || true
+            echo "==== captured logcat last 60 lines ===="
+            tail -n 60 /tmp/emulator-logcat.txt || true
             echo "==== end captured logcat ===="
             echo "==== adb devices ===="
             adb devices -l || true
+            echo "==== processes ===="
+            ps -eo pid,ppid,stat,etime,pcpu,pmem,cmd | grep -iE "qemu|emulator|adb" | grep -v grep | head -n 20 || true
             echo "==== host memory ===="
             free -m || true
-            echo "==== host kernel tail ===="
-            sudo dmesg -T | tail -n 60 || true
+            echo "==== disk ===="
+            df -h / /home/runner 2>/dev/null || df -h || true
+            echo "==== host kernel ===="
+            sudo dmesg -T | grep -iE "oom|kill|segfault|qemu|kvm|emulator|traps|memory" | tail -n 30 || true
             echo "==== end diagnostics ===="
             exit $(cat /tmp/emulator-gradle-status.txt)
 
