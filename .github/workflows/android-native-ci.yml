@@ -90,11 +90,21 @@ jobs:
           disable-linux-hw-accel: false
           script: |
             adb logcat -c || true
-            adb logcat -v time > /tmp/emulator-logcat.txt 2>&1 &
-            gradle --no-daemon --console=plain -p android :app:connectedDebugAndroidTest :macrobenchmark:connectedCheck; echo $? > /tmp/emulator-gradle-status.txt
-            echo "==== captured logcat tail ===="
-            tail -n 400 /tmp/emulator-logcat.txt || true
+            (adb logcat -v time > /tmp/emulator-logcat.txt 2>&1 &); gradle --no-daemon --console=plain -p android :app:connectedDebugAndroidTest :macrobenchmark:connectedCheck; echo $? > /tmp/emulator-gradle-status.txt
+            echo "==== captured logcat size ===="
+            wc -l /tmp/emulator-logcat.txt || true
+            echo "==== captured logcat crash lines ===="
+            grep -E "FATAL|AndroidRuntime|SIGSEGV|SIGABRT|SIGILL|DEBUG|darsyar|mzarmehi|Debuggerd|tombstone|hwui|OpenGLRenderer|EGL|SwiftShader|AndroidJUnitRunner|TestRunner|Instrumentation|am_crash|am_anr|Process crashed" /tmp/emulator-logcat.txt | tail -n 300 || true
+            echo "==== captured logcat last 80 lines ===="
+            tail -n 80 /tmp/emulator-logcat.txt || true
             echo "==== end captured logcat ===="
+            echo "==== adb devices ===="
+            adb devices -l || true
+            echo "==== host memory ===="
+            free -m || true
+            echo "==== host kernel tail ===="
+            sudo dmesg -T | tail -n 60 || true
+            echo "==== end diagnostics ===="
             exit $(cat /tmp/emulator-gradle-status.txt)
 
       - name: Annotate emulator test failure details
