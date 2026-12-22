@@ -32,9 +32,6 @@ interface FlashcardDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertCard(item: FlashcardCardEntity)
 
-    @Insert(onConflict = OnConflictStrategy.ABORT)
-    suspend fun insertCards(items: List<FlashcardCardEntity>)
-
     @Update
     suspend fun updateCard(item: FlashcardCardEntity)
 

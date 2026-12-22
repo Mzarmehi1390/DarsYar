@@ -171,30 +171,4 @@ class FlashcardOperationsTest {
         assertNull(cleared.reviewDate)
         assertNull(FlashcardOperations.reviewDate(cleared))
     }
-
-    @Test
-    fun bulkParserTrimsSkipsMalformedLinesAndPreservesOrderAndDuplicates() {
-        val entries = FlashcardBulkParser.parse(
-            listOf(
-                "  پایتخت ایران؟ | تهران  ",
-                "   ",
-                "  دو به‌علاوهٔ دو — چهار  ",
-                "تکراری | پاسخ",
-                "تکراری | پاسخ",
-                "بدون جداکننده",
-                " | پاسخ",
-                "پرسش | ",
-            ).joinToString("\n"),
-        )
-
-        assertEquals(
-            listOf(
-                FlashcardBulkEntry(1, "پایتخت ایران؟", "تهران"),
-                FlashcardBulkEntry(3, "دو به‌علاوهٔ دو", "چهار"),
-                FlashcardBulkEntry(4, "تکراری", "پاسخ"),
-                FlashcardBulkEntry(5, "تکراری", "پاسخ"),
-            ),
-            entries,
-        )
-    }
 }

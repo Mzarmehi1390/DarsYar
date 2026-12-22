@@ -3,10 +3,12 @@ name: Native Android Release
 # Builds the installable native (Kotlin) release: an APK for direct install and
 # an AAB for store uploads.
 #
-# A release-trigger push is an explicit publish request; a manual dispatch builds
-# and validates artifacts only unless Publish release is explicitly checked. Every
-# path waits for Fast and Full CI on the exact commit before using the signing identity.
-# The keystore is fetched from its unpublished draft release; passwords stay in Actions secrets.
+# It runs when .github/release-trigger changes, for a v* tag, or by hand from
+# Actions. The trigger file publishes the release for the app's current
+# versionName; a tag or a tag input publishes that tag instead. The signing
+# keystore is created on the first run from the repository secrets and then kept
+# in a draft release, so the key never lives in the repository; see
+# docs/BUILD_AND_RELEASE.md.
 
 on:
   push:
@@ -14,62 +16,28 @@ on:
       - main
     paths:
       - ".github/release-trigger"
+    tags:
+      - "v*"
   workflow_dispatch:
     inputs:
-      publish_release:
-        description: "Publish the GitHub Release after validation. Leave unchecked to build and validate artifacts only."
-        type: boolean
-        required: true
-        default: false
       tag:
-        description: "GitHub release tag, for example v2.1.0. Used only when publication is enabled."
+        description: "GitHub release tag, for example v2.0.0. Leave empty to publish the app's current versionName; a tag ref also publishes that tag."
         required: false
         default: ""
 
 permissions:
-  actions: read
   contents: write
 
 jobs:
   release:
     name: Build the release APK and AAB
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
-      - name: Require Fast CI then Full CI on this commit
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          wait_for_workflow() {
-            workflow="$1"
-            label="$2"
-            for attempt in $(seq 1 60); do
-              state="$(gh run list --workflow "$workflow" --commit "$GITHUB_SHA" \
-                --json status,conclusion --limit 10 |
-                jq -r 'if length == 0 then "missing" elif .[0].status != "completed" then "pending" elif .[0].conclusion == "success" then "success" else "failed:" + (.[0].conclusion // "unknown") end')"
-              if [[ "$state" == "success" ]]; then
-                echo "$label passed for $GITHUB_SHA."
-                return 0
-              fi
-              if [[ "$state" != "missing" && "$state" != "pending" ]]; then
-                echo "::error title=$label failed::$label concluded $state for $GITHUB_SHA; no release will be built or published."
-                return 1
-              fi
-              echo "$label is $state for $GITHUB_SHA (attempt $attempt/60); waiting 30 seconds."
-              sleep 30
-            done
-            echo "::error title=$label result timed out::No successful $label result was found for $GITHUB_SHA after 30 minutes."
-            return 1
-          }
-          wait_for_workflow android-fast-ci.yml "Fast CI"
-          wait_for_workflow android-native-ci.yml "Full CI"
 
       - name: Read the app version
         shell: bash
@@ -86,22 +54,6 @@ jobs:
             echo "APP_VERSION_CODE=$CODE"
           } >> "$GITHUB_ENV"
           echo "App version: $VERSION (versionCode $CODE)"
-
-      - name: Confirm versionCode advances beyond published v2.0.0
-        shell: bash
-        run: |
-          set -euo pipefail
-          PUBLISHED_CODE="$(git show v2.0.0:android/app/build.gradle.kts | awk '/^[[:space:]]*versionCode = / { print $3; exit }')"
-          if [[ ! "$APP_VERSION_CODE" =~ ^[0-9]+$ || ! "$PUBLISHED_CODE" =~ ^[0-9]+$ ]]; then
-            echo "::error title=Version code could not be verified::The current or published versionCode could not be read."
-            exit 1
-          fi
-          if (( APP_VERSION_CODE <= PUBLISHED_CODE )); then
-            echo "::error title=Version code must increase::Current versionCode $APP_VERSION_CODE must be greater than published v2.0.0 versionCode $PUBLISHED_CODE."
-            exit 1
-          fi
-          echo "PUBLISHED_VERSION_CODE=$PUBLISHED_CODE" >> "$GITHUB_ENV"
-          echo "Verified versionCode progression: v2.0.0 ($PUBLISHED_CODE) → $APP_VERSION ($APP_VERSION_CODE)."
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -124,40 +76,11 @@ jobs:
           set -o pipefail
           "$SDKMANAGER" --install "platforms;android-37.0" "build-tools;37.0.0" "platform-tools"
 
-      - name: Download the original keystore from its unpublished draft release
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          release_tags="$(gh api --paginate \
-            "repos/${GITHUB_REPOSITORY}/releases?per_page=100" \
-            --jq '.[] | select(.draft == true and .name == "DarsYar signing key") | .tag_name')"
-          if [[ -z "$release_tags" ]]; then
-            echo "::error title=Signing-key draft is missing::The unpublished 'DarsYar signing key' draft release was not found."
-            exit 1
-          fi
-          if [[ "$release_tags" == *$'\n'* ]]; then
-            echo "::error title=Multiple signing-key drafts found::Keep one 'DarsYar signing key' draft release."
-            exit 1
-          fi
-          if ! gh release download "$release_tags" --repo "$GITHUB_REPOSITORY" \
-              --pattern "darshyar-release.keystore" --dir "$RUNNER_TEMP"; then
-            echo "::error title=Signing keystore asset is missing::The signing-key draft must contain darshyar-release.keystore."
-            exit 1
-          fi
-          KEYSTORE="$RUNNER_TEMP/darshyar-release.keystore"
-          if [[ ! -s "$KEYSTORE" ]]; then
-            echo "::error title=Signing keystore is empty::The draft release asset could not be read."
-            exit 1
-          fi
-          echo "DARSYAR_KEYSTORE_PATH=$KEYSTORE" >> "$GITHUB_ENV"
-          echo "The original keystore was downloaded to runner temporary storage."
-
       - name: Check the signing secrets
         shell: bash
         env:
-          # Keep compatibility with the prior secret spellings.
+          # DARSYAR_ is the app's own spelling; DARSHYAR_ and the plain names
+          # are kept as synonyms so an earlier secret name still works.
           STORE_DARSYAR: ${{ secrets.DARSYAR_KEYSTORE_PASSWORD }}
           STORE_DARSHYAR_ALT: ${{ secrets.DARSHYAR_KEYSTORE_PASSWORD }}
           STORE_KEYSTORE: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -171,46 +94,107 @@ jobs:
           ALIAS_VARIABLE: ${{ vars.DARSYAR_KEY_ALIAS }}
           KEY_VARIABLE: ${{ vars.DARSYAR_KEY_PASSWORD }}
         run: |
-          set -euo pipefail
-          STORE_PASSWORD="${STORE_DARSYAR:-${STORE_DARSHYAR_ALT:-${STORE_KEYSTORE:-}}}"
-          KEY_ALIAS="${ALIAS_DARSYAR:-${ALIAS_DARSHYAR_ALT:-${ALIAS_PLAIN:-}}}"
-          KEY_PASSWORD="${KEY_DARSYAR:-${KEY_DARSHYAR_ALT:-${KEY_PLAIN:-}}}"
+          STORE_PASSWORD="${STORE_DARSYAR:-${STORE_DARSHYAR_ALT:-${STORE_KEYSTORE:-$STORE_PLAIN}}}"
+          KEY_ALIAS="${ALIAS_DARSYAR:-${ALIAS_DARSHYAR_ALT:-${ALIAS_PLAIN}}}"
+          KEY_PASSWORD="${KEY_DARSYAR:-${KEY_DARSHYAR_ALT:-$KEY_PLAIN}}"
           missing=""
-          if [[ -z "$STORE_PASSWORD" ]]; then missing+=" DARSYAR_KEYSTORE_PASSWORD"; fi
-          if [[ -z "$KEY_ALIAS" ]]; then missing+=" DARSYAR_KEY_ALIAS"; fi
-          if [[ -z "$KEY_PASSWORD" ]]; then missing+=" DARSYAR_KEY_PASSWORD"; fi
-          if [[ -n "$missing" ]]; then
-            if [[ -n "$STORE_VARIABLE$ALIAS_VARIABLE$KEY_VARIABLE" ]]; then
-              echo "::error title=Signing values are on the Variables tab::This build reads signing passwords from repository secrets, but one or more values were found as variables. Add:$missing under Settings → Secrets and variables → Actions → Secrets."
+          if [ -z "$STORE_PASSWORD" ]; then
+            missing="$missing DARSYAR_KEYSTORE_PASSWORD"
+          fi
+          if [ -z "$KEY_ALIAS" ]; then
+            missing="$missing DARSYAR_KEY_ALIAS"
+          fi
+          if [ -z "$KEY_PASSWORD" ]; then
+            missing="$missing DARSYAR_KEY_PASSWORD"
+          fi
+          if [ -n "$missing" ]; then
+            # A value created on the Variables tab never reaches a secret.
+            if [ -n "$STORE_VARIABLE$ALIAS_VARIABLE$KEY_VARIABLE" ]; then
+              echo "::error title=Signing values are on the Variables tab::This build reads secrets, but the values were found as repository variables. Open Settings → Secrets and variables → Actions → Secrets and add:$missing"
             else
-              echo "::error title=Signing secrets are missing::GitHub did not give this run:$missing. Add the original v2.0.0 passwords and alias under Actions Secrets; do not create replacement credentials."
+              echo "::error title=Signing secrets are missing::GitHub did not give this run:$missing. Open the Mzarmehi1390/DarsYar repository → Settings → Secrets and variables → Actions → Secrets → New repository secret and add exactly those names."
             fi
             exit 1
           fi
+          echo "The signing secrets are available."
+          # The later steps read the canonical names from the environment.
           {
             echo "DARSYAR_KEYSTORE_PASSWORD=$STORE_PASSWORD"
             echo "DARSYAR_KEY_ALIAS=$KEY_ALIAS"
             echo "DARSYAR_KEY_PASSWORD=$KEY_PASSWORD"
           } >> "$GITHUB_ENV"
-          echo "Required signing secrets are available."
 
-      - name: Verify the release signing identity
+      - name: Prepare the release signing identity
         shell: bash
+        env:
+          KEYSTORE_BASE64_DARSYAR: ${{ secrets.DARSYAR_KEYSTORE_BASE64 }}
+          KEYSTORE_BASE64_DARSHYAR: ${{ secrets.DARSHYAR_KEYSTORE_BASE64 }}
+          KEYSTORE_BASE64_PLAIN: ${{ secrets.KEYSTORE_BASE64 }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
-          KEYSTORE="${DARSYAR_KEYSTORE_PATH:-}"
-          if [[ -z "$KEYSTORE" || ! -s "$KEYSTORE" ]]; then
-            echo "::error title=Signing keystore is unavailable::The original keystore was not found in runner temporary storage."
-            exit 1
+          # The keystore is never committed. It is read from a repository secret
+          # when one was pasted, otherwise from the draft release it is kept in,
+          # and on the very first run it is created from the signing secrets.
+          KEYSTORE_BASE64="${KEYSTORE_BASE64_DARSYAR:-${KEYSTORE_BASE64_DARSHYAR:-$KEYSTORE_BASE64_PLAIN}}"
+          STORE_PASSWORD="$DARSYAR_KEYSTORE_PASSWORD"
+          KEY_ALIAS="$DARSYAR_KEY_ALIAS"
+          KEY_PASSWORD="$DARSYAR_KEY_PASSWORD"
+          KEYSTORE="$RUNNER_TEMP/darshyar-release.keystore"
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE"
           fi
-          KEYTOOL="$JAVA_HOME/bin/keytool"
-          test -x "$KEYTOOL"
-          if ! "$KEYTOOL" -list -keystore "$KEYSTORE" \
-              -storepass "$DARSYAR_KEYSTORE_PASSWORD" -alias "$DARSYAR_KEY_ALIAS" >/dev/null 2>&1; then
-            echo "::error title=Keystore credentials are invalid::Check the original v2.0.0 keystore, store password and alias."
-            exit 1
+          if [ ! -s "$KEYSTORE" ]; then
+            gh release download darshyar-signing-key \
+              --pattern darshyar-release.keystore --dir "$RUNNER_TEMP" || true
           fi
-          echo "The original release signing identity is available in runner temporary storage."
+          if [ ! -s "$KEYSTORE" ]; then
+            if [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+              echo "::warning title=Testing-only release APK::No signing keystore was found and a signing secret is missing. Add the secrets and run again to create the key; this build is signed with the Android debug key."
+              exit 0
+            fi
+            KEYTOOL="$JAVA_HOME/bin/keytool"
+            test -x "$KEYTOOL"
+            "$KEYTOOL" -genkeypair -v \
+              -keystore "$KEYSTORE" \
+              -storetype JKS \
+              -storepass "$STORE_PASSWORD" \
+              -alias "$KEY_ALIAS" \
+              -keypass "$KEY_PASSWORD" \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=DarsYar, OU=DarsYar, O=DarsYar, L=Tehran, ST=Tehran, C=IR"
+            test -s "$KEYSTORE"
+            # Keep it where later runs find it: a draft release is invisible in
+            # the public release list, and only the owner can download from it.
+            gh release view darshyar-signing-key >/dev/null 2>&1 ||
+              gh release create darshyar-signing-key --draft \
+                --title "DarsYar signing key" \
+                --notes "Release signing keystore for درس‌یار. Keep this release as a draft: the Native Android Release workflow reads the key from here and the passwords live in repository secrets."
+            gh release upload darshyar-signing-key \
+              "$KEYSTORE#darshyar-release.keystore" --clobber
+            echo "::notice title=Signing key created::The release keystore was created from the signing secrets and kept in the draft release «darshyar-signing-key». Download the darshyar-signing-key artifact and keep a copy somewhere safe."
+            "$KEYTOOL" -list -v -keystore "$KEYSTORE" -storepass "$STORE_PASSWORD" |
+              grep -E 'Alias name|Valid from|SHA256:' || true
+          fi
+          {
+            echo "DARSYAR_KEYSTORE_PATH=$KEYSTORE"
+            echo "DARSYAR_KEYSTORE_PASSWORD=$STORE_PASSWORD"
+            echo "DARSYAR_KEY_ALIAS=$KEY_ALIAS"
+            echo "DARSYAR_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
+      - name: Upload the signing keystore
+        uses: actions/upload-artifact@v4
+        with:
+          # Download it once and keep it somewhere safe yourself: if the draft
+          # release or a secret is ever lost, only that copy can still sign the
+          # next update. On later runs the same keystore is downloaded from the
+          # draft release, so uploading it again is harmless.
+          name: darshyar-signing-key
+          path: ${{ runner.temp }}/darshyar-release.keystore
+          retention-days: 1
+          if-no-files-found: ignore
 
       - name: Build the release APK and AAB
         working-directory: android
@@ -235,80 +219,18 @@ jobs:
           echo "Dependency downloads kept failing; see /tmp/gradle-release.log."
           exit 1
 
-      - name: Verify release signatures and version progression
+      - name: Report the signing identity
         shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
-          OLD_APK="$RUNNER_TEMP/DarsYar-2.0.0-release.apk"
-          NEW_APK=android/app/build/outputs/apk/release/app-release.apk
-          NEW_AAB=android/app/build/outputs/bundle/release/app-release.aab
-          gh release download v2.0.0 \
-            --pattern DarsYar-2.0.0-release.apk \
-            --dir "$RUNNER_TEMP"
-          test -f "$OLD_APK"
-          test -f "$NEW_APK"
-          test -f "$NEW_AAB"
-
-          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
-          AAPT="$BUILD_TOOLS/aapt"
-          APKSIGNER="$BUILD_TOOLS/apksigner"
-          test -x "$AAPT"
-          test -x "$APKSIGNER"
-
-          apk_metadata() {
-            python3 - "$AAPT" "$1" <<'PY'
-          import re
-          import subprocess
-          import sys
-
-          output = subprocess.check_output([sys.argv[1], "dump", "badging", sys.argv[2]], text=True)
-          match = re.search(r"^package:.*?versionCode='([^']+)'.*?versionName='([^']+)'", output, re.MULTILINE)
-          if match is None:
-              raise SystemExit(f"Could not read package version from {sys.argv[2]}")
-          print(match.group(1), match.group(2))
-          PY
-          }
-          read -r OLD_CODE OLD_NAME <<< "$(apk_metadata "$OLD_APK")"
-          read -r NEW_CODE NEW_NAME <<< "$(apk_metadata "$NEW_APK")"
-          if [[ "$OLD_CODE" != "$PUBLISHED_VERSION_CODE" || "$OLD_NAME" != "2.0.0" ]]; then
-            echo "::error title=Published APK version mismatch::Expected v2.0.0 versionCode $PUBLISHED_VERSION_CODE; found $OLD_NAME ($OLD_CODE)."
-            exit 1
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          test -f "$APK"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          CERTIFICATE="$("$APKSIGNER" verify --print-certs "$APK" | grep -m1 'certificate DN' || true)"
+          echo "$CERTIFICATE"
+          if echo "$CERTIFICATE" | grep -qi 'Android Debug'; then
+            echo "::warning title=Debug-signed APK::This release APK is signed with the Android debug key. Add DARSYAR_KEYSTORE_PASSWORD, DARSYAR_KEY_ALIAS and DARSYAR_KEY_PASSWORD and run again to sign it with the app key."
           fi
-          if [[ "$NEW_CODE" != "$APP_VERSION_CODE" || "$NEW_NAME" != "$APP_VERSION" ]] ||
-              (( NEW_CODE <= OLD_CODE )); then
-            echo "::error title=Release APK version mismatch::Expected $APP_VERSION (versionCode $APP_VERSION_CODE), newer than v2.0.0 ($OLD_CODE)."
-            exit 1
-          fi
-
-          "$APKSIGNER" verify "$OLD_APK"
-          "$APKSIGNER" verify "$NEW_APK"
-          apk_certificate_sha256() {
-            "$APKSIGNER" verify --print-certs "$1" |
-              awk -F': ' '/certificate SHA-256 digest:/ { print $2; exit }' |
-              tr -d ':' | tr '[:upper:]' '[:lower:]'
-          }
-          OLD_CERT="$(apk_certificate_sha256 "$OLD_APK")"
-          NEW_CERT="$(apk_certificate_sha256 "$NEW_APK")"
-          NEW_DN="$("$APKSIGNER" verify --print-certs "$NEW_APK" | awk -F': ' '/certificate DN:/ { print $2; exit }')"
-          if [[ -z "$OLD_CERT" || -z "$NEW_CERT" || "$NEW_CERT" != "$OLD_CERT" ]]; then
-            echo "::error title=Signing identity mismatch::The 2.1.0 APK must use the same signing certificate as published v2.0.0 for an in-place update."
-            exit 1
-          fi
-          if grep -qi 'Android Debug' <<< "$NEW_DN"; then
-            echo "::error title=Debug-signed release artifact::The release APK is signed with the debug key, not the app release identity."
-            exit 1
-          fi
-          jarsigner -verify "$NEW_AAB" > "$RUNNER_TEMP/aab-signature-verification.txt"
-          AAB_CERT="$(keytool -printcert -jarfile "$NEW_AAB" | awk -F': ' '/SHA256:/ { print $2; exit }' | tr -d ':' | tr '[:upper:]' '[:lower:]')"
-          if [[ -z "$AAB_CERT" || "$AAB_CERT" != "$NEW_CERT" ]]; then
-            echo "::error title=APK/AAB signing mismatch::The APK and AAB must be signed with the same release certificate."
-            exit 1
-          fi
-          echo "Verified v2.0.0 → $APP_VERSION versionCode $OLD_CODE → $NEW_CODE."
-          echo "Verified the release APK and AAB share the published APK's signing certificate ($NEW_CERT)."
-          ls -lh "$OLD_APK" "$NEW_APK" "$NEW_AAB"
+          ls -lh "$APK" android/app/build/outputs/bundle/release/app-release.aab
 
       - name: Prepare the versioned release files
         shell: bash
@@ -328,48 +250,12 @@ jobs:
           path: release-artifacts/
           if-no-files-found: error
 
-      - name: Verify installation and in-place update on API 35
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          profile: pixel_2
-          emulator-boot-timeout: 600
-          disable-linux-hw-accel: false
-          script: |
-            set -euo pipefail
-            PACKAGE=com.mzarmehi1390.darsyar
-            OLD_APK="$RUNNER_TEMP/DarsYar-2.0.0-release.apk"
-            NEW_APK=android/app/build/outputs/apk/release/app-release.apk
-            test -s "$OLD_APK"
-            test -s "$NEW_APK"
-
-            adb install "$OLD_APK"
-            OLD_START="$(adb shell am start -W -n "$PACKAGE/.MainActivity")"
-            echo "$OLD_START"
-            grep -q 'Status: ok' <<< "$OLD_START"
-
-            adb install -r "$NEW_APK"
-            adb shell am force-stop "$PACKAGE"
-            NEW_START="$(adb shell am start -W -n "$PACKAGE/.MainActivity")"
-            echo "$NEW_START"
-            grep -q 'Status: ok' <<< "$NEW_START"
-            adb shell dumpsys package "$PACKAGE" | grep -F "versionCode=$APP_VERSION_CODE"
-            echo "Installed v2.0.0 and updated it in place to $APP_VERSION (versionCode $APP_VERSION_CODE)."
-
-      - name: Skip GitHub publication for validation-only dispatches
-        if: github.event_name == 'workflow_dispatch' && inputs.publish_release != true
-        run: echo "Signed artifacts and API 35 update validation passed; no GitHub Release was published."
-
       - name: Publish the GitHub release
-        if: github.event_name != 'workflow_dispatch' || inputs.publish_release == true
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.tag }}
         run: |
-          TAG="${RELEASE_TAG:-}"
+          TAG="${{ inputs.tag }}"
           if [ -z "$TAG" ] && [[ "$GITHUB_REF" == refs/tags/* ]]; then
             TAG="${GITHUB_REF_NAME}"
           fi
@@ -387,7 +273,7 @@ jobs:
               --title "درس‌یار ${TAG}" \
               --notes-file docs/RELEASE_NOTES.md
             # The derived version tag follows the commit this run built.
-            if [ -z "${RELEASE_TAG:-}" ] && [[ "$GITHUB_REF" != refs/tags/* ]]; then
+            if [ -z "${{ inputs.tag }}" ] && [[ "$GITHUB_REF" != refs/tags/* ]]; then
               gh api --method PATCH "repos/${GITHUB_REPOSITORY}/git/refs/tags/${TAG}" \
                 -f "sha=${GITHUB_SHA}" -F "force=true" >/dev/null ||
                 echo "::warning title=Version tag not moved::The ${TAG} tag could not be moved to ${GITHUB_SHA}; the release assets and notes were updated."

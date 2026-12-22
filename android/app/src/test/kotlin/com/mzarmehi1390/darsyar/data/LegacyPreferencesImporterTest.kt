@@ -150,7 +150,7 @@ class LegacyPreferencesImporterTest {
     }
 
     @Test
-    fun wrongTypedLegacyCollectionAndActiveExamKeysPreserveRecognizedSingleSheetData() = runBlocking {
+    fun wrongTypedLegacyCollectionAndActiveExamKeysUseFlutterStringFallbacks() = runBlocking {
         preferences.edit()
             .putInt("flutter.darsyar.tasks", 42)
             .putInt("flutter.darsyar.exams", 42)
@@ -162,43 +162,9 @@ class LegacyPreferencesImporterTest {
         assertEquals(0, database.studyTaskDao().count())
         assertEquals("default", database.appStateDao().get()?.activeExamId)
         assertEquals(1, database.examSheetDao().count())
-        val importedExam = database.examSheetDao().findById("default")
-        assertEquals(20, importedExam?.questionCount)
-        assertEquals("{\"1\":2}", importedExam?.answersJson)
-    }
-
-    @Test
-    fun freshInstallDoesNotCreateAnAutomaticExam() = runBlocking {
-        assertEquals(LegacyImportOutcome.IMPORTED, importer.importIfNeeded())
-
-        assertEquals(0, database.examSheetDao().count())
-        assertEquals(null, database.appStateDao().get()?.activeExamId)
-        assertTrue(database.appStateDao().get()?.legacyImportCompleted == true)
-    }
-
-    @Test
-    fun emptyExamCollectionDoesNotCreateAnAutomaticExam() = runBlocking {
-        preferences.edit().putString("flutter.darsyar.exams", "[]").commit()
-
-        assertEquals(LegacyImportOutcome.IMPORTED, importer.importIfNeeded())
-
-        assertEquals(0, database.examSheetDao().count())
-        assertEquals(null, database.appStateDao().get()?.activeExamId)
-    }
-
-    @Test
-    fun emptyExamCollectionStillPreservesRecognizedLegacySingleSheetData() = runBlocking {
-        preferences.edit()
-            .putString("flutter.darsyar.exams", "[]")
-            .putInt("flutter.darsyar.count", 2)
-            .putString("flutter.darsyar.answers", """{"1":3}""")
-            .commit()
-
-        assertEquals(LegacyImportOutcome.IMPORTED, importer.importIfNeeded())
-
-        val sheet = database.examSheetDao().findById("default")
-        assertEquals(2, sheet?.questionCount)
-        assertEquals("{\"1\":3}", sheet?.answersJson)
+        val fallbackExam = database.examSheetDao().findById("default")
+        assertEquals(20, fallbackExam?.questionCount)
+        assertEquals("{}", fallbackExam?.answersJson)
     }
 
     @Test

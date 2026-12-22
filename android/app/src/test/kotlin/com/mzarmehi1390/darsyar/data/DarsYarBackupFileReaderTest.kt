@@ -19,12 +19,12 @@ class DarsYarBackupFileReaderTest {
     }
 
     @Test
-    fun read_acceptsInputExactlyAtEncryptedFileLimit() {
-        val boundary = ByteArray(DarsYarBackupFileReader.MAX_BACKUP_FILE_BYTES) { 'a'.code.toByte() }
+    fun read_acceptsInputExactlyAtTenMegabyteLimit() {
+        val boundary = ByteArray(DarsYarBackupFileReader.MAX_BACKUP_BYTES) { 'a'.code.toByte() }
 
         val actual = DarsYarBackupFileReader.read(ByteArrayInputStream(boundary))
 
-        assertEquals(DarsYarBackupFileReader.MAX_BACKUP_FILE_BYTES, actual.length)
+        assertEquals(DarsYarBackupFileReader.MAX_BACKUP_BYTES, actual.length)
     }
 
     @Test
@@ -33,8 +33,8 @@ class DarsYarBackupFileReaderTest {
     }
 
     @Test
-    fun read_rejectsInputLargerThanEncryptedFileLimit() {
-        val oversized = ByteArray(DarsYarBackupFileReader.MAX_BACKUP_FILE_BYTES + 1)
+    fun read_rejectsInputLargerThanTenMegabytes() {
+        val oversized = ByteArray(DarsYarBackupFileReader.MAX_BACKUP_BYTES + 1)
 
         assertThrows(BackupFileTooLargeException::class.java) {
             DarsYarBackupFileReader.read(ByteArrayInputStream(oversized))

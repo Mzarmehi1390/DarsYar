@@ -62,29 +62,20 @@ fun StudyInsightsScreen(
     val data by viewModel.uiState.collectAsStateWithLifecycle()
     var rangeName by rememberSaveable { mutableStateOf(InsightsRange.Week.name) }
     val range = InsightsRange.entries.firstOrNull { it.name == rangeName } ?: InsightsRange.Week
-    val today = LocalDate.now()
     val insights = remember(
         data.records,
         data.tasks,
         data.examResults,
         data.weeklyGoalMinutes,
         range,
-        today,
     ) {
         StudyInsightsEngine.calculate(
             records = data.records,
             tasks = data.tasks,
             examResults = data.examResults,
             range = range,
-            today = today,
+            today = LocalDate.now(),
             weeklyGoalMinutes = data.weeklyGoalMinutes,
-        )
-    }
-    val flashcardMastery = remember(data.flashcardDecks, data.flashcards, today) {
-        FlashcardMasteryEngine.calculate(
-            decks = data.flashcardDecks,
-            cards = data.flashcards,
-            today = today,
         )
     }
 
@@ -121,6 +112,7 @@ fun StudyInsightsScreen(
                 message = data.errorMessage.orEmpty(),
                 modifier = Modifier.weight(1f),
             )
+            !insights.hasHistory -> InsightsEmptyState(modifier = Modifier.weight(1f))
             else -> LazyColumn(
                 modifier = Modifier
                     .weight(1f)
@@ -128,151 +120,29 @@ fun StudyInsightsScreen(
                 contentPadding = PaddingValues(bottom = darsYarPageBottomClearance()),
                 verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing),
             ) {
-                item(key = "flashcard-mastery") {
-                    FlashcardMasteryCard(mastery = flashcardMastery)
-                }
-                if (!insights.hasHistory) {
-                    item(key = "history-empty") {
-                        InsightsEmptyState(
-                            hasWeeklyGoal = insights.weeklyGoalMinutes != null,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
+                item(key = "summary") { InsightsSummaryCard(insights = insights) }
+                if (insights.subjects.isNotEmpty()) {
+                    item(key = "subjects") { SubjectBreakdownCard(insights = insights) }
+                    if (insights.weeks.isNotEmpty()) {
+                        item(key = "weeks") { WeeklyBreakdownCard(insights = insights) }
                     }
                 } else {
-                    item(key = "summary") { InsightsSummaryCard(insights = insights) }
-                    if (insights.subjects.isNotEmpty()) {
-                        item(key = "subjects") { SubjectBreakdownCard(insights = insights) }
-                        if (insights.weeks.isNotEmpty()) {
-                            item(key = "weeks") { WeeklyBreakdownCard(insights = insights) }
-                        }
-                    } else {
-                        item(key = "study-empty") {
-                            InsightsCalmSectionCard(
-                                title = "مطالعه در این بازه",
-                                message = "در این بازه هنوز مطالعه‌ای ثبت نشده است.",
-                                icon = DarsYarClayIcon.FocusTimer,
-                            )
-                        }
-                    }
-                    if (insights.examScores.isNotEmpty()) {
-                        item(key = "exam-trend") { ExamTrendCard(insights = insights) }
-                    } else {
-                        item(key = "exam-empty") {
-                            InsightsCalmSectionCard(
-                                title = "روند نتایج آزمون",
-                                message = "در این بازه نتیجهٔ آزمونی با درصد ثبت نشده است.",
-                                icon = DarsYarClayIcon.Exams,
-                            )
-                        }
+                    item(key = "study-empty") {
+                        InsightsCalmSectionCard(
+                            title = "مطالعه در این بازه",
+                            message = "در این بازه هنوز مطالعه‌ای ثبت نشده است.",
+                            icon = DarsYarClayIcon.FocusTimer,
+                        )
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun FlashcardMasteryCard(mastery: FlashcardMastery) {
-    val scheme = MaterialTheme.colorScheme
-    DarsYarSurface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("darsyar_flashcard_mastery")
-            .darsYarEnterMotion(fromOffsetY = 10.dp, fromScale = 0.98f),
-        cornerRadius = 28.dp,
-        containerColor = scheme.surfaceContainerLow,
-        depth = DarsYarClayDepth.Raised,
-        elevation = DarsYarTokens.clayCardElevation,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(DarsYarTokens.cardContentPadding),
-            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.cardContentSpacing),
-        ) {
-            InsightsCardHeader(
-                icon = DarsYarClayIcon.Flashcards,
-                title = "تسلط بر فلش‌کارت‌ها",
-                subtitle = "پیشرفت کارت‌ها و دسته‌های نیازمند مرور",
-                containerColor = scheme.tertiaryContainer,
-            )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.compactContentSpacing),
-            ) {
-                SummaryMetricTile(
-                    label = "دسته‌های فلش‌کارت",
-                    value = PersianDigits.format(mastery.deckCount),
-                    detail = if (mastery.deckCount == 0) "هنوز دسته‌ای نساخته‌ای" else "همهٔ دسته‌ها",
-                    modifier = Modifier.weight(1f),
-                )
-                SummaryMetricTile(
-                    label = "دسته‌های نیازمند مرور",
-                    value = PersianDigits.format(mastery.dueDeckCount),
-                    detail = "امروز یا عقب‌افتاده",
-                    modifier = Modifier.weight(1f),
-                )
-            }
-            DarsYarSurface(
-                modifier = Modifier.fillMaxWidth(),
-                cornerRadius = DarsYarTokens.compactCardCornerRadius,
-                containerColor = scheme.surfaceContainerLowest.copy(alpha = 0.68f),
-                depth = DarsYarClayDepth.Recessed,
-                elevation = 0.dp,
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(DarsYarTokens.compactCardContentPadding),
-                    verticalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
-                    ) {
-                        Text(
-                            text = "کارت‌های بلد هستم",
-                            modifier = Modifier.weight(1f),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = scheme.onSurface,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                        Text(
-                            text = "${PersianDigits.format(mastery.knownCardCount)} از " +
-                                PersianDigits.format(mastery.totalCardCount),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = scheme.primary,
-                            maxLines = 2,
-                            textAlign = TextAlign.End,
-                        )
-                    }
-                    if (mastery.totalCardCount > 0) {
-                        DarsYarClayProgress(
-                            progress = mastery.knownFraction,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .semantics {
-                                    contentDescription = "کارت‌های بلد هستم: " +
-                                        "${PersianDigits.format(mastery.knownCardCount)} از " +
-                                        PersianDigits.format(mastery.totalCardCount)
-                                    progressBarRangeInfo = ProgressBarRangeInfo(
-                                        mastery.knownFraction,
-                                        0f..1f,
-                                    )
-                                },
-                            height = 10.dp,
-                            containerColor = scheme.surfaceContainerHighest,
-                            contentColor = scheme.tertiary,
-                        )
-                    } else {
-                        Text(
-                            text = "هنوز کارتی در دسته‌ها نیست.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = scheme.onSurfaceVariant,
+                if (insights.examScores.isNotEmpty()) {
+                    item(key = "exam-trend") { ExamTrendCard(insights = insights) }
+                } else {
+                    item(key = "exam-empty") {
+                        InsightsCalmSectionCard(
+                            title = "روند نتایج آزمون",
+                            message = "در این بازه نتیجهٔ آزمونی با درصد ثبت نشده است.",
+                            icon = DarsYarClayIcon.Exams,
                         )
                     }
                 }
@@ -391,61 +261,47 @@ private fun InsightsSummaryCard(insights: StudyInsights) {
                         .padding(DarsYarTokens.compactCardContentPadding),
                     verticalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
                 ) {
-                    if (insights.weeklyGoalMinutes == null) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
+                    ) {
                         Text(
-                            text = "هدف هفتگی تنظیم نشده است.",
+                            text = "پیشرفت هدف هفتگی",
+                            modifier = Modifier.weight(1f),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
                             color = scheme.onSurface,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            text = "این هفته ${PersianDigits.format(insights.weeklyStudiedMinutes)} دقیقه مطالعه شده است.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = scheme.onSurfaceVariant,
-                        )
-                    } else {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
-                        ) {
-                            Text(
-                                text = "پیشرفت هدف هفتگی",
-                                modifier = Modifier.weight(1f),
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = scheme.onSurface,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Text(
-                                text = "${PersianDigits.format(insights.weeklyGoalPercent)}٪",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = scheme.primary,
-                                maxLines = 2,
-                            )
-                        }
-                        DarsYarClayProgress(
-                            progress = insights.weeklyGoalProgress,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .semantics {
-                                    contentDescription = "پیشرفت هدف هفتگی"
-                                    progressBarRangeInfo = ProgressBarRangeInfo(
-                                        insights.weeklyGoalProgress,
-                                        0f..1f,
-                                    )
-                                },
-                            height = 10.dp,
-                        )
-                        Text(
-                            text = "${PersianDigits.format(insights.weeklyStudiedMinutes)} دقیقه از " +
-                                "${PersianDigits.format(insights.weeklyGoalMinutes)} دقیقه در این هفته",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = scheme.onSurfaceVariant,
+                            text = "${PersianDigits.format(insights.weeklyGoalPercent)}٪",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = scheme.primary,
+                            maxLines = 2,
                         )
                     }
+                    DarsYarClayProgress(
+                        progress = insights.weeklyGoalProgress,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .semantics {
+                                contentDescription = "پیشرفت هدف هفتگی"
+                                progressBarRangeInfo = ProgressBarRangeInfo(
+                                    insights.weeklyGoalProgress,
+                                    0f..1f,
+                                )
+                            },
+                        height = 10.dp,
+                    )
+                    Text(
+                        text = "${PersianDigits.format(insights.weeklyStudiedMinutes)} دقیقه از " +
+                            "${PersianDigits.format(insights.weeklyGoalMinutes)} دقیقه در این هفته",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = scheme.onSurfaceVariant,
+                    )
                 }
             }
         }
@@ -865,10 +721,7 @@ private fun InsightsCardHeader(
 }
 
 @Composable
-private fun InsightsEmptyState(
-    hasWeeklyGoal: Boolean,
-    modifier: Modifier = Modifier,
-) {
+private fun InsightsEmptyState(modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
     Box(
         modifier = modifier.fillMaxWidth(),
@@ -921,15 +774,6 @@ private fun InsightsEmptyState(
                     color = scheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
-                if (!hasWeeklyGoal) {
-                    Text(
-                        text = "هدف هفتگی تنظیم نشده است.",
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = scheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                    )
-                }
             }
         }
     }

@@ -724,23 +724,6 @@ class DarsYarRepositoryTest {
     }
 
     @Test
-    fun bulkFlashcardInsertAppendsInInputOrderAndKeepsDuplicateContent() = runBlocking {
-        val deck = FlashcardDeck("bulk-deck", "زیست")
-        val existing = Flashcard("existing", deck.id, "پیشین", "پاسخ")
-        val imported = listOf(
-            Flashcard("bulk-1", deck.id, "اول", "پاسخ اول"),
-            Flashcard("bulk-2", deck.id, "تکراری", "پاسخ"),
-            Flashcard("bulk-3", deck.id, "تکراری", "پاسخ"),
-        )
-        repository.upsertFlashcardDeck(deck)
-        repository.upsertFlashcard(existing)
-
-        repository.insertFlashcards(imported)
-
-        assertEquals(listOf(existing) + imported, repository.observeFlashcards().first())
-    }
-
-    @Test
     fun flashcardDeckAndCardEditsDeletesAndReviewSchedulePersistWithoutReordering() = runBlocking {
         val deck = FlashcardDeck("deck-1", "ریاضی", reviewDate = "2026-11-26")
         repository.upsertFlashcardDeck(deck)

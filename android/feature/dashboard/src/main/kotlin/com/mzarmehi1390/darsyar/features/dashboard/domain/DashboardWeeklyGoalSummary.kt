@@ -24,9 +24,9 @@ data class DashboardStreakDay(
  * week as the planner, and malformed records are ignored instead of failing.
  */
 data class DashboardWeeklyGoalSummary(
-    val goalMinutes: Int?,
+    val goalMinutes: Int,
     val studiedMinutes: Int,
-    val remainingMinutes: Int?,
+    val remainingMinutes: Int,
     val progress: Float,
     val progressPercent: Int,
     val streakDays: Int,
@@ -34,12 +34,12 @@ data class DashboardWeeklyGoalSummary(
     val hasStudyRecords: Boolean,
 ) {
     val goalReached: Boolean
-        get() = goalMinutes != null && remainingMinutes == 0
+        get() = goalMinutes > 0 && remainingMinutes == 0
 
     companion object {
         fun from(
             records: Iterable<DashboardStudyEntry>,
-            goalMinutes: Int?,
+            goalMinutes: Int,
             today: LocalDate,
         ): DashboardWeeklyGoalSummary {
             val goal = WeeklyStudyGoal.sanitize(goalMinutes)
@@ -63,8 +63,8 @@ data class DashboardWeeklyGoalSummary(
                 }
             }
             val studiedMinutes = (weeklySeconds / 60L).toInt().coerceAtLeast(0)
-            val remainingMinutes = goal?.let { (it - studiedMinutes).coerceAtLeast(0) }
-            val progress = if (goal == null) {
+            val remainingMinutes = (goal - studiedMinutes).coerceAtLeast(0)
+            val progress = if (goal <= 0) {
                 0f
             } else {
                 (studiedMinutes.toFloat() / goal.toFloat()).coerceIn(0f, 1f)

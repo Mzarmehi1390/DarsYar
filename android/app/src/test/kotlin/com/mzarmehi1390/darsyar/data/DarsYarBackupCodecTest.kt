@@ -1,7 +1,6 @@
 package com.mzarmehi1390.darsyar.data
 
 import com.mzarmehi1390.darsyar.core.common.TaskPriority
-import com.mzarmehi1390.darsyar.core.common.TaskReminder
 import com.mzarmehi1390.darsyar.core.common.models.Flashcard
 import com.mzarmehi1390.darsyar.core.common.models.FlashcardDeck
 import com.mzarmehi1390.darsyar.features.exams.domain.models.ExamResult
@@ -63,98 +62,6 @@ class DarsYarBackupCodecTest {
         val restored = DarsYarBackupCodec.decode(encoded)
 
         assertEquals(snapshot, restored)
-    }
-
-    @Test
-    fun selectiveExportContainsOnlyChosenCategoriesAndRestoresItsAvailability() {
-        val exam = ExamSheet(id = "exam-secret", name = "آزمون خصوصی")
-        val deck = FlashcardDeck("deck-secret", "فلش‌کارت خصوصی")
-        val snapshot = DarsYarSnapshot(
-            tasks = listOf(StudyTask("task-1", "کار انتخاب‌شده", "ریاضی")),
-            studySessions = listOf(StudySession("session-secret", "جلسهٔ خصوصی", "علوم", 1, 480, 30)),
-            studyRecords = listOf(StudyRecord("record-1", "ریاضی", 1000, 2000, 1, "2026-11-24")),
-            exams = listOf(exam),
-            results = listOf(
-                ExamResult(
-                    id = "result-secret",
-                    examId = exam.id,
-                    examName = exam.name,
-                    completedAt = "2026-11-24T12:00:00Z",
-                    questionCount = 1,
-                    correct = 1,
-                    wrong = 0,
-                    unanswered = 0,
-                    keyedQuestions = 1,
-                    percentage = 100.0,
-                ),
-            ),
-            activeExamId = exam.id,
-            flashcardDecks = listOf(deck),
-            flashcards = listOf(Flashcard("card-secret", deck.id, "پرسش خصوصی", "پاسخ خصوصی")),
-        )
-        val selection = DarsYarRestoreSelection(
-            tasks = true,
-            studySessions = false,
-            studyRecords = true,
-            exams = false,
-            flashcards = false,
-        )
-
-        val encoded = DarsYarBackupCodec.encode(snapshot, "2026-11-24T12:00:00Z", selection)
-        val document = DarsYarBackupCodec.decodeDocument(encoded)
-
-        assertEquals(selection, document.includedCategories)
-        assertEquals(snapshot.tasks, document.snapshot.tasks)
-        assertEquals(emptyList<StudySession>(), document.snapshot.studySessions)
-        assertEquals(snapshot.studyRecords, document.snapshot.studyRecords)
-        assertEquals(emptyList<ExamSheet>(), document.snapshot.exams)
-        assertEquals(emptyList<ExamResult>(), document.snapshot.results)
-        assertEquals(null, document.snapshot.activeExamId)
-        assertEquals(emptyList<FlashcardDeck>(), document.snapshot.flashcardDecks)
-        assertEquals(emptyList<Flashcard>(), document.snapshot.flashcards)
-        assertTrue("کار انتخاب‌شده" in encoded)
-        assertTrue("جلسهٔ خصوصی" !in encoded)
-        assertTrue("آزمون خصوصی" !in encoded)
-        assertTrue("پرسش خصوصی" !in encoded)
-    }
-
-    @Test
-    fun selectiveExportRejectsAnEmptyCategorySelection() {
-        assertThrows(IllegalArgumentException::class.java) {
-            DarsYarBackupCodec.encode(
-                snapshot = DarsYarSnapshot(
-                    tasks = emptyList(),
-                    studySessions = emptyList(),
-                    exams = emptyList(),
-                    results = emptyList(),
-                    activeExamId = null,
-                ),
-                exportedAt = "2026-11-24T12:00:00Z",
-                includedCategories = DarsYarRestoreSelection(
-                    tasks = false,
-                    studySessions = false,
-                    studyRecords = false,
-                    exams = false,
-                    flashcards = false,
-                ),
-            )
-        }
-    }
-
-    @Test
-    fun decode_rejectsUnknownAndEmptyIncludedCategoryMetadata() {
-        val unknown = validBackup().replace(
-            "\"activeExamId\": \"exam-1\",",
-            "\"includedCategories\": [\"tasks\", \"futureCategory\"],\n" +
-                "  \"activeExamId\": \"exam-1\",",
-        )
-        val empty = validBackup().replace(
-            "\"activeExamId\": \"exam-1\",",
-            "\"includedCategories\": [],\n  \"activeExamId\": \"exam-1\",",
-        )
-
-        assertThrows(BackupFormatException::class.java) { DarsYarBackupCodec.decode(unknown) }
-        assertThrows(BackupFormatException::class.java) { DarsYarBackupCodec.decode(empty) }
     }
 
     @Test
@@ -264,7 +171,6 @@ class DarsYarBackupCodecTest {
         val legacyTask = DarsYarBackupCodec.decode(legacy).tasks.single()
         assertEquals("legacy-task", legacyTask.id)
         assertNull(legacyTask.reminderDaysBefore)
-        assertEquals(TaskReminder.DEFAULT_MINUTE_OF_DAY, legacyTask.reminderMinuteOfDay)
 
         val withReminder = validBackup().replace(
             """"tasks": []""",
@@ -289,31 +195,6 @@ class DarsYarBackupCodecTest {
         )
         assertThrows(BackupFormatException::class.java) {
             DarsYarBackupCodec.decode(reminderWithoutDueDate)
-        }
-    }
-
-    @Test
-    fun taskReminderTimeRoundTripsAndRejectsOutOfRangeValues() {
-        val customMinuteOfDay = 8 * 60 + 15
-        val withCustomTime = validBackup().replace(
-            """"tasks": []""",
-            """"tasks": [{"id":"timed-task","title":"Task","reminderMinuteOfDay":495}]""",
-        )
-        val decoded = DarsYarBackupCodec.decode(withCustomTime)
-        assertEquals(customMinuteOfDay, decoded.tasks.single().reminderMinuteOfDay)
-
-        val encoded = DarsYarBackupCodec.encode(decoded, "2026-11-24T12:00:00Z")
-        assertTrue(encoded.contains("\"reminderMinuteOfDay\": 495"))
-        assertEquals(decoded, DarsYarBackupCodec.decode(encoded))
-
-        listOf(-1, 24 * 60).forEach { invalidMinute ->
-            val invalid = validBackup().replace(
-                """"tasks": []""",
-                """"tasks": [{"id":"bad","title":"Task","reminderMinuteOfDay":$invalidMinute}]""",
-            )
-            assertThrows(BackupFormatException::class.java) {
-                DarsYarBackupCodec.decode(invalid)
-            }
         }
     }
 

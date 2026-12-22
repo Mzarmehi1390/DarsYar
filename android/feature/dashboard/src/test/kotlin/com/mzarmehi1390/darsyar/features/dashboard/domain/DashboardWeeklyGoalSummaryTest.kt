@@ -1,9 +1,9 @@
 package com.mzarmehi1390.darsyar.features.dashboard.domain
 
+import com.mzarmehi1390.darsyar.core.common.WeeklyStudyGoal
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -36,16 +36,16 @@ class DashboardWeeklyGoalSummaryTest {
     }
 
     @Test
-    fun missingGoalAndStudyRecordsStayCalm() {
+    fun emptyWeekAndMissingRecordsStayCalm() {
         val summaries = DashboardWeeklyGoalSummary.from(
             records = emptyList(),
-            goalMinutes = null,
+            goalMinutes = 10,
             today = friday,
         )
 
-        assertNull(summaries.goalMinutes)
+        assertEquals(WeeklyStudyGoal.DEFAULT_MINUTES, summaries.goalMinutes)
         assertEquals(0, summaries.studiedMinutes)
-        assertNull(summaries.remainingMinutes)
+        assertEquals(WeeklyStudyGoal.DEFAULT_MINUTES, summaries.remainingMinutes)
         assertEquals(0f, summaries.progress, 0.0001f)
         assertEquals(0, summaries.progressPercent)
         assertEquals(0, summaries.streakDays)

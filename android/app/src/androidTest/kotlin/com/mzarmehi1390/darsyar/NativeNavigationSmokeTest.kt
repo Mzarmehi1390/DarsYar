@@ -14,7 +14,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -72,23 +71,6 @@ class NativeNavigationSmokeTest {
     }
 
     @Test
-    fun dashboardViewportEndsAboveTheBottomDock() {
-        waitForNavigation()
-
-        val viewport = composeRule
-            .onNodeWithTag("darsyar_dashboard_scroll_container")
-            .fetchSemanticsNode()
-        val bar = composeRule
-            .onNodeWithTag("darsyar_bottom_navigation")
-            .fetchSemanticsNode()
-
-        assertTrue(
-            "Dashboard scroll viewport must not extend underneath the bottom dock",
-            viewport.boundsInRoot.bottom <= bar.boundsInRoot.top + 1f,
-        )
-    }
-
-    @Test
     fun bottomBarSitsOnTheScreenEdgesAsOneSolidBar() {
         waitForNavigation()
 
@@ -100,20 +82,6 @@ class NativeNavigationSmokeTest {
         assertEquals(root.size.width.toFloat(), bar.size.width.toFloat(), 1f)
         assertEquals(0f, bar.boundsInRoot.left, 1f)
         assertEquals(root.size.height.toFloat(), bar.boundsInRoot.bottom, 1f)
-    }
-
-    @Test
-    fun insightsIncludesFlashcardMasteryCard() {
-        waitForNavigation()
-
-        composeRule.onNodeWithTag("darsyar_dashboard_scroll_container")
-            .performScrollToNode(hasText("مشاهدهٔ بینش مطالعه"))
-        composeRule.onNode(hasText("مشاهدهٔ بینش مطالعه") and hasClickAction()).performClick()
-        composeRule.waitUntil(timeoutMillis = 15_000) {
-            composeRule.onAllNodesWithTag("darsyar_flashcard_mastery")
-                .fetchSemanticsNodes().isNotEmpty()
-        }
-        composeRule.onAllNodesWithTag("darsyar_flashcard_mastery").assertCountEquals(1)
     }
 
     private fun waitForNavigation() {

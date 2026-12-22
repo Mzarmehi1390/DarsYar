@@ -10,7 +10,7 @@ import org.junit.Test
 
 class TaskReminderTest {
     @Test
-    fun triggerDefaultsToNineAmAndRespectsLocalTimeZone() {
+    fun triggerIsNineAmLocalOnTheChosenDaysBeforeTheDueDate() {
         val dueDate = "2026-11-25"
 
         assertEquals(
@@ -32,20 +32,6 @@ class TaskReminderTest {
     }
 
     @Test
-    fun triggerUsesEachTaskTimeAndRejectsInvalidTimes() {
-        assertEquals(
-            Instant.parse("2026-11-24T07:45:00Z").toEpochMilli(),
-            TaskReminder.triggerAtMillis("2026-11-25", 1, 7 * 60 + 45, ZoneOffset.UTC),
-        )
-        assertEquals(
-            Instant.parse("2026-11-24T04:45:00Z").toEpochMilli(),
-            TaskReminder.triggerAtMillis("2026-11-25", 1, 7 * 60 + 45, ZoneOffset.ofHours(3)),
-        )
-        assertNull(TaskReminder.triggerAtMillis("2026-11-25", 1, -1, ZoneOffset.UTC))
-        assertNull(TaskReminder.triggerAtMillis("2026-11-25", 1, 24 * 60, ZoneOffset.UTC))
-    }
-
-    @Test
     fun triggerRequiresAValidDateAndReminderDayChoice() {
         assertNull(TaskReminder.triggerAtMillis("2026-11-25", null, ZoneOffset.UTC))
         assertNull(TaskReminder.triggerAtMillis(null, 1, ZoneOffset.UTC))
@@ -55,7 +41,7 @@ class TaskReminderTest {
     }
 
     @Test
-    fun choicesAndPersianLabelsStayWithinSupportedValues() {
+    fun choicesAndPersianLabelsStayWithinTheSupportedLeadDays() {
         assertTrue(TaskReminder.isValidDaysBefore(null))
         assertTrue(TaskReminder.isValidDaysBefore(1))
         assertTrue(TaskReminder.isValidDaysBefore(30))
@@ -70,11 +56,5 @@ class TaskReminderTest {
         assertEquals("۳ روز قبل", TaskReminder.label(3))
         assertEquals("۷ روز قبل", TaskReminder.label(7))
         assertEquals("۰۹:۰۰", TaskReminder.timeLabel())
-        assertEquals("۱۴:۰۵", TaskReminder.timeLabel(14 * 60 + 5))
-        assertTrue(TaskReminder.isValidMinuteOfDay(0))
-        assertTrue(TaskReminder.isValidMinuteOfDay(24 * 60 - 1))
-        assertFalse(TaskReminder.isValidMinuteOfDay(-1))
-        assertFalse(TaskReminder.isValidMinuteOfDay(24 * 60))
-        assertEquals(TaskReminder.DEFAULT_MINUTE_OF_DAY, TaskReminder.sanitizeMinuteOfDay(24 * 60))
     }
 }

@@ -14,12 +14,12 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -131,20 +131,18 @@ fun NativeAppNavigation(
     )
 
     val animationsEnabled = LocalDarsYarAnimationsEnabled.current
-    val showBar = currentDestination?.hasRoute(HomeRoute::class) == true ||
-        currentDestination?.hasRoute(PlannerRoute::class) == true ||
-        currentDestination?.hasRoute(ExamsRoute::class) == true
-    // Reserve the dock's measured viewport space instead of drawing page content beneath it.
+    // The bar is opaque and owns the gesture area below it, so the shell
+    // measures it and hands every page the exact height to leave free at the end.
     val density = LocalDensity.current
     var barHeight by remember { mutableStateOf(0.dp) }
-    // Pages without the dock leave the system gesture area clear.
+    // Read once in composition: SideEffect cannot touch composable insets.
     val navBarInsetDp = with(density) {
         WindowInsets.navigationBars.getBottom(density).toDp()
     }
-    val pageBottomClearance = if (showBar) {
-        DarsYarTokens.pageBottomGap
+    val pageBottomClearance = if (barHeight > 0.dp) {
+        barHeight + DarsYarTokens.pageBottomGap
     } else {
-        navBarInsetDp + DarsYarTokens.pageBottomGap
+        DarsYarTokens.pageBottomClearance
     }
 
     CompositionLocalProvider(LocalDarsYarPageBottomClearance provides pageBottomClearance) {
@@ -162,7 +160,6 @@ fun NativeAppNavigation(
                     .fillMaxSize()
                     .windowInsetsPadding(WindowInsets.statusBars)
                     .consumeWindowInsets(WindowInsets.navigationBars)
-                    .padding(bottom = if (showBar) barHeight else 0.dp)
                     .background(Color.Transparent),
                 enterTransition = {
                     if (animationsEnabled) {
@@ -278,11 +275,6 @@ fun NativeAppNavigation(
                                 preferencesRepository.setWeeklyGoalMinutes(minutes)
                             }
                         },
-                        onClearWeeklyGoal = {
-                            scope.launch {
-                                preferencesRepository.clearWeeklyGoalMinutes()
-                            }
-                        },
                     )
                 }
                 composable<PlannerRoute> {
@@ -365,6 +357,9 @@ fun NativeAppNavigation(
             }
             // Settings is a pushed page, not a tab: like Flutter, it shows without
             // the bottom bar and its content clears only the gesture area.
+            val showBar = currentDestination?.hasRoute(HomeRoute::class) == true ||
+                currentDestination?.hasRoute(PlannerRoute::class) == true ||
+                currentDestination?.hasRoute(ExamsRoute::class) == true
             if (showBar) {
                 DarsYarBottomBar(
                     modifier = Modifier
@@ -385,6 +380,10 @@ fun NativeAppNavigation(
                         )
                     }
                 }
+            } else {
+                // WindowInsets.navigationBars is a composable property, so it is
+                // read in composition and only the assignment runs in the effect.
+                SideEffect { barHeight = navBarInsetDp }
             }
         }
     }

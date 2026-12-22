@@ -90,13 +90,6 @@ val MIGRATION_8_9 = object : Migration(8, 9) {
     }
 }
 
-/** Adds each task's local reminder time, defaulting existing reminders to 09:00. */
-val MIGRATION_9_10 = object : Migration(9, 10) {
-    override fun migrate(db: SupportSQLiteDatabase) {
-        db.execSQL("ALTER TABLE study_tasks ADD COLUMN reminderMinuteOfDay INTEGER NOT NULL DEFAULT 540")
-    }
-}
-
 /** Stores real study intervals separately from planned study_sessions. */
 val MIGRATION_3_4 = object : Migration(3, 4) {
     override fun migrate(db: SupportSQLiteDatabase) {
@@ -133,5 +126,4 @@ val ALL_MIGRATIONS: Array<Migration> = arrayOf(
     MIGRATION_6_7,
     MIGRATION_7_8,
     MIGRATION_8_9,
-    MIGRATION_9_10,
 )

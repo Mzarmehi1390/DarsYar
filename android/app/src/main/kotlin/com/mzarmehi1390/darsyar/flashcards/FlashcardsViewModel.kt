@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mzarmehi1390.darsyar.core.common.models.Flashcard
 import com.mzarmehi1390.darsyar.core.common.models.FlashcardDeck
-import com.mzarmehi1390.darsyar.flashcards.domain.FlashcardBulkEntry
 import com.mzarmehi1390.darsyar.flashcards.domain.FlashcardOperations
 import com.mzarmehi1390.darsyar.flashcards.domain.FlashcardRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -96,35 +95,6 @@ class FlashcardsViewModel @Inject constructor(
             return
         }
         performAction(onResult) { repository.upsertFlashcard(card) }
-    }
-
-    fun addCards(
-        deckId: String,
-        entries: List<FlashcardBulkEntry>,
-        onResult: (FlashcardActionResult) -> Unit = {},
-    ) {
-        if (entries.isEmpty()) {
-            onResult(FlashcardActionResult.Invalid("برای افزودن گروهی، دست‌کم یک کارت لازم است"))
-            return
-        }
-        val cards = try {
-            entries.map { entry ->
-                FlashcardOperations.createCard(
-                    id = UUID.randomUUID().toString(),
-                    deckId = deckId,
-                    question = entry.question,
-                    answer = entry.answer,
-                )
-            }
-        } catch (invalid: IllegalArgumentException) {
-            onResult(
-                FlashcardActionResult.Invalid(
-                    invalid.message ?: "کارت فلش‌کارت معتبر نیست",
-                ),
-            )
-            return
-        }
-        performAction(onResult) { repository.insertFlashcards(cards) }
     }
 
     fun setCardKnown(

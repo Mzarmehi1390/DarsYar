@@ -73,83 +73,10 @@ class NativeFlashcardsTest {
         composeRule.onNode(hasText("بلدم") and hasClickAction()).performClick()
         waitForText("مرور این دسته تمام شد")
 
-        composeRule.onNodeWithTag("darsyar_flashcard_review")
-            .performScrollToNode(hasContentDescription("darsyar_flashcard_back_to_decks"))
         composeRule.onNode(hasContentDescription("darsyar_flashcard_back_to_decks")).performClick()
         waitForTag("darsyar_flashcard_decks")
         composeRule.onAllNodesWithContentDescription("دستهٔ $subject", useUnmergedTree = true)
             .assertCountEquals(1)
-    }
-
-    @Test
-    fun bulkEntryPreviewsRemovesOneCardAndSavesRemainingDuplicatesInOrder() {
-        val subject = "گروهی ${System.currentTimeMillis() % 100_000}"
-        waitForNavigation()
-        composeRule.onNodeWithTag("darsyar_dashboard_scroll_container")
-            .performScrollToNode(hasText("فلش‌کارت‌ها"))
-        composeRule.onNode(hasText("فلش‌کارت‌ها") and hasClickAction()).performClick()
-        waitForTag("darsyar_flashcards_screen")
-        composeRule.waitUntil(timeoutMillis = UI_TIMEOUT_MILLIS) {
-            composeRule.onAllNodesWithTag("darsyar_flashcards_empty")
-                .fetchSemanticsNodes().isNotEmpty() ||
-                composeRule.onAllNodesWithTag("darsyar_flashcard_decks")
-                    .fetchSemanticsNodes().isNotEmpty()
-        }
-        val createDescription = if (
-            composeRule.onAllNodesWithTag("darsyar_flashcards_empty")
-                .fetchSemanticsNodes().isNotEmpty()
-        ) {
-            "darsyar_flashcard_create_first_deck"
-        } else {
-            "darsyar_flashcard_new_deck"
-        }
-        composeRule.onNode(hasContentDescription(createDescription)).performClick()
-        waitForTag("darsyar_flashcard_new_deck_dialog")
-        composeRule.onNode(hasContentDescription("darsyar_flashcard_deck_subject"))
-            .performTextInput(subject)
-        composeRule.onNode(hasContentDescription("darsyar_flashcard_save_deck")).performClick()
-        waitForTagGone("darsyar_flashcard_new_deck_dialog")
-        waitForContentDescription("دستهٔ $subject")
-        composeRule.onNode(hasContentDescription("دستهٔ $subject")).performClick()
-        waitForTag("darsyar_flashcard_review")
-        waitForTag("darsyar_flashcard_deck_empty")
-
-        composeRule.onNode(hasContentDescription("darsyar_flashcard_bulk_add_cards")).performClick()
-        waitForTag("darsyar_flashcard_bulk_add_dialog")
-        composeRule.onNode(hasContentDescription("darsyar_flashcard_bulk_input")).performTextInput(
-            "اول | پاسخ اول\nنامعتبر\nدوم — پاسخ دوم\nتکراری | جواب\n" +
-                "تکراری | جواب\n | خالی\nپرسش | ",
-        )
-        composeRule.onNode(hasContentDescription("darsyar_flashcard_bulk_preview_button")).performClick()
-        waitForTag("darsyar_flashcard_bulk_preview")
-        val preview = composeRule.onNodeWithTag("darsyar_flashcard_bulk_preview")
-        preview.performScrollToNode(hasText("خط ۴"))
-        composeRule.onAllNodesWithTag("darsyar_flashcard_bulk_remove_line_4")
-            .assertCountEquals(1)
-        waitForText("پرسش: تکراری")
-        preview.performScrollToNode(hasText("خط ۵"))
-        composeRule.onAllNodesWithTag("darsyar_flashcard_bulk_remove_line_5")
-            .assertCountEquals(1)
-        waitForText("پرسش: تکراری")
-        preview.performScrollToNode(hasText("خط ۳"))
-        composeRule.onNodeWithTag("darsyar_flashcard_bulk_remove_line_3").performClick()
-        preview.performScrollToNode(hasText("خط ۵"))
-        composeRule.onAllNodesWithTag("darsyar_flashcard_bulk_remove_line_5")
-            .assertCountEquals(1)
-
-        composeRule.onNode(hasContentDescription("darsyar_flashcard_bulk_save")).performClick()
-        waitForTagGone("darsyar_flashcard_bulk_add_dialog")
-        waitForText("اول")
-        composeRule.onNode(hasContentDescription("darsyar_flashcard_reveal")).performClick()
-        waitForText("پاسخ اول")
-        composeRule.onNode(hasText("دوباره") and hasClickAction()).performClick()
-        waitForText("کارت ۲ از ۳")
-        waitForText("تکراری")
-        composeRule.onNode(hasContentDescription("darsyar_flashcard_reveal")).performClick()
-        waitForText("جواب")
-        composeRule.onNode(hasText("دوباره") and hasClickAction()).performClick()
-        waitForText("کارت ۳ از ۳")
-        waitForText("تکراری")
     }
 
     @Test

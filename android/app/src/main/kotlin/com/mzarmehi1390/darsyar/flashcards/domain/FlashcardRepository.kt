@@ -13,8 +13,6 @@ interface FlashcardRepository {
 
     suspend fun upsertFlashcard(card: Flashcard)
 
-    suspend fun insertFlashcards(cards: List<Flashcard>)
-
     suspend fun deleteFlashcardDeck(deckId: String)
 
     suspend fun deleteFlashcard(cardId: String)

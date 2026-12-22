@@ -28,12 +28,7 @@ class PlannerFrameTimingBenchmark {
             iterations = 5,
             startupMode = StartupMode.WARM,
             setupBlock = {
-                // StartupMode.WARM needs a live target process before the measured launch.
-                startActivityAndWait()
-                check(device.wait(Until.hasObject(By.text("برنامه‌ریزی")), UI_TIMEOUT_MILLIS)) {
-                    "Planner navigation item was not visible while warming the app."
-                }
-                device.pressBack()
+                pressHome()
             },
             measureBlock = {
                 // Keep launch inside measureBlock so StartupTimingMetric observes it.

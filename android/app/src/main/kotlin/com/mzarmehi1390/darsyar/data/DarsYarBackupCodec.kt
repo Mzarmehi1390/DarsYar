@@ -45,55 +45,18 @@ internal object DarsYarBackupCodec {
         prettyPrintIndent = "  "
     }
 
-    private val supportedIncludedCategories = setOf(
-        "tasks",
-        "studySessions",
-        "studyRecords",
-        "exams",
-        "flashcards",
-    )
-
-    fun encode(
-        snapshot: DarsYarSnapshot,
-        exportedAt: String,
-        includedCategories: DarsYarRestoreSelection = DarsYarRestoreSelection.ALL,
-    ): String {
-        require(includedCategories.hasSelectedCategory) {
-            "Select at least one backup category to export."
-        }
-        if (includedCategories.exams) {
-            require(snapshot.exams.isNotEmpty()) { "A backup must contain at least one exam sheet." }
-        }
-        val tasks = if (includedCategories.tasks) snapshot.tasks else emptyList()
-        val studySessions = if (includedCategories.studySessions) snapshot.studySessions else emptyList()
-        val studyRecords = if (includedCategories.studyRecords) snapshot.studyRecords else emptyList()
-        val exams = if (includedCategories.exams) snapshot.exams else emptyList()
-        val results = if (includedCategories.exams) snapshot.results else emptyList()
-        val flashcardDecks = if (includedCategories.flashcards) snapshot.flashcardDecks else emptyList()
-        val flashcards = if (includedCategories.flashcards) snapshot.flashcards else emptyList()
-        val activeId = if (includedCategories.exams) {
-            snapshot.activeExamId
-                ?.takeIf { requested -> snapshot.exams.any { it.id == requested } }
-                ?: snapshot.exams.first().id
-        } else {
-            null
-        }
+    fun encode(snapshot: DarsYarSnapshot, exportedAt: String): String {
+        require(snapshot.exams.isNotEmpty()) { "A backup must contain at least one exam sheet." }
+        val activeId = snapshot.activeExamId
+            ?.takeIf { requested -> snapshot.exams.any { it.id == requested } }
+            ?: snapshot.exams.first().id
         val payload = buildJsonObject {
             put("app", JsonPrimitive(APP_NAME))
             put("schemaVersion", JsonPrimitive(SCHEMA_VERSION))
             put("exportedAt", JsonPrimitive(exportedAt))
-            if (includedCategories != DarsYarRestoreSelection.ALL) {
-                put("includedCategories", buildJsonArray {
-                    if (includedCategories.tasks) add(JsonPrimitive("tasks"))
-                    if (includedCategories.studySessions) add(JsonPrimitive("studySessions"))
-                    if (includedCategories.studyRecords) add(JsonPrimitive("studyRecords"))
-                    if (includedCategories.exams) add(JsonPrimitive("exams"))
-                    if (includedCategories.flashcards) add(JsonPrimitive("flashcards"))
-                })
-            }
-            put("activeExamId", activeId?.let { JsonPrimitive(it) } ?: JsonNull)
+            put("activeExamId", JsonPrimitive(activeId))
             put("tasks", buildJsonArray {
-                tasks.forEach { task ->
+                snapshot.tasks.forEach { task ->
                     add(buildJsonObject {
                         put("id", JsonPrimitive(task.id))
                         put("title", JsonPrimitive(task.title))
@@ -103,9 +66,6 @@ internal object DarsYarBackupCodec {
                         val reminderDaysBefore = task.reminderDaysBefore
                         if (reminderDaysBefore != null) {
                             put("reminderDaysBefore", JsonPrimitive(reminderDaysBefore))
-                        }
-                        if (task.reminderMinuteOfDay != TaskReminder.DEFAULT_MINUTE_OF_DAY) {
-                            put("reminderMinuteOfDay", JsonPrimitive(task.reminderMinuteOfDay))
                         }
                         if (task.priority != TaskPriority.Normal) {
                             put("priority", JsonPrimitive(task.priority.storageValue))
@@ -120,7 +80,7 @@ internal object DarsYarBackupCodec {
                 }
             })
             put("studySessions", buildJsonArray {
-                studySessions.forEach { session ->
+                snapshot.studySessions.forEach { session ->
                     add(buildJsonObject {
                         put("id", JsonPrimitive(session.id))
                         put("title", JsonPrimitive(session.title))
@@ -134,7 +94,7 @@ internal object DarsYarBackupCodec {
                 }
             })
             put("studyRecords", buildJsonArray {
-                studyRecords.forEach { record ->
+                snapshot.studyRecords.forEach { record ->
                     add(buildJsonObject {
                         put("id", JsonPrimitive(record.id))
                         put("subject", JsonPrimitive(record.subject))
@@ -147,7 +107,7 @@ internal object DarsYarBackupCodec {
                 }
             })
             put("exams", buildJsonArray {
-                exams.forEach { exam ->
+                snapshot.exams.forEach { exam ->
                     add(buildJsonObject {
                         put("id", JsonPrimitive(exam.id))
                         put("name", JsonPrimitive(exam.name))
@@ -165,7 +125,7 @@ internal object DarsYarBackupCodec {
                 }
             })
             put("results", buildJsonArray {
-                results.forEach { result ->
+                snapshot.results.forEach { result ->
                     add(buildJsonObject {
                         put("id", JsonPrimitive(result.id))
                         putNullable("examId", result.examId)
@@ -184,7 +144,7 @@ internal object DarsYarBackupCodec {
                 }
             })
             put("flashcardDecks", buildJsonArray {
-                flashcardDecks.forEach { deck ->
+                snapshot.flashcardDecks.forEach { deck ->
                     add(buildJsonObject {
                         put("id", JsonPrimitive(deck.id))
                         put("subject", JsonPrimitive(deck.subject))
@@ -194,7 +154,7 @@ internal object DarsYarBackupCodec {
                 }
             })
             put("flashcards", buildJsonArray {
-                flashcards.forEach { card ->
+                snapshot.flashcards.forEach { card ->
                     add(buildJsonObject {
                         put("id", JsonPrimitive(card.id))
                         put("deckId", JsonPrimitive(card.deckId))
@@ -215,16 +175,12 @@ internal object DarsYarBackupCodec {
         }
     }
 
-    fun decode(raw: String): DarsYarSnapshot = decodeDocument(raw).snapshot
-
-    fun decodeDocument(raw: String): DarsYarBackupDocument {
+    fun decode(raw: String): DarsYarSnapshot {
         val root = try {
             json.parseToJsonElement(raw).jsonObject
         } catch (exception: Exception) {
             throw BackupFormatException("Malformed backup JSON.", exception)
         }
-        val includedCategories = decodeIncludedCategories(root)
-        val hasCategoryMetadata = root.containsKey("includedCategories")
 
         if (root["app"].stringValue("app") != APP_NAME ||
             root["schemaVersion"].intValue("schemaVersion") != SCHEMA_VERSION
@@ -244,12 +200,6 @@ internal object DarsYarBackupCodec {
                 }
                 if (dueDate == null) invalid("tasks[$index].reminderDaysBefore")
             }
-            val reminderMinuteOfDay = item["reminderMinuteOfDay"]
-                ?.intValue("tasks[$index].reminderMinuteOfDay")
-                ?: TaskReminder.DEFAULT_MINUTE_OF_DAY
-            if (!TaskReminder.isValidMinuteOfDay(reminderMinuteOfDay)) {
-                invalid("tasks[$index].reminderMinuteOfDay")
-            }
             val priority = item.optionalString("priority", "tasks[$index]")?.let { raw ->
                 TaskPriority.parseOrNull(raw) ?: invalid("tasks[$index].priority")
             } ?: TaskPriority.default
@@ -263,7 +213,6 @@ internal object DarsYarBackupCodec {
                 reminderDaysBefore = reminderDaysBefore,
                 priority = priority,
                 tags = tags,
-                reminderMinuteOfDay = reminderMinuteOfDay,
             )
         }
         validateUniqueIds(tasks.map { it.id }, "tasks")
@@ -317,9 +266,7 @@ internal object DarsYarBackupCodec {
                 scheduledDate = scheduledDate,
             )
         }
-        if (includedCategories.exams && exams.isEmpty()) {
-            throw BackupFormatException("Backup has no exam sheets.")
-        }
+        if (exams.isEmpty()) throw BackupFormatException("Backup has no exam sheets.")
         validateUniqueIds(exams.map { it.id }, "exams")
 
         // Missing studyRecords identifies a legacy backup and means empty history.
@@ -434,69 +381,25 @@ internal object DarsYarBackupCodec {
         }
         validateUniqueIds(flashcards.map { it.id }, "flashcards")
 
-        if (!includedCategories.tasks && tasks.isNotEmpty()) invalid("includedCategories.tasks")
-        if (!includedCategories.studySessions && sessions.isNotEmpty()) invalid("includedCategories.studySessions")
-        if (!includedCategories.studyRecords && studyRecords.isNotEmpty()) invalid("includedCategories.studyRecords")
-        if (!includedCategories.exams && (exams.isNotEmpty() || results.isNotEmpty())) {
-            invalid("includedCategories.exams")
-        }
-        if (!includedCategories.flashcards && (flashcardDecks.isNotEmpty() || flashcards.isNotEmpty())) {
-            invalid("includedCategories.flashcards")
-        }
-        if (hasCategoryMetadata && includedCategories.studyRecords && root["studyRecords"] == null) {
-            invalid("studyRecords")
-        }
-        if (hasCategoryMetadata && includedCategories.flashcards &&
-            (root["flashcardDecks"] == null || root["flashcards"] == null)
-        ) {
-            invalid("flashcards")
-        }
-
         // Flutter treats a missing, stale, or non-string active ID as a
         // recoverable selection issue and falls back to the first exam.
         val requestedActiveId = (root["activeExamId"] as? JsonPrimitive)
             ?.takeIf { it.isString }
             ?.content
-        if (!includedCategories.exams && requestedActiveId != null) invalid("activeExamId")
         val activeId = requestedActiveId
             ?.takeIf { requested -> exams.any { it.id == requested } }
-            ?: exams.firstOrNull()?.id
+            ?: exams.first().id
 
-        return DarsYarBackupDocument(
-            snapshot = DarsYarSnapshot(
-                tasks = tasks,
-                studySessions = sessions,
-                studyRecords = studyRecords,
-                exams = exams,
-                results = results,
-                activeExamId = activeId,
-                flashcardDecks = flashcardDecks,
-                flashcards = flashcards,
-            ),
-            includedCategories = includedCategories,
+        return DarsYarSnapshot(
+            tasks = tasks,
+            studySessions = sessions,
+            studyRecords = studyRecords,
+            exams = exams,
+            results = results,
+            activeExamId = activeId,
+            flashcardDecks = flashcardDecks,
+            flashcards = flashcards,
         )
-    }
-
-    private fun decodeIncludedCategories(root: JsonObject): DarsYarRestoreSelection {
-        val element = root["includedCategories"] ?: return DarsYarRestoreSelection.ALL
-        val array = element as? JsonArray ?: invalid("includedCategories")
-        val names = array.mapIndexed { index, value ->
-            val primitive = value as? JsonPrimitive ?: invalid("includedCategories[$index]")
-            if (!primitive.isString) invalid("includedCategories[$index]")
-            primitive.content
-        }
-        if (names.size != names.toSet().size || names.any { it !in supportedIncludedCategories }) {
-            invalid("includedCategories")
-        }
-        val selection = DarsYarRestoreSelection(
-            tasks = "tasks" in names,
-            studySessions = "studySessions" in names,
-            studyRecords = "studyRecords" in names,
-            exams = "exams" in names,
-            flashcards = "flashcards" in names,
-        )
-        if (!selection.hasSelectedCategory) invalid("includedCategories")
-        return selection
     }
 
     private fun JsonObject.optionalArray(key: String): JsonArray = when (val element = this[key]) {
@@ -682,11 +585,6 @@ internal object DarsYarBackupCodec {
     private fun JsonElement.objectValue(field: String): JsonObject =
         this as? JsonObject ?: invalid(field)
 }
-
-data class DarsYarBackupDocument(
-    val snapshot: DarsYarSnapshot,
-    val includedCategories: DarsYarRestoreSelection,
-)
 
 class BackupFormatException(
     message: String,

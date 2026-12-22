@@ -12,48 +12,19 @@ on:
     paths:
       - "android/**"
       - ".github/workflows/android-native-ci.yml"
-      - ".github/workflows/android-release.yml"
-      - ".github/release-trigger"
-      - "docs/TESTING.md"
       - "scripts/check-feature-dependencies.sh"
-      - "scripts/configure-compact-avd.sh"
   workflow_dispatch:
 
 permissions:
-  actions: read
   contents: read
 
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Wait for Fast CI to pass for this commit
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          for attempt in $(seq 1 60); do
-            state="$(gh run list --workflow android-fast-ci.yml --commit "$GITHUB_SHA" \
-              --json status,conclusion --limit 10 |
-              jq -r 'if length == 0 then "missing" elif .[0].status != "completed" then "pending" elif .[0].conclusion == "success" then "success" else "failed:" + (.[0].conclusion // "unknown") end')"
-            if [[ "$state" == "success" ]]; then
-              echo "Fast CI passed for $GITHUB_SHA; starting Full CI."
-              exit 0
-            fi
-            if [[ "$state" != "missing" && "$state" != "pending" ]]; then
-              echo "::error title=Fast CI did not pass::Full CI will not run because Fast CI concluded $state for $GITHUB_SHA."
-              exit 1
-            fi
-            echo "Fast CI is $state for $GITHUB_SHA (attempt $attempt/60); waiting 30 seconds."
-            sleep 30
-          done
-          echo "::error title=Fast CI result timed out::No successful Fast CI result was found for $GITHUB_SHA after 30 minutes."
-          exit 1
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -108,44 +79,16 @@ jobs:
           test -w /dev/kvm
           ls -l /dev/kvm
 
-      - name: Run navigation, process recovery and benchmarks on standard API 35 emulator
+      - name: Run navigation smoke and process-recovery tests on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
           target: google_apis
           arch: x86_64
           profile: pixel_2
-          avd-name: darsyar-api35-standard
           emulator-boot-timeout: 600
           disable-linux-hw-accel: false
-          script: |
-            set -e
-            adb shell cmd uimode night no
-            gradle --no-daemon --console=plain -p android -Pandroid.testInstrumentationRunnerArguments.notClass=com.mzarmehi1390.darsyar.NativeDisplayCompatibilityTest :app:connectedDebugAndroidTest :macrobenchmark:connectedCheck
-
-      - name: Run compact display and compatibility tests on API 35 emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          profile: pixel_2
-          avd-name: darsyar-api35-compact
-          emulator-boot-timeout: 600
-          disable-linux-hw-accel: false
-          pre-emulator-launch-script: bash scripts/configure-compact-avd.sh
-          script: |
-            set -e
-            adb shell wm size
-            adb shell wm density
-            adb shell wm size | tr -d '\r' | grep -Eq '(Physical|Override) size: 864x1536'
-            adb shell wm density | tr -d '\r' | grep -Eq '(Physical|Override) density: 420'
-            adb shell cmd uimode night yes
-            adb shell settings put system font_scale 1.5
-            adb shell settings get system font_scale | tr -d '\r' | grep -Fx '1.5'
-            adb shell settings put global animator_duration_scale 0
-            adb shell settings get global animator_duration_scale | tr -d '\r' | grep -Fx '0'
-            gradle --no-daemon --console=plain -p android -Pandroid.testInstrumentationRunnerArguments.class=com.mzarmehi1390.darsyar.NativeDisplayCompatibilityTest :app:connectedDebugAndroidTest
+          script: gradle --no-daemon --console=plain -p android :app:connectedDebugAndroidTest :macrobenchmark:connectedCheck
 
       - name: Annotate emulator test failure details
         if: failure()

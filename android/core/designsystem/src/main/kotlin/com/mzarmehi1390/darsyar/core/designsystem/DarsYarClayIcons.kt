@@ -31,9 +31,9 @@ import androidx.compose.ui.unit.dp
 /**
  * The app's 3D Liquid Glass icon family for subjects and feature areas.
  *
- * Each icon is a small dimensional frosted-glass object built from soft
- * translucent facets, restrained white highlights, a muted rim and a neutral
- * cool contact shadow. Everything is drawn as vector Compose shapes
+ * Each icon is a small dimensional glass object built from translucent
+ * facets, a white prism highlight from the top-start light, a bright rim and
+ * a neutral cool contact shadow. Everything is drawn as vector Compose shapes
  * so it scales cleanly at every density without shipping 3D renders or a
  * rendering engine, and every glyph shares one glass material and one light
  * direction.
@@ -89,28 +89,28 @@ enum class DarsYarClayIcon {
  * the same top-start light (top-right in Persian RTL).
  */
 object DarsYarGlassIconMaterial {
-    /** Soft, milky body opacity that gives the light-theme glass a frosted finish. */
-    const val LIGHT_BODY_ALPHA = 0.92f
-    /** Frosted body opacity that keeps the dark-theme glass readable on graphite. */
-    const val DARK_BODY_ALPHA = 0.90f
-    /** Restrained white highlight along the top-start facet of every shape. */
-    const val PRISM_HIGHLIGHT_ALPHA = 0.46f
-    /** Diffuse white band that crosses the glass face diagonally. */
-    const val FACET_HIGHLIGHT_ALPHA = 0.24f
-    /** Muted neutral-cool shade inside the bottom-end facet. */
-    const val FACET_SHADE_ALPHA = 0.20f
-    /** Soft rim light along the top-start edge. */
-    const val RIM_HIGHLIGHT_ALPHA = 0.68f
-    /** Muted neutral-cool rim shade along the bottom-end edge. */
-    const val RIM_SHADE_ALPHA = 0.30f
+    /** Glass body opacity in the light theme: translucent yet readable. */
+    const val LIGHT_BODY_ALPHA = 0.86f
+    /** Glass body opacity in the dark theme: keeps colour visible on graphite. */
+    const val DARK_BODY_ALPHA = 0.84f
+    /** White prism highlight along the top-start facet of every shape. */
+    const val PRISM_HIGHLIGHT_ALPHA = 0.82f
+    /** Soft white prism band that crosses the glass face diagonally. */
+    const val FACET_HIGHLIGHT_ALPHA = 0.42f
+    /** Neutral cool shade inside the bottom-end facet. */
+    const val FACET_SHADE_ALPHA = 0.34f
+    /** White rim light along the top-start edge. */
+    const val RIM_HIGHLIGHT_ALPHA = 0.96f
+    /** Neutral cool rim shade along the bottom-end edge. */
+    const val RIM_SHADE_ALPHA = 0.52f
     /** Neutral cool contact shadow under every glass shape in the light theme. */
-    const val LIGHT_SHADOW_ALPHA = 0.18f
+    const val LIGHT_SHADOW_ALPHA = 0.22f
     /** Neutral cool contact shadow under every glass shape in the dark theme. */
-    const val DARK_SHADOW_ALPHA = 0.28f
+    const val DARK_SHADOW_ALPHA = 0.36f
     /** How far the contact shadow drops, as a ratio of the shape's short edge. */
-    const val SHADOW_DROP_RATIO = 0.04f
+    const val SHADOW_DROP_RATIO = 0.055f
     /** Rim thickness as a ratio of the shape's short edge. */
-    const val RIM_WIDTH_RATIO = 0.045f
+    const val RIM_WIDTH_RATIO = 0.06f
     /** Smallest rim in pixels so 16dp glyphs keep a bright glass edge. */
     const val MIN_RIM_WIDTH_PX = 1.1f
     /** Every icon is drawn from at least this many translucent facets. */
@@ -431,10 +431,10 @@ private fun DrawScope.drawGlassIcon(
 
         DarsYarClayIcon.Progress -> {
             ground()
-            ovalStroke(0.18f, 0.18f, 0.82f, 0.82f, base, fr(0.12f))
-            circle(0.5f, 0.5f, 0.22f, paper)
-            line(0.38f, 0.50f, 0.47f, 0.59f, accent, fr(0.05f))
-            line(0.47f, 0.59f, 0.64f, 0.39f, accent, fr(0.05f))
+            rr(0.18f, 0.55f, 0.34f, 0.84f, 0.06f, accent)
+            rr(0.42f, 0.40f, 0.58f, 0.84f, 0.06f, accent)
+            rr(0.66f, 0.24f, 0.82f, 0.84f, 0.06f, base)
+            circle(0.74f, 0.13f, 0.075f, accent)
         }
 
         DarsYarClayIcon.Insights -> {

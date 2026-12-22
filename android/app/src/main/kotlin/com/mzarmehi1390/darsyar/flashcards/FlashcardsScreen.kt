@@ -67,8 +67,6 @@ import com.mzarmehi1390.darsyar.core.designsystem.darsYarEnterMotion
 import com.mzarmehi1390.darsyar.core.designsystem.darsYarPageBottomClearance
 import com.mzarmehi1390.darsyar.core.designsystem.darsYarPressFeedback
 import com.mzarmehi1390.darsyar.core.designsystem.darsYarSurfaceBackground
-import com.mzarmehi1390.darsyar.flashcards.domain.FlashcardBulkEntry
-import com.mzarmehi1390.darsyar.flashcards.domain.FlashcardBulkParser
 import com.mzarmehi1390.darsyar.flashcards.domain.FlashcardDeckProgress
 import com.mzarmehi1390.darsyar.flashcards.domain.FlashcardOperations
 import java.time.LocalDate
@@ -85,7 +83,6 @@ fun FlashcardsScreen(
     val selectedDeck = state.decks.firstOrNull { it.id == selectedDeckId }
     var showNewDeckDialog by rememberSaveable { mutableStateOf(false) }
     var showAddCardDialog by rememberSaveable { mutableStateOf(false) }
-    var showBulkAddCardsDialog by rememberSaveable { mutableStateOf(false) }
     var renamingDeck by remember { mutableStateOf<FlashcardDeck?>(null) }
     var deletingDeck by remember { mutableStateOf<FlashcardDeck?>(null) }
     var schedulingDeck by remember { mutableStateOf<FlashcardDeck?>(null) }
@@ -204,7 +201,6 @@ fun FlashcardsScreen(
                     isAnswering = false
                 },
                 onAddCard = { showAddCardDialog = true },
-                onAddBulkCards = { showBulkAddCardsDialog = true },
                 onEditDeck = { renamingDeck = selectedDeck },
                 onDeleteDeck = { deletingDeck = selectedDeck },
                 onScheduleReview = { schedulingDeck = selectedDeck },
@@ -273,18 +269,6 @@ fun FlashcardsScreen(
             onDismiss = { showAddCardDialog = false },
             onSave = { question, answer, onComplete ->
                 viewModel.addCard(selectedDeck.id, question, answer) { result ->
-                    onComplete(result.messageOrNull())
-                }
-            },
-        )
-    }
-
-    if (showBulkAddCardsDialog && selectedDeck != null) {
-        BulkAddFlashcardsDialog(
-            deck = selectedDeck,
-            onDismiss = { showBulkAddCardsDialog = false },
-            onSave = { entries, onComplete ->
-                viewModel.addCards(selectedDeck.id, entries) { result ->
                     onComplete(result.messageOrNull())
                 }
             },
@@ -654,7 +638,6 @@ private fun FlashcardsDeckContent(
     onReviewAgain: () -> Unit,
     onBackToDecks: () -> Unit,
     onAddCard: () -> Unit,
-    onAddBulkCards: () -> Unit,
     onEditDeck: () -> Unit,
     onDeleteDeck: () -> Unit,
     onScheduleReview: () -> Unit,
@@ -672,7 +655,6 @@ private fun FlashcardsDeckContent(
                 deck = deck,
                 progress = progress,
                 onAddCard = onAddCard,
-                onAddBulkCards = onAddBulkCards,
                 onEditDeck = onEditDeck,
                 onDeleteDeck = onDeleteDeck,
                 onScheduleReview = onScheduleReview,
@@ -731,7 +713,6 @@ private fun FlashcardDeckHeader(
     deck: FlashcardDeck,
     progress: FlashcardDeckProgress,
     onAddCard: () -> Unit,
-    onAddBulkCards: () -> Unit,
     onEditDeck: () -> Unit,
     onDeleteDeck: () -> Unit,
     onScheduleReview: () -> Unit,
@@ -805,14 +786,6 @@ private fun FlashcardDeckHeader(
                 modifier = Modifier
                     .fillMaxWidth()
                     .semantics { contentDescription = "darsyar_flashcard_add_card" },
-            )
-            DarsYarActionButton(
-                text = "افزودن گروهی",
-                onClick = onAddBulkCards,
-                primary = false,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .semantics { contentDescription = "darsyar_flashcard_bulk_add_cards" },
             )
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
@@ -1462,245 +1435,6 @@ private fun AddFlashcardDialog(
             )
         },
     )
-}
-
-@Composable
-private fun BulkAddFlashcardsDialog(
-    deck: FlashcardDeck,
-    onDismiss: () -> Unit,
-    onSave: (List<FlashcardBulkEntry>, (String?) -> Unit) -> Unit,
-) {
-    var rawText by rememberSaveable(deck.id) { mutableStateOf("") }
-    var isPreviewing by rememberSaveable(deck.id) { mutableStateOf(false) }
-    var removedLineNumbers by rememberSaveable(deck.id) {
-        mutableStateOf<List<Int>>(emptyList())
-    }
-    var isSaving by rememberSaveable(deck.id) { mutableStateOf(false) }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
-    val scheme = MaterialTheme.colorScheme
-    val parsedEntries = remember(rawText) { FlashcardBulkParser.parse(rawText) }
-    val entries = remember(parsedEntries, removedLineNumbers) {
-        parsedEntries.filterNot { it.lineNumber in removedLineNumbers }
-    }
-    val canPreview = rawText.isNotBlank() && !isSaving
-    val canSave = entries.isNotEmpty() && !isSaving
-
-    DarsYarAlertDialog(
-        onDismissRequest = { if (!isSaving) onDismiss() },
-        modifier = Modifier.testTag("darsyar_flashcard_bulk_add_dialog"),
-        title = {
-            FlashcardsDialogTitle(
-                icon = DarsYarClayIcon.Flashcards,
-                title = "ورود گروهی کارت‌ها",
-                subtitle = "برای دستهٔ ${deck.subject}",
-            )
-        },
-        text = {
-            if (isPreviewing) {
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = DarsYarTokens.dialogBodyMaxHeight)
-                        .testTag("darsyar_flashcard_bulk_preview"),
-                    verticalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
-                ) {
-                    item(key = "bulk-preview-summary") {
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
-                        ) {
-                            Text(
-                                text = "${PersianDigits.format(entries.size)} کارت آمادهٔ افزودن است.",
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = scheme.onSurface,
-                            )
-                            Text(
-                                text = "خط‌های خالی یا نامعتبر نادیده گرفته شده‌اند. کارت‌های تکراری جداگانه حفظ می‌شوند.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = scheme.onSurfaceVariant,
-                            )
-                            if (entries.isEmpty()) {
-                                Text(
-                                    text = if (parsedEntries.isEmpty()) {
-                                        "کارت معتبری پیدا نشد؛ متن را ویرایش کن و دوباره پیش‌نمایش بگیر."
-                                    } else {
-                                        "همهٔ کارت‌ها از پیش‌نمایش حذف شده‌اند؛ برای افزودن، متن را ویرایش کن."
-                                    },
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = scheme.onSurfaceVariant,
-                                )
-                            }
-                        }
-                    }
-                    items(entries, key = FlashcardBulkEntry::lineNumber) { entry ->
-                        FlashcardBulkPreviewCard(
-                            entry = entry,
-                            onRemove = {
-                                removedLineNumbers = removedLineNumbers + entry.lineNumber
-                            },
-                        )
-                    }
-                    errorMessage?.let { message ->
-                        item(key = "bulk-preview-error") {
-                            FlashcardsFeedback(message = message, isError = true)
-                        }
-                    }
-                }
-            } else {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(DarsYarTokens.regularContentSpacing),
-                ) {
-                    Text(
-                        text = "هر خط را به شکل «پرسش | پاسخ» یا «پرسش — پاسخ» وارد کن. خط‌های خالی یا نامعتبر نادیده گرفته می‌شوند.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = scheme.onSurfaceVariant,
-                    )
-                    DarsYarClayTextField(
-                        value = rawText,
-                        onValueChange = {
-                            rawText = it
-                            errorMessage = null
-                        },
-                        label = "پرسش و پاسخ کارت‌ها",
-                        placeholder = "پایتخت ایران؟ | تهران\n۲ + ۲ — ۴",
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 152.dp)
-                            .semantics {
-                                contentDescription = "darsyar_flashcard_bulk_input"
-                            },
-                        enabled = !isSaving,
-                        singleLine = false,
-                    )
-                    errorMessage?.let { message ->
-                        FlashcardsFeedback(message = message, isError = true)
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            if (isPreviewing) {
-                DarsYarActionButton(
-                    text = if (isSaving) "در حال ذخیره…" else "ذخیرهٔ ${PersianDigits.format(entries.size)} کارت",
-                    onClick = {
-                        if (canSave) {
-                            isSaving = true
-                            errorMessage = null
-                            onSave(entries) { error ->
-                                isSaving = false
-                                if (error == null) onDismiss() else errorMessage = error
-                            }
-                        }
-                    },
-                    enabled = canSave,
-                    modifier = Modifier.semantics {
-                        contentDescription = "darsyar_flashcard_bulk_save"
-                    },
-                )
-            } else {
-                DarsYarActionButton(
-                    text = "پیش‌نمایش کارت‌ها",
-                    onClick = {
-                        if (canPreview) {
-                            isPreviewing = true
-                            removedLineNumbers = emptyList()
-                            errorMessage = null
-                        }
-                    },
-                    enabled = canPreview,
-                    modifier = Modifier.semantics {
-                        contentDescription = "darsyar_flashcard_bulk_preview_button"
-                    },
-                )
-            }
-        },
-        dismissButton = {
-            DarsYarClayTextButton(
-                text = if (isPreviewing) "ویرایش متن" else "انصراف",
-                onClick = {
-                    if (isPreviewing) {
-                        isPreviewing = false
-                        removedLineNumbers = emptyList()
-                        errorMessage = null
-                    } else {
-                        onDismiss()
-                    }
-                },
-                enabled = !isSaving,
-                modifier = Modifier.semantics {
-                    contentDescription = if (isPreviewing) {
-                        "darsyar_flashcard_bulk_edit_text"
-                    } else {
-                        "darsyar_flashcard_bulk_cancel"
-                    }
-                },
-            )
-        },
-        scrollBodyContent = !isPreviewing,
-    )
-}
-
-@Composable
-private fun FlashcardBulkPreviewCard(
-    entry: FlashcardBulkEntry,
-    onRemove: () -> Unit,
-) {
-    val scheme = MaterialTheme.colorScheme
-    DarsYarSurface(
-        modifier = Modifier.fillMaxWidth(),
-        cornerRadius = 24.dp,
-        containerColor = scheme.surfaceContainerLow,
-        depth = DarsYarClayDepth.Raised,
-        elevation = DarsYarTokens.clayControlElevation,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(DarsYarTokens.compactCardContentPadding),
-            verticalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(DarsYarTokens.smallContentSpacing),
-            ) {
-                Text(
-                    text = "خط ${PersianDigits.format(entry.lineNumber)}",
-                    modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = scheme.onSurfaceVariant,
-                )
-                DarsYarIconButton(
-                    description = "حذف کارت پیش‌نمایش از خط ${PersianDigits.format(entry.lineNumber)}",
-                    onClick = onRemove,
-                    modifier = Modifier.testTag(
-                        "darsyar_flashcard_bulk_remove_line_${entry.lineNumber}",
-                    ),
-                ) {
-                    DarsYarClayIcon(
-                        icon = DarsYarClayIcon.Delete,
-                        contentDescription = null,
-                        size = 22.dp,
-                        tint = scheme.onSurfaceVariant,
-                        accent = scheme.secondary,
-                    )
-                }
-            }
-            Text(
-                text = "پرسش: ${entry.question}",
-                style = MaterialTheme.typography.bodyMedium,
-                color = scheme.onSurface,
-            )
-            Text(
-                text = "پاسخ: ${entry.answer}",
-                style = MaterialTheme.typography.bodyMedium,
-                color = scheme.onSurface,
-            )
-        }
-    }
 }
 
 @Composable

@@ -35,8 +35,7 @@
 - Planner calendar: Saturday-Friday boundaries, weekday compatibility, date-only normalization and leap dates.
 - Session overlap: adjacent sessions, same-day overlap, different dates, legacy weekday fallback.
 - Week/day copy: new IDs, due-date offsets, completion reset and conflict policy.
-- Backup codec: legacy/full v1 compatibility, selective category exports, partial-file category metadata validation, excluded-data filtering, malformed JSON, duplicate IDs, invalid ranges, stale active ID, legacy task priority/tag defaults, tag round trips, flashcard defaults, deck review-date validation, and malformed deck/card rejection.
-- Backup service/repository: partial-file validation and restore safety, rejection of unavailable categories, and preservation of unselected local collections.
+- Backup codec: v1 valid payloads, malformed JSON, duplicate IDs, invalid ranges, stale active ID, legacy task priority defaulting to normal, legacy task tags defaulting to empty, task tag array round trips and validation, legacy flashcard defaults, deck review-date round trips and validation, plus malformed deck/card rejection.
 
 ### Room and repository tests
 - Entity/mapper round trips.
@@ -63,8 +62,7 @@
 - `NativeFlashcardsTest` opens the dashboard's flashcards quick action, creates a subject deck, adds a question-and-answer card, reveals the answer, marks it «بلدم», checks the calm completion state and confirms the deck list progress on return; a second case renames and schedules a deck for review with its calm due marker, opens it, edits a card, deletes the card and finally deletes the deck.
 - `ExamProcessRecoveryTest` seeds an exam sheet plus a paused session snapshot with the debug-only `EmulatorStateSeedReceiver`, then verifies after a cold process restart that the sheet is active again and the timer shows the persisted remaining time (`20:00`). Seeding keeps the recovery check independent of form input and focuses it on durable state.
 - `EmulatorStateSeedReceiver` writes only through the app's own repository API, is compiled into debug builds only, and is not part of the shipped application.
-- `NativeDisplayCompatibilityTest` runs on API 35 with a compact viewport no wider than 360dp, 1.5× system font scale, dark system theme and zero system animator duration. It checks RTL navigation order, light/dark/system theme selection, the app-level motion switch, and enables/disables the daily reminder with notification permission granted; Full CI also runs the regular UI suite in light mode.
-- Remaining screen-level coverage not currently enforced by CI: RTL focus behavior beyond primary navigation; task/session creation, edit, completion and deletion; week/day selection and copy confirmations; exam answer switching, review marks, timer pause/resume and finish; answer-key editing and history recalculation; backup validation/replacement/error paths; reminder notification-permission flows. The API 35 display compatibility test covers basic layout and appearance behavior, not every screen or interaction at these settings.
+- Remaining screen-level coverage: RTL semantics and focus behavior; task/session creation, edit, completion and deletion; week/day selection and copy confirmations; exam answer switching, review marks, timer pause/resume and finish; answer-key editing and history recalculation; backup validation/replacement/error paths; theme and reduced-motion; compact viewport and enlarged font scale.
 
 ### Performance tests
 - Macrobenchmark cold/warm startup.
@@ -76,7 +74,7 @@
 
 ## CI gates
 
-Fast CI runs the feature-boundary check, debug and release-validation APK builds, UI-test Kotlin compilation, the macrobenchmark APK build, unit tests and Lint. Full CI waits for Fast CI on the same commit, repeats the build/test/lint gates, runs the API 35 UI suite and macrobenchmark in light mode, then runs the focused display-compatibility test in dark mode with compact width, 1.5× text and system animations disabled. It verifies the committed Room schema and uploads validation artifacts. Emulator/UI validation counts only after Full CI passes on the same commit; a green build alone is not release stability. `Native Android Release` also requires both gates on the exact commit, then validates signed APK/AAB identity, version progression and API 35 install/update behavior. A manual run is validation-only by default; versioned publication requires the explicit publish input or a release-trigger change after all checks pass.
+Fast CI runs the feature-boundary check, `:app:assembleDebug`, UI-test Kotlin compilation, the macrobenchmark APK build, unit tests and Lint; compiling the benchmark module there keeps a compile error out of the emulator job. Full CI additionally runs `:app:connectedDebugAndroidTest` and `:macrobenchmark:connectedCheck` on an API 35 emulator, then verifies the committed Room schema and uploads the debug APK. Emulator/UI validation is counted only after the Full CI job passes; a green debug build alone is not feature-complete validation. The Native Android Release workflow builds the signed release APK and AAB from the app's version and publishes the `v<versionName>` GitHub release with `docs/RELEASE_NOTES.md`.
 
 ## Test data policy
 

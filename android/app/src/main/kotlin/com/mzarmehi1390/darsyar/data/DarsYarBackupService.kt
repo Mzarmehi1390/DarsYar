@@ -16,15 +16,11 @@ import javax.inject.Singleton
 class DarsYarBackupService @Inject constructor(
     private val repository: DarsYarRepository,
 ) {
-    suspend fun exportBackup(
-        selection: DarsYarRestoreSelection = DarsYarRestoreSelection.ALL,
-    ): String {
-        require(selection.hasSelectedCategory) { "Select at least one backup category to export." }
+    suspend fun exportBackup(): String {
         val snapshot = repository.createBackupSnapshot()
         val backup = DarsYarBackupCodec.encode(
             snapshot = snapshot,
             exportedAt = Instant.now().toString(),
-            includedCategories = selection,
         )
         // Every exported file must remain importable by this app's bounded reader.
         DarsYarBackupCodec.validateExportSize(backup)
@@ -32,8 +28,7 @@ class DarsYarBackupService @Inject constructor(
     }
 
     fun validateBackup(raw: String): DarsYarBackupSummary {
-        val document = DarsYarBackupCodec.decodeDocument(raw)
-        val snapshot = document.snapshot
+        val snapshot = DarsYarBackupCodec.decode(raw)
         return DarsYarBackupSummary(
             taskCount = snapshot.tasks.size,
             studySessionCount = snapshot.studySessions.size,
@@ -42,31 +37,22 @@ class DarsYarBackupService @Inject constructor(
             resultCount = snapshot.results.size,
             flashcardDeckCount = snapshot.flashcardDecks.size,
             flashcardCount = snapshot.flashcards.size,
-            includedCategories = document.includedCategories,
         )
     }
 
-    suspend fun restoreBackup(
-        raw: String,
-        referenceDate: LocalDate = LocalDate.now(),
-        selection: DarsYarRestoreSelection = DarsYarRestoreSelection.ALL,
-    ) {
-        require(selection.hasSelectedCategory) { "Select at least one backup category to restore." }
+    suspend fun restoreBackup(raw: String, referenceDate: LocalDate = LocalDate.now()) {
         // Decode and validate the complete document before the transaction
         // starts; malformed input can never partially replace existing data.
         // Match the Flutter importer: legacy weekday-only sessions are materialized
         // into the Saturday-based week containing the restore date.
-        val document = DarsYarBackupCodec.decodeDocument(raw)
-        require(selection.isSubsetOf(document.includedCategories)) {
-            "The backup does not include every selected category."
-        }
-        val snapshot = document.snapshot.copy(
+        val decoded = DarsYarBackupCodec.decode(raw)
+        val snapshot = decoded.copy(
             studySessions = PlannerOperations.migrateLegacySessions(
-                document.snapshot.studySessions,
+                decoded.studySessions,
                 referenceDate,
             ),
         )
-        repository.restoreSelected(snapshot, selection)
+        repository.replaceAll(snapshot)
     }
 }
 
@@ -78,7 +64,6 @@ data class DarsYarBackupSummary(
     val resultCount: Int,
     val flashcardDeckCount: Int,
     val flashcardCount: Int,
-    val includedCategories: DarsYarRestoreSelection = DarsYarRestoreSelection.ALL,
 )
 
 

@@ -24,7 +24,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -55,7 +54,6 @@ fun DarsYarSegmentedControl(
     /** Test tag per segment, for flows that switch sections directly. */
     tags: List<String> = emptyList(),
     height: Dp = DarsYarTokens.segmentedControlHeight,
-    enabled: Boolean = true,
 ) {
     require(labels.isNotEmpty()) { "A segmented control needs at least one label." }
     val animationsEnabled = LocalDarsYarAnimationsEnabled.current
@@ -68,11 +66,7 @@ fun DarsYarSegmentedControl(
         List(labels.size) { MutableInteractionSource() }
     }
 
-    BoxWithConstraints(
-        modifier = modifier
-            .fillMaxWidth()
-            .alpha(if (enabled) 1f else 0.5f),
-    ) {
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val segmentWidth = (maxWidth - inset * 2) / labels.size
         val indicatorOffset by animateDpAsState(
             targetValue = segmentWidth * activeIndex,
@@ -127,7 +121,6 @@ fun DarsYarSegmentedControl(
                                 .darsYarPressFeedback(interactionSource, pressedScale = 0.96f)
                                 .selectable(
                                     selected = selected,
-                                    enabled = enabled,
                                     interactionSource = interactionSource,
                                     indication = null,
                                     role = Role.Tab,

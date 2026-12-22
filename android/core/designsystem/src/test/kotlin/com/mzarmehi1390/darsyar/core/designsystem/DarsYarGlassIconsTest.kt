@@ -58,11 +58,11 @@ class DarsYarGlassIconsTest {
 
     @Test
     fun glassMaterialIsTranslucentWithPrismHighlightsAndCoolShadows() {
-        assertTrue(DarsYarGlassIconMaterial.bodyAlpha(dark = false) in 0.85f..0.98f)
-        assertTrue(DarsYarGlassIconMaterial.bodyAlpha(dark = true) in 0.85f..0.98f)
-        assertTrue(DarsYarGlassIconMaterial.PRISM_HIGHLIGHT_ALPHA in 0.30f..0.60f)
-        assertTrue(DarsYarGlassIconMaterial.FACET_HIGHLIGHT_ALPHA in 0.12f..0.40f)
-        assertTrue(DarsYarGlassIconMaterial.FACET_SHADE_ALPHA in 0.10f..0.35f)
+        assertTrue(DarsYarGlassIconMaterial.bodyAlpha(dark = false) in 0.75f..0.95f)
+        assertTrue(DarsYarGlassIconMaterial.bodyAlpha(dark = true) in 0.75f..0.95f)
+        assertTrue(DarsYarGlassIconMaterial.PRISM_HIGHLIGHT_ALPHA in 0.70f..1f)
+        assertTrue(DarsYarGlassIconMaterial.FACET_HIGHLIGHT_ALPHA in 0.20f..0.60f)
+        assertTrue(DarsYarGlassIconMaterial.FACET_SHADE_ALPHA in 0.20f..0.50f)
         assertTrue(
             DarsYarGlassIconMaterial.RIM_HIGHLIGHT_ALPHA >
                 DarsYarGlassIconMaterial.RIM_SHADE_ALPHA,
