@@ -66,10 +66,13 @@ class NativeDisplayCompatibilityTest {
         val darkTheme = composeRule.onNodeWithContentDescription("پوسته تیره")
 
         lightTheme.performClick()
+        composeRule.waitUntil(timeoutMillis = 15_000) { themeIsSelected("پوسته روشن") }
         lightTheme.assertIsSelected()
         darkTheme.performClick()
+        composeRule.waitUntil(timeoutMillis = 15_000) { themeIsSelected("پوسته تیره") }
         darkTheme.assertIsSelected()
         systemTheme.performClick()
+        composeRule.waitUntil(timeoutMillis = 15_000) { themeIsSelected("مطابق دستگاه") }
         systemTheme.assertIsSelected()
 
         val animations = composeRule.onNodeWithContentDescription("انیمیشن‌های برنامه")
@@ -110,6 +113,11 @@ class NativeDisplayCompatibilityTest {
         composeRule.waitUntil(timeoutMillis = 15_000) { !reminderIsEnabled() }
         reminder.assertIsOff()
     }
+
+    private fun themeIsSelected(description: String): Boolean = runCatching {
+        composeRule.onNodeWithContentDescription(description)
+            .fetchSemanticsNode().config[SemanticsProperties.Selected]
+    }.getOrDefault(false)
 
     private fun reminderIsEnabled(): Boolean = runCatching {
         composeRule.onNodeWithContentDescription("یادآور مطالعهٔ روزانه")
