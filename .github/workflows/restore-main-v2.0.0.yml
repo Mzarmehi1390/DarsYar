@@ -1,0 +1,46 @@
+name: Restore main to v2.0.0 source
+
+on:
+  push:
+    branches:
+      - restore-main-v2.0.0
+
+permissions:
+  contents: write
+
+jobs:
+  restore-main:
+    name: Restore the v2.0.0 tree on main
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout rollback branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create a verified rollback commit on main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin --tags
+          git fetch origin main:refs/remotes/origin/main
+
+          tag_commit="$(git rev-parse 'v2.0.0^{commit}')"
+          tag_tree="$(git rev-parse 'v2.0.0^{tree}')"
+          git checkout --detach origin/main
+          git restore --source="$tag_commit" --staged --worktree .
+
+          actual_tree="$(git write-tree)"
+          if [[ "$actual_tree" != "$tag_tree" ]]; then
+            echo "::error title=Rollback tree mismatch::Expected v2.0.0 tree $tag_tree; found $actual_tree. Nothing was pushed."
+            exit 1
+          fi
+
+          build_file=android/app/build.gradle.kts
+          grep -Eq '^[[:space:]]*versionCode[[:space:]]*=[[:space:]]*4([[:space:]]|$)' "$build_file"
+          grep -Eq '^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"2\.0\.0"[[:space:]]*$' "$build_file"
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'chore: restore v2.0.0 source tree'
+          git push origin HEAD:refs/heads/main
